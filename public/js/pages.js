@@ -51,7 +51,7 @@ const Pages = (() => {
   const VIDEOS = [
     ['Tổng hợp dự án 4 nhóm – STEM Bridge Builder', 'Hành trình 4 nhóm: Kỹ sư Cầu Vàng, Nhà Sáng tạo Cầu với 12 bước chế tạo, web 3D thử tải, web Toán 7.', 'VIDEO_TONG_HOP_4_NHOM_STEM_BRIDGE_BUILDER.mp4', COVER + 'TONG_HOP_BIA_4_NHOM.png', '3:37'],
     ['Thuyết trình và hoạt động nhóm tại lớp', 'Học sinh lớp 7A1 thuyết trình, kèm chú thích và cận cảnh lắp ghép cầu treo.', 'VIDEO_EDIT_THUYET_TRINH_VA_HOAT_DONG_NHOM.mp4', PHOTO + 'TONG_HOP_ANH_HOAT_DONG_4_NHOM.jpg', '5:39']];
-  /* Trang trên claude.ai không tải được tệp từ ngoài nên mang kèm hai video (thư mục video/); trang trên mạng không có thư mục này. */
+  /* Trang trên claude.ai mang kèm hai video (thư mục video/); trang trên mạng không có thư mục này. */
   const KEPT = ['video/tong-hop', 'video/thuyet-trinh'];
   const GROUPS = [
     ['Nhóm 1 – Kỹ sư Cầu Vàng', 'Kiến thức Toán, Khoa học tự nhiên và mô hình cầu số 1.', 'BIA_NHOM_1_KHOA_HOC_CAU_VANG_16_9.png', [['Bảng kiến thức', 'N1_KHOA_HOC/N1_BANG_KIEN_THUC_16_9.png']]],
@@ -147,12 +147,19 @@ const Pages = (() => {
     el.querySelectorAll('video').forEach(v => v.onplay = () => el.querySelectorAll('video').forEach(o => o !== v && o.pause()));
     const probe = new Image();
     probe.onerror = () => {
-      el.querySelectorAll('.s-media').forEach(x => x.hidden = true); el.querySelector('.s-spare').hidden = false;
-      /* Có bản video đi kèm thì phát bản đó, không thì ẩn luôn phần video. */
-      const kept = new Image();
-      kept.onerror = () => { el.querySelector('.s-films').hidden = true; };
-      kept.onload = () => el.querySelectorAll('video').forEach((v, i) => { v.poster = KEPT[i] + '.jpg'; v.innerHTML = `<source src="${KEPT[i]}.mp4" type="video/mp4">`; v.load(); });
-      kept.src = KEPT[0] + '.jpg';
+      /* Trang trên claude.ai không tải được tệp từ ngoài: dùng bản ảnh đi kèm (thư mục anh/) và video đi kèm (video/). */
+      const here = url => `anh/${url.split('/').pop().replace(/\.png$/, '.jpg')}`, far = url => url?.startsWith(MEDIA);
+      const photos = new Image();
+      photos.onerror = () => { el.querySelectorAll('.s-media').forEach(x => x.hidden = true); el.querySelector('.s-spare').hidden = false; };
+      photos.onload = () => {
+        el.querySelectorAll('.s-media img').forEach(i => { if (far(i.getAttribute('src'))) i.src = here(i.getAttribute('src')); });
+        el.querySelectorAll('.s-media [data-photo]').forEach(b => { if (far(b.dataset.photo)) b.dataset.photo = here(b.dataset.photo); });
+      };
+      photos.src = here(probe.src);
+      const films = new Image();
+      films.onerror = () => { el.querySelector('.s-films').hidden = true; };
+      films.onload = () => el.querySelectorAll('video').forEach((v, i) => { v.poster = KEPT[i] + '.jpg'; v.innerHTML = `<source src="${KEPT[i]}.mp4" type="video/mp4">`; v.load(); });
+      films.src = KEPT[0] + '.jpg';
     };
     probe.src = MEDIA + 'ANH_BIA_4_NHOM/BIA_NHOM_4_WEB_TOAN_7_THU_TAI_16_9.png';
     show();
