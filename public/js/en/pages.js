@@ -52,6 +52,8 @@ const Pages = (() => {
   const VIDEOS = [
     ['Group project compilation – STEM Bridge Builder', 'The journey of 4 groups: Golden Bridge Engineers, Bridge Creators with 12 building steps, a 3D load-test website, a Grade 7 math website.', 'VIDEO_TONG_HOP_4_NHOM_STEM_BRIDGE_BUILDER.mp4', COVER + 'TONG_HOP_BIA_4_NHOM.png', '3:37'],
     ['Presentations and group work in class', 'Class 7A1 students present, with captions and close-ups of the suspension bridge being assembled.', 'VIDEO_EDIT_THUYET_TRINH_VA_HOAT_DONG_NHOM.mp4', PHOTO + 'TONG_HOP_ANH_HOAT_DONG_4_NHOM.jpg', '5:39']];
+  /* Trang trên claude.ai không tải được tệp từ ngoài nên mang kèm hai video (thư mục video/); trang trên mạng không có thư mục này. */
+  const KEPT = ['video/tong-hop', 'video/thuyet-trinh'];
   const GROUPS = [
     ['Group 1 – Golden Bridge Engineers', 'Math and natural science knowledge, and bridge model no. 1.', 'BIA_NHOM_1_KHOA_HOC_CAU_VANG_16_9.png', [['Knowledge board', 'N1_KHOA_HOC/N1_BANG_KIEN_THUC_16_9.png']]],
     ['Group 2 – Bridge Creators', 'Technical drawings, infographic and 12 building steps.', 'BIA_NHOM_2_THIET_KE_INFOGRAPHIC_16_9.png', [['Infographic', 'N2_INFOGRAPHIC/N2_INFOGRAPHIC_16_9.png'], ['2D drawing', 'assets/ban_ve_ky_thuat_2d.jpg'], ['3D drawing', 'assets/ban_ve_ky_thuat_3d.jpg']]],
@@ -96,13 +98,13 @@ const Pages = (() => {
     };
     /* Ảnh bấm vào để phóng to. caption: có ghi chú thích dưới ảnh hay không. */
     const shot = (src, title, caption = true) => `<button type="button" data-photo="${src}" data-title="${esc(title)}"><img src="${src}" alt="${esc(title)}" loading="lazy">${caption ? `<span>${esc(title)}</span>` : ''}</button>`;
-    const videos = `<div class="s-media"><h2 class="s-title">Project videos</h2><ul class="s-videos">${VIDEOS.map(([title, text, file, poster, time]) => `<li><video controls playsinline preload="none" poster="${MEDIA + poster}" aria-label="${esc(title)}"><source src="${MEDIA}VIDEO_VA_ANH_CHU_THICH/${file}" type="video/mp4"></video><h3>${esc(title)}</h3><p>${esc(text)} (${time})</p></li>`).join('')}</ul></div>`;
+    const videos = `<div class="s-films"><h2 class="s-title">Project videos</h2><ul class="s-videos">${VIDEOS.map(([title, text, file, poster, time]) => `<li><video controls playsinline preload="none" poster="${MEDIA + poster}" aria-label="${esc(title)}"><source src="${MEDIA}VIDEO_VA_ANH_CHU_THICH/${file}" type="video/mp4"></video><h3>${esc(title)}</h3><p>${esc(text)} (${time})</p></li>`).join('')}</ul></div>`;
     const gallery = `<div class="s-media"><h2 class="s-title">The four groups' products</h2><ul class="s-groups">${GROUPS.map(([name, text, cover, files, web]) => `<li>${shot(MEDIA + COVER + cover, name, false)}<div><h3>${esc(name)}</h3><p>${esc(text)}</p><div class="p-links">${files.map(([t, f]) => `<button type="button" data-photo="${MEDIA + f}" data-title="${esc(`${name}: ${t}`)}">${esc(t)}</button>`).join('')}${web ? `<a class="h-btn solid" href="${MEDIA + web[1]}" target="_blank" rel="noopener">${esc(web[0])} ↗</a>` : ''}</div></div></li>`).join('')}</ul>
       <h2 class="s-title">Activity photos (tap to enlarge)</h2><div class="p-chips" role="group" aria-label="Photo sets">${[[0, 'All'], [1, 'Group 1'], [2, 'Group 2'], [3, 'Process and digital products']].map(([g, t]) => `<button type="button" data-set="${g}" aria-pressed="${g === 0}">${t}</button>`).join('')}</div>
       <ul class="s-gallery">${ALBUM.map(([g, title, file]) => `<li data-g="${g}">${shot(`${MEDIA + PHOTO + file}.jpg`, title)}</li>`).join('')}</ul>
       <details class="s-steps"><summary>12 steps to build an ice-cream-stick suspension bridge</summary><ol class="s-gallery">${STEPS.map((title, i) => `<li>${shot(`${MEDIA}assets/canh_${String(i + 2).padStart(2, '0')}.png`, `Step ${i + 1}. ${title}`)}</li>`).join('')}</ol></details></div>`;
     /* Nơi không tải được tệp từ ngoài (không có mạng, hoặc trang trên claude.ai) thì hiện ảnh kèm sẵn. */
-    const spare = `<div class="s-spare" hidden><h2 class="s-title">Product and process photos (tap to enlarge)</h2><p>The class videos and photos cannot be loaded here. <a href="https://khohoclieusotoan7.netlify.app/stem" target="_blank" rel="noopener">See them on the teacher's resource site ↗</a></p><ul class="s-gallery">${PHOTOS.map(([f, t]) => `<li>${shot('img/' + f, t)}</li>`).join('')}</ul></div>`;
+    const spare = `<div class="s-spare" hidden><h2 class="s-title">Product and process photos (tap to enlarge)</h2><p>Not all class photos and videos can be loaded here. <a href="https://khohoclieusotoan7.netlify.app/stem" target="_blank" rel="noopener">See them on the teacher's resource site ↗</a></p><ul class="s-gallery">${PHOTOS.map(([f, t]) => `<li>${shot('img/' + f, t)}</li>`).join('')}</ul></div>`;
     const el = page(`<section class="p-card"><header class="s-top"><div><h1>${Art.icon('chip')}STEM project: Smart City</h1><p>Linked to photos of class 7A1 products • 7 STEM steps and a load test table • Supervisor: Nguyễn Văn Tiền</p></div><span class="h-pill soft">7 STEM steps</span></header>
       ${videos}
       <h2 class="s-title">The two class projects</h2>
@@ -145,7 +147,14 @@ const Pages = (() => {
     });
     el.querySelectorAll('video').forEach(v => v.onplay = () => el.querySelectorAll('video').forEach(o => o !== v && o.pause()));
     const probe = new Image();
-    probe.onerror = () => { el.querySelectorAll('.s-media').forEach(x => x.hidden = true); el.querySelector('.s-spare').hidden = false; };
+    probe.onerror = () => {
+      el.querySelectorAll('.s-media').forEach(x => x.hidden = true); el.querySelector('.s-spare').hidden = false;
+      /* Có bản video đi kèm thì phát bản đó, không thì ẩn luôn phần video. */
+      const kept = new Image();
+      kept.onerror = () => { el.querySelector('.s-films').hidden = true; };
+      kept.onload = () => el.querySelectorAll('video').forEach((v, i) => { v.poster = KEPT[i] + '.jpg'; v.innerHTML = `<source src="${KEPT[i]}.mp4" type="video/mp4">`; v.load(); });
+      kept.src = KEPT[0] + '.jpg';
+    };
     probe.src = MEDIA + 'ANH_BIA_4_NHOM/BIA_NHOM_4_WEB_TOAN_7_THU_TAI_16_9.png';
     show();
   }

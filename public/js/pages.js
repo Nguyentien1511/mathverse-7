@@ -51,6 +51,8 @@ const Pages = (() => {
   const VIDEOS = [
     ['Tổng hợp dự án 4 nhóm – STEM Bridge Builder', 'Hành trình 4 nhóm: Kỹ sư Cầu Vàng, Nhà Sáng tạo Cầu với 12 bước chế tạo, web 3D thử tải, web Toán 7.', 'VIDEO_TONG_HOP_4_NHOM_STEM_BRIDGE_BUILDER.mp4', COVER + 'TONG_HOP_BIA_4_NHOM.png', '3:37'],
     ['Thuyết trình và hoạt động nhóm tại lớp', 'Học sinh lớp 7A1 thuyết trình, kèm chú thích và cận cảnh lắp ghép cầu treo.', 'VIDEO_EDIT_THUYET_TRINH_VA_HOAT_DONG_NHOM.mp4', PHOTO + 'TONG_HOP_ANH_HOAT_DONG_4_NHOM.jpg', '5:39']];
+  /* Trang trên claude.ai không tải được tệp từ ngoài nên mang kèm hai video (thư mục video/); trang trên mạng không có thư mục này. */
+  const KEPT = ['video/tong-hop', 'video/thuyet-trinh'];
   const GROUPS = [
     ['Nhóm 1 – Kỹ sư Cầu Vàng', 'Kiến thức Toán, Khoa học tự nhiên và mô hình cầu số 1.', 'BIA_NHOM_1_KHOA_HOC_CAU_VANG_16_9.png', [['Bảng kiến thức', 'N1_KHOA_HOC/N1_BANG_KIEN_THUC_16_9.png']]],
     ['Nhóm 2 – Nhà Sáng tạo Cầu', 'Bản vẽ kĩ thuật, infographic và 12 bước chế tạo.', 'BIA_NHOM_2_THIET_KE_INFOGRAPHIC_16_9.png', [['Infographic', 'N2_INFOGRAPHIC/N2_INFOGRAPHIC_16_9.png'], ['Bản vẽ 2D', 'assets/ban_ve_ky_thuat_2d.jpg'], ['Bản vẽ 3D', 'assets/ban_ve_ky_thuat_3d.jpg']]],
@@ -95,13 +97,13 @@ const Pages = (() => {
     };
     /* Ảnh bấm vào để phóng to. caption: có ghi chú thích dưới ảnh hay không. */
     const shot = (src, title, caption = true) => `<button type="button" data-photo="${src}" data-title="${esc(title)}"><img src="${src}" alt="${esc(title)}" loading="lazy">${caption ? `<span>${esc(title)}</span>` : ''}</button>`;
-    const videos = `<div class="s-media"><h2 class="s-title">Video dự án</h2><ul class="s-videos">${VIDEOS.map(([title, text, file, poster, time]) => `<li><video controls playsinline preload="none" poster="${MEDIA + poster}" aria-label="${esc(title)}"><source src="${MEDIA}VIDEO_VA_ANH_CHU_THICH/${file}" type="video/mp4"></video><h3>${esc(title)}</h3><p>${esc(text)} (${time})</p></li>`).join('')}</ul></div>`;
+    const videos = `<div class="s-films"><h2 class="s-title">Video dự án</h2><ul class="s-videos">${VIDEOS.map(([title, text, file, poster, time]) => `<li><video controls playsinline preload="none" poster="${MEDIA + poster}" aria-label="${esc(title)}"><source src="${MEDIA}VIDEO_VA_ANH_CHU_THICH/${file}" type="video/mp4"></video><h3>${esc(title)}</h3><p>${esc(text)} (${time})</p></li>`).join('')}</ul></div>`;
     const gallery = `<div class="s-media"><h2 class="s-title">Sản phẩm của 4 nhóm</h2><ul class="s-groups">${GROUPS.map(([name, text, cover, files, web]) => `<li>${shot(MEDIA + COVER + cover, name, false)}<div><h3>${esc(name)}</h3><p>${esc(text)}</p><div class="p-links">${files.map(([t, f]) => `<button type="button" data-photo="${MEDIA + f}" data-title="${esc(`${name}: ${t}`)}">${esc(t)}</button>`).join('')}${web ? `<a class="h-btn solid" href="${MEDIA + web[1]}" target="_blank" rel="noopener">${esc(web[0])} ↗</a>` : ''}</div></div></li>`).join('')}</ul>
       <h2 class="s-title">Ảnh hoạt động (bấm để phóng to)</h2><div class="p-chips" role="group" aria-label="Bộ ảnh">${[[0, 'Tất cả'], [1, 'Nhóm 1'], [2, 'Nhóm 2'], [3, 'Quy trình và sản phẩm số']].map(([g, t]) => `<button type="button" data-set="${g}" aria-pressed="${g === 0}">${t}</button>`).join('')}</div>
       <ul class="s-gallery">${ALBUM.map(([g, title, file]) => `<li data-g="${g}">${shot(`${MEDIA + PHOTO + file}.jpg`, title)}</li>`).join('')}</ul>
       <details class="s-steps"><summary>12 bước chế tạo cầu treo que kem</summary><ol class="s-gallery">${STEPS.map((title, i) => `<li>${shot(`${MEDIA}assets/canh_${String(i + 2).padStart(2, '0')}.png`, `Bước ${i + 1}. ${title}`)}</li>`).join('')}</ol></details></div>`;
     /* Nơi không tải được tệp từ ngoài (không có mạng, hoặc trang trên claude.ai) thì hiện ảnh kèm sẵn. */
-    const spare = `<div class="s-spare" hidden><h2 class="s-title">Ảnh sản phẩm và quy trình (bấm để phóng to)</h2><p>Chỗ này chưa tải được video và ảnh của lớp. <a href="https://khohoclieusotoan7.netlify.app/stem" target="_blank" rel="noopener">Xem trên trang học liệu của thầy ↗</a></p><ul class="s-gallery">${PHOTOS.map(([f, t]) => `<li>${shot('img/' + f, t)}</li>`).join('')}</ul></div>`;
+    const spare = `<div class="s-spare" hidden><h2 class="s-title">Ảnh sản phẩm và quy trình (bấm để phóng to)</h2><p>Chỗ này chưa tải được đủ ảnh và video của lớp. <a href="https://khohoclieusotoan7.netlify.app/stem" target="_blank" rel="noopener">Xem trên trang học liệu của thầy ↗</a></p><ul class="s-gallery">${PHOTOS.map(([f, t]) => `<li>${shot('img/' + f, t)}</li>`).join('')}</ul></div>`;
     const el = page(`<section class="p-card"><header class="s-top"><div><h1>${Art.icon('chip')}Dự án STEM Thành phố thông minh – Smart City</h1><p>Gắn với ảnh sản phẩm của học sinh lớp 7A1 • 7 bước STEM và bảng thử tải • GVHD: Nguyễn Văn Tiền</p></div><span class="h-pill soft">7 bước STEM</span></header>
       ${videos}
       <h2 class="s-title">Hai dự án của lớp</h2>
@@ -144,7 +146,14 @@ const Pages = (() => {
     });
     el.querySelectorAll('video').forEach(v => v.onplay = () => el.querySelectorAll('video').forEach(o => o !== v && o.pause()));
     const probe = new Image();
-    probe.onerror = () => { el.querySelectorAll('.s-media').forEach(x => x.hidden = true); el.querySelector('.s-spare').hidden = false; };
+    probe.onerror = () => {
+      el.querySelectorAll('.s-media').forEach(x => x.hidden = true); el.querySelector('.s-spare').hidden = false;
+      /* Có bản video đi kèm thì phát bản đó, không thì ẩn luôn phần video. */
+      const kept = new Image();
+      kept.onerror = () => { el.querySelector('.s-films').hidden = true; };
+      kept.onload = () => el.querySelectorAll('video').forEach((v, i) => { v.poster = KEPT[i] + '.jpg'; v.innerHTML = `<source src="${KEPT[i]}.mp4" type="video/mp4">`; v.load(); });
+      kept.src = KEPT[0] + '.jpg';
+    };
     probe.src = MEDIA + 'ANH_BIA_4_NHOM/BIA_NHOM_4_WEB_TOAN_7_THU_TAI_16_9.png';
     show();
   }
