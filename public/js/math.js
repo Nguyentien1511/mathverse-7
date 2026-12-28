@@ -3,7 +3,24 @@
    M.tex()  đổi thành LaTeX đặt trong $…$ (dán vào Word rồi bấm Toggle TeX của MathType được),
    M.html() dựng phần $…$ bằng KaTeX, M.copyText() lấy lại mã $…$ từ nội dung đang hiển thị. */
 const M = (() => {
-  const STOP = new Set('SGK AI STEM THCS GDPT CV GT KL BGD GDĐT OK PDF II III IV VI VII VIII IX XI'.split(' '));
+  const EN = typeof window !== 'undefined' && window.HH7_LANG === 'en';
+  const STOP = new Set('SGK AI STEM THCS GDPT CV GT KL BGD GDĐT OK PDF II III IV VI VII VIII IX XI SSS SAS ASA NOT OPEN EN US VI'.split(' '));
+  /* Tiếng Anh: mạo từ "a", "A" đầu câu và vài từ (On, At, By, It, I) trông giống tên điểm, tên đường, tên tia. */
+  const AFTER = /^(?:and|or|is|are|at|in|on|of|to|by|with|so|then|nor|from|meets|cuts|lies|be|does|do|has|have|will|would|not|must|can|cannot|but|if|as|than|into|through|cm|dm|mm|km)$/;
+  const english = (word, before, after) => {
+    const next = after.match(/^\s+([A-Za-z]+)/)?.[1], lower = !!next && /^[a-z]{2,}$/.test(next);
+    const start = /(?:^|[.!?;:“"()→–—]|\n)\s*$/.test(before);
+    if (word === 'a' && /^\s+(?:[“"…]|\d)/.test(after)) return !/(?:\b(?:lines?|rays?|sides?|edge|width|length|radius)|[⊥∥+−·=<>×]|\/\/)\s*$/.test(before);
+    if (word === 'a') return lower && !AFTER.test(next) && !/(?:\b(?:lines?|rays?)|[⊥∥+−·=<>×]|\/\/)\s*$/.test(before)
+      && !/^\s+(?:parallel|perpendicular)\s+to\s+[a-z]′?(?![A-Za-z]|\s+[a-z]{2})/.test(after);
+    if (word === 'A') return start && ((lower && !AFTER.test(next)) || /^\s+\d/.test(after));
+    if (word === 'On') return /^(?:the|a|line|ray|side|this|that|which|its|each|both)$/.test(next || '');
+    if (word === 'At') return lower ? next !== 'bisects' : /^[A-Z]$/.test(next || '') && start;
+    if (word === 'By') return /^(?:the|a|which|Euclid|definition)$/.test(next || '');
+    if (word === 'It') return lower;
+    if (word === 'I') return /^(?:think|guess|am|was|can|could|will|would|have)$/.test(next || '');
+    return false;
+  };
   const UNIT = new Set(['cm', 'dm', 'mm', 'km', 'm']);
   const OPS = { '=': '=', '≠': '\\ne', '<': '<', '>': '>', '≤': '\\le', '≥': '\\ge', '≈': '\\approx', '+': '+', '−': '-', '·': '\\cdot', '×': '\\times', '∥': '\\;//\\;', '⊥': '\\perp', '∈': '\\in', '⇒': '\\Rightarrow', '→': '\\to', ':': ':', '/': '/' };
   const SUB = '₀₁₂₃₄₅₆₇₈₉';
@@ -20,7 +37,7 @@ const M = (() => {
   const areas = s => s.replace(/(?<![\p{L}])S (xung quanh|toàn phần|đáy)(?![\p{L}])/gu, (_, k) => k === 'xung quanh' ? 'Sxq' : k === 'toàn phần' ? 'Stp' : 'Sđáy');
 
   function tokens(s) {
-    const re = /(\b[cg]\.[cg]\.[cg]\b|\b3D\b|(?:Hình|hình|Bài|bài|Chương|chương|trang|tr\.|tập|mục|Câu|câu|Luyện tập|Vận dụng|Thực hành|lớp|Toán) (?:\d+(?:\.\d+)*[a-d]?|[IVX]+)(?![\p{L}\d])|(?<![\p{L}])y tế)|([\^Δ△])?(?:(\d{1,3}(?: \d{3})+(?![\d,])|\d+(?:,\d+)?(?:\.\d+)*)|((?:\p{L}\p{M}*[′'₀-₉]*)+))|([ \t]+)|(\/\/)|([^])/gu;
+    const re = /(\b[cg]\.[cg]\.[cg]\b|\b3D\b|(?:Hình|hình|Bài|bài|Chương|chương|trang|tr\.|tập|mục|Câu|câu|Luyện tập|Vận dụng|Thực hành|lớp|Toán|Figures?|figures?|Lessons?|lessons?|Chapters?|chapters?|pages?|p\.|Exercises?|exercises?|Questions?|questions?|Practice|Application|Activity|Task|Grade|Math) (?:\d+(?:\.\d+)*[a-d]?|[IVX]+)(?![\p{L}\d])|(?<![\p{L}])y tế)|([\^Δ△])?(?:(\d{1,3}(?: \d{3})+(?![\d,])|\d+(?:,\d+)?(?:\.\d+)*)|((?:\p{L}\p{M}*[′'₀-₉]*)+))|([ \t]+)|(\/\/)|([^])/gu;
     const out = []; let m, depth = 0;
     const push = (k, raw, tex = raw, strong = false, more) => out.push({ k, raw, tex, strong, ...more });
     const last = () => { for (let i = out.length - 1; i >= 0; i--) if (out[i].k !== 'sp') return out[i]; };
@@ -31,10 +48,11 @@ const M = (() => {
       else if (par) push('op', par, OPS['∥']);
       else if (num) {
         if (pre) push('t', pre);
-        if (num.includes('.')) push('t', num); else push('m', num, num.replace(',', '{,}').replace(/ /g, '\\,'), false, { num: true });
+        if (num.includes('.') && !(EN && /^\d+\.\d+$/.test(num))) push('t', num); else push('m', num, num.replace(',', '{,}').replace(/ /g, '\\,'), false, { num: true });
       } else if (word) {
         const prev = last();
         if (pre === '^') push('m', raw, `\\widehat{${conv(word)}}`, true);
+        else if (EN && !pre && english(word, s.slice(0, m.index), s.slice(re.lastIndex))) push('t', word);
         else if (pre) { if (CAPS.test(word)) push('m', raw, `\\Delta ${conv(word)}`, true); else { push('t', pre); push('t', word); } }
         else if ((UNIT.has(word) || word === 'l') && prev?.num) { while (out.at(-1).k === 'sp') out.pop(); Object.assign(prev, { raw: prev.raw + ' ' + word, tex: `${prev.tex}\\,\\text{${word}}`, strong: true, num: false, unit: true }); }
         else if (UNIT.has(word) && /[²³]/.test(s[re.lastIndex] || '')) { if (out.at(-1)?.raw === '/') { out.at(-1).k = 't'; push('t', word + s[re.lastIndex++]); } else push('m', word, `\\text{${word}}`, true, { unit: true }); }
@@ -128,7 +146,7 @@ const M = (() => {
     const walk = n => {
       if (n.nodeType === 3) return n.textContent;
       if (n.nodeType !== 1 || /^(BUTTON|INPUT|LABEL|NAV|SELECT|TEXTAREA)$/.test(n.tagName)) return '';
-      if (n.tagName.toLowerCase() === 'svg') return '\n[Hình vẽ]\n';
+      if (n.tagName.toLowerCase() === 'svg') return EN ? '\n[Figure]\n' : '\n[Hình vẽ]\n';
       if (n.classList.contains('katex') || n.classList.contains('katex-display')) { const a = n.querySelector('annotation'); return a ? `$${a.textContent}$` : ''; }
       const t = [...n.childNodes].map(walk).join('');
       return BLOCK.test(n.tagName) ? `\n${n.tagName === 'LI' ? '- ' : ''}${t}\n` : t;

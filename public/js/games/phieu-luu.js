@@ -53,7 +53,7 @@
         function ask() {
           const level = round <= 4 ? 1 : round <= 8 ? 2 : 3, time = [20, 35, 60][level - 1], item = deck(level), who = solo ? 0 : turn;
           asked++;
-          c.hud(solo ? { Lượt: round, 'Em đã bơi': `${Math.min(100, pos[0] * 10)} m` } : { Vòng: round, Lượt: esc(names[turn]) });
+          c.hud(solo ? { 'Lượt': round, 'Em đã bơi': `${Math.min(100, pos[0] * 10)} m` } : { 'Vòng': round, 'Lượt': esc(names[turn]) });
           c.task(solo ? `Câu số ${asked}` : `${names[turn]}: câu số ${asked}`); c.say('');
           $('.q-ask').innerHTML = rich(item.q);
           let done = false;

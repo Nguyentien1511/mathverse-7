@@ -31,7 +31,7 @@
   async function request(payload, signal, onDelta) {
     for (let attempt = 0; ; attempt++) {
       if (!code()) await needCode(attempt > 0);
-      const r = await fetch(URL_AI, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...payload, code: code() }), signal });
+      const r = await fetch(URL_AI, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...payload, code: code(), lang: window.HH7_LANG }), signal });
       if (r.status === 401) { keep(''); await needCode(true); continue; }
       if (r.status === 429) throw fail('rate_limited');
       if (!r.ok) throw fail('upstream');

@@ -30,7 +30,7 @@ const Report = (() => {
   const gameName = id => Games.list.find(g => g.id === id)?.name || id;
   const section = id => BOOK.flatMap(c => c.sections).find(s => s.id === id);
   const short = id => { const t = section(id)?.title || id; return t.match(/^Bài \d+/)?.[0] || t; };
-  const exName = key => { const [a, b, p] = key.split(':'); return b === undefined ? `Bài ${a}` : `${b} (${short(a)}${p ? `, tr. ${p}` : ''})`; };
+  const exName = key => { const [a, b, p] = key.split(':'); return b === undefined ? `Bài ${a}` : `${HH7_NAME(b)} (${short(a)}${p ? `, tr. ${p}` : ''})`; };
   const time = sec => sec < 60 ? (sec ? 'dưới 1 phút' : '0 phút') : sec < 3600 ? `${Math.round(sec / 60)} phút` : `${Math.floor(sec / 3600)} giờ ${Math.round(sec % 3600 / 60)} phút`;
   const date = t => t ? new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
   const rate = (ok, n) => n ? `${Math.round(ok / n * 100)}%` : '—';

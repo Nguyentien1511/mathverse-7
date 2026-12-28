@@ -102,8 +102,8 @@ function figure(src) {
 
   const twice = (s, e) => s.inner.filter(x => x.n === e.n).length > 1;
   const inner = s => `<section id="inner"><h2>Giải mục trong sách giáo khoa</h2><p>Hoạt động, Câu hỏi, Luyện tập, Vận dụng, Thực hành và các câu đố, xếp theo thứ tự trong bài. Đề được tóm tắt, hình được vẽ lại; em đọc đề đầy đủ trong sách giáo khoa tập ${s.ch.tap}.</p>
-    <nav class="jumps" aria-label="Các mục trong bài">${s.inner.map((e, i) => `<button type="button" data-go="${i}">${esc(e.n)}${twice(s, e) ? ` (tr. ${e.p})` : ''}</button>`).join('')}</nav>
-    <div class="btns">${allsol()}${copyall}</div>${s.inner.map(e => item(e, e.n, 'h3', `${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`)).join('')}</section>`;
+    <nav class="jumps" aria-label="Các mục trong bài">${s.inner.map((e, i) => `<button type="button" data-go="${i}">${esc(HH7_NAME(e.n))}${twice(s, e) ? ` (tr. ${e.p})` : ''}</button>`).join('')}</nav>
+    <div class="btns">${allsol()}${copyall}</div>${s.inner.map(e => item(e, HH7_NAME(e.n), 'h3', `${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`)).join('')}</section>`;
 
   function lesson(s) {
     return `<div class="banner"><img src="${Art.cover(Art.lessonNo(s.id))}" alt=""></div><p class="where">${esc(s.ch.name)}</p><h1>${esc(s.title)}</h1>
@@ -184,7 +184,7 @@ function figure(src) {
       const s = find(cur), x = [...s.ex, ...(s.inner || [])].find(q => q.n === t.dataset.ask && String(q.p) === t.dataset.p);
       show('sim'); if (s.sims && window.lab) lab.control(s.sims[0][0], s.sims[0][1] || {});
       if (typeof AI !== 'undefined') AI.book = x;
-      $('t-ai').click(); $('aiq').value = `Hướng dẫn em làm ${/^\d/.test(x.n) ? `bài ${x.n}` : `mục ${x.n} trang ${x.p}`} (Toán 7, Kết nối tri thức): ${x.q.replace(/\^/g, 'góc ')}`; $('aiq').focus(); $('aiq').scrollIntoView({ block: 'center' });
+      $('t-ai').click(); $('aiq').value = `Hướng dẫn em làm ${/^\d/.test(x.n) ? `bài ${x.n}` : `mục ${HH7_NAME(x.n)} trang ${x.p}`} (Toán 7, Kết nối tri thức): ${x.q.replace(/\^/g, 'góc ')}`; $('aiq').focus(); $('aiq').scrollIntoView({ block: 'center' });
     }
   });
   $('aiclear').addEventListener('click', () => { if (typeof AI !== 'undefined') AI.book = null; });

@@ -16,15 +16,23 @@
 </style>
 </head>
 <body>
-<h1>Nhật kí trợ lí AI</h1>
-<p>Dành cho giáo viên. Xem câu học sinh hỏi và câu AI trả lời; mục bị báo cáo hoặc bị từ chối có viền đỏ. Nhật kí giữ tối đa 30 ngày.</p>
+<p><button type="button" id="switch">English</button></p>
+<h1 id="h">Nhật kí trợ lí AI</h1>
+<p id="intro">Dành cho giáo viên. Xem câu học sinh hỏi và câu AI trả lời; mục bị báo cáo hoặc bị từ chối có viền đỏ. Nhật kí giữ tối đa 30 ngày.</p>
 <form id="f"><input type="password" id="code" placeholder="Mã giáo viên" aria-label="Mã giáo viên" required autocomplete="off"><button type="submit">Xem nhật kí</button></form>
 <div class="bar"><button type="button" id="only" aria-pressed="false" hidden>Chỉ xem mục cần chú ý</button><button type="button" id="clear" hidden>Xoá toàn bộ nhật kí</button></div>
 <p id="msg" role="status"></p>
 <div id="list"></div>
 <script>
   const $ = id => document.getElementById(id);
-  let entries = [], only = false, sure = false;
+  let entries = [], only = false, sure = false, lang = new URLSearchParams(location.search).get('lang');
+  try { lang = lang || localStorage.getItem('hh7.lang'); } catch { /* trình duyệt chặn */ }
+  lang = lang === 'en' ? 'en' : 'vi';
+  const S = {
+    vi: { switch: 'English', title: 'Nhật kí trợ lí AI', intro: 'Dành cho giáo viên. Xem câu học sinh hỏi và câu AI trả lời; mục bị báo cáo hoặc bị từ chối có viền đỏ. Nhật kí giữ tối đa 30 ngày.', code: 'Mã giáo viên', view: 'Xem nhật kí', only: 'Chỉ xem mục cần chú ý', clear: 'Xoá toàn bộ nhật kí', sure: 'Bấm lần nữa để xoá hẳn', gv: 'giáo viên', hs: 'học sinh', flag: 'cần chú ý', q: 'Hỏi: ', count: n => `${n} mục`, none: 'Chưa có mục nào.', loading: 'Đang tải…', badCode: 'Mã giáo viên chưa đúng.', failed: 'Chưa tải được. Kiểm tra cấu hình trên Netlify.', notCleared: 'Chưa xoá được.', date: 'vi-VN' },
+    en: { switch: 'Tiếng Việt', title: 'AI tutor log', intro: 'For teachers. See what students asked and what the AI answered; reported or refused entries have a red border. The log is kept for up to 30 days.', code: 'Teacher code', view: 'View log', only: 'Only entries needing attention', clear: 'Delete the whole log', sure: 'Press again to delete for good', gv: 'teacher', hs: 'student', flag: 'needs attention', q: 'Question: ', count: n => `${n} ${n === 1 ? 'entry' : 'entries'}`, none: 'No entries yet.', loading: 'Loading…', badCode: 'Wrong teacher code.', failed: 'Could not load. Check the settings on Netlify.', notCleared: 'Could not delete.', date: 'en-GB' }
+  };
+  let T = S[lang];
   const call = kind => fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, code: $('code').value.trim() }) });
   // chữ của học sinh luôn đưa vào bằng textContent, không bao giờ chèn như HTML
   const line = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
@@ -33,27 +41,37 @@
     $('list').replaceChildren(...shown.map(e => {
       const a = document.createElement('article');
       if (e.flagged) a.className = 'flag';
-      a.append(line('small', `${new Date(e.at).toLocaleString('vi-VN')} · ${e.role === 'gv' ? 'giáo viên' : 'học sinh'}${e.flagged ? ' · cần chú ý' : ''}`), line('p', 'Hỏi: ' + e.q), line('p', 'AI: ' + e.a));
+      a.append(line('small', `${new Date(e.at).toLocaleString(T.date)} · ${e.role === 'gv' ? T.gv : T.hs}${e.flagged ? ' · ' + T.flag : ''}`), line('p', T.q + e.q), line('p', 'AI: ' + e.a));
       return a;
     }));
-    $('msg').textContent = shown.length ? `${shown.length} mục` : 'Chưa có mục nào.';
+    $('msg').textContent = shown.length ? T.count(shown.length) : T.none;
   }
   async function load() {
-    $('msg').textContent = 'Đang tải…';
+    $('msg').textContent = T.loading;
     const r = await call('logs').catch(() => null);
-    if (!r?.ok) { $('msg').textContent = r?.status === 401 || r?.status === 403 ? 'Mã giáo viên chưa đúng.' : 'Chưa tải được. Kiểm tra cấu hình trên Netlify.'; return; }
+    if (!r?.ok) { $('msg').textContent = r?.status === 401 || r?.status === 403 ? T.badCode : T.failed; return; }
     entries = (await r.json()).list;
     $('only').hidden = $('clear').hidden = false;
+    shown = true;
     draw();
   }
   $('f').onsubmit = e => { e.preventDefault(); load(); };
   $('only').onclick = () => { only = !only; $('only').setAttribute('aria-pressed', only); draw(); };
   $('clear').onclick = async () => {
-    if (!sure) { sure = true; $('clear').textContent = 'Bấm lần nữa để xoá hẳn'; return; }
+    if (!sure) { sure = true; $('clear').textContent = T.sure; return; }
     const r = await call('clear').catch(() => null);
-    sure = false; $('clear').textContent = 'Xoá toàn bộ nhật kí';
-    if (r?.ok) { entries = []; draw(); } else $('msg').textContent = 'Chưa xoá được.';
+    sure = false; $('clear').textContent = T.clear;
+    if (r?.ok) { entries = []; draw(); } else $('msg').textContent = T.notCleared;
   };
+  let shown = false;
+  function label() {
+    T = S[lang]; document.documentElement.lang = lang; document.title = `${T.title} – MATHVERSE 7`;
+    $('switch').textContent = T.switch; $('h').textContent = T.title; $('intro').textContent = T.intro; $('code').placeholder = T.code; $('code').setAttribute('aria-label', T.code);
+    $('f').querySelector('button').textContent = T.view; $('only').textContent = T.only; $('clear').textContent = sure ? T.sure : T.clear;
+    if (shown) draw(); else $('msg').textContent = '';
+  }
+  $('switch').onclick = () => { lang = lang === 'en' ? 'vi' : 'en'; label(); };
+  label();
 </script>
 </body>
 </html>

@@ -5,4 +5,6 @@ trò chơi, dự án STEM, học liệu song ngữ, đề kiểm tra và Trợ l
 
 - **Đưa lên mạng:** xem [HUONG-DAN.md](HUONG-DAN.md).
 - `public/` là trang web; `netlify/functions/ai.mjs` là hàm máy chủ gọi AI.
+- Nút **VI | EN**: bản tiếng Anh trong `public/js/en/` được sinh tự động. Sửa chữ thì sửa `public/js/` và `i18n/en/`,
+  rồi chạy `cd i18n && npm install && npm run build`.
 - Không ghi khoá API hay mã lớp vào kho này: khai báo ở mục Environment variables của Netlify.

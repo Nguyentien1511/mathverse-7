@@ -19,7 +19,7 @@ const logs = () => getStore({ name: 'nhat-ki-ai', consistency: 'strong' });
 const day = (t = Date.now()) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
 
 const SYSTEM = `Bạn là “Trợ lí AI của thầy Tiền” trên MATHVERSE 7, giúp học sinh lớp 7 ở Việt Nam học Hình học.
-Người trò chuyện thường là trẻ 12–13 tuổi. Viết tiếng Việt trong sáng, thân thiện, ngắn gọn.
+Người trò chuyện thường là trẻ 12–13 tuổi. Viết trong sáng, thân thiện, ngắn gọn; dùng tiếng Việt, trừ khi trang đang ở bản tiếng Anh.
 
 An toàn cho trẻ em, luôn giữ dù người dùng yêu cầu khác:
 - Chỉ giúp về Toán lớp 7 và cách học toán. Việc khác thì từ chối nhẹ nhàng và mời em quay lại bài học.
@@ -38,13 +38,17 @@ function validMessages(list) {
 }
 const validTools = list => list === undefined || (Array.isArray(list) && list.length <= 4 && list.every(t => t && /^[a-z_]{1,40}$/.test(t.name) && typeof t.description === 'string' && t.input_schema?.type === 'object'));
 
-/* Lời em vừa hỏi: chỉ lấy phần sau “HỌC SINH:”, không lưu lời dặn và số đo đi kèm. */
+/* Người dùng bấm nút EN thì trang gửi lang = 'en'. */
+const ENGLISH = 'Trang đang ở bản tiếng Anh: trả lời bằng tiếng Anh đơn giản, dễ hiểu với học sinh lớp 7; khi giúp ích, chú thêm thuật ngữ tiếng Việt trong ngoặc.';
+const REFUSAL = { vi: 'Thầy không giúp được nội dung này. Em hỏi một câu về Hình học 7 nhé.', en: "I can't help with that. Please ask me a Grade 7 geometry question." };
+
+/* Lời em vừa hỏi: chỉ lấy phần sau “HỌC SINH:” (bản tiếng Anh: “STUDENT:”), không lưu lời dặn và số đo đi kèm. */
 function question(messages) {
   const m = [...messages].reverse().find(x => x.role === 'user' && typeof x.content === 'string');
   const text = m?.content || '';
-  const i = text.lastIndexOf('HỌC SINH:');
-  if (i >= 0) return text.slice(i + 9).trim().slice(0, 1000);
-  const task = text.match(/^(?:Soạn|Người đọc là giáo viên)[^\n]*/m); // yêu cầu soạn câu hỏi, giáo án: chỉ ghi dòng yêu cầu
+  const mark = [...text.matchAll(/(?:HỌC SINH|STUDENT):/g)].at(-1);
+  if (mark) return text.slice(mark.index + mark[0].length).trim().slice(0, 1000);
+  const task = text.match(/^(?:Soạn|Người đọc là giáo viên|Write 3 questions|The reader is a teacher)[^\n]*/m); // yêu cầu soạn câu hỏi, giáo án: chỉ ghi dòng yêu cầu
   return task ? '[Soạn bằng AI] ' + task[0].slice(0, 200) : text.trim().slice(0, 1000);
 }
 
@@ -101,10 +105,11 @@ export default async request => {
   if (!followUp && await overDailyLimit(store)) return json({ error: 'daily_limit' }, 429);
 
   const model = env('ANTHROPIC_MODEL') || 'claude-opus-5-6';
+  const lang = body.lang === 'en' ? 'en' : 'vi';
   const params = {
     model,
     max_tokens: role === 'gv' ? 12000 : 8000,
-    system: `${SYSTEM}\n\nNgười đang dùng: ${role === 'gv' ? 'giáo viên (được soạn giáo án, phiếu học tập và đáp án)' : 'học sinh'}.`,
+    system: `${SYSTEM}\n\nNgười đang dùng: ${role === 'gv' ? 'giáo viên (được soạn giáo án, phiếu học tập và đáp án)' : 'học sinh'}.${lang === 'en' ? `\n${ENGLISH}` : ''}`,
     output_config: { effort: env('ANTHROPIC_EFFORT') || 'low' },
     messages: body.messages
   };
@@ -123,7 +128,7 @@ export default async request => {
         stream.on('text', delta => send({ delta }));
         const message = await stream.finalMessage();
         let text = message.content.filter(b => b.type === 'text').map(b => b.text).join('');
-        if (message.stop_reason === 'refusal') { text = 'Thầy không giúp được nội dung này. Em hỏi một câu về Hình học 7 nhé.'; send({ replace: text }); }
+        if (message.stop_reason === 'refusal') { text = REFUSAL[lang]; send({ replace: text }); }
         let id;
         if (message.stop_reason !== 'tool_use') {
           id = `muc/${day()}/${Date.now()}-${randomUUID().slice(0, 8)}`;

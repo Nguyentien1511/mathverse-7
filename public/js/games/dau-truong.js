@@ -54,7 +54,7 @@
         state = 'ask';
         const level = n < 5 ? 1 : n < 10 ? 2 : 3;
         item = deck(level); ladder(); helpBar(); $('.q-aid').innerHTML = ''; c.say('');
-        c.hud({ Câu: `${n + 1}/15`, 'Đang giữ': vnd(n ? MONEY[n - 1] : 0) });
+        c.hud({ 'Câu': `${n + 1}/15`, 'Đang giữ': vnd(n ? MONEY[n - 1] : 0) });
         c.task(`Câu ${n + 1} – mức điểm thưởng ${vnd(MONEY[n])}`);
         $('.q-ask').innerHTML = rich(item.q);
         opts = Quiz.options(c, $('.q-answers'), item, choose);
@@ -116,7 +116,7 @@
         $('.q-floor').innerHTML = `<p>Trên sàn còn <strong>${alive()}</strong> bạn. Chạm vào số của bạn trả lời sai (chạm lần nữa để gọi lại).</p><div class="q-seats">${Array.from({ length: players }, (_, i) => `<button type="button" data-s="${i + 1}" aria-pressed="${out.has(i + 1)}">${i + 1}</button>`).join('')}</div>`;
         $('.q-floor').querySelectorAll('button').forEach(b => b.onclick = () => { const s = +b.dataset.s; out.has(s) ? out.delete(s) : out.add(s); floor(); hud(); });
       };
-      const hud = () => c.hud(players ? { Câu: `${Math.min(n + 1, TOTAL)}/${TOTAL}`, 'Còn lại': `${alive()}/${players}` } : { Câu: `${Math.min(n + 1, TOTAL)}/${TOTAL}`, 'Cứu trợ': rescued ? 'đã dùng' : 'còn 1' });
+      const hud = () => c.hud(players ? { 'Câu': `${Math.min(n + 1, TOTAL)}/${TOTAL}`, 'Còn lại': `${alive()}/${players}` } : { 'Câu': `${Math.min(n + 1, TOTAL)}/${TOTAL}`, 'Cứu trợ': rescued ? 'đã dùng' : 'còn 1' });
       const ring = () => {
         Quiz.sound('bell'); c.say('');
         c.board.innerHTML = `<div class="q-ring"><svg viewBox="-60 -40 120 96" role="img" aria-label="Chuông vàng đang rung"><g class="q-bell"><g transform="scale(1.6)">${BELL}</g></g></svg></div>`;
@@ -162,7 +162,7 @@
         <div class="q-tf"><button type="button" class="yes">Đúng <small>←</small></button><button type="button" class="nope">Sai <small>→</small></button></div></div>`;
       const $ = s => c.board.querySelector(s);
       $('.q-mute').append(Quiz.muteButton());
-      const paint = () => { c.hud({ Điểm: score, 'Câu đúng': `${right}/${total}` }); $('.q-streak').textContent = streak > 1 ? `Chuỗi ${streak} câu đúng` : ''; };
+      const paint = () => { c.hud({ 'Điểm': score, 'Câu đúng': `${right}/${total}` }); $('.q-streak').textContent = streak > 1 ? `Chuỗi ${streak} câu đúng` : ''; };
       const next = () => {
         /* Chỉ dùng câu có đáp án ghép được thành một mệnh đề. */
         for (let t = 0; t < 40; t++) { item = deck(t % 3 ? 1 : 2); if (!item.q.includes('?') || item.q.length < 70) break; }
@@ -214,7 +214,7 @@
         $('.q-mute').append(Quiz.muteButton());
       };
       const score = () => c.board.querySelectorAll('.q-teams li').forEach((li, i) => { li.querySelector('b').textContent = pts[i]; li.classList.toggle('now', i === turn); });
-      const gain = (i, v) => { pts[i] = Math.max(0, pts[i] + v); score(); c.hud(solo() ? { Điểm: pts[0] } : { Lượt: esc(names[turn]) }); };
+      const gain = (i, v) => { pts[i] = Math.max(0, pts[i] + v); score(); c.hud(solo() ? { 'Điểm': pts[0] } : { 'Lượt': esc(names[turn]) }); };
       const intro = (title, text, go) => { head(title); $('.q-clock').hidden = true; c.task(text); c.say(''); c.acts(['Vào thi', () => { $('.q-clock').hidden = false; go(); }, true]); };
 
       /* Vòng 1. */
@@ -372,7 +372,7 @@
         c.end(order[0][1] / 2.4, solo() ? `Em đạt ${pts[0]} điểm qua bốn vòng.` : 'Bảng xếp hạng: ' + order.map(([t, v], i) => `${i + 1}) ${t} ${v} điểm`).join(' · '));
       }
 
-      Quiz.teams(c, [[1, 'Một mình'], [2, '2 đội'], [3, '3 đội'], [4, '4 đội']], (n, list) => { names = list; pts = list.map(() => 0); c.hud(n > 1 ? { Đội: n } : { Điểm: 0 }); warm(); });
+      Quiz.teams(c, [[1, 'Một mình'], [2, '2 đội'], [3, '3 đội'], [4, '4 đội']], (n, list) => { names = list; pts = list.map(() => 0); c.hud(n > 1 ? { 'Đội': n } : { 'Điểm': 0 }); warm(); });
     }
   });
 })();
