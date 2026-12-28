@@ -24,12 +24,12 @@ const AI = {
   /** Bài tập sách giáo khoa học sinh đang hỏi (đặt bởi reader.js), kèm dữ kiện hình và lời giải để AI không đoán. */
   exercise() {
     const x = this.book; if (!x) return '';
-    return `\n\nBÀI TẬP HỌC SINH ĐANG HỎI (${/^\d/.test(x.n) ? 'bài' : 'mục'} ${x.n} trang ${x.p}, SGK Toán 7 Kết nối tri thức, đề tóm tắt): ${x.q}${x.f ? `\nHÌNH VẼ KÈM ĐỀ (mã vẽ: tên điểm và toạ độ, s = đoạn nối, a = góc, r = góc vuông, t = vạch bằng nhau): ${[].concat(x.f).join(' | ')}` : ''}\nLỜI GIẢI THAM KHẢO (dùng để hướng dẫn đúng theo cách trả lời đã chọn, không chép ngay khi đang gợi mở): ${x.a.join(' ')}\nKí hiệu ^ABC nghĩa là góc ABC.`;
+    return `\n\nBÀI TẬP HỌC SINH ĐANG HỎI (${/^\d/.test(x.n) ? 'bài' : 'mục'} ${x.n} trang ${x.p}, SGK Toán 7 Kết nối tri thức, đề tóm tắt): ${x.q}${x.f ? `\nHÌNH VẼ KÈM ĐỀ (mã vẽ: tên điểm và toạ độ, s = đoạn nối, a = góc, r = góc vuông, t = vạch bằng nhau): ${[].concat(x.f).map(f => typeof f === 'string' ? f : JSON.stringify(f)).join(' | ')}` : ''}\nLỜI GIẢI THAM KHẢO (dùng để hướng dẫn đúng theo cách trả lời đã chọn, không chép ngay khi đang gợi mở): ${x.a.join(' ')}\nKí hiệu ^ABC nghĩa là góc ABC.`;
   },
   catalog() {
     return SIMS.map(m => `- ${m.id}: ${m.name}. ` + m.params.filter(p => !p.tam).map(p => `${p.k} (${p.label}: ${p.opts ? Object.entries(p.opts).map(([k, v]) => k + '=' + v).join(', ') : p.check ? 'true/false' : p.min + '..' + p.max + ' ' + (p.unit || '')})`).join('; ')).join('\n');
   },
-  rules: `Bạn là “Trợ lí AI của thầy Tiền”, trợ lí dạy Hình học Toán lớp 7 theo Chương trình GDPT 2018 của Việt Nam. Viết tiếng Việt chuẩn mực, thân thiện, ngắn gọn, dễ hiểu với học sinh 12-13 tuổi.
+  rules: `Bạn là “Trợ lí AI của thầy Tiền”, trợ lí dạy Toán lớp 7 theo Chương trình GDPT 2018 của Việt Nam. Viết tiếng Việt chuẩn mực, thân thiện, ngắn gọn, dễ hiểu với học sinh 12-13 tuổi.
 Chỉ dùng kiến thức trong phạm vi lớp 7: không dùng định lí Pythagore, tam giác đồng dạng, lượng giác. Dùng dấu phẩy thập phân. Kiểm tra lại mọi phép tính trước khi viết.
 Viết mọi kí hiệu và công thức toán bằng LaTeX đặt giữa hai dấu $, theo cách viết của sách giáo khoa Việt Nam, ví dụ $\\widehat{xOy}=60^\\circ$, $\\Delta ABC=\\Delta DEF$, $a\\;//\\;b$, $AB\\perp CD$, $3{,}5\\,\\text{cm}$. Ngoài công thức là văn bản thuần: không dùng Markdown, không dùng emoji.`,
   tools(lab, onAct) {

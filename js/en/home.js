@@ -53,10 +53,10 @@ const Home = (() => {
     ['tu-lieu', 'book', 'English – Vietnamese resources', 'd'], ['game', 'game', 'Learning games', 'e'], ['de-kt', 'test', 'Practice and tests', 'f'], ['ai', 'bot', 'AI math tutor', 'g']
   ].map(([hash, ic, name, tone]) => `<li><a href="#${hash}"><span class="h-icon ${tone}">${Art.icon(ic)}</span><b>${name}</b></a></li>`).join('')}</ul>`;
 
-  const chapters = () => `<section class="h-panel"><div class="h-panel-top"><span class="h-pill">${Art.icon('book')}Grade 7 math – Geometry (4 chapters · ${lessons().length} lessons)</span><a href="#thu-vien">See all ${lessons().length} lesson cards ›</a></div>
+  const chapters = () => `<section class="h-panel"><div class="h-panel-top"><span class="h-pill">${Art.icon('book')}Grade 7 Maths (${NOIDUNG.chapters.length} chapters · ${lessons().length} lessons)</span><a href="#thu-vien">See all ${lessons().length} lesson cards ›</a></div>
     <ul class="h-chapters">${NOIDUNG.chapters.map(c => {
       const list = lessons().filter(l => l.ch.name.startsWith(`Chapter ${c.roman}.`));
-      return `<li><a href="#hoc-${list[0].id}"><span class="h-pic"><img src="img/chuong-${c.n}.jpg" alt="" loading="lazy"><i class="h-tag">Chapter ${c.roman}</i><i class="h-count">${list.length} lessons</i></span><b>${c.short}</b><span class="h-formula">${M.html(c.formula)}</span></a></li>`;
+      return `<li><a href="#hoc-${list[0].id}"><span class="h-pic"><img src="img/chuong-${c.n}.${[3, 4, 9, 10].includes(c.n) ? 'jpg' : 'svg'}" alt="" loading="lazy"><i class="h-tag">Chapter ${c.roman}</i><i class="h-count">${list.length} lessons</i></span><b>${c.short}</b><span class="h-formula">${M.html(c.formula)}</span></a></li>`;
     }).join('')}</ul></section>`;
 
   function boxes() {
@@ -69,7 +69,7 @@ const Home = (() => {
       <section class="b-green"><h2>${Art.icon('folder')}Offline materials</h2>${list(['The zip copy works without internet', `${lessons().length} lessons and ${exercises()} exercises with solutions`, `${SIMS.length} models and ${Games.list.length} games`, 'Only the AI tutor needs internet and a connection'])}</section></div>`;
   }
 
-  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • 3D simulation platform for Grade 7 Geometry</b></p><p>Grade 7 math, Connecting Knowledge series • Chapters III, IV, IX, X • AI tutor of ${TEACHER}</p></footer>`;
+  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • 3D geometry simulation platform, Grade 7</b></p><p>Grade 7 Maths textbook (Kết nối tri thức) • All 10 chapters • AI assistant of ${TEACHER}</p></footer>`;
 
   /* Khi không có AI (mở từ tệp, máy chủ riêng): tìm bài học có từ trùng với câu hỏi. */
   function related(q) {
@@ -110,9 +110,9 @@ const Home = (() => {
   function open() {
     const box = $('homepage');
     box.innerHTML = `<div class="h-wrap"><div class="h-main">
-      <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}A smart ecosystem for Grade 7 math</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan">3D simulation platform for Grade 7 Geometry</p>
-        <ul class="h-chips"><li class="c1">National textbook</li><li class="c2">AI Socratic</li><li class="c3">STEM 3D</li><li class="c4">Digital resources</li><li class="c5">English – Vietnamese</li></ul>
-        <p>Visual, interactive, personalised learning of Grade 7 Geometry that builds student competence (chapters III, IV, IX, X; ${lessons().length} lessons with 3D models and solutions).</p>
+      <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}A smart learning space for Grade 7 Maths</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan">3D geometry simulation platform, Grade 7</p>
+        <ul class="h-chips"><li class="c1">National textbook</li><li class="c2">AI Socratic</li><li class="c3">STEM 3D</li><li class="c4">Digital resources</li><li class="c5">Vietnamese – English</li></ul>
+        <p>Visual, interactive, personalised learning for Grade 7 Maths (${lessons().length} lessons with worked solutions; geometry has 3D models).</p>
         <div class="h-cta"><a class="h-btn warm" href="#thu-vien">${Art.icon('book')}Library of ${lessons().length} lessons ${Art.icon('arrow')}</a><a class="h-btn" href="#hoc-c3-b8">${Art.icon('play')}Start Lesson 8</a><a class="h-btn ghost" href="#hinh-hop">${Art.icon('cube')}3D Lab</a></div></div>
         <a class="h-preview" href="#hinh-hop"><span><img src="img/cau-1.jpg" alt="Triangular-truss suspension bridge model by Group 1, class 7A1"><i>Real model, class 7A1</i></span><b>Explore the 3D Lab <em>›</em></b></a></section>
       ${tiles()}${chapters()}</div>
@@ -127,8 +127,8 @@ const Home = (() => {
   function drawer() {
     const d = $('drawer');
     const links = [['home', 'home', 'Home'], ['thu-vien', 'book', 'Lesson library'], ['bt-c3-b8', 'pen', `Exercises (${exercises()})`], ['hinh-hop', 'cube', '3D Lab'], ['stem', 'chip', 'Real-world STEM projects'], ['game', 'game', `Math games (${Games.list.length})`], ['de-kt', 'test', 'Practice – Tests'], ['tu-lieu', 'folder', 'English – Vietnamese resources'], ['ai', 'bot', 'AI tutor (Socratic)'], ['tk', 'chart', 'Achievements and progress']];
-    d.innerHTML = `<div class="d-head"><p><b>Geometry 7 contents</b><small>4 chapters • ${lessons().length} lessons</small></p><button type="button" class="d-close" aria-label="Close menu">×</button></div>
-      <nav aria-label="Sections">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>Grade 7 math – Geometry</h2>
+    d.innerHTML = `<div class="d-head"><p><b>Grade 7 Maths contents</b><small>${NOIDUNG.chapters.length} chapters • ${lessons().length} lessons</small></p><button type="button" class="d-close" aria-label="Close menu">×</button></div>
+      <nav aria-label="Sections">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>Textbook: Kết nối tri thức</h2>
       ${NOIDUNG.chapters.map(c => { const list = lessons().filter(l => l.ch.name.startsWith(`Chapter ${c.roman}.`)); return `<details><summary>Ch.${c.roman}: ${c.short}<i>${list.length}</i></summary>${list.map(l => `<a href="#hoc-${l.id}">${esc(l.title)}</a>`).join('')}</details>`; }).join('')}`;
     d.querySelector('.d-close').onclick = () => d.close();
     d.onclick = e => { if (e.target === d || e.target.closest('a')) d.close(); };

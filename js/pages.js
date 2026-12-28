@@ -18,11 +18,11 @@ const Pages = (() => {
   function library() {
     const all = lessons(), done = load('done', {});
     const hk = [1, 2].map(k => all.filter(l => l.c.hk === k).length);
-    const el = page(`<header class="p-head"><div><h1>${Art.icon('book')}Thư viện Tri thức – ${all.length} Bài học Hình học 7</h1><p>Bám sát SGK Toán 7 (Kết nối tri thức): chương III, IV ở học kì I và chương IX, X ở học kì II.</p></div>
+    const el = page(`<header class="p-head"><div><h1>${Art.icon('book')}Thư viện Tri thức – ${all.length} Bài học Toán 7</h1><p>Bám sát SGK Toán 7 (Kết nối tri thức): chương I đến V ở học kì I, chương VI đến X ở học kì II.</p></div>
         <div class="p-filter"><div role="group" aria-label="Học kì">${[[0, `Tất cả (${all.length})`], [1, `Học kì I (${hk[0]})`], [2, `Học kì II (${hk[1]})`]].map(([v, n]) => `<button type="button" data-hk="${v}" aria-pressed="${filter.hk === v}">${n}</button>`).join('')}</div>
         <input type="search" id="lib-q" aria-label="Tìm bài học" placeholder="Tìm bài học…" value="${esc(filter.q)}"></div></header>
-      <div class="p-chips" role="group" aria-label="Chương">${[[0, '4 chương'], ...NOIDUNG.chapters.map(c => [c.n, `Ch.${c.roman}: ${c.short}`])].map(([v, n]) => `<button type="button" data-ch="${v}" aria-pressed="${filter.ch === v}">${n}</button>`).join('')}</div>
-      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>Trợ lí học tập MATHVERSE 7</b><span>Mỗi bài đều có ảnh bìa, mục tiêu, kiến thức cần nhớ, mô hình 3D, bài tập có lời giải và Trợ lí AI gợi mở.</span></p>${sayButton('Mỗi bài đều có mục tiêu, kiến thức cần nhớ, mô hình ba chiều, bài tập có lời giải và trợ lí trí tuệ nhân tạo gợi mở.', 'vi-VN', 'Nghe')}</div>
+      <div class="p-chips" role="group" aria-label="Chương">${[[0, '10 chương'], ...NOIDUNG.chapters.map(c => [c.n, `Ch.${c.roman}: ${c.short}`])].map(([v, n]) => `<button type="button" data-ch="${v}" aria-pressed="${filter.ch === v}">${n}</button>`).join('')}</div>
+      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>Trợ lí học tập MATHVERSE 7</b><span>Mỗi bài đều có ảnh bìa, mục tiêu, kiến thức cần nhớ, bài tập có lời giải và Trợ lí AI gợi mở; phần Hình học có thêm mô hình 3D.</span></p>${sayButton('Mỗi bài đều có mục tiêu, kiến thức cần nhớ, bài tập có lời giải và trợ lí trí tuệ nhân tạo gợi mở. Phần Hình học có thêm mô hình ba chiều.', 'vi-VN', 'Nghe')}</div>
       <ul class="p-cards"></ul><p class="p-none" hidden>Không có bài nào khớp. Em thử từ khác nhé.</p>`);
     const draw = () => {
       const q = filter.q.trim().toLowerCase();
@@ -172,7 +172,7 @@ const Pages = (() => {
     card = (card + c.terms.length) % c.terms.length;
     const t = c.terms[card];
     const el = page(`<div class="p-chips" role="group" aria-label="Chương">${NOIDUNG.chapters.map(x => `<button type="button" data-c="${x.n}" aria-pressed="${x.n === chapter}">Ch.${x.roman}: ${x.short}</button>`).join('')}</div>
-      <header class="p-card d-top"><div><p class="h-pill soft">Học kì ${c.hk} • SGK Toán 7</p><h1>${c.title}</h1><p>${rich(c.summary)}</p></div><a class="h-btn solid" href="#${c.lab}">${Art.icon('spark')}Thực hành trên Lab 3D</a></header>
+      <header class="p-card d-top"><div><p class="h-pill soft">Học kì ${c.hk} • SGK Toán 7</p><h1>${c.title}</h1><p>${rich(c.summary)}</p></div>${c.lab ? `<a class="h-btn solid" href="#${c.lab}">${Art.icon('spark')}Thực hành trên Lab 3D</a>` : ''}</header>
       <div class="d-cols"><section class="p-card"><h2>${Art.icon('book')}Hệ thống bài học và công thức trọng tâm</h2>${list.map(l => `<article class="d-lesson"><div><small>Bài ${l.no}</small><h3><a href="#hoc-${l.id}">${esc(l.title.replace(/^Bài \d+\. /, ''))}</a></h3><p>${rich(l.know[0])}</p></div><label><input type="checkbox" data-learned="${l.id}" ${known[l.id] ? 'checked' : ''}> Đã học</label></article>`).join('')}</section>
         <section class="p-card d-flash" aria-label="Từ điển song ngữ"><div class="d-flash-top"><span class="h-pill soft">Từ điển song ngữ Vi – En</span><button type="button" class="quick" aria-pressed="${quizCard}">Đố nhanh</button></div><h2>Thuật ngữ Chương ${c.roman}</h2>
           <div class="d-card"><i>${card + 1}/${c.terms.length}</i><b>${esc(t.vi)}</b>${quizCard ? '<button type="button" class="reveal">Xem tiếng Anh</button>' : ''}<div class="d-en" ${quizCard ? 'hidden' : ''}><strong lang="en">${esc(t.en)}</strong><small lang="en">${esc(t.ipa)}</small></div><p>${rich(t.defVi)}</p>${t.defEn ? `<p lang="en" class="d-def" ${quizCard ? 'hidden' : ''}>${english(t.defEn)}</p>` : ''}</div>

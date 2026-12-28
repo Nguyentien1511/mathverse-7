@@ -20,7 +20,7 @@ const Art = (() => {
   };
   const icon = name => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
   /* Ảnh bìa bài học: một số bài là hình vẽ SVG, còn lại là ảnh. */
-  const cover = n => `img/bai-${n}.${[31, 32, 33, 35, 37].includes(n) ? 'svg' : 'jpg'}`;
+  const cover = n => `img/bai-${n}.${(n >= 8 && n <= 16) || n === 34 || n === 36 ? 'jpg' : 'svg'}`;
   const lessonNo = id => +(id.match(/-b(\d+)$/) || [])[1] || 0;
   return { icon, cover, lessonNo };
 })();

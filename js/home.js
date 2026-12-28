@@ -52,10 +52,10 @@ const Home = (() => {
     ['tu-lieu', 'book', 'Kho học liệu Việt – Anh', 'd'], ['game', 'game', 'Trò chơi học tập', 'e'], ['de-kt', 'test', 'Luyện tập – Đánh giá', 'f'], ['ai', 'bot', 'Trợ lí AI Toán học', 'g']
   ].map(([hash, ic, name, tone]) => `<li><a href="#${hash}"><span class="h-icon ${tone}">${Art.icon(ic)}</span><b>${name}</b></a></li>`).join('')}</ul>`;
 
-  const chapters = () => `<section class="h-panel"><div class="h-panel-top"><span class="h-pill">${Art.icon('book')}SGK Toán 7 – Hình học (4 chương · ${lessons().length} bài học)</span><a href="#thu-vien">Xem đủ ${lessons().length} bài dạng thẻ ›</a></div>
+  const chapters = () => `<section class="h-panel"><div class="h-panel-top"><span class="h-pill">${Art.icon('book')}SGK Toán 7 (${NOIDUNG.chapters.length} chương · ${lessons().length} bài học)</span><a href="#thu-vien">Xem đủ ${lessons().length} bài dạng thẻ ›</a></div>
     <ul class="h-chapters">${NOIDUNG.chapters.map(c => {
       const list = lessons().filter(l => l.ch.name.startsWith(`Chương ${c.roman}.`));
-      return `<li><a href="#hoc-${list[0].id}"><span class="h-pic"><img src="img/chuong-${c.n}.jpg" alt="" loading="lazy"><i class="h-tag">Chương ${c.roman}</i><i class="h-count">${list.length} bài</i></span><b>${c.short}</b><span class="h-formula">${M.html(c.formula)}</span></a></li>`;
+      return `<li><a href="#hoc-${list[0].id}"><span class="h-pic"><img src="img/chuong-${c.n}.${[3, 4, 9, 10].includes(c.n) ? 'jpg' : 'svg'}" alt="" loading="lazy"><i class="h-tag">Chương ${c.roman}</i><i class="h-count">${list.length} bài</i></span><b>${c.short}</b><span class="h-formula">${M.html(c.formula)}</span></a></li>`;
     }).join('')}</ul></section>`;
 
   function boxes() {
@@ -68,7 +68,7 @@ const Home = (() => {
       <section class="b-green"><h2>${Art.icon('folder')}Học liệu ngoại tuyến</h2>${list(['Bản tệp zip học được khi không có mạng', `${lessons().length} bài học và ${exercises()} bài tập có lời giải`, `${SIMS.length} mô hình và ${Games.list.length} trò chơi`, 'Riêng Trợ lí AI cần mạng và được kết nối'])}</section></div>`;
   }
 
-  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • Nền tảng mô phỏng 3D Hình học Toán 7</b></p><p>SGK Toán 7 Kết nối tri thức • Chương III, IV, IX, X • Trợ lí AI của ${TEACHER}</p></footer>`;
+  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • Nền tảng mô phỏng 3D Hình học Toán 7</b></p><p>SGK Toán 7 Kết nối tri thức • Đủ 10 chương • Trợ lí AI của ${TEACHER}</p></footer>`;
 
   /* Khi không có AI (mở từ tệp, máy chủ riêng): tìm bài học có từ trùng với câu hỏi. */
   function related(q) {
@@ -111,7 +111,7 @@ const Home = (() => {
     box.innerHTML = `<div class="h-wrap"><div class="h-main">
       <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}Hệ sinh thái dạy học Toán 7 thông minh</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan">Nền tảng mô phỏng 3D Hình học Toán 7</p>
         <ul class="h-chips"><li class="c1">SGK Thống Nhất</li><li class="c2">AI Socratic</li><li class="c3">STEM 3D</li><li class="c4">Học liệu số</li><li class="c5">Việt – Anh</li></ul>
-        <p>Kiến tạo học tập Hình học 7 trực quan – tương tác – cá nhân hoá theo định hướng phát triển năng lực học sinh (chương III, IV, IX, X; ${lessons().length} bài học có mô hình 3D và lời giải).</p>
+        <p>Kiến tạo học tập Toán 7 trực quan – tương tác – cá nhân hoá theo định hướng phát triển năng lực học sinh (${lessons().length} bài học có lời giải, phần Hình học có mô hình 3D).</p>
         <div class="h-cta"><a class="h-btn warm" href="#thu-vien">${Art.icon('book')}Thư viện ${lessons().length} Bài học ${Art.icon('arrow')}</a><a class="h-btn" href="#hoc-c3-b8">${Art.icon('play')}Vào học Bài 8</a><a class="h-btn ghost" href="#hinh-hop">${Art.icon('cube')}Phòng Lab 3D</a></div></div>
         <a class="h-preview" href="#hinh-hop"><span><img src="img/cau-1.jpg" alt="Mô hình cầu treo giàn tam giác của Nhóm 1, lớp 7A1"><i>Mô hình thật lớp 7A1</i></span><b>Khám phá Phòng Lab 3D <em>›</em></b></a></section>
       ${tiles()}${chapters()}</div>
@@ -126,8 +126,8 @@ const Home = (() => {
   function drawer() {
     const d = $('drawer');
     const links = [['home', 'home', 'Trang chủ'], ['thu-vien', 'book', 'Thư viện bài học'], ['bt-c3-b8', 'pen', `Bài tập (${exercises()} bài)`], ['hinh-hop', 'cube', 'Phòng Lab 3D'], ['stem', 'chip', 'Dự án STEM thực tiễn'], ['game', 'game', `Trò chơi Toán học (${Games.list.length})`], ['de-kt', 'test', 'Luyện tập – Kiểm tra'], ['tu-lieu', 'folder', 'Kho học liệu Việt – Anh'], ['ai', 'bot', 'Trợ lí AI (Socratic)'], ['tk', 'chart', 'Thành tích và tiến độ']];
-    d.innerHTML = `<div class="d-head"><p><b>Mục lục Hình học 7</b><small>4 chương • ${lessons().length} bài học</small></p><button type="button" class="d-close" aria-label="Đóng menu">×</button></div>
-      <nav aria-label="Các khu">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>SGK Toán 7 – phần Hình học</h2>
+    d.innerHTML = `<div class="d-head"><p><b>Mục lục Toán 7</b><small>${NOIDUNG.chapters.length} chương • ${lessons().length} bài học</small></p><button type="button" class="d-close" aria-label="Đóng menu">×</button></div>
+      <nav aria-label="Các khu">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>SGK Toán 7 – Kết nối tri thức</h2>
       ${NOIDUNG.chapters.map(c => { const list = lessons().filter(l => l.ch.name.startsWith(`Chương ${c.roman}.`)); return `<details><summary>Ch.${c.roman}: ${c.short}<i>${list.length}</i></summary>${list.map(l => `<a href="#hoc-${l.id}">${esc(l.title)}</a>`).join('')}</details>`; }).join('')}`;
     d.querySelector('.d-close').onclick = () => d.close();
     d.onclick = e => { if (e.target === d || e.target.closest('a')) d.close(); };

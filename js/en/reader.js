@@ -4,12 +4,61 @@ const BOOK = [];
 /** Một bài tập: số bài, trang SGK, đề tóm tắt, lời giải (từng ý), hình, gợi ý. */
 const E = (n, p, q, a, f, h) => ({ n, p, q, a: [].concat(a), f, h });
 
+/* Trục số, bảng số liệu và biểu đồ của các chương Đại số, Thống kê, Xác suất: khai báo bằng đối tượng. */
+const PALETTE = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e', '#a98bff', '#ff7aa5', '#3fc4e0', '#a4cf4a'];
+function chart(c) {
+  const h = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const so = v => String(v).replace('-', '−');
+  const svg = (w, ht, body, label, cls = '') => `<svg class="fig chart ${cls}" viewBox="0 0 ${w} ${ht}" width="${w}" role="img" aria-label="${h(label)}">${body}</svg>`;
+  const txt = (x, y, s, cls = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}">${h(s)}</text>`;
+  const table = rows => `<div class="ftab"><table>${rows.map(r => `<tr>${r.map((v, j) => `<${j === 0 ? 'th' : 'td'}>${M.html(v)}</${j === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table></div>`;
+  const card = (title, body) => `<figure class="fchart"><figcaption>${h(title)}</figcaption>${body}</figure>`;
+  if (c.tab) return table(c.tab);
+  if (c.num) {
+    const { lo, hi, parts, pts, marks } = c.num, W = 460, at = v => 22 + (v - lo) / (hi - lo) * (W - 52), n = Math.round((hi - lo) * parts);
+    let b = `<path d="M8 40H${W - 8}M${W - 16} 35L${W - 8} 40L${W - 16} 45" class="s"/>`;
+    for (let i = 0; i <= n; i++) b += `<path d="M${at(lo + i / parts).toFixed(1)} 36v8" class="s"/>`;
+    for (const [v, s] of marks) b += `<path d="M${at(v).toFixed(1)} 33v14" class="s"/>` + txt(at(v), 60, String(s).replace('-', '−'));
+    for (const [s, v] of pts) b += `<circle cx="${at(v).toFixed(1)}" cy="40" r="4" class="mk"/>` + txt(at(v), 20, s, 'pt');
+    return svg(W, 72, b, 'Number line');
+  }
+  const legend = items => `<ul class="legend">${items.map(([s, i]) => `<li><i style="background:${PALETTE[i % PALETTE.length]}"></i>${h(s)}</li>`).join('')}</ul>`;
+  const xy = (r, a, o = 100) => [o + r * Math.sin(a), o - r * Math.cos(a)];
+  const sector = (a, b, fill) => { const [x1, y1] = xy(92, a), [x2, y2] = xy(92, b); return `<path d="M100 100L${x1.toFixed(2)} ${y1.toFixed(2)}A92 92 0 ${b - a > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}Z" class="slice" style="fill:${fill}"/>`; };
+  if (c.pie) {
+    let a = 0, b = '', lab = '';
+    c.pie.d.forEach(([, v], i) => { const e = a + v / 100 * 2 * Math.PI; b += sector(a, e, PALETTE[i % PALETTE.length]); if (v >= 7) { const [x, y] = xy(62, (a + e) / 2); lab += txt(x, y, so(v) + '%', 'on'); } a = e; });
+    return card(c.pie.t, svg(200, 200, b + lab, c.pie.t) + legend(c.pie.d.map(([s, v], i) => [`${s}: ${so(v)}%`, i])));
+  }
+  if (c.spin) {
+    const n = c.spin.l.length, step = 2 * Math.PI / n;
+    let b = c.spin.l.map((s, i) => sector(i * step, (i + 1) * step, PALETTE[i % PALETTE.length])).join('');
+    b += c.spin.l.map((s, i) => { const [x, y] = xy(68, (i + .5) * step); return txt(x, y, s, 'on'); }).join('');
+    return card(c.spin.t, svg(200, 200, b + '<circle cx="100" cy="100" r="9" class="hub"/><path d="M93 3h14l-7 17z" class="pin"/>', c.spin.t));
+  }
+  const { t: title, x, s, u } = c.line, all = s.flatMap(q => q[1]);
+  const lo = c.line.lo ?? 0, hi = c.line.hi ?? Math.max(...all) * 1.15, W = 440, H = 232, L = 46, R = 16, T = 24, B = 28;
+  const px = i => L + 14 + i * (W - L - R - 28) / Math.max(1, x.length - 1), py = v => H - B - (v - lo) / (hi - lo) * (H - T - B);
+  let b = txt(L, 10, u, 'unit');
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; b += `<path d="M${L} ${py(v).toFixed(1)}H${W - R}" class="rule"/>` + txt(L - 6, py(v), so(+v.toFixed(2)), 'ax'); }
+  b += `<path d="M${L} ${T - 8}V${H - B}H${W - R}" class="s"/>`;
+  x.forEach((v, i) => { b += txt(px(i), H - 12, v); });
+  s.forEach(([, vals], j) => {
+    const col = PALETTE[j % PALETTE.length];
+    b += `<polyline points="${vals.map((v, i) => px(i).toFixed(1) + ',' + py(v).toFixed(1)).join(' ')}" class="trend" style="stroke:${col}"/>`;
+    vals.forEach((v, i) => { b += `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="3.6" style="fill:${col}"/>`; if (s.length === 1) b += txt(px(i), py(v) + (x.length > 8 && i % 2 ? 14 : -11), so(v), 'val'); });
+  });
+  const extra = s.length > 1 ? legend(s.map(([n], j) => [n, j])) + table([['', ...x], ...s.map(([n, vals]) => [n, ...vals.map(so)])]) : '';
+  return card(title, svg(W, H, b, title, 'wide') + extra);
+}
+
 /* Hình vẽ: mỗi lệnh cách nhau bằng ";".
    A 10,20 [hướng nhãn]  điểm (tên bắt đầu bằng _ thì ẩn)     s A B C  nét liền     d A B  nét đứt
    a A O B 60°  cung góc (aa: cung kép)    r A O B  góc vuông    t A B n  vạch đánh dấu n
    p A  chấm    txt 10,20 chữ    grid x,y cột hàng ô  lưới ô vuông
    circ x,y r  đường tròn    cube i,j,k ...  chồng khối lập phương vẽ phối cảnh */
 function figure(src) {
+  if (typeof src === 'object') return chart(src);
   const P = {}, names = [], cmds = [];
   for (const c of src.split(';').map(s => s.trim()).filter(Boolean)) {
     const m = c.match(/^(\S+) (-?[\d.]+),(-?[\d.]+)(?: ([nsew]{1,2}))?$/);
@@ -122,7 +171,7 @@ function figure(src) {
     return `<p class="where">${esc(s.ch.name)}</p><h1>${esc(s.title)}</h1>
     <p>Try it yourself first, then open the solution. Prompts are summarised; read the full prompt in the textbook, volume ${s.ch.tap}.</p>
     <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Back to the lesson</a>` : ''}${allsol()}${copyall}</div>
-    ${s.ex.map(e => item(e, `Exercise ${e.n}`, 'h2', e.n)).join('')}
+    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Exercise ${e.n}` : e.n, 'h2', e.n)).join('')}
     ${next(s)}`;
   }
   const next = s => { const l = all(), n = l[l.findIndex(x => x.id === s.id) + 1]; return n ? `<div class="btns"><a class="go" href="#${n.goals ? 'hoc' : 'bt'}-${n.id}">Next: ${esc(n.title)}</a></div>` : ''; };
@@ -183,9 +232,9 @@ function figure(src) {
       show('sim'); lab.control(sim, vals || {}); try { history.replaceState(null, '', '#' + sim); } catch { /* khung nhúng chặn */ }
     } else if (t.dataset.ask) {
       const s = find(cur), x = [...s.ex, ...(s.inner || [])].find(q => q.n === t.dataset.ask && String(q.p) === t.dataset.p);
-      show('sim'); if (s.sims && window.lab) lab.control(s.sims[0][0], s.sims[0][1] || {});
+      show(s.sims ? 'sim' : 'ai'); if (s.sims && window.lab) lab.control(s.sims[0][0], s.sims[0][1] || {});
       if (typeof AI !== 'undefined') AI.book = x;
-      $('t-ai').click(); $('aiq').value = `Help me with ${/^\d/.test(x.n) ? `exercises ${x.n}` : `item ${HH7_NAME(x.n)} page ${x.p}`} (Grade 7 Math, Connecting Knowledge): ${x.q.replace(/\^/g, 'angle')}`; $('aiq').focus(); $('aiq').scrollIntoView({ block: 'center' });
+      $('t-ai').click(); $('aiq').value = `Help me with ${/^\d/.test(x.n) ? `exercises ${x.n}` : `item ${HH7_NAME(x.n)} page ${x.p}`} (Grade 7 Math, Connecting Knowledge): ${x.q.replace(/\^(?=[A-Za-z])(?![^$]*\$(?:[^$]*\$[^$]*\$)*[^$]*$)/g, 'angle')}`; $('aiq').focus(); $('aiq').scrollIntoView({ block: 'center' });
     }
   });
   $('aiclear').addEventListener('click', () => { if (typeof AI !== 'undefined') AI.book = null; });

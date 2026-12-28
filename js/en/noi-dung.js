@@ -3,6 +3,107 @@
 const NOIDUNG = {
  "chapters": [
   {
+   "n": 1,
+   "roman": "I",
+   "short": "Rational numbers & powers",
+   "title": "Chapter I. Rational numbers",
+   "hk": 1,
+   "formula": "$a^m \\cdot a^n = a^{m+n}$",
+   "lab": "",
+   "summary": "Rational numbers, the four operations, powers with natural exponents, order of operations and the transposition rule.",
+   "terms": [
+    {
+     "vi": "Số hữu tỉ",
+     "en": "Rational number",
+     "ipa": "/ˈræʃ.ən.əl ˈnʌm.bər/",
+     "defVi": "A number that can be written as a fraction of two integers with a non-zero denominator.",
+     "defEn": "A number that can be written as a fraction of two integers with a non-zero denominator."
+    },
+    {
+     "vi": "Số đối",
+     "en": "Opposite number",
+     "ipa": "/ˈɒp.ə.zɪt ˈnʌm.bər/",
+     "defVi": "Two numbers whose sum is zero.",
+     "defEn": "Two numbers whose sum is zero."
+    },
+    {
+     "vi": "Trục số",
+     "en": "Number line",
+     "ipa": "/ˈnʌm.bə laɪn/",
+     "defVi": "A straight line with an origin, a direction and a unit used to show numbers.",
+     "defEn": "A straight line with an origin, a direction and a unit used to show numbers."
+    },
+    {
+     "vi": "Luỹ thừa",
+     "en": "Power",
+     "ipa": "/ˈpaʊ.ər/",
+     "defVi": "A product of equal factors.",
+     "defEn": "A product of equal factors."
+    },
+    {
+     "vi": "Số mũ",
+     "en": "Exponent",
+     "ipa": "/ɪkˈspəʊ.nənt/",
+     "defVi": "The number telling how many times the base is multiplied by itself.",
+     "defEn": "The number telling how many times the base is multiplied by itself."
+    },
+    {
+     "vi": "Quy tắc chuyển vế",
+     "en": "Transposition rule",
+     "ipa": "/ˌtræns.pəˈzɪʃ.ən ruːl/",
+     "defVi": "When a term moves to the other side of an equation, its sign changes.",
+     "defEn": "When a term moves to the other side of an equation, its sign changes."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "roman": "II",
+   "short": "Real numbers & square roots",
+   "title": "Chapter II. Real numbers",
+   "hk": 1,
+   "formula": "$\\sqrt{a^2} = |a|$",
+   "lab": "",
+   "summary": "Recurring decimals, irrational numbers, arithmetic square roots, real numbers and absolute value.",
+   "terms": [
+    {
+     "vi": "Số thập phân vô hạn tuần hoàn",
+     "en": "Recurring decimal",
+     "ipa": "/rɪˈkɜː.rɪŋ ˈdes.ɪ.məl/",
+     "defVi": "A decimal in which a group of digits repeats for ever.",
+     "defEn": "A decimal in which a group of digits repeats for ever."
+    },
+    {
+     "vi": "Số vô tỉ",
+     "en": "Irrational number",
+     "ipa": "/ɪˈræʃ.ən.əl ˈnʌm.bər/",
+     "defVi": "A decimal that never ends and never repeats.",
+     "defEn": "A decimal that never ends and never repeats."
+    },
+    {
+     "vi": "Căn bậc hai số học",
+     "en": "Arithmetic square root",
+     "ipa": "/ˌær.ɪθˈmet.ɪk ˌskweə ˈruːt/",
+     "defVi": "The non-negative number whose square is the given number.",
+     "defEn": "The non-negative number whose square is the given number."
+    },
+    {
+     "vi": "Số thực",
+     "en": "Real number",
+     "ipa": "/ˈrɪəl ˈnʌm.bər/",
+     "defVi": "Any rational or irrational number.",
+     "defEn": "Any rational or irrational number."
+    },
+    {
+     "vi": "Giá trị tuyệt đối",
+     "en": "Absolute value",
+     "ipa": "/ˈæb.sə.luːt ˈvæl.juː/",
+     "defVi": "The distance from a number to zero on the number line.",
+     "defEn": "The distance from a number to zero on the number line."
+    }
+   ]
+  },
+  {
    "n": 3,
    "roman": "III",
    "short": "Angles & parallel lines",
@@ -93,6 +194,201 @@ const NOIDUNG = {
      "ipa": "",
      "defVi": "Đường thẳng vuông góc với đoạn thẳng tại trung điểm của nó.",
      "defEn": ""
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "roman": "V",
+   "short": "Collecting and showing data",
+   "title": "Chapter V. Collecting and showing data",
+   "hk": 1,
+   "formula": "$100\\%$",
+   "lab": "",
+   "summary": "Collecting and classifying data; pie charts and line graphs.",
+   "terms": [
+    {
+     "vi": "Dữ liệu",
+     "en": "Data",
+     "ipa": "/ˈdeɪ.tə/",
+     "defVi": "Collected information.",
+     "defEn": "Collected information."
+    },
+    {
+     "vi": "Tính đại diện",
+     "en": "Representativeness",
+     "ipa": "/ˌrep.rɪˈzen.tə.tɪv.nəs/",
+     "defVi": "How well a sample reflects the whole group.",
+     "defEn": "How well a sample reflects the whole group."
+    },
+    {
+     "vi": "Biểu đồ hình quạt tròn",
+     "en": "Pie chart",
+     "ipa": "/ˈpaɪ tʃɑːt/",
+     "defVi": "A circle divided into slices that show parts of a whole.",
+     "defEn": "A circle divided into slices that show parts of a whole."
+    },
+    {
+     "vi": "Biểu đồ đoạn thẳng",
+     "en": "Line graph",
+     "ipa": "/ˈlaɪn ɡrɑːf/",
+     "defVi": "A graph joining points to show change over time.",
+     "defEn": "A graph joining points to show change over time."
+    },
+    {
+     "vi": "Phần trăm",
+     "en": "Percentage",
+     "ipa": "/pəˈsen.tɪdʒ/",
+     "defVi": "A number of parts out of one hundred.",
+     "defEn": "A number of parts out of one hundred."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "roman": "VI",
+   "short": "Ratios & proportional quantities",
+   "title": "Chapter VI. Ratios and proportional quantities",
+   "hk": 2,
+   "formula": "$\\frac{a}{b} = \\frac{c}{d}$",
+   "lab": "",
+   "summary": "Proportions, equal ratios, direct and inverse proportion.",
+   "terms": [
+    {
+     "vi": "Tỉ số",
+     "en": "Ratio",
+     "ipa": "/ˈreɪ.ʃi.əʊ/",
+     "defVi": "The quotient comparing two numbers.",
+     "defEn": "The quotient comparing two numbers."
+    },
+    {
+     "vi": "Tỉ lệ thức",
+     "en": "Proportion",
+     "ipa": "/prəˈpɔː.ʃən/",
+     "defVi": "An equation stating that two ratios are equal.",
+     "defEn": "An equation stating that two ratios are equal."
+    },
+    {
+     "vi": "Tỉ lệ thuận",
+     "en": "Direct proportion",
+     "ipa": "/dɪˌrekt prəˈpɔː.ʃən/",
+     "defVi": "Two quantities related by y = kx.",
+     "defEn": "Two quantities related by y = kx."
+    },
+    {
+     "vi": "Tỉ lệ nghịch",
+     "en": "Inverse proportion",
+     "ipa": "/ˌɪn.vɜːs prəˈpɔː.ʃən/",
+     "defVi": "Two quantities related by xy = a.",
+     "defEn": "Two quantities related by xy = a."
+    },
+    {
+     "vi": "Hệ số tỉ lệ",
+     "en": "Constant of proportionality",
+     "ipa": "/ˈkɒn.stənt əv prəˌpɔː.ʃəˈnæl.ə.ti/",
+     "defVi": "The fixed number k or a in a proportional relationship.",
+     "defEn": "The fixed number k or a in a proportional relationship."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "roman": "VII",
+   "short": "Expressions & polynomials",
+   "title": "Chapter VII. Algebraic expressions and polynomials in one variable",
+   "hk": 2,
+   "formula": "$P(x)$",
+   "lab": "",
+   "summary": "Algebraic expressions, polynomials in one variable and adding, subtracting, multiplying and dividing them.",
+   "terms": [
+    {
+     "vi": "Biểu thức đại số",
+     "en": "Algebraic expression",
+     "ipa": "/ˌæl.dʒɪˈbreɪ.ɪk ɪkˈspreʃ.ən/",
+     "defVi": "An expression made of numbers, letters and operations.",
+     "defEn": "An expression made of numbers, letters and operations."
+    },
+    {
+     "vi": "Biến",
+     "en": "Variable",
+     "ipa": "/ˈveə.ri.ə.bəl/",
+     "defVi": "A letter standing for a number that may change.",
+     "defEn": "A letter standing for a number that may change."
+    },
+    {
+     "vi": "Đa thức",
+     "en": "Polynomial",
+     "ipa": "/ˌpɒl.ɪˈnəʊ.mi.əl/",
+     "defVi": "A sum of monomials.",
+     "defEn": "A sum of monomials."
+    },
+    {
+     "vi": "Bậc",
+     "en": "Degree",
+     "ipa": "/dɪˈɡriː/",
+     "defVi": "The highest power of the variable in a simplified polynomial.",
+     "defEn": "The highest power of the variable in a simplified polynomial."
+    },
+    {
+     "vi": "Hệ số",
+     "en": "Coefficient",
+     "ipa": "/ˌkəʊ.ɪˈfɪʃ.ənt/",
+     "defVi": "The number multiplying a power of the variable.",
+     "defEn": "The number multiplying a power of the variable."
+    },
+    {
+     "vi": "Nghiệm",
+     "en": "Root",
+     "ipa": "/ruːt/",
+     "defVi": "A value of the variable that makes the polynomial zero.",
+     "defEn": "A value of the variable that makes the polynomial zero."
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "roman": "VIII",
+   "short": "Events & probability",
+   "title": "Chapter VIII. Events and their probability",
+   "hk": 2,
+   "formula": "$0 \\le P \\le 1$",
+   "lab": "",
+   "summary": "Certain, impossible and random events; probability in simple cases.",
+   "terms": [
+    {
+     "vi": "Biến cố",
+     "en": "Event",
+     "ipa": "/ɪˈvent/",
+     "defVi": "Something that may happen in nature or in a game.",
+     "defEn": "Something that may happen in nature or in a game."
+    },
+    {
+     "vi": "Biến cố chắc chắn",
+     "en": "Certain event",
+     "ipa": "/ˈsɜː.tən ɪˈvent/",
+     "defVi": "An event that always happens.",
+     "defEn": "An event that always happens."
+    },
+    {
+     "vi": "Biến cố không thể",
+     "en": "Impossible event",
+     "ipa": "/ɪmˈpɒs.ə.bəl ɪˈvent/",
+     "defVi": "An event that can never happen.",
+     "defEn": "An event that can never happen."
+    },
+    {
+     "vi": "Biến cố ngẫu nhiên",
+     "en": "Random event",
+     "ipa": "/ˈræn.dəm ɪˈvent/",
+     "defVi": "An event whose outcome cannot be known in advance.",
+     "defEn": "An event whose outcome cannot be known in advance."
+    },
+    {
+     "vi": "Xác suất",
+     "en": "Probability",
+     "ipa": "/ˌprɒb.əˈbɪl.ə.ti/",
+     "defVi": "A number from 0 to 1 measuring how likely an event is.",
+     "defEn": "A number from 0 to 1 measuring how likely an event is."
     }
    ]
   },

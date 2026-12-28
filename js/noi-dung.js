@@ -2,6 +2,107 @@
 const NOIDUNG = {
  "chapters": [
   {
+   "n": 1,
+   "roman": "I",
+   "short": "Số hữu tỉ & luỹ thừa",
+   "title": "Chương I. Số hữu tỉ",
+   "hk": 1,
+   "formula": "$a^m \\cdot a^n = a^{m+n}$",
+   "lab": "",
+   "summary": "Tập hợp số hữu tỉ, bốn phép tính, luỹ thừa với số mũ tự nhiên, thứ tự thực hiện phép tính và quy tắc chuyển vế.",
+   "terms": [
+    {
+     "vi": "Số hữu tỉ",
+     "en": "Rational number",
+     "ipa": "/ˈræʃ.ən.əl ˈnʌm.bər/",
+     "defVi": "Số viết được dưới dạng phân số có tử, mẫu nguyên, mẫu khác 0.",
+     "defEn": "A number that can be written as a fraction of two integers with a non-zero denominator."
+    },
+    {
+     "vi": "Số đối",
+     "en": "Opposite number",
+     "ipa": "/ˈɒp.ə.zɪt ˈnʌm.bər/",
+     "defVi": "Hai số đối nhau có tổng bằng 0.",
+     "defEn": "Two numbers whose sum is zero."
+    },
+    {
+     "vi": "Trục số",
+     "en": "Number line",
+     "ipa": "/ˈnʌm.bə laɪn/",
+     "defVi": "Đường thẳng có gốc, chiều dương và đơn vị để biểu diễn số.",
+     "defEn": "A straight line with an origin, a direction and a unit used to show numbers."
+    },
+    {
+     "vi": "Luỹ thừa",
+     "en": "Power",
+     "ipa": "/ˈpaʊ.ər/",
+     "defVi": "Tích của nhiều thừa số bằng nhau.",
+     "defEn": "A product of equal factors."
+    },
+    {
+     "vi": "Số mũ",
+     "en": "Exponent",
+     "ipa": "/ɪkˈspəʊ.nənt/",
+     "defVi": "Số cho biết cơ số được nhân với chính nó bao nhiêu lần.",
+     "defEn": "The number telling how many times the base is multiplied by itself."
+    },
+    {
+     "vi": "Quy tắc chuyển vế",
+     "en": "Transposition rule",
+     "ipa": "/ˌtræns.pəˈzɪʃ.ən ruːl/",
+     "defVi": "Chuyển một số hạng sang vế kia của đẳng thức thì đổi dấu số hạng đó.",
+     "defEn": "When a term moves to the other side of an equation, its sign changes."
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "roman": "II",
+   "short": "Số thực & căn bậc hai",
+   "title": "Chương II. Số thực",
+   "hk": 1,
+   "formula": "$\\sqrt{a^2} = |a|$",
+   "lab": "",
+   "summary": "Số thập phân vô hạn tuần hoàn, số vô tỉ, căn bậc hai số học, số thực và giá trị tuyệt đối.",
+   "terms": [
+    {
+     "vi": "Số thập phân vô hạn tuần hoàn",
+     "en": "Recurring decimal",
+     "ipa": "/rɪˈkɜː.rɪŋ ˈdes.ɪ.məl/",
+     "defVi": "Số thập phân có một nhóm chữ số lặp lại mãi.",
+     "defEn": "A decimal in which a group of digits repeats for ever."
+    },
+    {
+     "vi": "Số vô tỉ",
+     "en": "Irrational number",
+     "ipa": "/ɪˈræʃ.ən.əl ˈnʌm.bər/",
+     "defVi": "Số thập phân vô hạn không tuần hoàn.",
+     "defEn": "A decimal that never ends and never repeats."
+    },
+    {
+     "vi": "Căn bậc hai số học",
+     "en": "Arithmetic square root",
+     "ipa": "/ˌær.ɪθˈmet.ɪk ˌskweə ˈruːt/",
+     "defVi": "Số không âm có bình phương bằng số đã cho.",
+     "defEn": "The non-negative number whose square is the given number."
+    },
+    {
+     "vi": "Số thực",
+     "en": "Real number",
+     "ipa": "/ˈrɪəl ˈnʌm.bər/",
+     "defVi": "Tên gọi chung của số hữu tỉ và số vô tỉ.",
+     "defEn": "Any rational or irrational number."
+    },
+    {
+     "vi": "Giá trị tuyệt đối",
+     "en": "Absolute value",
+     "ipa": "/ˈæb.sə.luːt ˈvæl.juː/",
+     "defVi": "Khoảng cách từ điểm biểu diễn số đến gốc O.",
+     "defEn": "The distance from a number to zero on the number line."
+    }
+   ]
+  },
+  {
    "n": 3,
    "roman": "III",
    "short": "Góc & Đường song song",
@@ -92,6 +193,201 @@ const NOIDUNG = {
      "ipa": "",
      "defVi": "Đường thẳng vuông góc với đoạn thẳng tại trung điểm của nó.",
      "defEn": ""
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "roman": "V",
+   "short": "Thu thập và biểu diễn dữ liệu",
+   "title": "Chương V. Thu thập và biểu diễn dữ liệu",
+   "hk": 1,
+   "formula": "$100\\%$",
+   "lab": "",
+   "summary": "Thu thập, phân loại dữ liệu; biểu đồ hình quạt tròn và biểu đồ đoạn thẳng.",
+   "terms": [
+    {
+     "vi": "Dữ liệu",
+     "en": "Data",
+     "ipa": "/ˈdeɪ.tə/",
+     "defVi": "Thông tin thu thập được.",
+     "defEn": "Collected information."
+    },
+    {
+     "vi": "Tính đại diện",
+     "en": "Representativeness",
+     "ipa": "/ˌrep.rɪˈzen.tə.tɪv.nəs/",
+     "defVi": "Mẫu phản ánh được cả tập thể cần khảo sát.",
+     "defEn": "How well a sample reflects the whole group."
+    },
+    {
+     "vi": "Biểu đồ hình quạt tròn",
+     "en": "Pie chart",
+     "ipa": "/ˈpaɪ tʃɑːt/",
+     "defVi": "Biểu đồ chia hình tròn thành các phần theo tỉ lệ.",
+     "defEn": "A circle divided into slices that show parts of a whole."
+    },
+    {
+     "vi": "Biểu đồ đoạn thẳng",
+     "en": "Line graph",
+     "ipa": "/ˈlaɪn ɡrɑːf/",
+     "defVi": "Biểu đồ nối các điểm để thấy sự thay đổi theo thời gian.",
+     "defEn": "A graph joining points to show change over time."
+    },
+    {
+     "vi": "Phần trăm",
+     "en": "Percentage",
+     "ipa": "/pəˈsen.tɪdʒ/",
+     "defVi": "Số phần trong một trăm phần.",
+     "defEn": "A number of parts out of one hundred."
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "roman": "VI",
+   "short": "Tỉ lệ thức & đại lượng tỉ lệ",
+   "title": "Chương VI. Tỉ lệ thức và đại lượng tỉ lệ",
+   "hk": 2,
+   "formula": "$\\frac{a}{b} = \\frac{c}{d}$",
+   "lab": "",
+   "summary": "Tỉ lệ thức, dãy tỉ số bằng nhau, đại lượng tỉ lệ thuận và tỉ lệ nghịch.",
+   "terms": [
+    {
+     "vi": "Tỉ số",
+     "en": "Ratio",
+     "ipa": "/ˈreɪ.ʃi.əʊ/",
+     "defVi": "Thương của phép chia hai số.",
+     "defEn": "The quotient comparing two numbers."
+    },
+    {
+     "vi": "Tỉ lệ thức",
+     "en": "Proportion",
+     "ipa": "/prəˈpɔː.ʃən/",
+     "defVi": "Đẳng thức của hai tỉ số.",
+     "defEn": "An equation stating that two ratios are equal."
+    },
+    {
+     "vi": "Tỉ lệ thuận",
+     "en": "Direct proportion",
+     "ipa": "/dɪˌrekt prəˈpɔː.ʃən/",
+     "defVi": "Hai đại lượng liên hệ theo y = kx.",
+     "defEn": "Two quantities related by y = kx."
+    },
+    {
+     "vi": "Tỉ lệ nghịch",
+     "en": "Inverse proportion",
+     "ipa": "/ˌɪn.vɜːs prəˈpɔː.ʃən/",
+     "defVi": "Hai đại lượng liên hệ theo xy = a.",
+     "defEn": "Two quantities related by xy = a."
+    },
+    {
+     "vi": "Hệ số tỉ lệ",
+     "en": "Constant of proportionality",
+     "ipa": "/ˈkɒn.stənt əv prəˌpɔː.ʃəˈnæl.ə.ti/",
+     "defVi": "Số không đổi k hoặc a trong quan hệ tỉ lệ.",
+     "defEn": "The fixed number k or a in a proportional relationship."
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "roman": "VII",
+   "short": "Biểu thức đại số & đa thức",
+   "title": "Chương VII. Biểu thức đại số và đa thức một biến",
+   "hk": 2,
+   "formula": "$P(x)$",
+   "lab": "",
+   "summary": "Biểu thức đại số, đa thức một biến và các phép cộng, trừ, nhân, chia đa thức.",
+   "terms": [
+    {
+     "vi": "Biểu thức đại số",
+     "en": "Algebraic expression",
+     "ipa": "/ˌæl.dʒɪˈbreɪ.ɪk ɪkˈspreʃ.ən/",
+     "defVi": "Biểu thức gồm số, chữ và các phép tính.",
+     "defEn": "An expression made of numbers, letters and operations."
+    },
+    {
+     "vi": "Biến",
+     "en": "Variable",
+     "ipa": "/ˈveə.ri.ə.bəl/",
+     "defVi": "Chữ đại diện cho số tuỳ ý.",
+     "defEn": "A letter standing for a number that may change."
+    },
+    {
+     "vi": "Đa thức",
+     "en": "Polynomial",
+     "ipa": "/ˌpɒl.ɪˈnəʊ.mi.əl/",
+     "defVi": "Tổng của các đơn thức.",
+     "defEn": "A sum of monomials."
+    },
+    {
+     "vi": "Bậc",
+     "en": "Degree",
+     "ipa": "/dɪˈɡriː/",
+     "defVi": "Số mũ cao nhất của biến trong đa thức thu gọn.",
+     "defEn": "The highest power of the variable in a simplified polynomial."
+    },
+    {
+     "vi": "Hệ số",
+     "en": "Coefficient",
+     "ipa": "/ˌkəʊ.ɪˈfɪʃ.ənt/",
+     "defVi": "Số đứng trước luỹ thừa của biến.",
+     "defEn": "The number multiplying a power of the variable."
+    },
+    {
+     "vi": "Nghiệm",
+     "en": "Root",
+     "ipa": "/ruːt/",
+     "defVi": "Giá trị của biến làm đa thức bằng 0.",
+     "defEn": "A value of the variable that makes the polynomial zero."
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "roman": "VIII",
+   "short": "Biến cố & xác suất",
+   "title": "Chương VIII. Làm quen với biến cố và xác suất của biến cố",
+   "hk": 2,
+   "formula": "$0 \\le P \\le 1$",
+   "lab": "",
+   "summary": "Biến cố chắc chắn, không thể, ngẫu nhiên; xác suất của biến cố trong các trường hợp đơn giản.",
+   "terms": [
+    {
+     "vi": "Biến cố",
+     "en": "Event",
+     "ipa": "/ɪˈvent/",
+     "defVi": "Sự kiện, hiện tượng trong tự nhiên hay trò chơi.",
+     "defEn": "Something that may happen in nature or in a game."
+    },
+    {
+     "vi": "Biến cố chắc chắn",
+     "en": "Certain event",
+     "ipa": "/ˈsɜː.tən ɪˈvent/",
+     "defVi": "Biến cố luôn xảy ra.",
+     "defEn": "An event that always happens."
+    },
+    {
+     "vi": "Biến cố không thể",
+     "en": "Impossible event",
+     "ipa": "/ɪmˈpɒs.ə.bəl ɪˈvent/",
+     "defVi": "Biến cố không bao giờ xảy ra.",
+     "defEn": "An event that can never happen."
+    },
+    {
+     "vi": "Biến cố ngẫu nhiên",
+     "en": "Random event",
+     "ipa": "/ˈræn.dəm ɪˈvent/",
+     "defVi": "Biến cố không biết trước có xảy ra hay không.",
+     "defEn": "An event whose outcome cannot be known in advance."
+    },
+    {
+     "vi": "Xác suất",
+     "en": "Probability",
+     "ipa": "/ˌprɒb.əˈbɪl.ə.ti/",
+     "defVi": "Số từ 0 đến 1 đo khả năng xảy ra của biến cố.",
+     "defEn": "A number from 0 to 1 measuring how likely an event is."
     }
    ]
   },

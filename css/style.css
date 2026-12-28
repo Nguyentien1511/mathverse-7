@@ -113,3 +113,17 @@ textarea.copybox{margin-top:8px;font:13px/1.5 ui-monospace,monospace}
 @media(max-width:1120px){
  #book{display:block}#toc{display:none}#reader{overflow:visible;padding-inline:16px}#pickbar{display:block;margin-bottom:16px}#pickbar label{font-size:14px;font-weight:600}
 }
+
+/* Trục số, bảng và biểu đồ trong bài Đại số, Thống kê, Xác suất */
+#page .fchart{margin:10px 0;max-width:460px}#page .fchart figcaption{font-weight:600;font-size:14px;margin-bottom:4px}
+#page svg.fig.chart{display:block;width:100%;max-width:460px;margin:6px 0}#page svg.fig.chart.wide{max-width:460px}#page .fchart svg.fig.chart:not(.wide){max-width:220px}
+#page .fig.chart .slice{stroke:var(--bg);stroke-width:1.5}#page .fig.chart text.on{fill:#10142b;stroke:none;font-weight:700}
+#page .fig.chart .trend{fill:none;stroke-width:2.4;stroke-linejoin:round}#page .fig.chart .rule{stroke:var(--rule);stroke-width:.8;fill:none}
+#page .fig.chart text.ax{text-anchor:end}#page .fig.chart text.unit{text-anchor:start;fill:var(--soft)}#page .fig.chart .mk{fill:var(--red)}
+#page .fig.chart .hub{fill:var(--bg);stroke:var(--ink);stroke-width:2}#page .fig.chart .pin{fill:var(--red);stroke:var(--bg)}
+#page .legend{list-style:none;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}#page .legend li{margin:0;display:flex;align-items:center;gap:6px}
+#page .legend i{width:12px;height:12px;border-radius:3px;flex:none}
+#page .ftab{overflow-x:auto;margin:8px 0;max-width:100%}#page .ftab table{border-collapse:collapse;font-size:14px}
+#page .ftab th,#page .ftab td{border:1px solid var(--rule);padding:4px 10px;text-align:center}#page .ftab th{background:var(--fill);text-align:left}
+/* Điện thoại: đẳng thức dài được xuống dòng sau dấu = hoặc dấu phép tính thay vì tràn khỏi màn hình. */
+@media(max-width:620px){#page .nb{white-space:normal}}

@@ -19,11 +19,11 @@ const Pages = (() => {
   function library() {
     const all = lessons(), done = load('done', {});
     const hk = [1, 2].map(k => all.filter(l => l.c.hk === k).length);
-    const el = page(`<header class="p-head"><div><h1>${Art.icon('book')}Knowledge library – ${all.length} Geometry 7 lessons</h1><p>Follows the Grade 7 math textbook (Connecting Knowledge): chapters III and IV in term 1, chapters IX and X in term 2.</p></div>
-        <div class="p-filter"><div role="group" aria-label="Term">${[[0, `All (${all.length})`], [1, `Term 1 (${hk[0]})`], [2, `Term 2 (${hk[1]})`]].map(([v, n]) => `<button type="button" data-hk="${v}" aria-pressed="${filter.hk === v}">${n}</button>`).join('')}</div>
+    const el = page(`<header class="p-head"><div><h1>${Art.icon('book')}Knowledge library – ${all.length} Grade 7 Maths lessons</h1><p>Follows the Kết nối tri thức textbook: chapters I–V in semester 1, VI–X in semester 2.</p></div>
+        <div class="p-filter"><div role="group" aria-label="Semester">${[[0, `All (${all.length})`], [1, `Term 1 (${hk[0]})`], [2, `Term 2 (${hk[1]})`]].map(([v, n]) => `<button type="button" data-hk="${v}" aria-pressed="${filter.hk === v}">${n}</button>`).join('')}</div>
         <input type="search" id="lib-q" aria-label="Search lessons" placeholder="Search lessons…" value="${esc(filter.q)}"></div></header>
-      <div class="p-chips" role="group" aria-label="Chapter">${[[0, '4 chapters'], ...NOIDUNG.chapters.map(c => [c.n, `Ch.${c.roman}: ${c.short}`])].map(([v, n]) => `<button type="button" data-ch="${v}" aria-pressed="${filter.ch === v}">${n}</button>`).join('')}</div>
-      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>MATHVERSE 7 study helper</b><span>Every lesson has a cover picture, goals, key knowledge, 3D models, exercises with solutions and a guiding AI tutor.</span></p>${sayButton('Every lesson has goals, key knowledge, three-dimensional models, exercises with solutions and a guiding artificial intelligence tutor.', 'en-GB', 'Nghe')}</div>
+      <div class="p-chips" role="group" aria-label="Chapter">${[[0, '10 chapters'], ...NOIDUNG.chapters.map(c => [c.n, `Ch.${c.roman}: ${c.short}`])].map(([v, n]) => `<button type="button" data-ch="${v}" aria-pressed="${filter.ch === v}">${n}</button>`).join('')}</div>
+      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>MATHVERSE 7 study assistant</b><span>Every lesson has a cover, goals, key points, solved exercises and a guiding AI assistant; geometry adds 3D models.</span></p>${sayButton('Every lesson has goals, key points, solved exercises and a guiding AI assistant. Geometry also has 3D models.', 'en-GB', 'Nghe')}</div>
       <ul class="p-cards"></ul><p class="p-none" hidden>No matching lesson. Try another word.</p>`);
     const draw = () => {
       const q = filter.q.trim().toLowerCase();
@@ -173,7 +173,7 @@ const Pages = (() => {
     card = (card + c.terms.length) % c.terms.length;
     const t = c.terms[card];
     const el = page(`<div class="p-chips" role="group" aria-label="Chapter">${NOIDUNG.chapters.map(x => `<button type="button" data-c="${x.n}" aria-pressed="${x.n === chapter}">Ch.${x.roman}: ${x.short}</button>`).join('')}</div>
-      <header class="p-card d-top"><div><p class="h-pill soft">Term ${c.hk} • Grade 7 math</p><h1>${c.title}</h1><p>${rich(c.summary)}</p></div><a class="h-btn solid" href="#${c.lab}">${Art.icon('spark')}Practise in the 3D Lab</a></header>
+      <header class="p-card d-top"><div><p class="h-pill soft">Term ${c.hk} • Grade 7 math</p><h1>${c.title}</h1><p>${rich(c.summary)}</p></div>${c.lab ? `<a class="h-btn solid" href="#${c.lab}">${Art.icon('spark')}Practise in the 3D Lab</a>` : ''}</header>
       <div class="d-cols"><section class="p-card"><h2>${Art.icon('book')}Lessons and key formulas</h2>${list.map(l => `<article class="d-lesson"><div><small>Lesson ${l.no}</small><h3><a href="#hoc-${l.id}">${esc(l.title.replace(/^Lesson \d+\. /, ''))}</a></h3><p>${rich(l.know[0])}</p></div><label><input type="checkbox" data-learned="${l.id}" ${known[l.id] ? 'checked' : ''}> Learned</label></article>`).join('')}</section>
         <section class="p-card d-flash" aria-label="Bilingual dictionary"><div class="d-flash-top"><span class="h-pill soft">Vietnamese – English dictionary</span><button type="button" class="quick" aria-pressed="${quizCard}">Quick quiz</button></div><h2>Terms of Chapter ${c.roman}</h2>
           <div class="d-card"><i>${card + 1}/${c.terms.length}</i><b>${esc(t.vi)}</b>${quizCard ? '<button type="button" class="reveal">Show English</button>' : ''}<div class="d-en" ${quizCard ? 'hidden' : ''}><strong lang="en">${esc(t.en)}</strong><small lang="en">${esc(t.ipa)}</small></div><p>${rich(t.defVi)}</p>${t.defEn ? `<p lang="en" class="d-def" ${quizCard ? 'hidden' : ''}>${english(t.defEn)}</p>` : ''}</div>

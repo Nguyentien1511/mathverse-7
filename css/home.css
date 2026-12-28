@@ -92,7 +92,7 @@ body.show #fab{display:none}
 .h-panel-top a,.h-ai-top a{font-size:13px;font-weight:800;color:var(--blue);text-decoration:none}
 .h-pill{display:inline-flex;align-items:center;gap:7px;margin:0;padding:5px 14px;border-radius:999px;background:var(--grad);color:#fff;font-size:12.500px;font-weight:800}
 .h-pill .ic{width:15px;height:15px}.h-pill.violet{background:linear-gradient(90deg,#4f39f6,#7f22fe)}.h-pill.soft{background:var(--fill);color:var(--blue)}
-.h-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.h-chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
 .h-chapters a{display:flex;flex-direction:column;width:100%;overflow:hidden;border:1px solid var(--rule);border-radius:16px;color:var(--ink);text-decoration:none}
 .h-pic,.p-pic{position:relative;display:block}.h-pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .h-tag,.h-count{position:absolute;padding:2px 9px;border-radius:999px;font-style:normal;font-size:11px;font-weight:800}
@@ -237,6 +237,8 @@ body.aiview #topics,body.aiview .tabs{display:none}
 body.aiview #p-ai{padding-top:18px}
 @media(min-width:1121px){body.aiview #app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(440px,.9fr)}}
 @media(max-width:1120px){body.aiview #app{display:flex;flex-direction:column}body.aiview aside{order:-1;border-bottom:1px solid var(--rule)}}
+
+@media(max-width:1100px) and (min-width:721px){.h-chapters{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 #ai-code{width:min(380px,92vw);padding:20px;border:0;border-radius:18px;background:var(--bg);color:var(--ink)}#ai-code::backdrop{background:#0a102999}
 #ai-code input{width:100%;min-height:44px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
