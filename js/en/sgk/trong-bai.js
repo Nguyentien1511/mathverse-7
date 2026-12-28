@@ -1,0 +1,196 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/trong-bai.js – đừng sửa trực tiếp. */
+/* Các mục Luyện tập, Vận dụng, Thử thách nhỏ, Tranh luận nằm trong từng bài học.
+   Mỗi mục: E(tên mục, trang SGK, đề tóm tắt, lời giải, hình, gợi ý). */
+{
+  const add = (id, ...items) => { BOOK.flatMap(c => c.sections).find(s => s.id === id).inner = items; };
+
+  add('c3-b8',
+    E('Luyện tập 1', 42, 'Figure 3.4: point O lies on line mn; draw ray Ot with ^tOn = 60°. Name two adjacent supplementary angles and find ^mOt.',
+      ['The adjacent supplementary angles are ^mOt and ^tOn: they share side Ot, and Om, On are opposite rays.', 'Adjacent supplementary angles add to 180°, so ^mOt = 180° − 60° = 120°.'],
+      'O 100,100 s; m 10,100 w; n 190,100 e; t 140,30.7 ne; s m n; s O t; a n O t 60°; aa t O m', 'What do two adjacent supplementary angles add up to?'),
+    E('Luyện tập 2', 43, 'Lines xx′ and yy′ meet at O and ^xOy is right (Figure 3.8). Why are ^yOx′, ^x′Oy′, ^xOy′ also right angles?',
+      ['^yOx′ is supplementary to ^xOy, so ^yOx′ = 180° − 90° = 90°.', '^x′Oy′ is vertical to ^xOy, so ^x′Oy′ = 90°.', '^xOy′ is vertical to ^yOx′, so ^xOy′ = 90°.'],
+      'O 100,80 sw; x 180,80 e; x′ 20,80 w; y 100,10 n; y′ 100,150 s; s x′ x; s y y′; r x O y', 'Use adjacent supplementary angles first, then vertical angles.'),
+    E('Luyện tập 3', 44, 'Figure 3.12: ray Am bisects ^xAy and ^xAm = 65°. Find ^xAy.',
+      ['Am bisects ^xAy, so ^mAy = ^xAm = 65°.', '^xAy = ^xAm + ^mAy = 2 · 65° = 130°.'],
+      'A 100,110 s; x 200,110 e; m 140.1,23.9 n; y 38.9,37.2 nw; s A x; s A m; s A y; a x A m 65°; a m A y', 'How does a bisector divide an angle?'),
+    E('Vận dụng', 45, 'A balance has a pointer on arc AB with centre O. The left pan holds a 1 kg weight and an unknown weight; the right pan holds a 3.5 kg bag and a 500 g packet. What must the unknown weigh for the pointer to bisect ^AOB?',
+      ['The pointer bisecting ^AOB means it is exactly in the middle: the scale balances.', '500 g = 0.5 kg. The right pan weighs 3.5 + 0.5 = 4 (kg).', 'The unknown weighs 4 − 1 = 3 (kg).'],
+      'O 110,95 s; A 70,50 nw; B 150,50 ne; _N 110,35; _P 0,95; _Q 220,95; s _P _Q; s O A; s O B; s O _N; a A O _N; a _N O B; txt 36,80 1 kg + ?; txt 184,80 3,5 kg + 500 g', 'The scale balances when both pans have equal mass.'));
+
+  add('c3-b9',
+    E('Luyện tập 1', 47, 'Figure 3.19: line c cuts lines a, b at A and B, with ^A₂ = ^B₄ = 40°. a) Find the other angles. b) Find ^A₁ + ^B₄ and ^A₂ + ^B₃ (each a pair of co-interior angles).',
+      ['a) At A: ^A₄ = ^A₂ = 40° (vertical); ^A₁ = 180° − 40° = 140° (supplementary); ^A₃ = ^A₁ = 140° (vertical).', 'At B: ^B₂ = ^B₄ = 40° (vertical); ^B₁ = ^B₃ = 180° − 40° = 140°.', 'b) ^A₁ + ^B₄ = 140° + 40° = 180°; ^A₂ + ^B₃ = 40° + 140° = 180°.'],
+      'A 150,40 nw; B 54.7,120 nw; _a1 10,40; a 230,40 e; _b1 10,120; b 230,120 e; c 176.8,17.5 ne; _c 27.9,142.5; s _a1 a; s _b1 b; s _c c; a _a1 A B; a b B A; txt 110,55 40°; txt 95,105 40°; txt 141.8,17 3; txt 173,31 4; txt 129,48 2; txt 158,59 1; txt 46.5,97 3; txt 77,112 4; txt 34,129 2; txt 62,140 1',
+      'At each vertex one angle is enough to find the other three.'),
+    E('Luyện tập 2', 48, '1) Figure 3.22: take A on ray Dx; quadrilateral ABCD has ^xAB = ^ADC = 60°. Why is AB ∥ DC? 2) Figure 3.23: line zz′ is perpendicular to xy at H and to x′y′ at K. Which two lines are parallel and why?',
+      ['1) ^xAB and ^ADC are equal corresponding angles (60°), so AB ∥ DC.', '2) ^yHK = 90° and ^y′KH = 90°. ^HKx′ is supplementary to ^y′KH, so ^HKx′ = 90°.', '^yHK and ^HKx′ are equal alternate interior angles, so xy ∥ x′y′. (Or: two lines perpendicular to the same line are parallel.)'],
+      ['D 20,130 sw; C 190,130 se; A 60,60.7 nw; B 160,60.7 ne; x 80,26 n; s D x; s A B C D; a x A B 60°; a A D C 60°', 'H 100,40 nw; K 100,110 nw; x 10,40 w; y 190,40 e; x′ 10,110 w; y′ 190,110 e; z 100,8 n; z′ 100,142 s; s x y; s x′ y′; s z z′; r y H K; r y′ K H'],
+      'Find a pair of equal corresponding or alternate interior angles.'));
+
+  add('c3-b10',
+    E('Luyện tập 1', 52, 'Which statement expresses Euclid\'s postulate correctly? (1) For M off line a, the line through M parallel to a is unique. (2) There is only one line parallel to a given line. (3) Through M off line a there is at least one line parallel to a.',
+      ['Statement (1) is correct.', '(2) is false because “through a point” is missing: there are infinitely many lines parallel to a given line.', '(3) is not the postulate: the postulate says there is only one, which “at least one” does not say.']),
+    E('Luyện tập 2', 53, '1) Figure 3.36: ΔABC, M ∈ AB, N ∈ AC, MN ∥ BC, ^ABC = 60°, ^MNC = 150°. Find ^BMN and ^ACB. 2) Figure 3.37: xx′ ∥ yy′, zz′ ⊥ xx′ at A and meets yy′ at B. Find ^ABy. Is zz′ perpendicular to yy′?',
+      ['1) MN ∥ BC, so ^AMN = ^ABC = 60° (corresponding). ^BMN is supplementary to ^AMN, so ^BMN = 120°.', '^ANM is supplementary to ^MNC, so ^ANM = 30°. MN ∥ BC, so ^ACB = ^ANM = 30° (corresponding).', '2) xx′ ∥ yy′, so ^ABy = ^BAx′ = 90° (alternate interior). Hence zz′ ⊥ yy′.'],
+      ['B 10,130 sw; C 190,130 se; A 55,52.1 n; M 37,83.2 w; N 109,83.2 ne; s A B C A; s M N; a A B C 60°; a M N C 150°', 'x 10,40 w; x′ 190,40 e; y 10,110 w; y′ 190,110 e; z 70,8 n; z′ 70,142 s; A 70,40 nw; B 70,110 nw; s x x′; s y y′; s z z′; r x′ A B'],
+      'A line perpendicular to one of two parallel lines is how related to the other?'));
+
+  add('c3-b11',
+    E('Luyện tập 1', 56, 'Draw a figure and write the given and conclusion of the theorem “Vertical angles are equal”.',
+      ['Given: lines xx′ and yy′ meet at O; ^xOy and ^x′Oy′ are vertical angles.', 'KL: ^xOy = ^x′Oy′.'],
+      'O 100,70 n; x 190,70 e; x′ 10,70 w; y 173.7,18.4 ne; y′ 26.3,121.6 sw; s x′ x; s y′ y; a x O y; a x′ O y′', 'The hypothesis is what is given; the conclusion is what must be proved.'),
+    E('Luyện tập 2', 57, 'Prove the theorem: “If two adjacent supplementary angles are equal, each is a right angle”.',
+      ['Given: ^xOy and ^yOz adjacent supplementary, ^xOy = ^yOz. Prove: ^xOy = ^yOz = 90°.', 'Since they are adjacent supplementary, ^xOy + ^yOz = 180°.', 'And ^xOy = ^yOz, so 2 · ^xOy = 180°. Hence ^xOy = ^yOz = 90°.'],
+      'z 10,100 w; x 190,100 e; y 110,15 n; O 110,100 s; s z x; s O y; r x O y'),
+    E('Tranh luận', 57, 'Vertical angles are equal. Conversely, are two equal angles necessarily vertical? How can you settle it?',
+      ['Not necessarily. To disprove a statement, one counter-example is enough.', 'Example: Om bisects ^xOy = 70°. Then ^xOm = ^mOy = 35°, but these angles are not vertical (they share side Om).'],
+      'O 20,110 sw; x 170,110 e; m 126.5,35.4 ne; y 57.6,6.6 n; s O x; s O m; s O y; a x O m 35°; aa m O y 35°', 'Think of an angle bisector.'));
+
+  add('c4-b12',
+    E('Luyện tập', 62, 'ΔABC is right-angled at A. Find ^B + ^C.',
+      ['The angles of a triangle add to 180°: ^A + ^B + ^C = 180°.', '^A = 90°, so ^B + ^C = 180° − 90° = 90°. So the acute angles of a right triangle are complementary.'],
+      'A 10,110 sw; B 10,20 nw; C 130,110 se; s A B C A; r B A C'),
+    E('Vận dụng', 62, 'In ΔABC, Cx is the ray opposite CB (Figure 4.5). Prove ^ACx = ^BAC + ^CBA.',
+      ['^ACx is supplementary to ^ACB, so ^ACx = 180° − ^ACB.', 'In ΔABC: ^BAC + ^CBA = 180° − ^ACB.', 'The right sides are equal, so ^ACx = ^BAC + ^CBA. (An exterior angle equals the sum of the two non-adjacent interior angles.)'],
+      'B 10,110 sw; A 100,20 n; C 150,110 s; x 220,110 e; s A B x; s A C; a x C A', 'Write ^ACx and ^BAC + ^CBA in terms of ^ACB.'));
+
+  add('c4-b13',
+    E('Luyện tập 1', 65, 'Figure 4.13: ΔABC = ΔDEF, BC = 4 cm, ^ABC = 40°, ^ACB = 60°. Find EF and ^EDF.',
+      ['^BAC = 180° − 40° − 60° = 80°.', 'The triangles are congruent, so EF = BC = 4 cm and ^EDF = ^BAC = 80°.'],
+      'B 10,110 w; A 97.6,36.5 n; C 140,110 s; F 180,110 s; D 222.4,36.5 n; E 310,110 e; s A B C A; s D E F D; a A B C 40°; a A C B 60°; txt 75,124 4 cm', 'Which vertex of ΔDEF corresponds to A?'),
+    E('Luyện tập 2', 66, 'Figure 4.17: AB = AD, BC = DC. Prove ΔABC = ΔADC.',
+      ['In ΔABC and ΔADC: AB = AD (given); BC = DC (given); AC is common.', 'So ΔABC = ΔADC (SSS).'],
+      'A 10,80 w; B 40,10 n; C 170,80 e; D 40,150 s; s A B C D A; s A C; t A B 2; t A D 2; t B C 1; t D C 1'),
+    E('Vận dụng', 67, 'Constructing a bisector with a compass: a circle centred O cuts Ox, Oy at A, B; circles centred A and B with radius OA meet at M other than O. Why does OM bisect ^xOy?',
+      ['OA = OB (radii of the circle centred O). AM = AO and BM = BO (radii of the circles centred A, B), so AM = BM.', 'ΔOAM and ΔOBM have OA = OB, AM = BM, OM common, so ΔOAM = ΔOBM (SSS).', 'Hence ^AOM = ^BOM. Ray OM lies between Ox and Oy, so OM bisects ^xOy.'],
+      'O 10,130 sw; x 170,130 e; y 70,26 n; A 80,130 s; B 45,69.4 nw; M 115,69.4 n; z 146.5,51.2 e; s O x; s O y; s O z; d A M; d B M; t O A 1; t O B 1; t A M 1; t B M 1', 'Which segments are equal because they are radii?'));
+
+  add('c4-b14',
+    E('Luyện tập 1', 71, 'Figure 4.31: ΔABC and ΔMNP have AB = MN, AC = MP, ^A = 60°, ^N = 50°, ^P = 70°. Are they congruent?',
+      ['^M = 180° − 50° − 70° = 60°, so ^A = ^M.', 'AB = MN, ^A = ^M, AC = MP, so ΔABC = ΔMNP (SAS).'],
+      'A 10,110 sw; B 65,14.7 n; C 99.7,110 se; M 160,110 sw; N 215,14.7 n; P 249.7,110 se; s A B C A; s M N P M; t A B 2; t M N 2; t A C 1; t M P 1; a C A B 60°; a M N P 50°; a N P M 70°', 'Find angle M first.'),
+    E('Vận dụng', 71, 'Figure 4.32: A, B, C, D are collinear in that order; OA = OD, AB = CD, ^OAB = ^ODC. Prove a) AC = DB; b) ΔOAC = ΔODB.',
+      ['a) AC = AB + BC and DB = DC + CB. Since AB = CD, AC = DB.', 'b) ΔOAC and ΔODB have OA = OD, ^OAC = ^ODB, AC = DB, so ΔOAC = ΔODB (SAS).'],
+      'O 110,20 n; A 10,100 w; B 70,100 s; C 150,100 s; D 210,100 e; s A D; s A O D; s O B; s O C; t O A 1; t O D 1; t A B 2; t C D 2; a O A B; a C D O', 'Which segment do AC and DB share?'),
+    E('Luyện tập 2', 73, 'Figure 4.37: BD is common, ^ABD = ^CBD, ^ADB = ^CDB. Prove ΔABD = ΔCBD.',
+      ['In ΔABD and ΔCBD: ^ABD = ^CBD; BD common; ^ADB = ^CDB.', 'So ΔABD = ΔCBD (ASA).'],
+      'B 90,10 n; D 90,140 s; A 30,60 w; C 150,60 e; s A B C D A; s B D; a A B D •; a D B C •; aa A D B ×; aa B D C ×'),
+    E('Thử thách nhỏ', 73, 'Lan says: two triangles with one side, one angle on it and the angle opposite it equal in pairs are congruent (Figure 4.38). Is Lan right?',
+      ['Suppose AC = A′C′, ^A = ^A′, ^B = ^B′.', '^C = 180° − ^A − ^B and ^C′ = 180° − ^A′ − ^B′, so ^C = ^C′.', 'Then ^A = ^A′, AC = A′C′, ^C = ^C′, so ΔABC = ΔA′B′C′ (ASA). Lan is right.'],
+      'A 10,110 sw; B 40,30 n; C 150,110 se; A′ 180,110 sw; B′ 210,30 n; C′ 320,110 se; s A B C A; s A′ B′ C′ A′; t A C 1; t A′ C′ 1; aa B A C; aa B′ A′ C′; a A B C; a A′ B′ C′', 'If two angles are known, what about the third?'));
+
+  add('c4-b15',
+    E('Luyện tập 1', 76, 'Two equal poles stand upright side by side; the sun\'s rays make equal angles with them. Tron says their shadows are equally long. Is that right?',
+      ['Let the poles be AB, A′B′ and the shadows AC, A′C′. Triangles ABC, A′B′C′ are right-angled at A, A′.', 'AB = A′B′ and ^ABC = ^A′B′C′, so ΔABC = ΔA′B′C′ (leg – adjacent acute angle).', 'Hence AC = A′C′. Tron is right.'],
+      'A 90,110 s; B 90,20 n; C 30,110 s; A′ 210,110 s; B′ 210,20 n; C′ 150,110 s; s A B C A; s A′ B′ C′ A′; r B A C; r B′ A′ C′; t A B 1; t A′ B′ 1; a A B C; a A′ B′ C′'),
+    E('Luyện tập 2', 77, 'Oz bisects ^xOy, M ∈ Oz; A ∈ Ox, B ∈ Oy with MA ⊥ Ox, MB ⊥ Oy (Figure 4.50). Prove MA = MB.',
+      ['ΔOAM is right-angled at A, ΔOBM at B.', 'Common hypotenuse OM, ^AOM = ^BOM (Oz is the bisector).', 'So ΔOAM = ΔOBM (hypotenuse – acute angle), hence MA = MB.'],
+      'O 10,130 w; x 180,130 e; y 106.4,15.1 n; z 164,58.2 e; M 118.8,79.3 se; A 118.8,130 s; B 80,46.7 nw; s O x; s O y; s O z; s A M B; r O A M; r M B O; a x O z •; a z O y •', 'Which side do the two right triangles share?'),
+    E('Luyện tập 3', 79, 'Figure 4.54: A, B, C lie on a circle with centre O; M, N, P are the feet of the perpendiculars from O to BC, CA, AB. Name three pairs of congruent right triangles.',
+      ['OA = OB = OC (radii).', 'ΔOMB = ΔOMC: hypotenuses OB = OC, common leg OM.', 'ΔONC = ΔONA: hypotenuses OC = OA, ON common.', 'ΔOPA = ΔOPB: hypotenuses OA = OB, OP common.'],
+      'O 100,85 se; A 76.1,19.2 n; B 36.6,114.6 w; C 163.4,114.6 e; M 100,114.6 s; N 119.75,66.9 ne; P 56.35,66.9 nw; circ 100,85 70; s A B C A; s O A; s O B; s O C; s O M; s O N; s O P; r O M C; r O N C; r O P B', 'What is special about OA, OB, OC?'),
+    E('Thử thách nhỏ', 79, 'Two ladders of equal length lean on walls with their tops at the same height BH = B′H′ (Figure 4.55). Are ^BAH and ^B′A′H′ equal?',
+      ['ΔABH is right-angled at H, ΔA′B′H′ at H′.', 'AB = A′B′ (hypotenuses), BH = B′H′ (legs).', 'ΔABH = ΔA′B′H′ (hypotenuse – leg), so ^BAH = ^B′A′H′.'],
+      '_g 10,110; _h 220,110; s _g _h; H 70,110 s; B 70,15 n; A 30,110 s; H′ 190,110 s; B′ 190,15 n; A′ 150,110 s; s A B H; s A′ B′ H′; r A H B; r A′ H′ B′; t A B 1; t A′ B′ 1; t B H 2; t B′ H′ 2'));
+
+  add('c4-b16',
+    E('Luyện tập 1', 81, 'Figure 4.62: ΔDEF has EF = 4 cm, DF = 4 cm, ^E = 60°. Find the remaining angles and side.',
+      ['FE = FD = 4 cm, so ΔDEF is isosceles at F, hence ^D = ^E = 60°.', '^F = 180° − 60° − 60° = 60°.', 'All three angles are 60°, so ΔDEF is equilateral and DE = 4 cm.'],
+      'E 10,110 sw; F 130,110 se; D 70,6.1 n; s D E F D; a D E F 60°; txt 70,124 4 cm; txt 120,55 4 cm', 'What is a triangle with two equal sides?'),
+    E('Thử thách nhỏ', 81, 'What is special about a triangle if: a) its three angles are equal; b) it is isosceles with a 60° angle?',
+      ['a) ^A = ^B = ^C, so each is 60°. ^B = ^C gives AB = AC; ^A = ^C gives BA = BC. So it is equilateral.', 'b) If the 60° angle is at the apex: each base angle is (180° − 60°) : 2 = 60°.', 'If the 60° angle is at the base: the other base angle is 60° too, and the apex is 180° − 120° = 60°.', 'Both cases give an equilateral triangle.'],
+      null, 'Part b has two cases: the 60° angle at the apex or at the base.'),
+    E('Luyện tập 2', 83, 'M is on the perpendicular bisector d of segment AB, AM = 3 cm, ^MAB = 60° (Figure 4.67). Find BM and ^MBA.',
+      ['M is on the perpendicular bisector of AB, so MB = MA = 3 cm.', 'ΔMAB is isosceles at M, so ^MBA = ^MAB = 60°.'],
+      'M 70,10 nw; A 10,114 w; B 130,114 e; _H 70,114; _d 70,-6; _e 70,140; d _d _e; s A M B A; r B _H M; a M A B 60°; txt 24,55 3 cm; txt 80,138 d', 'A point on the perpendicular bisector is equidistant from the endpoints.'));
+
+  add('c9-b31',
+    E('Luyện tập 1', 60, 'ΔMNP has MN = 3 cm, NP = 5 cm, MP = 7 cm. Name the angle opposite each side and order the angles from smallest to largest.',
+      ['Opposite MN is ^P, opposite NP is ^M, opposite MP is ^N.', 'MN < NP < MP, so ^P < ^M < ^N.'],
+      'M 10,110 w; P 150,110 e; N 57.1,72.9 n; s M N P M; txt 20,86 3 cm; txt 114,82 5 cm; txt 80,124 7 cm', 'The angle opposite the longer side is larger.'),
+    E('Luyện tập 2', 61, 'ΔMNP has ^M = 47°, ^N = 53°. Order the sides from shortest to longest.',
+      ['^P = 180° − 47° − 53° = 80°.', '^M < ^N < ^P, with opposite sides NP, MP, MN.', 'So NP < MP < MN.'], null, 'Find the third angle first.'),
+    E('Tranh luận', 61, 'ΔABC has ^A obtuse. Vuong says AB is the longest side, Tron says BC is. Who is right?',
+      ['A triangle has at most one obtuse angle, so ^A is the largest.', 'The side opposite ^A is BC, so BC is longest. Tron is right.'],
+      'A 40,100 sw; B 10,30 nw; C 160,100 se; s A B C A; a B A C'),
+    E('Vận dụng', 62, 'Opening problem (Figure 9.1): players number 4, 2, 3 stand in line at A, B, C, the ball is at D with ^BCD obtuse. Who is farthest from the ball and who nearest?',
+      ['In ΔBCD, ^BCD is obtuse, so the opposite side BD is longest: BD > CD.', 'Then ^CBD is acute, so ^ABD = 180° − ^CBD is obtuse.', 'In ΔABD, ^ABD is obtuse, so AD > BD.', 'So AD > BD > CD: number 4 is farthest, number 3 nearest.'],
+      'A 10,110 s; B 80,110 s; C 150,110 s; D 210,50 e; _l 0,110; _r 180,110; s _l _r; s A D; s B D; s C D; p A B C D', 'Consider ΔBCD, then ΔABD.'));
+
+  add('c9-b32',
+    E('Luyện tập', 64, 'Square ABCD of side 2 cm, M on side BC (Figure 9.10). a) Name the perpendicular and oblique segments from A to line BC. b) Compare AB and AM. c) Find the distance from C to line AB.',
+      ['a) Perpendicular: AB. Oblique: AM (joining A to C, AC is also oblique).', 'b) The perpendicular is shorter than an oblique segment, so AB < AM (M ≠ B).', 'c) CB ⊥ AB at B, so the distance from C to AB is CB = 2 cm.'],
+      'A 10,20 nw; B 10,140 sw; C 130,140 se; D 130,20 ne; M 80,140 s; s A B C D A; s A M; r A B M; txt 70,10 2 cm'),
+    E('Vận dụng', 64, 'Opening problem: Nam is at O in a pool with three paths OA, OB, OC to one wall, OA perpendicular to the wall. Which should he swim to arrive fastest?',
+      ['OA is the perpendicular; OB and OC are oblique segments from O to the wall.', 'The perpendicular is shortest: OA < OB, OA < OC. Nam should swim along OA.'],
+      'O 90,130 s; A 90,30 n; B 30,30 n; C 170,30 n; _l 10,30; _r 195,30; s _l _r; s O A; s O B; s O C; r O A C'),
+    E('Thử thách nhỏ', 64, 'a) H is the foot of the perpendicular from A to d; M, N are on d, on the same side of H, with HM < HN. Prove AM < AN using angle – side relations in ΔAMN. b) Square ABCD, M on its sides. Where is M when AM is largest?',
+      ['a) ^AMN is an exterior angle at M of ΔAHM, so ^AMN = 90° + ^HAM > 90°.', '^AMN is obtuse in ΔAMN, so the opposite side AN is longest: AM < AN.', 'b) M on AB or AD: AM ≤ AB = AD < AC.', 'M on BC: B is the foot of the perpendicular from A, BM ≤ BC, so by a) AM ≤ AC. M on CD: similarly.', 'So AM is largest when M = C (the vertex opposite A).'],
+      ['A 20,10 n; H 20,90 s; M 90,90 s; N 170,90 s; _d 0,90; _e 200,90; s _d _e; s A H; s A M; s A N; r A H M; txt 195,80 d', 'A 10,10 nw; B 110,10 ne; C 110,110 se; D 10,110 sw; M 110,70 e; s A B C D A; d A C; s A M'],
+      'Part b: consider M on each side and use part a.'));
+
+  add('c9-b33',
+    E('Tranh luận', 67, 'Vuong says 1 cm, 2 cm, 4 cm make a triangle because 2 < 4 + 1. What do you think?',
+      ['Vuong is wrong: the side checked is not the longest.', '4 > 1 + 2, so no triangle can be made.'], null, 'Which side should be checked?'),
+    E('Luyện tập', 68, 'Which lengths cannot be the sides of a triangle? Draw the triangle with the other set. a) 5 cm, 4 cm, 6 cm. b) 3 cm, 6 cm, 10 cm.',
+      ['b) 10 > 3 + 6, so they are not the sides of a triangle.', 'a) 6 < 5 + 4, so it can be drawn.', 'Construction: draw BC = 6 cm; draw an arc centre B radius 5 cm and an arc centre C radius 4 cm meeting at A; join AB, AC.'],
+      'B 10,120 sw; C 130,120 se; A 85,53.9 n; s A B C A; txt 30,82 5 cm; txt 128,82 4 cm; txt 70,134 6 cm', 'Compare the longest side with the sum of the other two.'),
+    E('Vận dụng', 68, 'Power station A and village B are on opposite sides of a river. Why does placing pole C on segment AB, on the village bank, give the shortest total wire AC + CB (Figure 9.17)?',
+      ['If C is not on segment AB then A, B, C either form a triangle, so AC + CB > AB; or are collinear with C outside AB, so again AC + CB > AB.', 'If C is on segment AB then AC + CB = AB.', 'So AC + CB is smallest when C is on segment AB.'],
+      'A 20,15 w; C 110,75 s; B 170,115 e; _r 0,35; _s 200,35; _t 0,65; _u 200,65; d _r _s; d _t _u; s A B; p A B C; txt 160,50 river'));
+
+  add('c9-b34',
+    E('Luyện tập 1', 73, 'ΔABC has medians AM, BN, centroid G and GN = 1 cm. Find GB and NB.',
+      ['G is the centroid, so BG = 2/3 BN, hence GN = 1/3 BN.', 'NB = 3 · GN = 3 cm; GB = NB − GN = 2 cm.'],
+      'A 70,10 n; B 10,130 sw; C 190,130 se; M 100,130 s; N 130,70 ne; G 90,90 nw; s A B C A; s A M; s B N; t A N 1; t N C 1; t B M 2; t M C 2', 'What fraction of BN is GN?'),
+    E('Tranh luận', 74, 'Vuong finds the centroid where two medians meet. Tron says there is another way. What is it?',
+      ['Way 1: take the intersection of two medians.', 'Way 2: draw just one median AM, then take G on AM with AG = 2/3 AM.']),
+    E('Vận dụng 1', 74, 'Cut out a triangle from card, locate its centroid and balance it on a point there. See whether it stays level.',
+      ['Measure and mark the midpoints of two sides, join each to the opposite vertex; the intersection is the centroid G.', 'Put G on a pencil tip: the card (of even thickness) stays level.', 'You can try it first in the 3D model “concurrent lines”.']),
+    E('Luyện tập 2', 75, 'ΔABC has angle bisectors AM, BN meeting at I. Is CI the bisector of angle C?',
+      ['The three angle bisectors of a triangle pass through one point.', 'I is where two bisectors meet, so the bisector of angle C also passes through I. So CI bisects angle C.'],
+      'A 80,10 n; B 10,130 sw; C 200,130 se; M 95.5,130 s; N 130.7,60.7 ne; I 89.6,84.3 nw; s A B C A; s A M; s B N; d C I; a B A M •; a M A C •; a A B N ×; a N B C ×'),
+    E('Vận dụng 2', 75, 'Prove that in an equilateral triangle the point equidistant from the three sides is the centroid.',
+      ['A point inside the triangle equidistant from the sides is where the three bisectors meet.', 'Let AP bisect angle A: AB = AC, ^BAP = ^CAP, AP common, so ΔABP = ΔACP (SAS), hence PB = PC. So AP is also a median.', 'Likewise each bisector is a median. So the bisectors meet at the centroid.'],
+      'A 70,10 n; B 10,113.9 sw; C 130,113.9 se; P 70,113.9 s; G 70,79.3 e; _m 40,61.9; _n 100,61.9; s A B C A; s A P; d B _n; d C _m; t B P 1; t P C 1', 'In an equilateral triangle, what else is an angle bisector?'));
+
+  add('c9-b35',
+    E('Luyện tập 1', 79, 'Prove that in equilateral triangle ABC the centroid G is equidistant from the three vertices.',
+      ['Let BM be a median. ΔABM = ΔCBM (SSS), so ^AMB = ^CMB = 90°. So BM is the perpendicular bisector of AC.', 'Similarly median CN is the perpendicular bisector of AB.', 'G is where two perpendicular bisectors meet, so GA = GB = GC.'],
+      'A 70,10 n; B 10,113.9 sw; C 130,113.9 se; M 100,61.9 ne; N 40,61.9 nw; G 70,79.3 n; s A B C A; s B M; s C N; t A M 1; t M C 1; t A N 1; t N B 1', 'In an equilateral triangle a median is also a perpendicular bisector.'),
+    E('Vận dụng 1', 79, 'Opening problem: three houses are the vertices of a triangle with no obtuse angle. Where should a well equidistant from the three be drilled?',
+      ['The point equidistant from the vertices is where the three perpendicular bisectors meet.', 'Drill there (two perpendicular bisectors suffice). Since there is no obtuse angle, the point is not outside the triangle.'],
+      'A 90,15 n; B 15,120 sw; C 185,120 se; O 100,101.4 ne; s A B C A; d O A; d O B; d O C; t O A 1; t O B 1; t O C 1'),
+    E('Thử thách nhỏ', 79, 'Explain: if Q is equidistant from the three vertices of ΔABC then Q is where the three perpendicular bisectors meet.',
+      ['QA = QB, so Q is on the perpendicular bisector of AB.', 'QB = QC, so Q is on that of BC; QC = QA, so Q is on that of CA.', 'So Q is the intersection of the three perpendicular bisectors.'], null, 'Where does a point equidistant from the ends of a segment lie?'),
+    E('Luyện tập 2', 81, 'a) ΔABC is isosceles at A. Prove the perpendicular bisector of BC is the altitude and bisector from A. b) Prove that in an equilateral triangle the point equidistant from the vertices is also equidistant from the sides.',
+      ['a) AB = AC, so the perpendicular bisector of BC passes through A; let M be the midpoint of BC. AM ⊥ BC, so AM is the altitude.', 'ΔABM = ΔACM (SSS), so ^BAM = ^CAM; thus AM is the bisector.', 'b) The point O equidistant from the vertices is where the perpendicular bisectors meet. By a), each is also an angle bisector.', 'O is where the angle bisectors meet, so it is equidistant from the sides.'],
+      ['A 70,10 n; B 25,115 sw; C 115,115 se; M 70,115 s; s A B C A; s A M; t A B 1; t A C 1; t B M 2; t M C 2; r A M C', 'A 70,10 n; B 10,113.9 sw; C 130,113.9 se; O 70,79.3 e; M 40,61.9 nw; N 100,61.9 ne; P 70,113.9 s; s A B C A; s A P; s B N; s C M; r A M O; r C N O; r C P O']));
+
+  add('c10-b36',
+    E('Vận dụng 1', 87, 'Cut and fold a cube of edge 4 cm.',
+      ['Draw a net of 6 squares of side 4 cm as shown: 4 in a column, plus 2 on either side of the third.', 'Cut along the outline (remember glue tabs).', 'Fold along the dashed lines and glue the edges.'],
+      '_a 40,0; _b 80,0; _c 80,80; _d 120,80; _e 120,120; _f 80,120; _g 80,160; _h 40,160; _i 40,120; _j 0,120; _k 0,80; _l 40,80; _m 40,40; _n 80,40; s _a _b _c _d _e _f _g _h _i _j _k _l _a; d _m _n; d _l _c; d _i _f; d _l _i; d _c _f; txt 60,173 4 cm'),
+    E('Luyện tập 1', 88, 'A cuboid water tank is 3 m long, 2 m wide, 1.5 m high. Painting the four outer walls costs 20 000 dong/m². Find the labour cost.',
+      ['Lateral area: 2 · (3 + 2) · 1.5 = 15 (m²).', 'Cost: 15 · 20 000 = 300 000 (dong).'],
+      '_a 0,40; _b 120,40; _c 120,100; _d 0,100; _e 50,10; _f 170,10; _g 170,70; _h 50,70; s _a _b _c _d _a; s _a _e _f _b; s _f _g _c; d _d _h; d _h _e; d _h _g; txt 60,113 3 m; txt 165,94 2 m; txt -20,70 1,5 m', 'Which area corresponds to the four walls?'),
+    E('Luyện tập 2', 90, 'A cube of edge a cm has lateral area 100 cm². Find its volume.',
+      ['Sxq = 4 · a² = 100, so a² = 25, hence a = 5 (cm).', 'V = a³ = 5 · 5 · 5 = 125 (cm³).'], null, 'How many equal lateral faces does a cube have?'),
+    E('Vận dụng 2', 90, 'The inside of a cool box is a cuboid 50 cm long, 30 cm wide, 30 cm high (Figure 10.10). Find its capacity.',
+      ['V = 50 · 30 · 30 = 45 000 (cm³).', '45 000 cm³ = 45 dm³ = 45 litres.'], null, '1 dm³ = 1 litre.'));
+
+  add('c10-b37',
+    E('Luyện tập 1', 97, 'An A-frame tent is a right triangular prism: the end triangle has sides 2 m, the tent is 5 m long (Figure 10.26). Find the fabric for the two roof sides and the floor.',
+      ['The two roof sides and floor are three 2 m × 5 m rectangles.', 'Area: (2 + 2 + 2) · 5 = 30 (m²).'],
+      '_a 0,80; _b 70,80; _c 35,19.4; _d 120,40; _e 190,40; _f 155,-20.6; s _a _b _c _a; s _c _f _e _b; d _a _d; d _d _e; d _d _f; txt 35,93 2 m; txt 6,45 2 m; txt 66,45 2 m; txt 145,70 5 m', 'What shape are the three faces to be sewn?'),
+    E('Vận dụng', 97, 'A wheel chock is a right prism with an isosceles-trapezium base: longer base 30 cm, shorter base and both legs 15 cm; it is 60 cm long (Figure 10.27). Its sides, not its ends, are painted at 20 000 dong/m². Find the painting cost.',
+      ['Sxq = base perimeter · height = (30 + 15 + 15 + 15) · 60 = 4 500 (cm²).', '4 500 cm² = 0,45 m².', 'Painting cost: 0.45 · 20 000 = 9 000 (dong).'],
+      '_a 0,80; _b 80,80; _c 60,45.4; _d 20,45.4; _e 150,35; _f 230,35; _g 210,0.4; _h 170,0.4; s _a _b _c _d _a; s _d _h _g _c; s _g _f _b; d _a _e; d _e _f; d _e _h; txt 40,94 30 cm; txt -10,60 15 cm; txt 40,56 15 cm; txt 92,62 15 cm; txt 170,70 60 cm', 'Convert to m² before calculating the cost.'),
+    E('Luyện tập 2', 98, 'A parts tray is a right prism with a right-trapezium base of bases 30 cm, 40 cm and height 15 cm; the prism height is 20 cm (Figure 10.29). Find the tray\'s volume.',
+      ['Base area: (30 + 40) · 15 : 2 = 525 (cm²).', 'Volume: 525 · 20 = 10 500 (cm³), that is 10.5 litres.'],
+      '_p 0,40; _q 90,40; _r 120,85; _s 0,85; _e 55,10; _f 145,10; _g 175,55; _h 55,55; s _p _q _r _s _p; s _p _e _f _q; s _f _g _r; d _s _h; d _h _e; d _h _g; r _q _p _s; r _p _s _r; txt 28,52 30 cm; txt 60,98 40 cm; txt -20,62 15 cm; txt 168,80 20 cm', 'Which face is the base of the prism?'),
+    E('Thử thách nhỏ', 98, 'A pool 10 m wide consists of a cuboid 25 m long, 2 m deep, and a triangular prism at the deep end (base length 7 m, deepest point 4 m) (Figure 10.30). How many cubic metres does the full pool hold?',
+      ['Cuboid part: 25 · 10 · 2 = 500 (m³).', 'The prism base is a right triangle with legs 7 m and 4 − 2 = 2 (m): S = 7 · 2 : 2 = 7 (m²).', 'Prism part: 7 · 10 = 70 (m³).', 'The pool holds 500 + 70 = 570 (m³).'],
+      '_a 0,0; _b 250,0; _c 250,30; _d 70,30; _e 0,60; _f 0,30; s _a _b _c _d _e _a; d _f _d; txt 125,-10 25 m; txt 268,15 2 m; txt -18,30 4 m; txt 35,22 7 m', 'The vertical leg is 4 m minus which part?'));
+}

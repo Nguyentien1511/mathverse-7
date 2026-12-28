@@ -1,0 +1,193 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/report.js – đừng sửa trực tiếp. */
+/* Thống kê: giáo viên xem cả lớp, học sinh xem kết quả của mình và gửi cho thầy cô. */
+const Report = (() => {
+  const root = () => document.getElementById('report');
+  const { esc, fnv } = Auth;
+  const DAY = 864e5, downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+  let cls = '', range = 'all', picked = null, note = '';
+
+  /* ---- Tổng hợp nhật kí ---- */
+  const since = () => range === 'today' ? new Date().setHours(0, 0, 0, 0) : range === 'week' ? Date.now() - 7 * DAY : range === 'month' ? Date.now() - 30 * DAY : 0;
+  function sum(list, from = 0) {
+    const s = { logins: 0, sec: 0, last: 0, n: 0, ok: 0, sims: Object.create(null), done: new Map(), sol: new Set(), games: Object.create(null), plays: 0, lessons: new Set(), ins: [], tests: [] };
+    for (const [t, type, a, b] of [...list].sort((x, y) => x[0] - y[0])) {
+      if (type === 'd') { if (b) s.done.set(a, t); else s.done.delete(a); } // bỏ dấu thì không tính nữa
+      if (t < from) continue;
+      s.last = Math.max(s.last, t);
+      if (type === 'in') { s.logins++; s.sec += b || 0; s.ins.push([t, b || 0]); }
+      else if (type === 'q') { const m = s.sims[a] || (s.sims[a] = [0, 0]); m[1]++; s.n++; if (b) { m[0]++; s.ok++; } }
+      else if (type === 's') s.sol.add(a);
+      else if (type === 'g') { const g = s.games[a] || (s.games[a] = { plays: 0, best: 0 }); g.plays++; g.best = Math.max(g.best, b); s.plays++; }
+      else if (type === 'l') s.lessons.add(a);
+      else if (type === 't' && Number.isFinite(b)) s.tests.push([t, a, b]);
+    }
+    for (const [k, t] of s.done) if (t < from) s.done.delete(k);
+    s.stars = Object.values(s.games).reduce((n, g) => n + Games.stars(g.best), 0);
+    return s;
+  }
+
+  /* ---- Tên hiển thị ---- */
+  const simName = id => SIMS.find(m => m.id === id)?.name || id;
+  const gameName = id => Games.list.find(g => g.id === id)?.name || id;
+  const section = id => BOOK.flatMap(c => c.sections).find(s => s.id === id);
+  const short = id => { const t = section(id)?.title || id; return t.match(/^Lesson \d+/)?.[0] || t; };
+  const exName = key => { const [a, b, p] = key.split(':'); return b === undefined ? `Exercise ${a}` : `${HH7_NAME(b)} (${short(a)}${p ? `, tr. ${p}` : ''})`; };
+  const time = sec => sec < 60 ? (sec ? 'under 1 minute' : '0 min') : sec < 3600 ? `${Math.round(sec / 60)} min` : `${Math.floor(sec / 3600)} h ${Math.round(sec % 3600 / 60)} min`;
+  const date = t => t ? new Date(t).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  const rate = (ok, n) => n ? `${Math.round(ok / n * 100)}%` : '—';
+  /* Điểm kiểm tra lưu theo phần trăm, hiển thị theo thang 10. */
+  const mark = v => (Math.round(v) / 10).toLocaleString('en-GB');
+  const avg = tests => tests.length ? mark(tests.reduce((n, x) => n + x[2], 0) / tests.length) : '—';
+  const examName = id => Pages.EXAMS.find(e => e[0] === id)?.[1] || id;
+
+  /* ---- Mảnh giao diện ---- */
+  const cards = list => `<div class="r-cards">${list.map(([label, value, sub]) => `<div><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>`;
+  const bars = sims => Object.entries(sims).map(([id, [ok, n]]) => `<div class="stat"><span>${esc(simName(id))}</span><b><i style="width:${ok / n * 100}%"></i></b><span>${ok}/${n}</span></div>`).join('');
+  const table = (head, rows) => `<div class="r-scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  function detail(s) {
+    const games = Object.entries(s.games);
+    return `<div class="r-cols">
+      <section><h3>Tests (${s.tests.length})</h3>${s.tests.length ? `<ul class="r-logins">${s.tests.slice(-8).reverse().map(([t, id, v]) => `<li>${date(t)} · ${esc(examName(id))}: <b>${mark(v)}</b>/10</li>`).join('')}</ul>` : '<p class="small">No tests taken yet.</p>'}</section>
+      <section><h3>Practice by model</h3>${bars(s.sims) || '<p class="small">No questions answered yet.</p>'}</section>
+      <section><h3>Games</h3>${games.length ? table(['Game', 'Plays', 'Best', 'Stars'], games.map(([id, g]) => `<tr><th scope="row">${esc(gameName(id))}</th><td>${g.plays}</td><td>${g.best}</td><td>${Games.stars(g.best)}</td></tr>`)) : '<p class="small">No games played yet.</p>'}</section>
+      <section><h3>Items marked “I can do it” (${s.done.size})</h3>${s.done.size ? `<ul class="r-chips">${[...s.done.keys()].map(k => `<li${s.sol.has(k) ? ' class="seen" title="Solution was opened"' : ''}>${esc(exName(k))}</li>`).join('')}</ul><p class="small">Students mark these themselves. Yellow: the solution was opened.</p>` : '<p class="small">Nothing marked yet.</p>'}</section>
+      <section><h3>Lessons opened (${s.lessons.size})</h3><p>${[...s.lessons].map(short).map(esc).join(', ') || '<span class="small">No lessons opened yet.</span>'}</p>
+        <h3>Recent sign-ins</h3>${s.ins.length ? `<ul class="r-logins">${s.ins.slice(-8).reverse().map(([t, sec]) => `<li>${date(t)} · ${time(sec)}</li>`).join('')}</ul>` : '<p class="small">None yet.</p>'}</section></div>`;
+  }
+  const filters = withClass => `<div class="r-filters">${withClass ? `<label>Class <select data-f="cls"><option value="">All</option>${[...new Set(Object.values(Auth.users()).map(u => u.cls))].sort().map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}
+    <label>Period <select data-f="range">${[['all', 'All'], ['today', 'Today'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].map(([v, n]) => `<option value="${v}" ${v === range ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>`;
+
+  /* ---- Trang giáo viên ---- */
+  const rows = () => Object.entries(Auth.users()).filter(([, u]) => !cls || u.cls === cls)
+    .map(([id, u]) => ({ id, u, s: sum(Auth.events(id), since()) }))
+    .sort((a, b) => a.u.cls.localeCompare(b.u.cls, 'vi') || a.u.name.split(' ').at(-1).localeCompare(b.u.name.split(' ').at(-1), 'vi') || a.u.name.localeCompare(b.u.name, 'vi'));
+  function teacher() {
+    const list = rows(), total = f => list.reduce((n, r) => n + f(r.s), 0);
+    const n = total(s => s.n), ok = total(s => s.ok);
+    const weak = Object.create(null);
+    for (const { s } of list) for (const [id, [a, b]] of Object.entries(s.sims)) { const w = weak[id] || (weak[id] = [0, 0]); w[0] += a; w[1] += b; }
+    const hard = Object.entries(weak).filter(([, [a, b]]) => b >= 3 && a / b < 0.7).sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1]).slice(0, 3);
+    const chosen = list.find(r => r.id === picked);
+    return `<h1>Student statistics</h1><p class="r-lead">Figures are stored on this device. Students who study on another device send a result code; paste it under “Receive results”.</p>
+      ${filters(true)}
+      ${cards([['Students', list.length, `${list.filter(r => r.s.last).length} students active`], ['Sign-ins', total(s => s.logins)], ['Study time', time(total(s => s.sec))], ['Practice correct', rate(ok, n), `${ok}/${n} questions`], ['Items marked done', total(s => s.done.size)], ['Games played', total(s => s.plays)], ['Average test score', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} tests`]])}
+      ${hard.length ? `<p class="r-weak"><b>Topics to revise</b> (below 70% correct): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
+      ${list.length ? table(['Name', 'Class', 'Sign-ins', 'Last seen', 'Time', 'Practice correct', 'Test average', 'Done', 'Games'], list.map(({ id, u, s }) =>
+        `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${date(s.last)}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${avg(s.tests)}</td><td>${s.done.size}</td><td>${s.plays ? `${s.plays} plays · ${s.stars}★` : '—'}</td></tr>`))
+        : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or paste the result codes they send.</p>'}
+      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}
+      <section class="r-box"><h2>Receive results from another device</h2><label for="r-in">Paste the codes students sent (several at once are fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
+        <div class="btns"><button type="button" class="main" data-act="import">Import codes</button><label class="filebtn">Choose result files<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div></section>
+      <section class="r-box"><h2>Export and manage</h2><div class="btns"><button type="button" data-act="csv">Download scores (CSV)</button><button type="button" data-act="copy">Copy table for Excel</button><button type="button" data-act="wipe">Delete all student data</button></div>
+        <details><summary>Change teacher password</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="New password" aria-label="New password" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Repeat" aria-label="Repeat new password" autocomplete="new-password"><button type="button" data-act="pw">Change</button></div></details></section>`;
+  }
+
+  /* ---- Trang học sinh ---- */
+  function student(me) {
+    const s = sum(Auth.events(me.id), since());
+    return `<h1>My results</h1><p class="r-lead">${esc(me.name)} · Class ${esc(me.cls)}</p>${filters(false)}
+      ${cards([['Sign-ins', s.logins], ['Study time', time(s.sec)], ['Practice correct', rate(s.ok, s.n), `${s.ok}/${s.n} questions`], ['Items marked done', s.done.size], ['Game stars', `${s.stars}★`, `${s.plays} plays`]])}
+      ${detail(s)}
+      <section class="r-box"><h2>Send results to your teacher</h2><p>If you study on your own device, copy the code or download the file and send it to your teacher.</p>
+        <div class="btns"><button type="button" class="main" data-act="code">Copy result code</button><button type="button" data-act="file">Download result file</button></div></section>`;
+  }
+
+  /* ---- Mã kết quả ---- */
+  const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); };
+  const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+  async function pack(id) {
+    const u = Auth.users()[id], data = JSON.stringify({ v: 1, n: u.name, c: u.cls, e: Auth.events(id) });
+    let bytes = new TextEncoder().encode(data), tag = 'J';
+    if (window.CompressionStream) { bytes = await pipe(bytes, new CompressionStream('deflate-raw')); tag = 'Z'; }
+    return `HH7${tag}.${b64(bytes)}.${fnv(data)}`;
+  }
+  const KINDS = ['in', 'q', 'd', 's', 'g', 'l', 't'];
+  async function unpack(code) {
+    if (code.length > 2e6) throw new Error('the code is too long');
+    const [head, body, check] = code.split('.');
+    let bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
+    if (head === 'HH7Z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+    const data = new TextDecoder().decode(bytes);
+    if (fnv(data) !== check) throw new Error('the code was altered or is incomplete');
+    const o = JSON.parse(data), now = Date.now();
+    if (o.v !== 1 || typeof o.n !== 'string' || typeof o.c !== 'string' || !Array.isArray(o.e) || o.e.length > 20000) throw new Error('the code has the wrong format');
+    // chỉ nhận đúng kiểu dữ liệu, giá trị ngoài khoảng bị bỏ
+    const list = o.e.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && e[0] > 0 && e[0] < now + DAY && KINDS.includes(e[1]) && typeof e[2] === 'string' && e[2].length <= 80
+      && (e[3] === undefined || (Number.isFinite(e[3]) && e[3] >= 0 && e[3] <= (e[1] === 'in' ? 86400 : 100)))).map(e => e.slice(0, 4));
+    return { n: o.n, c: o.c, e: list };
+  }
+  async function receive(text) {
+    const flat = text.replace(/\s+/g, ''), codes = flat.match(/HH7[ZJ]\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || [];
+    if (!codes.length) return flat.includes('HH7') ? 'The code is incomplete. Copy the whole code again.' : 'No result code found.';
+    const got = []; let bad = 0;
+    for (const code of codes) {
+      try { const d = await unpack(code), who = Auth.merge(d.n, d.c, d.e); if (who) got.push(`${who.name} (${who.cls})`); else bad++; } catch { bad++; }
+    }
+    return `${got.length ? `Imported results for ${[...new Set(got)].join(', ')}.` : ''}${bad ? ` There were ${bad} damaged codes that could not be imported.` : ''}`.trim();
+  }
+
+  /* ---- Xuất bảng ---- */
+  function sheet() {
+    const head = ['Name', 'Class', 'Sign-ins', 'Last sign-in', 'Study time (minutes)', 'Practice questions correct', 'Practice questions answered', 'Accuracy', 'Items marked done', 'Solutions opened', 'Games played', 'Total stars', 'Tests taken', 'Average test score (out of 10)', ...Games.list.map(g => `${g.name} (best score)`)];
+    return [head, ...rows().map(({ u, s }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
+  }
+  const safe = v => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // không cho Excel chạy như công thức
+  const csv = () => '\uFEFF' + sheet().map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
+  const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'hs';
+  async function save(filename, data) {
+    try {
+      const dl = await downloads;
+      if (dl) await dl.save({ filename, data });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain;charset=utf-8' })); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+      return `Downloaded ${filename}.`;
+    } catch (e) { return e?.code === 'declined' ? 'Download cancelled.' : 'The file cannot be downloaded here. Use the copy button.'; }
+  }
+  async function copy(text, done) {
+    try { await navigator.clipboard.writeText(text); say(done); }
+    catch {
+      const box = Object.assign(document.createElement('textarea'), { className: 'copybox', rows: 6, value: text, readOnly: true, ariaLabel: 'Text to copy' });
+      root().querySelector('.copybox')?.remove(); root().querySelector('.r-msg').after(box); box.select(); say('The browser does not allow automatic copying. Press Ctrl+C (or press and hold, then choose “Copy”).');
+    }
+  }
+  const say = t => { note = t; const el = root().querySelector('.r-msg'); if (el) { el.textContent = t; el.hidden = !t; } };
+
+  /* ---- Vẽ trang và xử lí nút ---- */
+  function draw() {
+    const me = Auth.user(), el = root();
+    el.innerHTML = `<div class="r-wrap">${!me ? '<h1>Statistics</h1><p>Sign in to see learning results.</p><div class="btns"><button type="button" class="main" data-act="login">Sign in</button></div>' : me.role === 'gv' ? teacher() : student(me)}
+      <p class="r-msg" role="status"${note ? '' : ' hidden'}>${esc(note)}</p></div>`;
+  }
+  const open = () => { note = ''; draw(); };
+  const redraw = msg => { const y = root().scrollTop, x = scrollY; note = msg || ''; draw(); root().scrollTop = y; scrollTo(0, x); };
+  /* Nút cần bấm hai lần mới làm, tránh xoá nhầm. */
+  const sure = btn => { if (btn.dataset.sure) return true; const was = btn.textContent; btn.dataset.sure = 1; btn.textContent = 'Press again to confirm'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = was; }, 5000); return false; };
+
+  addEventListener('DOMContentLoaded', () => {
+    const el = root();
+    el.addEventListener('change', async e => {
+      const f = e.target.dataset.f;
+      if (f) { if (f === 'cls') cls = e.target.value; else range = e.target.value; redraw(); el.querySelector(`[data-f=${f}]`)?.focus(); }
+      else if (e.target.id === 'r-files') { const text = (await Promise.all([...e.target.files].slice(0, 100).map(x => x.size < 2e6 ? x.text() : ''))).join('\n'); redraw(await receive(text)); }
+    });
+    el.addEventListener('click', async e => {
+      const t = e.target.closest('button'); if (!t) return;
+      const me = Auth.user(), act = t.dataset.act;
+      if (t.dataset.pick !== undefined) { picked = picked === t.dataset.pick ? null : t.dataset.pick; redraw(); el.querySelector('.r-detail')?.scrollIntoView({ block: 'nearest' }); }
+      else if (act === 'login') Auth.open();
+      else if (!me) redraw();
+      else if (act === 'code') copy(await pack(me.id), 'Code copied. Paste it into a message to your teacher.');
+      else if (act === 'file') say(await save(`results-${plain(me.name)}-${plain(me.cls)}.txt`, await pack(me.id)));
+      else if (me.role !== 'gv') return;
+      else if (act === 'import') { const text = el.querySelector('#r-in').value; redraw(await receive(text)); }
+      else if (act === 'csv') say(await save('thong-ke-hinh-hoc-7.csv', csv()));
+      else if (act === 'copy') copy(sheet().map(r => r.map(v => safe(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), 'Table copied. Open Excel and paste.');
+      else if (act === 'pin') { if (sure(t)) { Auth.resetPin(picked); redraw('Reset. The student chooses a new PIN at the next sign-in.'); } }
+      else if (act === 'remove') { if (sure(t)) { Auth.removeStudent(picked); picked = null; redraw('The student and their results were deleted.'); } }
+      else if (act === 'wipe') { if (sure(t)) { Auth.wipe(); picked = null; redraw('All student data on this device was deleted.'); } }
+      else if (act === 'pw') say(await Auth.setTeacher(el.querySelector('#r-pw').value, el.querySelector('#r-pw2').value) || 'Password changed.');
+    });
+  });
+  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+
+  return { open, sum };
+})();
