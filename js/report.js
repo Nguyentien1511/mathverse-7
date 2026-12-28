@@ -3,7 +3,7 @@ const Report = (() => {
   const root = () => document.getElementById('report');
   const { esc, fnv } = Auth;
   const DAY = 864e5, downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-  let cls = '', range = 'all', picked = null, note = '';
+  let cls = '', range = 'all', picked = null, note = '', order = 'name', find = '';
 
   /* ---- Tổng hợp nhật kí ---- */
   const since = () => range === 'today' ? new Date().setHours(0, 0, 0, 0) : range === 'week' ? Date.now() - 7 * DAY : range === 'month' ? Date.now() - 30 * DAY : 0;
@@ -74,22 +74,74 @@ const Report = (() => {
         <h3>Đăng nhập gần đây</h3>${s.ins.length ? `<ul class="r-logins">${s.ins.slice(-8).reverse().map(([t, sec]) => `<li>${date(t)} · ${time(sec)}</li>`).join('')}</ul>` : '<p class="small">Chưa có.</p>'}</section></div>`;
   }
   const filters = withClass => `<div class="r-filters">${withClass ? `<label>Lớp <select data-f="cls"><option value="">Tất cả</option>${[...new Set(Object.values(Auth.users()).map(u => u.cls))].sort().map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}
-    <label>Thời gian <select data-f="range">${[['all', 'Tất cả'], ['today', 'Hôm nay'], ['week', '7 ngày qua'], ['month', '30 ngày qua']].map(([v, n]) => `<option value="${v}" ${v === range ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>`;
+    <label>Thời gian <select data-f="range">${[['all', 'Tất cả'], ['today', 'Hôm nay'], ['week', '7 ngày qua'], ['month', '30 ngày qua']].map(([v, n]) => `<option value="${v}" ${v === range ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    ${withClass ? `<label>Sắp xếp <select data-f="order">${[['name', 'Theo tên'], ['logins', 'Đăng nhập nhiều nhất'], ['progress', 'Tiến độ cao nhất']].map(([v, n]) => `<option value="${v}" ${v === order ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div>`;
 
   /* ---- Trang giáo viên ---- */
+  /* Lần đăng nhập đầu, gần nhất và số lượt trong 7 ngày: tính trên toàn bộ nhật kí. */
+  function signIns(id) {
+    const times = Auth.events(id).filter(e => e[1] === 'in').map(e => e[0]);
+    return { first: times.length ? Math.min(...times) : 0, lastIn: times.length ? Math.max(...times) : 0, week: times.filter(t => t >= midnight(6)).length };
+  }
+  const byName = (a, b) => a.u.cls.localeCompare(b.u.cls, 'vi') || a.u.name.split(' ').at(-1).localeCompare(b.u.name.split(' ').at(-1), 'vi') || a.u.name.localeCompare(b.u.name, 'vi');
+  const ORDERS = { name: byName, logins: (a, b) => b.s.logins - a.s.logins || byName(a, b), progress: (a, b) => b.p.ex - a.p.ex || byName(a, b) };
   const rows = () => Object.entries(Auth.users()).filter(([, u]) => !cls || u.cls === cls)
-    .map(([id, u]) => ({ id, u, s: sum(Auth.events(id), since()), p: progress(id) }))
-    .sort((a, b) => a.u.cls.localeCompare(b.u.cls, 'vi') || a.u.name.split(' ').at(-1).localeCompare(b.u.name.split(' ').at(-1), 'vi') || a.u.name.localeCompare(b.u.name, 'vi'));
-  function byDay(list) {
-    const days = [];
-    for (let i = 0; i < 7; i++) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ t: d.getTime(), logins: 0, who: new Set(), done: 0, q: 0 }); }
+    .map(([id, u]) => ({ id, u, s: sum(Auth.events(id), since()), p: progress(id), ...signIns(id) }))
+    .sort(ORDERS[order]);
+  /* ---- Lượt đăng nhập theo ngày, biểu đồ và bảng theo lớp ---- */
+  const midnight = back => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d.getTime(); };
+  function byDay(list, n) {
+    const days = Array.from({ length: n }, (_, i) => ({ t: midnight(n - 1 - i), logins: 0, who: new Set(), done: 0, q: 0 }));
     for (const { id } of list) for (const [t, type, , b] of Auth.events(id)) {
-      const day = days.find(x => t >= x.t);
-      if (!day) continue;
+      let i = days.length - 1;
+      while (i >= 0 && t < days[i].t) i--;
+      if (i < 0) continue;
+      const day = days[i];
       day.who.add(id);
       if (type === 'in') day.logins++; else if (type === 'd' && b) day.done++; else if (type === 'q') day.q++;
     }
-    return table(['Ngày', 'Lượt đăng nhập', 'Số em', 'Bài đánh dấu làm được', 'Câu luyện tập'], days.map(x => `<tr><th scope="row">${new Date(x.t).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' })}</th><td>${x.logins}</td><td>${x.who.size}</td><td>${x.done}</td><td>${x.q}</td></tr>`));
+    return days;
+  }
+  const dm = t => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  const weekday = t => new Date(t).toLocaleDateString('vi-VN', { weekday: 'short' });
+  function loginChart(list) {
+    const days = byDay(list, 14), max = Math.max(1, ...days.map(d => d.logins)), total = days.reduce((n, d) => n + d.logins, 0);
+    const cols = days.map((d, i) => {
+      const tip = `${dm(d.t)}: ${d.logins} lượt đăng nhập, ${d.who.size} em`;
+      const label = d.logins && (d.logins === max || i === days.length - 1) ? d.logins : '';
+      return `<li tabindex="0" data-tip="${tip}" aria-label="${tip}"><span class="ch-bar"><b>${label}</b><i style="height:${Math.round(d.logins / max * 112)}px"></i></span><small>${dm(d.t)}</small></li>`;
+    }).join('');
+    const lines = days.slice().reverse().map(d => `<tr><th scope="row">${weekday(d.t)} ${dm(d.t)}</th><td>${d.logins}</td><td>${d.who.size}</td><td>${d.done}</td><td>${d.q}</td></tr>`);
+    return `<figure class="ch ch-wide"><figcaption>Lượt đăng nhập 14 ngày gần đây <span>${total} lượt</span></figcaption><ul class="ch-cols">${cols}</ul>
+      <details data-t="ngay"><summary>Xem bảng theo ngày</summary>${table(['Ngày', 'Lượt đăng nhập', 'Số em', 'Bài đánh dấu làm được', 'Câu luyện tập'], lines)}</details></figure>`;
+  }
+  const hbars = (title, lines) => `<figure class="ch"><figcaption>${title}</figcaption><ul class="ch-rows">${lines.map(([label, value, width, tip]) => `<li tabindex="0" data-tip="${tip}" aria-label="${label}: ${tip}"><span>${label}</span><b><i style="width:${width}%"></i></b><em>${value}</em></li>`).join('')}</ul></figure>`;
+  /* Chỉ tính các chương (nhóm có bài học), như biểu đồ của trang cũ. */
+  function chapterChart(list) {
+    return hbars('Tỉ lệ hoàn thành từng chương', books().filter(({ c }) => c.sections.some(s => s.goals)).map(({ c, keys }) => {
+      const done = list.reduce((n, r) => n + keys.filter(k => r.p.done.has(k)).length, 0), total = keys.length * list.length;
+      return [esc(c.name), total ? pct(done, total) : '—', share(done, total), `${done}/${total} lượt bài được đánh dấu`];
+    }));
+  }
+  function scoreChart(list) {
+    const scores = list.map(r => r.s.tests.length ? r.s.tests.reduce((n, x) => n + x[2], 0) / r.s.tests.length : null);
+    return hbars('Phân bố điểm kiểm tra trung bình', [['Xuất sắc (từ 8,5)', v => v !== null && v >= 85], ['Khá – Tốt (6,5 đến dưới 8,5)', v => v !== null && v >= 65 && v < 85], ['Đang tiến bộ (dưới 6,5)', v => v !== null && v < 65], ['Chưa làm kiểm tra', v => v === null]].map(([label, fits]) => {
+      const n = scores.filter(fits).length;
+      return [label, n, share(n, list.length), `${n} trên ${list.length} em`];
+    }));
+  }
+  function byClass(list) {
+    const classes = [...new Set(list.map(r => r.u.cls))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    if (classes.length < 2) return '';
+    return `<section class="r-box" data-t="lop"><h2>Theo lớp</h2>${table(['Lớp', 'Học sinh', 'Lượt đăng nhập', 'Em đăng nhập 7 ngày qua', 'Tiến độ TB'], classes.map(c => {
+      const g = list.filter(r => r.u.cls === c);
+      return `<tr><th scope="row">${esc(c)}</th><td>${g.length}</td><td>${g.reduce((n, r) => n + r.s.logins, 0)}</td><td>${g.filter(r => r.week).length}</td><td>${pct(g.reduce((n, r) => n + r.p.ex, 0), g.length * exTotal())}</td></tr>`;
+    }))}</section>`;
+  }
+  /* Tìm theo tên, không cần gõ dấu; chỉ ẩn dòng nên ô tìm không bị mất chữ. */
+  function applyFind() {
+    const want = find.trim() ? plain(find).toLowerCase() : '';
+    root().querySelectorAll('[data-t=hs] tbody tr').forEach(tr => { tr.hidden = !!want && !plain(tr.querySelector('th').textContent).toLowerCase().includes(want); });
   }
   function connect() {
     if (window.claude) return '';
@@ -125,16 +177,19 @@ const Report = (() => {
     for (const { s } of list) for (const [id, [a, b]] of Object.entries(s.sims)) { const w = weak[id] || (weak[id] = [0, 0]); w[0] += a; w[1] += b; }
     const hard = Object.entries(weak).filter(([, [a, b]]) => b >= 3 && a / b < 0.7).sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1]).slice(0, 3);
     const chosen = list.find(r => r.id === picked);
-    return `<h1>Thống kê học sinh</h1><p class="r-lead">${Sync.on ? 'Gồm học sinh đăng nhập trên máy này và, qua Google Trang tính của thầy cô, trên các máy khác.' : 'Số liệu lưu trên máy này. Học sinh học ở máy khác thì gửi mã kết quả, thầy cô dán vào mục “Nhận kết quả”.'}</p>
+    const today = byDay(list, 1)[0];
+    return `<h1>Quản lí học sinh và thống kê học tập</h1><p class="r-lead">${Sync.on ? 'Gồm học sinh đăng nhập trên máy này và, qua Google Trang tính của thầy cô, trên các máy khác.' : 'Số liệu lưu trên máy này. Học sinh học ở máy khác thì gửi mã kết quả, thầy cô dán vào mục “Nhận kết quả”.'}</p>
       ${connect()}
       ${filters(true)}
-      ${cards([['Học sinh', list.length, `${list.filter(r => r.s.last).length} em có hoạt động`], ['Lượt đăng nhập', total(s => s.logins)], ['Tiến độ bài tập TB', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `của ${exTotal()} bài tập`], ['Thời gian học', time(total(s => s.sec))], ['Luyện tập đúng', rate(ok, n), `${ok}/${n} câu`], ['Bài đánh dấu làm được', total(s => s.done.size)], ['Lượt chơi trò chơi', total(s => s.plays)], ['Điểm kiểm tra TB', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} bài`]])}
+      ${cards([['Tổng số học sinh', list.length, `${today.who.size} em có hoạt động hôm nay`], ['Lượt đăng nhập', total(s => s.logins), `hôm nay: ${today.logins}`], ['Tiến độ TB cả năm', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `của ${exTotal()} bài tập`], ['Điểm kiểm tra TB', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} bài`], ['Thời gian học', time(total(s => s.sec))], ['Luyện tập đúng', rate(ok, n), `${ok}/${n} câu`], ['Bài đánh dấu làm được', total(s => s.done.size)], ['Lượt chơi trò chơi', total(s => s.plays)]])}
       ${hard.length ? `<p class="r-weak"><b>Nội dung cần ôn</b> (đúng dưới 70%): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
-      ${list.length ? table(['Họ tên', 'Lớp', 'Đăng nhập', 'Lần cuối', 'Tiến độ bài tập', 'Bài học', 'Thời gian', 'Luyện tập đúng', 'Kiểm tra TB', 'Trò chơi'], list.map(({ id, u, s, p }) =>
-        `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${date(s.last)}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td>${p.lessons}/${lessonTotal()}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${avg(s.tests)}</td><td>${s.plays ? `${s.plays} lượt · ${s.stars}★` : '—'}</td></tr>`))
-        : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô dán mã kết quả các em gửi.</p>'}
+      <div class="ch-grid">${loginChart(list)}${chapterChart(list)}${scoreChart(list)}</div>
+      ${byClass(list)}
+      <section class="r-box" data-t="hs"><h2>Danh sách học sinh (${list.length})</h2>
+      ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Họ tên', 'Lớp', 'Đăng nhập', '7 ngày qua', 'Lần đầu', 'Gần nhất', 'Tiến độ bài tập', 'Bài học', 'Kiểm tra TB', 'Thời gian', 'Luyện tập đúng', 'Trò chơi'], list.map(({ id, u, s, p, first, lastIn, week }) =>
+        `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${week}</td><td>${date(first)}</td><td>${date(lastIn)}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td>${p.lessons}/${lessonTotal()}</td><td>${avg(s.tests)}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.plays ? `${s.plays} lượt · ${s.stars}★` : '—'}</td></tr>`))
+        : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô dán mã kết quả các em gửi.</p>'}</section>
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Đặt lại mã PIN</button><button type="button" data-act="remove">Xoá học sinh này</button></div></div>` : ''}
-      ${list.length ? `<section class="r-box"><h2>Đăng nhập 7 ngày gần đây</h2>${byDay(list)}</section>` : ''}
       <section class="r-box"><h2>Nhận kết quả từ máy khác</h2><label for="r-in">Dán mã học sinh gửi (dán được nhiều mã cùng lúc)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
         <div class="btns"><button type="button" class="main" data-act="import">Nhập mã</button><label class="filebtn">Chọn tệp kết quả<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div></section>
       <section class="r-box"><h2>Xuất và quản lí</h2><div class="btns"><button type="button" data-act="csv">Tải bảng điểm (CSV)</button><button type="button" data-act="copy">Sao chép bảng để dán vào Excel</button><button type="button" data-act="wipe">Xoá toàn bộ dữ liệu học sinh</button></div>
@@ -187,8 +242,8 @@ const Report = (() => {
 
   /* ---- Xuất bảng ---- */
   function sheet() {
-    const head = ['Họ tên', 'Lớp', 'Lượt đăng nhập', 'Đăng nhập lần cuối', 'Thời gian học (phút)', 'Câu luyện tập đúng', 'Câu luyện tập đã làm', 'Tỉ lệ đúng', 'Bài đánh dấu làm được', 'Lời giải đã mở', 'Lượt chơi', 'Tổng sao', 'Số bài kiểm tra', 'Điểm kiểm tra TB (thang 10)', `Bài tập đã làm (trên ${exTotal()})`, 'Tiến độ bài tập (%)', `Bài học đã mở (trên ${lessonTotal()})`, ...Games.list.map(g => `${g.name} (điểm cao nhất)`)];
-    return [head, ...rows().map(({ u, s, p }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', p.ex, String(share(p.ex, exTotal())).replace('.', ','), p.lessons, ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
+    const head = ['Họ tên', 'Lớp', 'Lượt đăng nhập', 'Đăng nhập lần cuối', 'Thời gian học (phút)', 'Câu luyện tập đúng', 'Câu luyện tập đã làm', 'Tỉ lệ đúng', 'Bài đánh dấu làm được', 'Lời giải đã mở', 'Lượt chơi', 'Tổng sao', 'Số bài kiểm tra', 'Điểm kiểm tra TB (thang 10)', `Bài tập đã làm (trên ${exTotal()})`, 'Tiến độ bài tập (%)', `Bài học đã mở (trên ${lessonTotal()})`, 'Đăng nhập 7 ngày qua', 'Đăng nhập lần đầu', ...Games.list.map(g => `${g.name} (điểm cao nhất)`)];
+    return [head, ...rows().map(({ u, s, p, week, first }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', p.ex, String(share(p.ex, exTotal())).replace('.', ','), p.lessons, week, date(first), ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
   }
   const safe = v => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // không cho Excel chạy như công thức
   const csv = () => '\uFEFF' + sheet().map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
@@ -215,6 +270,7 @@ const Report = (() => {
     const me = Auth.user(), el = root();
     el.innerHTML = `<div class="r-wrap">${!me ? '<h1>Thống kê</h1><p>Đăng nhập để xem kết quả học tập.</p><div class="btns"><button type="button" class="main" data-act="login">Đăng nhập</button></div>' : me.role === 'gv' ? teacher() : student(me)}
       <p class="r-msg" role="status"${note ? '' : ' hidden'}>${esc(note)}</p></div>`;
+    applyFind();
   }
   const open = () => { note = ''; draw(); sync(false, true); };
   const redraw = msg => { const y = root().scrollTop, x = scrollY; note = msg || ''; draw(); root().scrollTop = y; scrollTo(0, x); };
@@ -225,9 +281,10 @@ const Report = (() => {
     const el = root();
     el.addEventListener('change', async e => {
       const f = e.target.dataset.f;
-      if (f) { if (f === 'cls') cls = e.target.value; else range = e.target.value; redraw(); el.querySelector(`[data-f=${f}]`)?.focus(); }
+      if (f) { if (f === 'cls') cls = e.target.value; else if (f === 'order') order = e.target.value; else range = e.target.value; redraw(); el.querySelector(`[data-f=${f}]`)?.focus(); }
       else if (e.target.id === 'r-files') { const text = (await Promise.all([...e.target.files].slice(0, 100).map(x => x.size < 2e6 ? x.text() : ''))).join('\n'); redraw(await receive(text)); }
     });
+    el.addEventListener('input', e => { if (e.target.dataset.search !== undefined) { find = e.target.value; applyFind(); } });
     el.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       const me = Auth.user(), act = t.dataset.act;
@@ -249,7 +306,7 @@ const Report = (() => {
     });
   });
   setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
-  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
 })();
