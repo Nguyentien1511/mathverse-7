@@ -75,7 +75,7 @@ const Report = (() => {
   }
   const filters = withClass => `<div class="r-filters">${withClass ? `<label>Lớp <select data-f="cls"><option value="">Tất cả</option>${[...new Set(Object.values(Auth.users()).map(u => u.cls))].sort().map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}
     <label>Thời gian <select data-f="range">${[['all', 'Tất cả'], ['today', 'Hôm nay'], ['week', '7 ngày qua'], ['month', '30 ngày qua']].map(([v, n]) => `<option value="${v}" ${v === range ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    ${withClass ? `<label>Sắp xếp <select data-f="order">${[['name', 'Theo tên'], ['logins', 'Đăng nhập nhiều nhất'], ['progress', 'Tiến độ cao nhất']].map(([v, n]) => `<option value="${v}" ${v === order ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div>`;
+    ${withClass ? `<label>Sắp xếp <select data-f="order">${[['name', 'Theo tên'], ['logins', 'Truy cập nhiều nhất'], ['progress', 'Tiến độ cao nhất']].map(([v, n]) => `<option value="${v}" ${v === order ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div>`;
 
   /* ---- Trang giáo viên ---- */
   /* Lần đăng nhập đầu, gần nhất và số lượt trong 7 ngày: tính trên toàn bộ nhật kí. */
@@ -90,30 +90,36 @@ const Report = (() => {
     .sort(ORDERS[order]);
   /* ---- Lượt đăng nhập theo ngày, biểu đồ và bảng theo lớp ---- */
   const midnight = back => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d.getTime(); };
+  /* “Làm bài tập”: đánh dấu một bài làm được, trả lời câu luyện tập hoặc nộp đề kiểm tra. */
+  const worked = s => s.done.size > 0 || s.n > 0 || s.tests.length > 0;
   function byDay(list, n) {
-    const days = Array.from({ length: n }, (_, i) => ({ t: midnight(n - 1 - i), logins: 0, who: new Set(), done: 0, q: 0 }));
+    const days = Array.from({ length: n }, (_, i) => ({ t: midnight(n - 1 - i), logins: 0, who: new Set(), work: new Set(), done: 0, q: 0 }));
     for (const { id } of list) for (const [t, type, , b] of Auth.events(id)) {
       let i = days.length - 1;
       while (i >= 0 && t < days[i].t) i--;
       if (i < 0) continue;
       const day = days[i];
       day.who.add(id);
+      if ((type === 'd' && b) || type === 'q' || type === 't') day.work.add(id);
       if (type === 'in') day.logins++; else if (type === 'd' && b) day.done++; else if (type === 'q') day.q++;
     }
     return days;
   }
   const dm = t => new Date(t).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
   const weekday = t => new Date(t).toLocaleDateString('vi-VN', { weekday: 'short' });
-  function loginChart(list) {
-    const days = byDay(list, 14), max = Math.max(1, ...days.map(d => d.logins)), total = days.reduce((n, d) => n + d.logins, 0);
-    const cols = days.map((d, i) => {
-      const tip = `${dm(d.t)}: ${d.logins} lượt đăng nhập, ${d.who.size} em`;
-      const label = d.logins && (d.logins === max || i === days.length - 1) ? d.logins : '';
-      return `<li tabindex="0" data-tip="${tip}" aria-label="${tip}"><span class="ch-bar"><b>${label}</b><i style="height:${Math.round(d.logins / max * 112)}px"></i></span><small>${dm(d.t)}</small></li>`;
-    }).join('');
-    const lines = days.slice().reverse().map(d => `<tr><th scope="row">${weekday(d.t)} ${dm(d.t)}</th><td>${d.logins}</td><td>${d.who.size}</td><td>${d.done}</td><td>${d.q}</td></tr>`);
-    return `<figure class="ch ch-wide"><figcaption>Lượt đăng nhập 14 ngày gần đây <span>${total} lượt</span></figcaption><ul class="ch-cols">${cols}</ul>
-      <details data-t="ngay"><summary>Xem bảng theo ngày</summary>${table(['Ngày', 'Lượt đăng nhập', 'Số em', 'Bài đánh dấu làm được', 'Câu luyện tập'], lines)}</details></figure>`;
+  function columns(days, value, tipOf) {
+    const max = Math.max(1, ...days.map(value));
+    return `<ul class="ch-cols">${days.map((d, i) => {
+      const v = value(d), tip = tipOf(d), label = v && (v === max || i === days.length - 1) ? v : '';
+      return `<li tabindex="0" data-tip="${tip}" aria-label="${tip}"><span class="ch-bar"><b>${label}</b><i style="height:${Math.round(v / max * 112)}px"></i></span><small>${dm(d.t)}</small></li>`;
+    }).join('')}</ul>`;
+  }
+  function dayCharts(list) {
+    const days = byDay(list, 14), total = days.reduce((n, d) => n + d.logins, 0);
+    const lines = days.slice().reverse().map(d => `<tr><th scope="row">${weekday(d.t)} ${dm(d.t)}</th><td>${d.logins}</td><td>${d.who.size}</td><td>${d.work.size}</td><td>${d.done}</td><td>${d.q}</td></tr>`);
+    return `<figure class="ch" data-c="truy-cap"><figcaption>Lượt truy cập 14 ngày gần đây <span>${total} lượt</span></figcaption>${columns(days, d => d.logins, d => `${dm(d.t)}: ${d.logins} lượt truy cập, ${d.who.size} em`)}</figure>
+      <figure class="ch" data-c="lam-bai"><figcaption>Học sinh làm bài tập 14 ngày gần đây</figcaption>${columns(days, d => d.work.size, d => `${dm(d.t)}: ${d.work.size} em làm bài`)}</figure>
+      <details class="ch-wide" data-t="ngay"><summary>Xem bảng theo ngày</summary>${table(['Ngày', 'Lượt truy cập', 'Số em', 'Em làm bài tập', 'Bài đánh dấu làm được', 'Câu luyện tập'], lines)}</details>`;
   }
   const hbars = (title, lines) => `<figure class="ch"><figcaption>${title}</figcaption><ul class="ch-rows">${lines.map(([label, value, width, tip]) => `<li tabindex="0" data-tip="${tip}" aria-label="${label}: ${tip}"><span>${label}</span><b><i style="width:${width}%"></i></b><em>${value}</em></li>`).join('')}</ul></figure>`;
   /* Chỉ tính các chương (nhóm có bài học), như biểu đồ của trang cũ. */
@@ -132,10 +138,10 @@ const Report = (() => {
   }
   function byClass(list) {
     const classes = [...new Set(list.map(r => r.u.cls))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-    if (classes.length < 2) return '';
-    return `<section class="r-box" data-t="lop"><h2>Theo lớp</h2>${table(['Lớp', 'Học sinh', 'Lượt đăng nhập', 'Em đăng nhập 7 ngày qua', 'Tiến độ TB'], classes.map(c => {
+    if (!classes.length) return '';
+    return `<section class="r-box" data-t="lop"><h2>Theo lớp</h2>${table(['Lớp', 'Học sinh', 'Lượt truy cập', 'Em truy cập 7 ngày qua', 'Em làm bài tập', 'Tiến độ hoàn thành'], classes.map(c => {
       const g = list.filter(r => r.u.cls === c);
-      return `<tr><th scope="row">${esc(c)}</th><td>${g.length}</td><td>${g.reduce((n, r) => n + r.s.logins, 0)}</td><td>${g.filter(r => r.week).length}</td><td>${pct(g.reduce((n, r) => n + r.p.ex, 0), g.length * exTotal())}</td></tr>`;
+      return `<tr><th scope="row">${esc(c)}</th><td>${g.length}</td><td>${g.reduce((n, r) => n + r.s.logins, 0)}</td><td>${g.filter(r => r.week).length}</td><td>${g.filter(r => worked(r.s)).length}</td><td>${pct(g.reduce((n, r) => n + r.p.ex, 0), g.length * exTotal())}</td></tr>`;
     }))}</section>`;
   }
   /* Tìm theo tên, không cần gõ dấu; chỉ ẩn dòng nên ô tìm không bị mất chữ. */
@@ -181,17 +187,17 @@ const Report = (() => {
     return `<h1>Quản lí học sinh và thống kê học tập</h1><p class="r-lead">${Sync.on ? 'Gồm học sinh đăng nhập trên máy này và, qua Google Trang tính của thầy cô, trên các máy khác.' : 'Số liệu lưu trên máy này. Học sinh học ở máy khác thì gửi mã kết quả, thầy cô dán vào mục “Nhận kết quả”.'}</p>
       ${connect()}
       ${filters(true)}
-      ${cards([['Tổng số học sinh', list.length, `${today.who.size} em có hoạt động hôm nay`], ['Lượt đăng nhập', total(s => s.logins), `hôm nay: ${today.logins}`], ['Tiến độ TB cả năm', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `của ${exTotal()} bài tập`], ['Điểm kiểm tra TB', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} bài`], ['Thời gian học', time(total(s => s.sec))], ['Luyện tập đúng', rate(ok, n), `${ok}/${n} câu`], ['Bài đánh dấu làm được', total(s => s.done.size)], ['Lượt chơi trò chơi', total(s => s.plays)]])}
+      ${cards([['Số lớp', new Set(list.map(r => r.u.cls)).size], ['Học sinh truy cập', list.length, `${today.who.size} em hôm nay`], ['Lượt truy cập', total(s => s.logins), `hôm nay: ${today.logins}`], ['Học sinh làm bài tập', list.filter(r => worked(r.s)).length, `hôm nay: ${today.work.size} em`], ['Tiến độ hoàn thành TB', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `của ${exTotal()} bài tập`], ['Điểm kiểm tra TB', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} bài`], ['Thời gian học', time(total(s => s.sec))], ['Luyện tập đúng', rate(ok, n), `${ok}/${n} câu`], ['Bài đánh dấu làm được', total(s => s.done.size)], ['Lượt chơi trò chơi', total(s => s.plays)]])}
       ${hard.length ? `<p class="r-weak"><b>Nội dung cần ôn</b> (đúng dưới 70%): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
-      <div class="ch-grid">${loginChart(list)}${chapterChart(list)}${scoreChart(list)}</div>
       ${byClass(list)}
+      <div class="ch-grid">${dayCharts(list)}${chapterChart(list)}${scoreChart(list)}</div>
       <section class="r-box" data-t="hs"><h2>Danh sách học sinh (${list.length})</h2>
-      ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Họ tên', 'Lớp', 'Đăng nhập', '7 ngày qua', 'Lần đầu', 'Gần nhất', 'Tiến độ bài tập', 'Bài học', 'Kiểm tra TB', 'Thời gian', 'Luyện tập đúng', 'Trò chơi'], list.map(({ id, u, s, p, first, lastIn, week }) =>
+      ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Họ tên', 'Lớp', 'Lượt truy cập', '7 ngày qua', 'Lần đầu', 'Gần nhất', 'Tiến độ bài tập', 'Bài học', 'Kiểm tra TB', 'Thời gian', 'Luyện tập đúng', 'Trò chơi'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${week}</td><td>${date(first)}</td><td>${date(lastIn)}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td>${p.lessons}/${lessonTotal()}</td><td>${avg(s.tests)}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.plays ? `${s.plays} lượt · ${s.stars}★` : '—'}</td></tr>`))
         : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô dán mã kết quả các em gửi.</p>'}</section>
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Đặt lại mã PIN</button><button type="button" data-act="remove">Xoá học sinh này</button></div></div>` : ''}
-      <section class="r-box"><h2>Nhận kết quả từ máy khác</h2><label for="r-in">Dán mã học sinh gửi (dán được nhiều mã cùng lúc)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
-        <div class="btns"><button type="button" class="main" data-act="import">Nhập mã</button><label class="filebtn">Chọn tệp kết quả<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div></section>
+      <section class="r-box">${Sync.on ? '<details><summary>Nhập mã kết quả (khi máy học sinh không tự gửi được)</summary>' : '<h2>Nhận kết quả từ máy khác</h2>'}<label for="r-in">Dán mã học sinh gửi (dán được nhiều mã cùng lúc)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
+        <div class="btns"><button type="button" class="main" data-act="import">Nhập mã</button><label class="filebtn">Chọn tệp kết quả<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div>${Sync.on ? '</details>' : ''}</section>
       <section class="r-box"><h2>Xuất và quản lí</h2><div class="btns"><button type="button" data-act="csv">Tải bảng điểm (CSV)</button><button type="button" data-act="copy">Sao chép bảng để dán vào Excel</button><button type="button" data-act="wipe">Xoá toàn bộ dữ liệu học sinh</button></div>
         <details><summary>Đổi mật khẩu giáo viên</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Nhập lại" aria-label="Nhập lại mật khẩu" autocomplete="new-password"><button type="button" data-act="pw">Đổi</button></div></details></section>`;
   }
@@ -202,8 +208,8 @@ const Report = (() => {
     return `<h1>Kết quả của em</h1><p class="r-lead">${esc(me.name)} · Lớp ${esc(me.cls)}</p>${filters(false)}
       ${cards([['Lượt đăng nhập', s.logins], ['Tiến độ bài tập', pct(p.ex, exTotal()), `${p.ex}/${exTotal()} bài tập`], ['Thời gian học', time(s.sec)], ['Luyện tập đúng', rate(s.ok, s.n), `${s.ok}/${s.n} câu`], ['Bài đánh dấu làm được', s.done.size], ['Sao trò chơi', `${s.stars}★`, `${s.plays} lượt chơi`]])}
       ${detail(s, p)}
-      <section class="r-box"><h2>Gửi kết quả cho thầy cô</h2><p>${Sync.on ? 'Kết quả của em được gửi tự động khi có mạng. Nếu thầy cô chưa thấy, em gửi thêm mã hoặc tệp dưới đây.' : 'Nếu em học ở máy riêng, hãy sao chép mã hoặc tải tệp rồi gửi cho thầy cô.'}</p>
-        <div class="btns"><button type="button" class="main" data-act="code">Sao chép mã kết quả</button><button type="button" data-act="file">Tải tệp kết quả</button></div></section>`;
+      ${Sync.on ? '<p class="small">Kết quả của em được gửi tự động cho thầy cô khi có mạng.</p>' : `<section class="r-box"><h2>Gửi kết quả cho thầy cô</h2><p>Nếu em học ở máy riêng, hãy sao chép mã hoặc tải tệp rồi gửi cho thầy cô.</p>
+        <div class="btns"><button type="button" class="main" data-act="code">Sao chép mã kết quả</button><button type="button" data-act="file">Tải tệp kết quả</button></div></section>`}`;
   }
 
   /* ---- Mã kết quả ---- */

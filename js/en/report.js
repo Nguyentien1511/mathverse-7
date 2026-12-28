@@ -76,7 +76,7 @@ const Report = (() => {
   }
   const filters = withClass => `<div class="r-filters">${withClass ? `<label>Class <select data-f="cls"><option value="">All</option>${[...new Set(Object.values(Auth.users()).map(u => u.cls))].sort().map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}
     <label>Period <select data-f="range">${[['all', 'All'], ['today', 'Today'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].map(([v, n]) => `<option value="${v}" ${v === range ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    ${withClass ? `<label>Sort <select data-f="order">${[['name', 'By name'], ['logins', 'Most sign-ins'], ['progress', 'Most progress']].map(([v, n]) => `<option value="${v}" ${v === order ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div>`;
+    ${withClass ? `<label>Sort <select data-f="order">${[['name', 'By name'], ['logins', 'Most visits'], ['progress', 'Most progress']].map(([v, n]) => `<option value="${v}" ${v === order ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div>`;
 
   /* ---- Trang giáo viên ---- */
   /* Lần đăng nhập đầu, gần nhất và số lượt trong 7 ngày: tính trên toàn bộ nhật kí. */
@@ -91,30 +91,36 @@ const Report = (() => {
     .sort(ORDERS[order]);
   /* ---- Lượt đăng nhập theo ngày, biểu đồ và bảng theo lớp ---- */
   const midnight = back => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d.getTime(); };
+  /* “Làm bài tập”: đánh dấu một bài làm được, trả lời câu luyện tập hoặc nộp đề kiểm tra. */
+  const worked = s => s.done.size > 0 || s.n > 0 || s.tests.length > 0;
   function byDay(list, n) {
-    const days = Array.from({ length: n }, (_, i) => ({ t: midnight(n - 1 - i), logins: 0, who: new Set(), done: 0, q: 0 }));
+    const days = Array.from({ length: n }, (_, i) => ({ t: midnight(n - 1 - i), logins: 0, who: new Set(), work: new Set(), done: 0, q: 0 }));
     for (const { id } of list) for (const [t, type, , b] of Auth.events(id)) {
       let i = days.length - 1;
       while (i >= 0 && t < days[i].t) i--;
       if (i < 0) continue;
       const day = days[i];
       day.who.add(id);
+      if ((type === 'd' && b) || type === 'q' || type === 't') day.work.add(id);
       if (type === 'in') day.logins++; else if (type === 'd' && b) day.done++; else if (type === 'q') day.q++;
     }
     return days;
   }
   const dm = t => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' });
   const weekday = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'short' });
-  function loginChart(list) {
-    const days = byDay(list, 14), max = Math.max(1, ...days.map(d => d.logins)), total = days.reduce((n, d) => n + d.logins, 0);
-    const cols = days.map((d, i) => {
-      const tip = `${dm(d.t)}: ${d.logins} sign-ins, ${d.who.size} students`;
-      const label = d.logins && (d.logins === max || i === days.length - 1) ? d.logins : '';
-      return `<li tabindex="0" data-tip="${tip}" aria-label="${tip}"><span class="ch-bar"><b>${label}</b><i style="height:${Math.round(d.logins / max * 112)}px"></i></span><small>${dm(d.t)}</small></li>`;
-    }).join('');
-    const lines = days.slice().reverse().map(d => `<tr><th scope="row">${weekday(d.t)} ${dm(d.t)}</th><td>${d.logins}</td><td>${d.who.size}</td><td>${d.done}</td><td>${d.q}</td></tr>`);
-    return `<figure class="ch ch-wide"><figcaption>Sign-ins in the last 14 days <span>${total} sign-ins</span></figcaption><ul class="ch-cols">${cols}</ul>
-      <details data-t="ngay"><summary>Show the table by day</summary>${table(['Date', 'Sign-ins', 'Students', 'Items marked done', 'Practice questions'], lines)}</details></figure>`;
+  function columns(days, value, tipOf) {
+    const max = Math.max(1, ...days.map(value));
+    return `<ul class="ch-cols">${days.map((d, i) => {
+      const v = value(d), tip = tipOf(d), label = v && (v === max || i === days.length - 1) ? v : '';
+      return `<li tabindex="0" data-tip="${tip}" aria-label="${tip}"><span class="ch-bar"><b>${label}</b><i style="height:${Math.round(v / max * 112)}px"></i></span><small>${dm(d.t)}</small></li>`;
+    }).join('')}</ul>`;
+  }
+  function dayCharts(list) {
+    const days = byDay(list, 14), total = days.reduce((n, d) => n + d.logins, 0);
+    const lines = days.slice().reverse().map(d => `<tr><th scope="row">${weekday(d.t)} ${dm(d.t)}</th><td>${d.logins}</td><td>${d.who.size}</td><td>${d.work.size}</td><td>${d.done}</td><td>${d.q}</td></tr>`);
+    return `<figure class="ch" data-c="truy-cap"><figcaption>Visits in the last 14 days <span>${total} visits</span></figcaption>${columns(days, d => d.logins, d => `${dm(d.t)}: ${d.logins} visits, ${d.who.size} students`)}</figure>
+      <figure class="ch" data-c="lam-bai"><figcaption>Students doing exercises in the last 14 days</figcaption>${columns(days, d => d.work.size, d => `${dm(d.t)}: ${d.work.size} students working`)}</figure>
+      <details class="ch-wide" data-t="ngay"><summary>Show the table by day</summary>${table(['Date', 'Visits', 'Students', 'Students working', 'Items marked done', 'Practice questions'], lines)}</details>`;
   }
   const hbars = (title, lines) => `<figure class="ch"><figcaption>${title}</figcaption><ul class="ch-rows">${lines.map(([label, value, width, tip]) => `<li tabindex="0" data-tip="${tip}" aria-label="${label}: ${tip}"><span>${label}</span><b><i style="width:${width}%"></i></b><em>${value}</em></li>`).join('')}</ul></figure>`;
   /* Chỉ tính các chương (nhóm có bài học), như biểu đồ của trang cũ. */
@@ -133,10 +139,10 @@ const Report = (() => {
   }
   function byClass(list) {
     const classes = [...new Set(list.map(r => r.u.cls))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-    if (classes.length < 2) return '';
-    return `<section class="r-box" data-t="lop"><h2>By class</h2>${table(['Class', 'Students', 'Sign-ins', 'Signed in, last 7 days', 'Average progress'], classes.map(c => {
+    if (!classes.length) return '';
+    return `<section class="r-box" data-t="lop"><h2>By class</h2>${table(['Class', 'Students', 'Visits', 'Visited, last 7 days', 'Students working', 'Completion'], classes.map(c => {
       const g = list.filter(r => r.u.cls === c);
-      return `<tr><th scope="row">${esc(c)}</th><td>${g.length}</td><td>${g.reduce((n, r) => n + r.s.logins, 0)}</td><td>${g.filter(r => r.week).length}</td><td>${pct(g.reduce((n, r) => n + r.p.ex, 0), g.length * exTotal())}</td></tr>`;
+      return `<tr><th scope="row">${esc(c)}</th><td>${g.length}</td><td>${g.reduce((n, r) => n + r.s.logins, 0)}</td><td>${g.filter(r => r.week).length}</td><td>${g.filter(r => worked(r.s)).length}</td><td>${pct(g.reduce((n, r) => n + r.p.ex, 0), g.length * exTotal())}</td></tr>`;
     }))}</section>`;
   }
   /* Tìm theo tên, không cần gõ dấu; chỉ ẩn dòng nên ô tìm không bị mất chữ. */
@@ -182,17 +188,17 @@ const Report = (() => {
     return `<h1>Students and learning statistics</h1><p class="r-lead">${Sync.on ? 'Includes students who signed in on this device and, through your Google Sheet, on other devices.' : 'Data is stored on this device. Students on other devices send a result code, which you paste under “Receive results”.'}</p>
       ${connect()}
       ${filters(true)}
-      ${cards([['Total students', list.length, `${today.who.size} students active today`], ['Sign-ins', total(s => s.logins), `today: ${today.logins}`], ['Average progress, whole year', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`], ['Average test score', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} tests`], ['Study time', time(total(s => s.sec))], ['Practice correct', rate(ok, n), `${ok}/${n} questions`], ['Items marked done', total(s => s.done.size)], ['Games played', total(s => s.plays)]])}
+      ${cards([['Classes', new Set(list.map(r => r.u.cls)).size], ['Students who signed in', list.length, `${today.who.size} students today`], ['Visits', total(s => s.logins), `today: ${today.logins}`], ['Students doing exercises', list.filter(r => worked(r.s)).length, `today: ${today.work.size} students`], ['Average completion', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`], ['Average test score', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} tests`], ['Study time', time(total(s => s.sec))], ['Practice correct', rate(ok, n), `${ok}/${n} questions`], ['Items marked done', total(s => s.done.size)], ['Games played', total(s => s.plays)]])}
       ${hard.length ? `<p class="r-weak"><b>Topics to revise</b> (below 70% correct): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
-      <div class="ch-grid">${loginChart(list)}${chapterChart(list)}${scoreChart(list)}</div>
       ${byClass(list)}
+      <div class="ch-grid">${dayCharts(list)}${chapterChart(list)}${scoreChart(list)}</div>
       <section class="r-box" data-t="hs"><h2>Student list (${list.length})</h2>
-      ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['Name', 'Class', 'Sign-ins', 'Last 7 days', 'First', 'Latest', 'Exercise progress', 'Lessons', 'Test average', 'Time', 'Practice correct', 'Games'], list.map(({ id, u, s, p, first, lastIn, week }) =>
+      ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['Name', 'Class', 'Visits', 'Last 7 days', 'First', 'Latest', 'Exercise progress', 'Lessons', 'Test average', 'Time', 'Practice correct', 'Games'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${week}</td><td>${date(first)}</td><td>${date(lastIn)}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td>${p.lessons}/${lessonTotal()}</td><td>${avg(s.tests)}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.plays ? `${s.plays} plays · ${s.stars}★` : '—'}</td></tr>`))
         : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or paste the result codes they send.</p>'}</section>
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}
-      <section class="r-box"><h2>Receive results from another device</h2><label for="r-in">Paste the codes students sent (several at once are fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
-        <div class="btns"><button type="button" class="main" data-act="import">Import codes</button><label class="filebtn">Choose result files<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div></section>
+      <section class="r-box">${Sync.on ? '<details><summary>Enter result codes (if a student’s device cannot send them)</summary>' : '<h2>Receive results from another device</h2>'}<label for="r-in">Paste the codes students sent (several at once are fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
+        <div class="btns"><button type="button" class="main" data-act="import">Import codes</button><label class="filebtn">Choose result files<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div>${Sync.on ? '</details>' : ''}</section>
       <section class="r-box"><h2>Export and manage</h2><div class="btns"><button type="button" data-act="csv">Download scores (CSV)</button><button type="button" data-act="copy">Copy table for Excel</button><button type="button" data-act="wipe">Delete all student data</button></div>
         <details><summary>Change teacher password</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="New password" aria-label="New password" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Repeat" aria-label="Repeat new password" autocomplete="new-password"><button type="button" data-act="pw">Change</button></div></details></section>`;
   }
@@ -203,8 +209,8 @@ const Report = (() => {
     return `<h1>My results</h1><p class="r-lead">${esc(me.name)} · Class ${esc(me.cls)}</p>${filters(false)}
       ${cards([['Sign-ins', s.logins], ['Exercise progress', pct(p.ex, exTotal()), `${p.ex}/${exTotal()} exercises`], ['Study time', time(s.sec)], ['Practice correct', rate(s.ok, s.n), `${s.ok}/${s.n} questions`], ['Items marked done', s.done.size], ['Game stars', `${s.stars}★`, `${s.plays} plays`]])}
       ${detail(s, p)}
-      <section class="r-box"><h2>Send results to your teacher</h2><p>${Sync.on ? 'Your results are sent automatically when you are online. If your teacher does not see them, also send the code or file below.' : 'If you study on your own device, copy the code or download the file and send it to your teacher.'}</p>
-        <div class="btns"><button type="button" class="main" data-act="code">Copy result code</button><button type="button" data-act="file">Download result file</button></div></section>`;
+      ${Sync.on ? '<p class="small">Your results are sent to your teacher automatically when you are online.</p>' : `<section class="r-box"><h2>Send results to your teacher</h2><p>If you study on your own device, copy the code or download the file and send it to your teacher.</p>
+        <div class="btns"><button type="button" class="main" data-act="code">Copy result code</button><button type="button" data-act="file">Download result file</button></div></section>`}`;
   }
 
   /* ---- Mã kết quả ---- */

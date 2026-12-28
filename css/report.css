@@ -79,3 +79,5 @@ body.show .r-wrap{font-size:18px}
 @media(max-width:860px){.ch-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.ch-cols li:nth-child(odd) small{visibility:hidden}}
 .r-wrap [data-t=hs] th,.r-wrap [data-t=hs] td{padding:6px 7px;font-size:13px}.r-wrap [data-t=hs] .r-prog{min-width:100px}
+.ch-grid>details{font-size:14px}
+@media(max-width:1200px){.ch-cols li:nth-child(odd) small{visibility:hidden}}
