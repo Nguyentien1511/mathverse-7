@@ -46,6 +46,41 @@ const Pages = (() => {
   }
 
   /* ================= Dự án STEM ================= */
+  /* Video và ảnh của lớp dùng chung tệp đang đăng trên trang kho học liệu của thầy, không chép sang trang này:
+     gỡ một tệp ở đó thì cả hai trang cùng gỡ. Muốn đặt tệp ở nơi khác chỉ cần đổi MEDIA. */
+  const MEDIA = 'https://khohoclieusotoan7.netlify.app/stem-trien-lam/', PHOTO = 'VIDEO_VA_ANH_CHU_THICH/ANH_CHU_THICH_THEO_NHOM/', COVER = 'ANH_BIA_4_NHOM/';
+  const VIDEOS = [
+    ['Group project compilation – STEM Bridge Builder', 'The journey of 4 groups: Golden Bridge Engineers, Bridge Creators with 12 building steps, a 3D load-test website, a Grade 7 math website.', 'VIDEO_TONG_HOP_4_NHOM_STEM_BRIDGE_BUILDER.mp4', COVER + 'TONG_HOP_BIA_4_NHOM.png', '3:37'],
+    ['Presentations and group work in class', 'Class 7A1 students present, with captions and close-ups of the suspension bridge being assembled.', 'VIDEO_EDIT_THUYET_TRINH_VA_HOAT_DONG_NHOM.mp4', PHOTO + 'TONG_HOP_ANH_HOAT_DONG_4_NHOM.jpg', '5:39']];
+  const GROUPS = [
+    ['Group 1 – Golden Bridge Engineers', 'Math and natural science knowledge, and bridge model no. 1.', 'BIA_NHOM_1_KHOA_HOC_CAU_VANG_16_9.png', [['Knowledge board', 'N1_KHOA_HOC/N1_BANG_KIEN_THUC_16_9.png']]],
+    ['Group 2 – Bridge Creators', 'Technical drawings, infographic and 12 building steps.', 'BIA_NHOM_2_THIET_KE_INFOGRAPHIC_16_9.png', [['Infographic', 'N2_INFOGRAPHIC/N2_INFOGRAPHIC_16_9.png'], ['2D drawing', 'assets/ban_ve_ky_thuat_2d.jpg'], ['3D drawing', 'assets/ban_ve_ky_thuat_3d.jpg']]],
+    ['Group 3 – 3D suspension bridge website', 'A 3D suspension bridge simulation with load testing.', 'BIA_NHOM_3_WEB_3D_CAU_TREO_16_9.png', [], ['Open Group 3\'s website', 'N3_WEB_3D/N3_WEB_STEM_BRIDGE_3D.html']],
+    ['Group 4 – Grade 7 math website', 'Angle sum, congruent triangles, load testing and quiz questions.', 'BIA_NHOM_4_WEB_TOAN_7_THU_TAI_16_9.png', [], ['Open Group 4\'s website', 'N4_WEB_TUONG_TAC/N4_WEB_TAM_GIAC_BAI_TAP.html']]];
+  /* [bộ ảnh, chú thích, tên tệp] */
+  const ALBUM = [
+    [1, 'Real activities of the 4 groups', 'TONG_HOP_ANH_HOAT_DONG_4_NHOM'],
+    [1, 'Poster and task assignment of the Golden Bridge Engineers', 'ANH_01_NHOM1_POSTER_PHAN_CONG'],
+    [1, 'Preparing ice-cream sticks, string, hot glue and rulers', 'ANH_02_NHOM1_CHUAN_BI_VAT_LIEU'],
+    [1, 'Measuring and cutting equilateral triangle frames', 'ANH_03_NHOM1_DO_CAT_KHUNG_TAM_GIAC'],
+    [1, 'Gluing the deck and the triangle joints', 'ANH_04_NHOM1_GIA_CO_KEO_NEN_TRUC_CAU'],
+    [1, 'Group discussion and assembling the load-bearing truss', 'ANH_05_NHOM1_THAO_LUAN_LAP_GHEP_NHOM'],
+    [1, 'Finishing the triangular trusses on both sides', 'ANH_06_NHOM1_HOAN_THIEN_GIAN_TAM_GIAC'],
+    [1, 'Assembling the deck and the suspension cables', 'ANH_07_NHOM1_LAP_RAP_MAT_CAU_VA_DAY'],
+    [1, 'Checking symmetry and SSS congruence of the bridge frame', 'ANH_08_NHOM1_KIEM_TRA_DOI_XUNG_C_C_C'],
+    [1, 'The finished model before and after reinforcement', 'ANH_09_NHOM1_MO_HINH_HOAN_CHINH_TRUOC_SAU'],
+    [1, 'Presenting the finished product', 'ANH_10_NHOM1_HOC_SINH_GIOI_THIEU_SAN_PHAM'],
+    [2, 'Design poster of the Bridge Creators', 'ANH_11_NHOM2_POSTER_NHA_SANG_TAO_CAU'],
+    [2, 'Technical drawing of the suspension bridge at 1:10', 'ANH_12_NHOM2_BAN_VE_KY_THUAT_1_10'],
+    [2, 'Fitting the hangers and aligning them symmetrically', 'ANH_13_NHOM2_THUC_HANH_LAP_DAY_TREO'],
+    [2, 'Group 2\'s suspension bridge with 9 triangles in a row', 'ANH_14_NHOM2_HOAN_THIEN_MO_HINH_CAU_2'],
+    [3, '12-step process, part 1: deck and triangular truss', 'ANH_15_QUY_TRINH_12_BUOC_PHAN_1_MAT_CAU_GIAN_TAM_GIAC'],
+    [3, '12-step process, part 2: towers and cables', 'ANH_16_QUY_TRINH_12_BUOC_PHAN_2_TRU_THAP_DAY_CAP'],
+    [3, '3D suspension bridge website with load testing', 'ANH_17_NHOM3_MO_PHONG_3D_CAU_TREO_THU_TAI'],
+    [3, 'Interactive Grade 7 math website with 8 self-marked questions', 'ANH_18_NHOM4_WEB_TUONG_TAC_TOAN_7_180_DO']];
+  const STEPS = ['Measure and mark the stick deck (24 × 18 cm)', 'Glue 3 crossbars to fix the deck', 'Make the chords for the two trusses (24 cm long)', 'Join 4 load-bearing equilateral triangles (6 cm sides)', 'Finish 2 side trusses, congruent by SSS', 'Build 4 symmetrical tower posts (11 cm high)',
+    'Assemble each cable tower', 'Attach bases to the 2 towers', 'Fix the towers at right angles to the two trusses', 'Attach the deck to the triangular truss', 'Stretch the main cables into a curve', 'Tie off the knots and finish the hangers'];
+
   let openProject = null;
   function stem() {
     const data = load('stem', {});
@@ -59,13 +94,24 @@ const Pages = (() => {
         <label class="s-note">Group STEM notes<textarea rows="4" data-note placeholder="Materials, dimensions, difficulties, fixes…">${esc(d.note)}</textarea></label>
         <div class="p-links"><a class="h-btn solid" href="#${p.sim}">${Art.icon('cube')}Open 3D model</a></div></section>`;
     };
-    const el = page(`<section class="p-card"><header class="s-top"><div><h1>${Art.icon('chip')}Smart City STEM projects</h1><p>Linked to photos of class 7A1 products • 7 STEM steps and a load test table • Supervisor: Nguyễn Văn Tiền</p></div><span class="h-pill soft">7 STEM steps</span></header>
+    /* Ảnh bấm vào để phóng to. caption: có ghi chú thích dưới ảnh hay không. */
+    const shot = (src, title, caption = true) => `<button type="button" data-photo="${src}" data-title="${esc(title)}"><img src="${src}" alt="${esc(title)}" loading="lazy">${caption ? `<span>${esc(title)}</span>` : ''}</button>`;
+    const videos = `<div class="s-media"><h2 class="s-title">Project videos</h2><ul class="s-videos">${VIDEOS.map(([title, text, file, poster, time]) => `<li><video controls playsinline preload="none" poster="${MEDIA + poster}" aria-label="${esc(title)}"><source src="${MEDIA}VIDEO_VA_ANH_CHU_THICH/${file}" type="video/mp4"></video><h3>${esc(title)}</h3><p>${esc(text)} (${time})</p></li>`).join('')}</ul></div>`;
+    const gallery = `<div class="s-media"><h2 class="s-title">The four groups' products</h2><ul class="s-groups">${GROUPS.map(([name, text, cover, files, web]) => `<li>${shot(MEDIA + COVER + cover, name, false)}<div><h3>${esc(name)}</h3><p>${esc(text)}</p><div class="p-links">${files.map(([t, f]) => `<button type="button" data-photo="${MEDIA + f}" data-title="${esc(`${name}: ${t}`)}">${esc(t)}</button>`).join('')}${web ? `<a class="h-btn solid" href="${MEDIA + web[1]}" target="_blank" rel="noopener">${esc(web[0])} ↗</a>` : ''}</div></div></li>`).join('')}</ul>
+      <h2 class="s-title">Activity photos (tap to enlarge)</h2><div class="p-chips" role="group" aria-label="Photo sets">${[[0, 'All'], [1, 'Group 1'], [2, 'Group 2'], [3, 'Process and digital products']].map(([g, t]) => `<button type="button" data-set="${g}" aria-pressed="${g === 0}">${t}</button>`).join('')}</div>
+      <ul class="s-gallery">${ALBUM.map(([g, title, file]) => `<li data-g="${g}">${shot(`${MEDIA + PHOTO + file}.jpg`, title)}</li>`).join('')}</ul>
+      <details class="s-steps"><summary>12 steps to build an ice-cream-stick suspension bridge</summary><ol class="s-gallery">${STEPS.map((title, i) => `<li>${shot(`${MEDIA}assets/canh_${String(i + 2).padStart(2, '0')}.png`, `Step ${i + 1}. ${title}`)}</li>`).join('')}</ol></details></div>`;
+    /* Nơi không tải được tệp từ ngoài (không có mạng, hoặc trang trên claude.ai) thì hiện ảnh kèm sẵn. */
+    const spare = `<div class="s-spare" hidden><h2 class="s-title">Product and process photos (tap to enlarge)</h2><p>The class videos and photos cannot be loaded here. <a href="https://khohoclieusotoan7.netlify.app/stem" target="_blank" rel="noopener">See them on the teacher's resource site ↗</a></p><ul class="s-gallery">${PHOTOS.map(([f, t]) => `<li>${shot('img/' + f, t)}</li>`).join('')}</ul></div>`;
+    const el = page(`<section class="p-card"><header class="s-top"><div><h1>${Art.icon('chip')}STEM project: Smart City</h1><p>Linked to photos of class 7A1 products • 7 STEM steps and a load test table • Supervisor: Nguyễn Văn Tiền</p></div><span class="h-pill soft">7 STEM steps</span></header>
+      ${videos}
+      <h2 class="s-title">The two class projects</h2>
       <ul class="s-projects">${NOIDUNG.stem.map(p => `<li><span class="p-pic"><img src="img/${p.img}" alt="" loading="lazy"><i class="h-tag">${p.badge}</i></span><div class="p-body"><h2>${esc(p.title)}</h2><p>${rich(p.sub)}</p>
         <p class="s-step"><span>Done <b data-count="${p.id}">${Object.keys(of(p).done).length}</b>/${p.steps.length} steps</span><b data-pct="${p.id}">${pct(p)}%</b></p><i class="h-bar"><em data-bar="${p.id}" style="width:${pct(p)}%"></em></i>
         <button type="button" data-open="${p.id}" aria-expanded="${openProject === p.id}">Open the 7 steps${p.load ? ' and load test table' : ''} ›</button></div></li>`).join('')}</ul>
       <div id="s-open"></div>
-      <h2 class="s-title">Product and process photos (press to enlarge)</h2><ul class="s-gallery">${PHOTOS.map(([f, t]) => `<li><button type="button" data-photo="${f}" data-title="${t}"><img src="img/${f}" alt="" loading="lazy"><span>${t}</span></button></li>`).join('')}</ul></section>
-      <dialog id="s-zoom"><button type="button" aria-label="Close">×</button><img alt=""><p></p></dialog>`);
+      ${gallery}${spare}</section>
+      <dialog id="s-zoom"><button type="button" class="x" aria-label="Close">×</button><img alt=""><p></p><div class="s-nav"><button type="button" data-turn="-1" aria-label="Previous photo">‹</button><button type="button" data-turn="1" aria-label="Next photo">›</button></div></dialog>`);
     const show = () => {
       const p = NOIDUNG.stem.find(x => x.id === openProject), box = el.querySelector('#s-open');
       box.innerHTML = p ? detail(p) : '';
@@ -84,8 +130,23 @@ const Pages = (() => {
     };
     el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { openProject = openProject === b.dataset.open ? null : b.dataset.open; show(); if (openProject) el.querySelector('#s-open').scrollIntoView({ block: 'start' }); });
     const zoom = el.querySelector('#s-zoom');
-    el.querySelectorAll('[data-photo]').forEach(b => b.onclick = () => { const img = zoom.querySelector('img'); img.src = 'img/' + b.dataset.photo; img.alt = zoom.querySelector('p').textContent = b.dataset.title; zoom.showModal(); });
-    zoom.onclick = e => { if (e.target === zoom || e.target.tagName === 'BUTTON') zoom.close(); };
+    let row = [], at = 0;
+    const view = i => { at = (i + row.length) % row.length; const b = row[at], img = zoom.querySelector('img'); img.src = b.dataset.photo; img.alt = zoom.querySelector('p').textContent = b.dataset.title; };
+    el.querySelectorAll('[data-photo]').forEach(b => b.onclick = () => {
+      /* Nút ‹ › lật qua các ảnh cùng một dãy đang hiện. */
+      row = [...b.closest('ul, ol, .p-links').querySelectorAll('[data-photo]')].filter(x => !x.closest('[hidden]'));
+      zoom.querySelector('.s-nav').hidden = row.length < 2; view(row.indexOf(b)); zoom.showModal();
+    });
+    zoom.onclick = e => { const turn = e.target.dataset.turn; if (turn) view(at + +turn); else if (e.target === zoom || e.target.classList.contains('x')) zoom.close(); };
+    zoom.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && row.length > 1) view(at + d); };
+    el.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+      el.querySelectorAll('[data-set]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      el.querySelectorAll('[data-g]').forEach(li => li.hidden = b.dataset.set !== '0' && li.dataset.g !== b.dataset.set);
+    });
+    el.querySelectorAll('video').forEach(v => v.onplay = () => el.querySelectorAll('video').forEach(o => o !== v && o.pause()));
+    const probe = new Image();
+    probe.onerror = () => { el.querySelectorAll('.s-media').forEach(x => x.hidden = true); el.querySelector('.s-spare').hidden = false; };
+    probe.src = MEDIA + 'ANH_BIA_4_NHOM/BIA_NHOM_4_WEB_TOAN_7_THU_TAI_16_9.png';
     show();
   }
 
@@ -182,5 +243,8 @@ const Pages = (() => {
   const VIEWS = { lib: library, stem, docs, exam: exams };
   // đổi người dùng thì bỏ đề đang làm của người trước
   addEventListener('hh7:user', () => { clearInterval(ticking); exam = null; openProject = null; });
+  /* Rời mục STEM thì dừng video, để tiếng không chạy tiếp phía sau. */
+  new MutationObserver(() => { if (root().hidden) root().querySelectorAll('video').forEach(v => v.pause()); }).observe(root(), { attributes: true, attributeFilter: ['hidden'] });
+
   return { open: v => { window.speechSynthesis?.cancel(); VIEWS[v](); root().scrollTop = 0; }, chapterOfQuestion, compose, EXAMS };
 })();

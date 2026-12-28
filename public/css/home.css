@@ -177,7 +177,12 @@ body.show #fab{display:none}
 .s-gallery img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.s-gallery span{display:block;padding:6px 8px;font-size:12px;font-weight:700}
 #s-zoom{width:min(1200px,96vw);max-height:94vh;padding:8px;border:0;border-radius:16px;background:var(--bg);color:var(--ink)}
 #s-zoom::backdrop{background:#000000c2}#s-zoom img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:10px}
-#s-zoom button{float:right;min-height:36px;width:36px;padding:0;margin-bottom:6px;font-size:22px}#s-zoom p{margin:8px;font-weight:700;text-align:center}
+#s-zoom .x{float:right;min-height:48px;width:48px;padding:0;margin-bottom:6px;font-size:28px}.s-nav{display:flex;justify-content:center;gap:16px}.s-nav[hidden]{display:none}.s-nav button{min-width:84px;min-height:52px;font-size:30px;line-height:1}
+.s-videos,.s-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;margin:0;padding:0;list-style:none}.s-videos li,.s-groups li{margin:0}
+.s-groups{grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))}
+.s-videos video{display:block;width:100%;aspect-ratio:16/9;background:#0a1029;border-radius:14px}.s-videos h3,.s-groups h3{margin:8px 0 2px;font-size:15.5px}.s-videos p,.s-groups p{margin:0 0 8px;font-size:13.5px;color:var(--soft)}
+.s-groups li{overflow:hidden;border:1px solid var(--rule);border-radius:16px}.s-groups li>button{display:block;width:100%;padding:0;border:0;border-radius:0}.s-groups li>button img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.s-groups li>div{padding:0 12px 12px}.s-groups .p-links{display:flex;flex-wrap:wrap;gap:8px}.s-groups .p-links button{min-height:40px;font-size:13.5px}
+.s-steps{margin-top:18px}.s-steps summary{min-height:48px;padding:12px 4px;cursor:pointer;font-weight:800;font-size:17px}.s-gallery li[hidden]{display:none}.s-spare p{font-size:14px}#s-zoom p{margin:8px;font-weight:700;text-align:center}
 
 .d-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.d-top h1{font-size:clamp(19px,2vw,24px);margin:8px 0 4px}.d-top p:last-child{margin:0;max-width:75ch;color:var(--soft);font-size:14px}
 .d-cols{display:grid;grid-template-columns:minmax(0,1.400fr) minmax(0,1fr);gap:16px;align-items:start}
