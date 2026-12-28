@@ -1,0 +1,344 @@
+/* Lõi dựng hình 3D: camera, nét vẽ (nét khuất tự thành nét đứt), nhãn, kéo điểm. */
+const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+/** Điểm (x, y) của hình phẳng đặt trên mặt bàn, nâng lên cao h. */
+const fl = (x, y, h = 0) => V(x, h, -y);
+const RAD = Math.PI / 180;
+const rot = (p, o, axis, ang) => p.clone().sub(o).applyAxisAngle(axis.clone().normalize(), ang).add(o);
+const mid = (a, b) => a.clone().add(b).multiplyScalar(0.5);
+const toward = (a, b, d) => a.clone().add(b.clone().sub(a).normalize().multiplyScalar(d));
+
+const PALETTES = {
+  light: { bg: '#e6f0ff', sheet: '#ffffff', grid: '#d8e6fb', grid5: '#b8cff5', margin: '#f0503a', ink: '#1b2a68', red: '#f2553d', yellow: '#ffc12e', teal: '#0a93a8', paper: '#fff3cf' },
+  dark: { bg: '#0b1126', sheet: '#18234a', grid: '#2a3866', grid5: '#40539a', margin: '#f2674f', ink: '#e9eeff', red: '#ff6d55', yellow: '#ffc93f', teal: '#3cc3d6', paper: '#4b3a7d' }
+};
+
+class Engine {
+  constructor(canvas, labelBox) {
+    this.canvas = canvas; this.labelBox = labelBox;
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.r.outputColorSpace = THREE.SRGBColorSpace;
+    this.r.shadowMap.enabled = true;
+    this.r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene = new THREE.Scene();
+    this.cam = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
+    this.hemi = new THREE.HemisphereLight('#ffffff', '#cbbcf0', 2.3);
+    const sun = new THREE.DirectionalLight('#ffffff', 1.5);
+    sun.position.set(-9, 20, 11); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5;
+    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 60 });
+    this.scene.add(this.hemi, sun);
+    this.root = new THREE.Group(); this.scene.add(this.root);
+    this.cyl = new THREE.CylinderGeometry(1, 1, 1, 10); this.ball = new THREE.SphereGeometry(1, 20, 14);
+    this.box = new THREE.BoxGeometry(1, 1, 1);
+    this.view = { az: -0.55, el: 0.45, zoom: 1, r: 8, c: V(0, 0, 0) };
+    this.goal = { az: -0.55, el: 0.45, zoom: 1, r: 8, c: V(0, 0, 0) };
+    this.labels = []; this.handles = []; this.mats = {}; this.segs = []; this.spots = []; this.sizes = {}; this.memo = {};
+    this.plane = null; // 'top' | 'front': hình phẳng, vẽ như trong sách giáo khoa
+    this.setTheme('light');
+    this.bindPointer();
+    this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas.parentElement);
+    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.fonts?.addEventListener('loadingdone', () => { this.sizes = {}; this.dirty = true; });
+    const loop = () => { requestAnimationFrame(loop); this.frame(); };
+    this.dirty = true; loop();
+  }
+
+  setTheme(name) {
+    this.pal = PALETTES[name];
+    this.scene.background = new THREE.Color(this.pal.bg);
+    this.mats = {};
+    this.hemi.intensity = name === 'dark' ? 1.9 : 2.3;
+    if (this.sheet) this.scene.remove(this.sheet);
+    // Tờ giấy ô li: mỗi ô nhỏ là 1 cm.
+    const W = 24, H = 18, g = new THREE.Group();
+    const page = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, H), new THREE.MeshLambertMaterial({ color: this.pal.sheet }));
+    page.position.y = -0.1; page.receiveShadow = true; g.add(page);
+    const lines = (test, color) => {
+      const pts = [];
+      for (let x = -W / 2 + 1; x < W / 2; x++) if (test(x)) pts.push(V(x, 0, -H / 2), V(x, 0, H / 2));
+      for (let z = -H / 2 + 1; z < H / 2; z++) if (test(z)) pts.push(V(-W / 2, 0, z), V(W / 2, 0, z));
+      const m = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color }));
+      m.position.y = -0.03; g.add(m);
+    };
+    lines(x => x % 5 !== 0, this.pal.grid); lines(x => x % 5 === 0, this.pal.grid5);
+    this.sheet = g; this.scene.add(g);
+    this.dirty = true;
+  }
+
+  col(c) { return this.pal[c] || c; }
+  mat(key, make) { return this.mats[key] || (this.mats[key] = make()); }
+
+  /* ---- Bắt đầu / kết thúc một lượt vẽ ---- */
+  begin() {
+    this.root.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
+    this.root.clear();
+    this.inst = {}; this.labels = []; this.handles = []; this.bounds = new THREE.Box3(); this.segs = []; this.spots = [];
+  }
+  end(refit) {
+    for (const { geo, mat, order, list, cast } of Object.values(this.inst)) {
+      const m = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((x, i) => m.setMatrixAt(i, x));
+      m.frustumCulled = false; m.renderOrder = order; m.castShadow = !!cast; this.root.add(m);
+    }
+    while (this.labelBox.children.length < this.labels.length) this.labelBox.append(document.createElement('span'));
+    [...this.labelBox.children].forEach((el, i) => {
+      const l = this.labels[i]; el.hidden = !l; if (!l) return;
+      if (el.dataset.raw !== l.text) { el.dataset.raw = l.text; M.set(el, l.text); }
+      el.className = l.cls;
+    });
+    if (refit && !this.bounds.isEmpty()) {
+      const s = this.bounds.getBoundingSphere(new THREE.Sphere());
+      this.goal.r = Math.max(3, s.radius); this.goal.c = s.center;
+      // Khung cho hình phẳng: gồm cả chỗ đặt nhãn.
+      this.fit = this.bounds.clone(); this.labels.forEach(l => this.fit.expandByPoint(l.p));
+    }
+    this.dirty = true;
+  }
+  put(key, geo, mat, order, m, cast) { (this.inst[key] || (this.inst[key] = { geo, mat, order, list: [], cast })).list.push(m); }
+  grow(...pts) { pts.forEach(p => this.bounds.expandByPoint(p)); }
+  /** Nét mảnh cho kí hiệu (cung góc, vạch bằng nhau): không làm đổi khung nhìn. */
+  stroke(a, b, c = 'ink', w = 0.03) {
+    const mat = this.mat('L' + c, () => new THREE.MeshBasicMaterial({ color: this.col(c), transparent: true }));
+    this.put('L' + c, this.cyl, mat, 10, this.bar(a, b, this.thin(w))); this.segs.push([a.clone(), b.clone()]);
+  }
+  /* Hình phẳng dùng nét mảnh như nét vẽ trong sách. */
+  thin(w) { return this.plane ? w * 0.72 : w; }
+  /** Vạch đánh dấu các đoạn bằng nhau; q là một điểm cùng mặt phẳng, nằm ngoài đoạn ab. */
+  tick(a, b, n, q, c = 'ink') {
+    const u = b.clone().sub(a).normalize(), d = q.clone().sub(a), v = d.addScaledVector(u, -d.dot(u)).normalize().multiplyScalar(0.24), m = mid(a, b);
+    for (let i = 0; i < n; i++) { const p = m.clone().addScaledVector(u, (i - (n - 1) / 2) * 0.2); this.stroke(p.clone().sub(v), p.add(v), c, 0.035); }
+  }
+
+  /* ---- Các nét vẽ cơ bản ---- */
+  bar(a, b, w) {
+    const d = b.clone().sub(a), L = d.length();
+    return new THREE.Matrix4().compose(mid(a, b), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), L ? d.divideScalar(L) : V(0, 1, 0)), V(w, L, w));
+  }
+  line(a, b, c = 'ink', w = 0.045) {
+    this.grow(a, b); this.segs.push([a.clone(), b.clone()]); w = this.thin(w);
+    const mat = this.mat('L' + c, () => new THREE.MeshBasicMaterial({ color: this.col(c), transparent: true }));
+    this.put('L' + c, this.cyl, mat, 10, this.bar(a, b, w));
+    this.put('J' + c, this.ball, mat, 10, new THREE.Matrix4().makeScale(w, w, w).setPosition(a));
+    this.put('J' + c, this.ball, mat, 10, new THREE.Matrix4().makeScale(w, w, w).setPosition(b));
+  }
+  dash(a, b, c = 'ink', w = 0.035, hidden = false) {
+    this.grow(a, b);
+    if (!hidden) this.segs.push([a.clone(), b.clone()]); w = this.thin(w);
+    const key = (hidden ? 'H' : 'D') + c, L = a.distanceTo(b), n = Math.max(1, Math.round(L / 0.42));
+    const mat = this.mat(key, () => new THREE.MeshBasicMaterial({ color: this.col(c), transparent: true, depthWrite: !hidden, depthFunc: hidden ? THREE.GreaterDepth : THREE.LessEqualDepth }));
+    for (let i = 0; i < n; i++) this.put(key, this.cyl, mat, 9, this.bar(a.clone().lerp(b, (i + 0.2) / n), a.clone().lerp(b, (i + 0.75) / n), w));
+  }
+  /** Cạnh của hình khối: phần bị che tự chuyển thành nét đứt. */
+  edge(a, b, see = true) { this.line(a, b); if (see) this.dash(a, b, 'ink', 0.03, true); }
+  dot(p, c = 'ink', r = 0.11) {
+    this.grow(p); this.spots.push(p.clone()); if (this.plane) r *= 0.8;
+    this.put('L' + c + 'dot', this.ball, this.mat('L' + c, () => new THREE.MeshBasicMaterial({ color: this.col(c), transparent: true })), 11, new THREE.Matrix4().makeScale(r, r, r).setPosition(p));
+  }
+  cube(p, c) {
+    this.put('C' + c, this.box, this.mat('C' + c, () => new THREE.MeshLambertMaterial({ color: this.col(c) })), 1, new THREE.Matrix4().makeScale(0.93, 0.93, 0.93).setPosition(p), true);
+  }
+  geo(pts) {
+    const a = []; for (let i = 1; i < pts.length - 1; i++) for (const p of [pts[0], pts[i], pts[i + 1]]) a.push(p.x, p.y, p.z);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); return g;
+  }
+  mesh(g, m, order, cast) { const o = new THREE.Mesh(g, m); o.renderOrder = order; o.castShadow = !!cast; o.userData.own = true; this.root.add(o); return o; }
+  /** Mặt của hình khối (đa giác lồi). see: nhìn xuyên được. */
+  face(pts, c, see) {
+    this.grow(...pts); const g = this.geo(pts);
+    this.mesh(g, this.mat('pre', () => new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })), 5, true);
+    this.mesh(g, this.mat('F' + c + see, () => new THREE.MeshLambertMaterial({ color: this.col(c), side: THREE.DoubleSide, transparent: true, opacity: see ? see : 1, depthWrite: false, depthFunc: see ? THREE.AlwaysDepth : THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })), 6);
+  }
+  /** Khối đặc (nước) với đáy là đa giác lồi. */
+  solid(bottom, h, c) {
+    const top = bottom.map(p => p.clone().setY(p.y + h)), m = this.mat('S' + c, () => new THREE.MeshLambertMaterial({ color: this.col(c), side: THREE.DoubleSide }));
+    this.mesh(this.geo(top), m, 1); bottom.forEach((p, i) => { const j = (i + 1) % bottom.length; this.mesh(this.geo([p, bottom[j], top[j], top[i]]), m, 1); });
+  }
+  /** Mảnh giấy phẳng. */
+  paper(pts, c = 'paper', opacity = 1) {
+    this.grow(...pts);
+    this.mesh(this.geo(pts), this.mat('P' + c + opacity, () => new THREE.MeshLambertMaterial({ color: this.col(c), side: THREE.DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity === 1 })), 2, opacity === 1);
+  }
+  /** Hình quạt đánh dấu góc giữa hai hướng u, w. Trả về điểm đặt nhãn. */
+  wedge(o, u, w, r, c, opacity = 0.3, arc = true) {
+    u = u.clone().normalize(); w = w.clone().normalize();
+    const ang = u.angleTo(w), n = w.clone().sub(u.clone().multiplyScalar(u.dot(w))).normalize();
+    const at = (t, k) => o.clone().addScaledVector(u, k * Math.cos(t)).addScaledVector(n, k * Math.sin(t));
+    const N = Math.max(3, Math.ceil(ang / 0.09)), pts = [o.clone()];
+    for (let i = 0; i <= N; i++) pts.push(at(ang * i / N, r));
+    this.mesh(this.geo(pts), this.mat('W' + c + opacity, () => new THREE.MeshBasicMaterial({ color: this.col(c), side: THREE.DoubleSide, transparent: true, opacity, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 })), 7);
+    if (arc) for (let i = 1; i < pts.length - 1; i++) this.stroke(pts[i], pts[i + 1], c, 0.035);
+    return at(ang / 2, r + 0.6);
+  }
+  /** Cung tròn từ hướng u đến hướng w (đánh dấu góc bằng nhau). */
+  arc(o, u, w, r, c = 'ink') {
+    u = u.clone().normalize(); w = w.clone().normalize();
+    const ang = u.angleTo(w), n = w.addScaledVector(u, -u.dot(w)).normalize(), at = t => o.clone().addScaledVector(u, r * Math.cos(t)).addScaledVector(n, r * Math.sin(t));
+    for (let i = 0; i < 14; i++) this.stroke(at(ang * i / 14), at(ang * (i + 1) / 14), c, 0.035);
+  }
+  right(o, u, w, s = 0.45, c = 'ink') {
+    const a = toward(o, o.clone().add(u), s), b = toward(o, o.clone().add(w), s), k = a.clone().add(b).sub(o);
+    this.line(a, k, c, 0.03); this.line(k, b, c, 0.03);
+  }
+  curve(o, r, u, w, c = 'teal', width = 0.04) {
+    let p = o.clone().addScaledVector(u, r);
+    for (let i = 1; i <= 72; i++) { const t = i / 36 * Math.PI, q = o.clone().addScaledVector(u, r * Math.cos(t)).addScaledVector(w, r * Math.sin(t)); this.line(p, q, c, width); p = q; }
+  }
+  label(p, text, cls = '') { this.labels.push({ p: p.clone(), text, cls }); }
+  /** Số đo góc đặt ngay tại đỉnh o, trong góc giữa hai hướng u, w, sát cung bán kính r. */
+  deg(o, u, w, r, text) {
+    u = u.clone().normalize(); w = w.clone().normalize();
+    const n = w.clone().addScaledVector(u, -u.dot(w)).normalize(), half = u.angleTo(w) / 2;
+    const p = o.clone().addScaledVector(u, r * Math.cos(half)).addScaledVector(n, r * Math.sin(half));
+    this.labels.push({ p, text, cls: 'ang', corner: { o: o.clone(), a: o.clone().add(u), b: o.clone().add(w) } });
+  }
+  /** Điểm kéo được. plane: 'floor' hoặc 'wall'. move(x, y) nhận toạ độ phẳng. */
+  handle(p, plane, move) { this.dot(p, 'red', 0.18); this.handles.push({ p: p.clone(), plane, move }); }
+
+  /* ---- Camera ---- */
+  look(az, el) { const g = this.goal; g.az = az; g.el = el; g.zoom = 1; g.manual = false; this.dirty = true; }
+  snap() { const { c, ...g } = this.goal; Object.assign(this.view, g); this.view.d = 0; this.dirty = true; }
+  /** Đang nhìn thẳng vào hình phẳng (theo đích của camera). */
+  isFlat() { const g = this.goal; return this.plane && Math.abs(g.az) < 0.1 && (this.plane === 'top' ? g.el > 1.45 : g.el < 0.12) ? this.plane : null; }
+  /* Phần khung bị hàng nút (trên) và ghi chú (dưới) che, để hình nằm trọn ở giữa. */
+  measure() {
+    const stage = this.canvas.parentElement, views = stage.querySelector('.views'), foot = stage.querySelector('.foot'), gap = document.body.classList.contains('show') ? 24 : 18;
+    this.pad = { top: (views ? views.offsetTop + views.offsetHeight : 0) + gap, bottom: (foot ? this.h - foot.offsetTop : 0) + gap };
+  }
+  target(flat) {
+    const g = this.goal, tan = Math.tan(this.cam.fov * RAD / 2);
+    if (flat && this.fit && !this.fit.isEmpty()) {
+      const size = this.fit.getSize(V(0, 0, 0)), c = this.fit.getCenter(V(0, 0, 0)), { top, bottom } = this.pad;
+      const ppu = Math.max(4, Math.min((this.w - 56) / Math.max(2, size.x), Math.max(60, this.h - top - bottom) / Math.max(2, flat === 'top' ? size.z : size.y)));
+      const shift = (top - bottom) / 2 / ppu; if (flat === 'top') c.z -= shift; else c.y += shift;
+      return { dist: this.h / (2 * tan * ppu) / g.zoom, c };
+    }
+    const free = this.h - this.pad.top - this.pad.bottom + 36;
+    return { dist: g.r * 1.18 / (tan * Math.min(0.9, this.cam.aspect, Math.max(0.5, 1.12 * free / this.h))) / g.zoom, c: g.c };
+  }
+  resize() {
+    const b = this.canvas.parentElement; this.w = b.clientWidth; this.h = b.clientHeight; if (!this.w || !this.h) return;
+    b.classList.toggle('tight', this.h < 440 || this.w < 520);
+    this.r.setSize(this.w, this.h, false); this.cam.aspect = this.w / this.h; this.cam.updateProjectionMatrix(); this.dirty = true;
+  }
+  frame() {
+    if (!this.dirty || !this.w) return;
+    const v = this.view, g = this.goal, k = this.calm ? 1 : 0.16; let d = 0;
+    for (const key of ['az', 'el']) { const e = g[key] - v[key]; v[key] += e * k; d += Math.abs(e); }
+    if (!this.dragging || !this.pad) this.measure();
+    const flat = this.isFlat(), t = this.target(flat);
+    /* Hình khối: dời tâm chiếu lên giữa phần khung còn trống. */
+    const lift = flat ? 0 : Math.max(0, Math.min((this.pad.bottom - this.pad.top) / 2, this.h * 0.1));
+    if (lift > 0.5) this.cam.setViewOffset(this.w, this.h, 0, lift, this.w, this.h); else this.cam.clearViewOffset();
+    if (!v.d) { v.d = t.dist; v.c.copy(t.c); }
+    d += Math.abs(t.dist - v.d) / t.dist + v.c.distanceTo(t.c); v.d += (t.dist - v.d) * k; v.c.lerp(t.c, k);
+    const dist = v.d;
+    this.sheet.visible = !flat; this.scene.background.set(flat ? this.pal.sheet : this.pal.bg);
+    this.cam.position.set(Math.sin(v.az) * Math.cos(v.el), Math.sin(v.el), Math.cos(v.az) * Math.cos(v.el)).multiplyScalar(dist).add(v.c);
+    this.cam.up.set(0, 1, 0); this.cam.lookAt(v.c); this.cam.updateMatrixWorld();
+    this.r.render(this.scene, this.cam);
+    this.layout();
+    this.dirty = d > 0.002;
+  }
+  /* ---- Đặt nhãn: cỡ chữ co theo hình; nhãn né nhau, né nét vẽ và điểm. ---- */
+  layout() {
+    const box = this.labelBox, ppu = this.h / (2 * Math.tan(this.cam.fov * RAD / 2) * this.view.d);
+    const fs = Math.round(Math.max(13, Math.min(document.body.classList.contains('show') ? 26 : 18, ppu * 0.52)));
+    if (box.dataset.fs != fs) { box.dataset.fs = fs; box.style.fontSize = fs + 'px'; }
+    const segs = this.segs.map(([a, b]) => [this.screen(a), this.screen(b)]), spots = this.spots.map(p => this.screen(p)), placed = [], twins = [];
+    const rank = c => c === 'ang' ? 0 : c === 'pt' ? 1 : c === 'dim' ? 3 : 2;
+    /* Độ dài phần đoạn thẳng nằm trong khung chữ (Liang–Barsky). */
+    const inside = ([p, q], r) => {
+      let t0 = 0, t1 = 1; const dx = q.x - p.x, dy = q.y - p.y;
+      for (const [m, n] of [[-dx, p.x - r.x0], [dx, r.x1 - p.x], [-dy, p.y - r.y0], [dy, r.y1 - p.y]]) {
+        if (!m) { if (n < 0) return 0; } else { const t = n / m; if (m < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+      }
+      return t1 > t0 ? (t1 - t0) * Math.hypot(dx, dy) : 0;
+    };
+    const items = this.labels.map((l, i) => ({ l, i, el: box.children[i] })).sort((a, b) => rank(a.l.cls) - rank(b.l.cls));
+    for (const { l, i, el } of items) {
+      const key = l.text + '|' + l.cls + '|' + fs, [w, h] = this.sizes[key] || (this.sizes[key] = [el.offsetWidth, el.offsetHeight]);
+      const at = this.screen(l.p), hw = w / 2 - 1, hh = h * 0.34;
+      const twin = l.corner && twins.some(t => t.text === l.text && Math.hypot(t.x - at.x, t.y - at.y) < 8);
+      el.style.visibility = twin ? 'hidden' : '';
+      if (twin) continue;
+      if (l.corner) twins.push({ text: l.text, x: at.x, y: at.y });
+      const cost = (dx, dy) => {
+        const x = at.x + dx, y = at.y + dy, r = { x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh };
+        let c = Math.hypot(dx, dy) * 3;
+        for (const q of placed) c += 10 * Math.max(0, Math.min(r.x1, q.x1) - Math.max(r.x0, q.x0)) * Math.max(0, Math.min(r.y1, q.y1) - Math.max(r.y0, q.y0));
+        if (l.cls !== 'dim') for (const s of segs) c += 7 * inside(s, r);
+        for (const p of spots) if (p.x > r.x0 - 3 && p.x < r.x1 + 3 && p.y > r.y0 - 3 && p.y < r.y1 + 3) c += 90;
+        if (r.x0 < 0 || r.x1 > this.w || r.y0 < 0 || r.y1 > this.h) c += 400;
+        return c;
+      };
+      /* Giữ vị trí cũ nếu vẫn tốt, để nhãn không nhảy khi hình chuyển động. */
+      const memo = this.memo[i + '|' + l.cls];
+      let best, top;
+      if (l.corner) {
+        /* Số đo góc: tính từ đỉnh, đi dọc phân giác, vừa qua khỏi cung; chỉ lệch nhẹ khi vướng. */
+        const v = this.screen(l.corner.o), dir = q => { const s = this.screen(q), m = Math.hypot(s.x - v.x, s.y - v.y) || 1; return [(s.x - v.x) / m, (s.y - v.y) / m]; };
+        const a = dir(l.corner.a), b = dir(l.corner.b), base = Math.atan2(a[1] + b[1], a[0] + b[0]);
+        const half = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))) / 2, R = Math.hypot(at.x - v.x, at.y - v.y);
+        top = Infinity;
+        /* Góc quá hẹp thì được phép ghi số ngay bên ngoài cạnh góc. */
+        const turns = [0, -0.3, 0.3, -0.6, 0.6].map(k => k * half);
+        if (half < 0.14) turns.push(-0.2, 0.2, -0.36, 0.36);
+        for (const extra of [0, 3, 7, 12, 18, 26, 36, 48]) for (const turn of turns) {
+          const t = base + turn, cx = Math.cos(t), cy = Math.sin(t), d = R + Math.abs(cx) * hw + Math.abs(cy) * hh + 1 + extra;
+          const x = v.x + cx * d, y = v.y + cy * d, rc = { x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh };
+          let c = extra * 9 + Math.abs(turn) / Math.max(half, 0.1) * 40;
+          for (const o of placed) c += 10 * Math.max(0, Math.min(rc.x1, o.x1) - Math.max(rc.x0, o.x0)) * Math.max(0, Math.min(rc.y1, o.y1) - Math.max(rc.y0, o.y0));
+          for (const s of segs) c += 7 * inside(s, rc);
+          if (c < top) { top = c; best = [x - at.x, y - at.y]; }
+        }
+      } else {
+        best = memo || [0, 0]; top = cost(...best) - (memo ? 12 : 0);
+        for (const r of [0, 6, 11, 16, 22, 29, 37, 46]) for (let a = 0; a < (r ? 16 : 1); a++) {
+          const q = [Math.cos(a * Math.PI / 8) * r, Math.sin(a * Math.PI / 8) * r], c = cost(...q);
+          if (c < top) { top = c; best = q; }
+        }
+      }
+      this.memo[i + '|' + l.cls] = best;
+      const x = at.x + best[0], y = at.y + best[1];
+      placed.push({ x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh });
+      el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+    }
+  }
+  screen(p) { const q = p.clone().project(this.cam); return { x: (q.x + 1) / 2 * this.w, y: (1 - q.y) / 2 * this.h }; }
+
+  bindPointer() {
+    const el = this.canvas, at = new Map(); let grab = null, pinch = 0;
+    const pos = e => { const b = el.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    const near = p => this.handles.map(h => { const s = this.screen(h.p); return { h, d: Math.hypot(s.x - p.x, s.y - p.y) }; }).filter(o => o.d < 26).sort((a, b) => a.d - b.d)[0]?.h;
+    const clampEl = x => Math.max(0.06, Math.min(1.569, x));
+    el.addEventListener('pointerdown', e => {
+      el.setPointerCapture(e.pointerId); const p = pos(e); at.set(e.pointerId, p); pinch = 0;
+      if (at.size === 1) { const h = near(p); grab = h ? { i: this.handles.indexOf(h) } : null; this.dragging = !!grab; }
+      else { grab = null; this.dragging = false; }
+    });
+    el.addEventListener('pointermove', e => {
+      const p = pos(e), was = at.get(e.pointerId);
+      if (!was) { el.style.cursor = near(p) ? 'pointer' : 'grab'; return; }
+      at.set(e.pointerId, p); const g = this.goal;
+      if (at.size === 2) {
+        const [a, b] = [...at.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) this.zoom(d / pinch); pinch = d;
+      } else if (grab) {
+        const h = this.handles[grab.i]; if (!h) return;
+        const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(p.x / this.w * 2 - 1, 1 - p.y / this.h * 2), this.cam);
+        const hit = ray.ray.intersectPlane(h.plane === 'floor' ? new THREE.Plane(V(0, 1, 0), -h.p.y) : new THREE.Plane(V(0, 0, 1), -h.p.z), V(0, 0, 0));
+        if (hit) h.move(hit.x, h.plane === 'floor' ? -hit.z : hit.y);
+      } else { g.az -= (p.x - was.x) * 0.008; g.el = clampEl(g.el + (p.y - was.y) * 0.008); }
+      this.dirty = true;
+    });
+    const up = e => { at.delete(e.pointerId); pinch = 0; if (!at.size) { const was = this.dragging; grab = null; this.dragging = false; if (was) this.ondrop?.(); } };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+    el.addEventListener('keydown', e => {
+      const g = this.goal, m = { ArrowLeft: () => g.az -= 0.15, ArrowRight: () => g.az += 0.15, ArrowUp: () => g.el = clampEl(g.el + 0.12), ArrowDown: () => g.el = clampEl(g.el - 0.12), '+': () => this.zoom(1.15), '=': () => this.zoom(1.15), '-': () => this.zoom(1 / 1.15) }[e.key];
+      if (m) { e.preventDefault(); m(); this.dirty = true; }
+    });
+  }
+  zoom(k) { this.goal.zoom = Math.max(0.45, Math.min(3.5, this.goal.zoom * k)); this.dirty = true; }
+}
