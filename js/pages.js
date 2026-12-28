@@ -202,6 +202,12 @@ const Pages = (() => {
     for (const level of [2, 1, 3]) while (out.length < COUNT && pool[level].length) out.push(pool[level].pop());
     return out.sort((a, b) => a[0] - b[0]).map(Quiz.make);
   }
+  /* Trắc nghiệm theo bài: đủ 20 câu của bài, xáo thứ tự câu và thứ tự bốn đáp án. */
+  const LESSON_MINUTES = 30;
+  const lessonOf = id => +(/^bai(\d+)$/.exec(id)?.[1] || 0);
+  const fromBank = n => Games.u.shuffle([...TN[n]]).map(([q, right, a, b, c, why]) => { const opts = Games.u.shuffle([right, a, b, c]); return { q, opts, ans: opts.indexOf(right), why }; });
+  const lessonTitle = n => lessons().find(l => l.no === n)?.title || `Bài ${n}`;
+  const examName = id => lessonOf(id) ? `Trắc nghiệm Bài ${lessonOf(id)}` : EXAMS.find(e => e[0] === id)?.[1] || id;
   let exam = null, ticking = 0;
   const left = () => Math.max(0, Math.round((exam.end - Date.now()) / 1000));
   const clockText = () => `${Math.floor(left() / 60)}:${String(left() % 60).padStart(2, '0')}`;
@@ -211,16 +217,23 @@ const Pages = (() => {
     const score = Math.round(exam.result / exam.items.length * 100);
     const history = load('tests', []);
     history.push({ id: exam.id, score, at: Date.now() });
-    save('tests', history.slice(-50));
+    save('tests', history.slice(-400));
     Auth.log('t', exam.id, score);
     if (!root().hidden && root().querySelector('.e-test')) { exams(); root().scrollTop = 0; scrollTo(0, 0); }
   }
   function start(id) {
-    const [, name, chs] = EXAMS.find(e => e[0] === id);
-    exam = { id, name, items: compose(chs), picked: [], end: Date.now() + MINUTES * 60000, result: null, ask: false };
+    const n = lessonOf(id), minutes = n ? LESSON_MINUTES : MINUTES;
+    const items = n ? fromBank(n) : compose(EXAMS.find(e => e[0] === id)[2]);
+    exam = { id, title: n ? `Trắc nghiệm ${lessonTitle(n)}` : `Đề kiểm tra ${examName(id)} – Toán 7`, items, minutes, picked: [], end: Date.now() + minutes * 60000, result: null, ask: false };
     clearInterval(ticking);
     ticking = setInterval(() => { const c = root().querySelector('.e-clock b'); if (c) c.textContent = clockText(); if (!left()) grade(); }, 1000);
     exams(); root().scrollTop = 0; scrollTo(0, 0);
+  }
+  /* Mở đề 20 câu của một bài từ trang bài học; đang làm dở đề khác thì giữ nguyên đề đó. */
+  function lesson(n) {
+    const busy = exam && exam.result === null && exam.picked.some(x => x !== undefined);
+    if (location.hash !== '#de-kt') location.hash = 'de-kt';
+    setTimeout(() => { if (busy && exam.id !== `bai${n}`) { exams(); root().querySelector('#e-msg').textContent = 'Em đang làm dở đề này. Nộp bài hoặc huỷ đề rồi mở bài khác.'; } else if (!busy) start(`bai${n}`); else exams(); }, 30);
   }
   function questions() {
     const over = exam.result !== null;
@@ -231,12 +244,13 @@ const Pages = (() => {
   }
   function exams() {
     const history = load('tests', []), bestOf = id => Math.max(-1, ...history.filter(h => h.id === id).map(h => h.score));
-    const el = page(`<header class="p-card e-head"><p>SGK Toán 7 – Luyện tập và đánh giá</p><h1>${Art.icon('test')}Đề kiểm tra Hình học 7</h1><div class="p-chips">${EXAMS.map(([id, name]) => `<button type="button" data-exam="${id}" aria-pressed="${exam?.id === id}">${name}${bestOf(id) >= 0 ? ` · ${(bestOf(id) / 10).toLocaleString('vi-VN')}đ` : ''}</button>`).join('')}</div></header>
-      ${exam ? `<section class="p-card e-test"><div class="e-top"><div><h2>Đề kiểm tra ${exam.name} – Toán 7</h2><p>${MINUTES} phút • ${exam.items.length} câu hỏi, chọn một đáp án cho mỗi câu.</p></div>
+    const el = page(`<header class="p-card e-head"><p>SGK Toán 7 – Luyện tập và đánh giá</p><h1>${Art.icon('test')}Kiểm tra trắc nghiệm Toán 7</h1><p class="small">Đề tổng hợp phần Hình học (10 câu, 15 phút):</p><div class="p-chips">${EXAMS.map(([id, name]) => `<button type="button" data-exam="${id}" aria-pressed="${exam?.id === id}">${name}${bestOf(id) >= 0 ? ` · ${(bestOf(id) / 10).toLocaleString('vi-VN')}đ` : ''}</button>`).join('')}</div></header>
+      ${exam ? `<section class="p-card e-test"><div class="e-top"><div><h2>${esc(exam.title)}</h2><p>${exam.minutes} phút • ${exam.items.length} câu hỏi • mỗi câu 4 đáp án, chỉ 1 đáp án đúng.</p></div>
           ${exam.result === null ? `<p class="e-clock">Còn <b>${clockText()}</b></p>` : `<p class="e-score"><b>${(Math.round(exam.result / exam.items.length * 100) / 10).toLocaleString('vi-VN')}</b>/10 điểm<small>Đúng ${exam.result}/${exam.items.length} câu</small></p>`}</div>
           ${questions()}
-          <div class="p-links">${exam.result === null ? '<button type="button" class="h-btn solid" id="e-send">Nộp bài</button><button type="button" id="e-cancel">Huỷ đề này</button>' : `<button type="button" class="h-btn solid" data-exam="${exam.id}">Làm đề mới cùng mục</button>`}<p id="e-msg" role="status"></p></div></section>`
-        : `<section class="p-card e-intro"><h2>Chọn một đề ở trên để bắt đầu</h2><p>Mỗi đề ${COUNT} câu, ${MINUTES} phút, từ nhận biết đến vận dụng; câu tính toán đổi số mỗi lần. Nộp bài là có điểm và lời giải từng câu.</p></section>`}
+          <div class="p-links">${exam.result === null ? '<button type="button" class="h-btn solid" id="e-send">Nộp bài</button><button type="button" id="e-cancel">Huỷ đề này</button>' : `<button type="button" class="h-btn solid" data-exam="${exam.id}">Làm lại đề này</button>`}<p id="e-msg" role="status"></p></div></section>`
+        : `<section class="p-card e-intro"><h2>Chọn một bài hoặc một đề để bắt đầu</h2><p>Mỗi bài học có 20 câu trắc nghiệm, 30 phút. Câu hỏi và đáp án được xáo lại mỗi lần làm. Nộp bài là có điểm và đáp án đúng từng câu.</p></section>`}
+      <section class="p-card"><h2>${Art.icon('test')}Trắc nghiệm theo bài – mỗi bài 20 câu</h2><div class="e-lessons e-quiz">${NOIDUNG.chapters.map(c => `<div><h3>Chương ${c.roman}. ${c.short}</h3>${chapterOf(c).sections.filter(s => s.goals).map(s => { const id = `bai${Art.lessonNo(s.id)}`, best = bestOf(id); return `<button type="button" data-exam="${id}" aria-pressed="${exam?.id === id}"><span>${esc(s.title)}</span><small>${best >= 0 ? `${(best / 10).toLocaleString('vi-VN')}đ` : '20 câu'}</small></button>`; }).join('')}</div>`).join('')}</div></section>
       <section class="p-card"><h2>${Art.icon('pen')}Luyện tập theo bài – bài tập sách giáo khoa có lời giải</h2><div class="e-lessons">${NOIDUNG.chapters.map(c => `<div><h3>Chương ${c.roman}</h3>${chapterOf(c).sections.map(s => `<a href="#bt-${s.id}">${esc(s.title.replace(/\. .*$/, ''))}<small>${s.ex.length} bài</small></a>`).join('')}</div>`).join('')}</div></section>`);
     el.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => {
       /* Đang làm dở thì phải bấm lần nữa mới bỏ đề. */
@@ -261,5 +275,5 @@ const Pages = (() => {
   /* Rời mục STEM thì dừng video, để tiếng không chạy tiếp phía sau. */
   new MutationObserver(() => { if (root().hidden) root().querySelectorAll('video').forEach(v => v.pause()); }).observe(root(), { attributes: true, attributeFilter: ['hidden'] });
 
-  return { open: v => { window.speechSynthesis?.cancel(); VIEWS[v](); root().scrollTop = 0; }, chapterOfQuestion, compose, EXAMS };
+  return { open: v => { window.speechSynthesis?.cancel(); VIEWS[v](); root().scrollTop = 0; }, chapterOfQuestion, compose, EXAMS, examName, lesson };
 })();

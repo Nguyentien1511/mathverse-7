@@ -4,7 +4,7 @@ const Report = (() => {
   const root = () => document.getElementById('report');
   const { esc, fnv } = Auth;
   const DAY = 864e5, downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-  let cls = '', range = 'all', picked = null, note = '', order = 'name', find = '';
+  let cls = '', range = 'all', picked = null, note = '', order = 'name', find = '', tab = 'tong-quan';
 
   /* ---- Tổng hợp nhật kí ---- */
   const since = () => range === 'today' ? new Date().setHours(0, 0, 0, 0) : range === 'week' ? Date.now() - 7 * DAY : range === 'month' ? Date.now() - 30 * DAY : 0;
@@ -38,7 +38,7 @@ const Report = (() => {
   /* Điểm kiểm tra lưu theo phần trăm, hiển thị theo thang 10. */
   const mark = v => (Math.round(v) / 10).toLocaleString('en-GB');
   const avg = tests => tests.length ? mark(tests.reduce((n, x) => n + x[2], 0) / tests.length) : '—';
-  const examName = id => Pages.EXAMS.find(e => e[0] === id)?.[1] || id;
+  const examName = id => Pages.examName(id);
 
   /* ---- Tiến độ so với cả sách ---- */
   const books = () => BOOK.map(c => ({ c, keys: c.sections.flatMap(s => s.ex.map(e => String(e.n))) })).filter(p => p.keys.length);
@@ -177,30 +177,53 @@ const Report = (() => {
     redraw(msg);
   }
 
-  function teacher() {
-    const list = rows(), total = f => list.reduce((n, r) => n + f(r.s), 0);
-    const n = total(s => s.n), ok = total(s => s.ok);
+  /* Bố cục theo trang quản trị mẫu: thẻ chọn mục, tám ô số liệu, rồi bảng tài khoản học sinh. */
+  const TABS = [['tong-quan', 'Overview', 'home'], ['bieu-do', 'Charts', 'chart'], ['xuat', 'Export & manage', 'folder']];
+  /* Mã học sinh suy từ tên và lớp nên máy nào cũng ra như nhau. */
+  const maHS = id => `HS7-${String(parseInt(fnv(id), 16) % 10000).padStart(4, '0')}`;
+  const joined = t => t ? `${new Date(t).toLocaleTimeString('en-GB')}<br>${new Date(t).toLocaleDateString('en-GB')}` : '—';
+  function accounts(list, chosen) {
+    const status = Sync.on ? 'Includes students who signed in on this device and on every device that reports to your Google Sheet.' : 'Currently includes students who signed in on this device and the result codes you have imported.';
+    return `<section class="r-card-box" data-t="hs"><h2>All student accounts (${list.length})</h2><p class="r-lead">${status}</p>
+      <div class="btns">${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
+      ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['ID / Registered', 'Full name', 'Class', 'Lessons', 'Exercises', 'Visits', 'Test score', 'Practice', 'Stars', 'Profile'], list.map(({ id, u, s, p, first, lastIn, week }) =>
+        `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> visits<small>7 days: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} attempts</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="View the full record of ${esc(u.name)}">View all</button></td></tr>`))
+        : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or paste the result codes they send.</p>'}</section>
+      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}`;
+  }
+  function overview(list) {
+    const total = f => list.reduce((n, r) => n + f(r.s), 0), today = byDay(list, 1)[0], tests = list.flatMap(r => r.s.tests);
+    return `${cards([
+      ['Total student accounts', list.length, `${list.filter(r => r.week).length} active · ${new Set(list.map(r => r.u.cls)).size} classes`],
+      ['Visits', total(s => s.logins), `today: ${today.logins}`],
+      ['Exercises completed', total(s => s.done.size), `out of ${exTotal()} textbook exercises`],
+      ['Tests taken', tests.length, `Average score: ${avg(tests)}/10`],
+      ['Students doing exercises', list.filter(r => worked(r.s)).length, `today: ${today.work.size} students`],
+      ['Average completion', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`],
+      ['Practice questions correct', total(s => s.ok), `out of ${total(s => s.n)} questions answered`],
+      ['Study time', time(total(s => s.sec)), `${total(s => s.plays)} game plays`]])}
+      ${accounts(list, list.find(r => r.id === picked))}`;
+  }
+  function charts(list) {
     const weak = Object.create(null);
     for (const { s } of list) for (const [id, [a, b]] of Object.entries(s.sims)) { const w = weak[id] || (weak[id] = [0, 0]); w[0] += a; w[1] += b; }
     const hard = Object.entries(weak).filter(([, [a, b]]) => b >= 3 && a / b < 0.7).sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1]).slice(0, 3);
-    const chosen = list.find(r => r.id === picked);
-    const today = byDay(list, 1)[0];
-    return `<h1>Students and learning statistics</h1><p class="r-lead">${Sync.on ? 'Includes students who signed in on this device and, through your Google Sheet, on other devices.' : 'Data is stored on this device. Students on other devices send a result code, which you paste under “Receive results”.'}</p>
-      ${connect()}
-      ${filters(true)}
-      ${cards([['Classes', new Set(list.map(r => r.u.cls)).size], ['Students who signed in', list.length, `${today.who.size} students today`], ['Visits', total(s => s.logins), `today: ${today.logins}`], ['Students doing exercises', list.filter(r => worked(r.s)).length, `today: ${today.work.size} students`], ['Average completion', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`], ['Average test score', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} tests`], ['Study time', time(total(s => s.sec))], ['Practice correct', rate(ok, n), `${ok}/${n} questions`], ['Items marked done', total(s => s.done.size)], ['Games played', total(s => s.plays)]])}
-      ${hard.length ? `<p class="r-weak"><b>Topics to revise</b> (below 70% correct): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
+    return `${hard.length ? `<p class="r-weak"><b>Topics to revise</b> (below 70% correct): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
       ${byClass(list)}
-      <div class="ch-grid">${dayCharts(list)}${chapterChart(list)}${scoreChart(list)}</div>
-      <section class="r-box" data-t="hs"><h2>Student list (${list.length})</h2>
-      ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['Name', 'Class', 'Visits', 'Last 7 days', 'First', 'Latest', 'Exercise progress', 'Lessons', 'Test average', 'Time', 'Practice correct', 'Games'], list.map(({ id, u, s, p, first, lastIn, week }) =>
-        `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${week}</td><td>${date(first)}</td><td>${date(lastIn)}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td>${p.lessons}/${lessonTotal()}</td><td>${avg(s.tests)}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.plays ? `${s.plays} plays · ${s.stars}★` : '—'}</td></tr>`))
-        : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or paste the result codes they send.</p>'}</section>
-      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}
-      <section class="r-box">${Sync.on ? '<details><summary>Enter result codes (if a student’s device cannot send them)</summary>' : '<h2>Receive results from another device</h2>'}<label for="r-in">Paste the codes students sent (several at once are fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
+      <div class="ch-grid">${dayCharts(list)}${chapterChart(list)}${scoreChart(list)}</div>`;
+  }
+  function manage() {
+    return `<section class="r-box">${Sync.on ? '<details><summary>Enter result codes (if a student’s device cannot send them)</summary>' : '<h2>Receive results from another device</h2>'}<label for="r-in">Paste the codes students sent (several at once are fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
         <div class="btns"><button type="button" class="main" data-act="import">Import codes</button><label class="filebtn">Choose result files<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div>${Sync.on ? '</details>' : ''}</section>
       <section class="r-box"><h2>Export and manage</h2><div class="btns"><button type="button" data-act="csv">Download scores (CSV)</button><button type="button" data-act="copy">Copy table for Excel</button><button type="button" data-act="wipe">Delete all student data</button></div>
-        <details><summary>Change teacher password</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="New password" aria-label="New password" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Repeat" aria-label="Repeat new password" autocomplete="new-password"><button type="button" data-act="pw">Change</button></div></details></section>`;
+        <details class="r-pwbox"><summary>Change teacher password</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="New password" aria-label="New password" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Repeat" aria-label="Repeat new password" autocomplete="new-password"><button type="button" data-act="pw">Change</button></div></details></section>`;
+  }
+  function teacher() {
+    const list = rows();
+    return `<h1>Students and learning statistics</h1>
+      ${connect()}
+      <div class="r-tabs" role="tablist" aria-label="Management sections">${TABS.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${Art.icon(ic)}${name}</button>`).join('')}</div>
+      ${tab === 'xuat' ? manage() : filters(true) + (tab === 'bieu-do' ? charts(list) : overview(list))}`;
   }
 
   /* ---- Trang học sinh ---- */
@@ -295,7 +318,8 @@ const Report = (() => {
     el.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       const me = Auth.user(), act = t.dataset.act;
-      if (t.dataset.pick !== undefined) { picked = picked === t.dataset.pick ? null : t.dataset.pick; redraw(); el.querySelector('.r-detail')?.scrollIntoView({ block: 'nearest' }); }
+      if (t.dataset.tab) { tab = t.dataset.tab; redraw(); el.querySelector(`.r-tabs [data-tab=${tab}]`)?.focus(); }
+      else if (t.dataset.pick !== undefined) { picked = picked === t.dataset.pick ? null : t.dataset.pick; redraw(); el.querySelector('.r-detail')?.scrollIntoView({ block: 'nearest' }); }
       else if (act === 'login') Auth.open();
       else if (!me) redraw();
       else if (act === 'code') copy(await pack(me.id), 'Code copied. Paste it into a message to your teacher.');
@@ -313,7 +337,7 @@ const Report = (() => {
     });
   });
   setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
-  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
 })();

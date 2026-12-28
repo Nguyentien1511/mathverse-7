@@ -3,7 +3,7 @@ const Report = (() => {
   const root = () => document.getElementById('report');
   const { esc, fnv } = Auth;
   const DAY = 864e5, downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-  let cls = '', range = 'all', picked = null, note = '', order = 'name', find = '';
+  let cls = '', range = 'all', picked = null, note = '', order = 'name', find = '', tab = 'tong-quan';
 
   /* ---- Tổng hợp nhật kí ---- */
   const since = () => range === 'today' ? new Date().setHours(0, 0, 0, 0) : range === 'week' ? Date.now() - 7 * DAY : range === 'month' ? Date.now() - 30 * DAY : 0;
@@ -37,7 +37,7 @@ const Report = (() => {
   /* Điểm kiểm tra lưu theo phần trăm, hiển thị theo thang 10. */
   const mark = v => (Math.round(v) / 10).toLocaleString('vi-VN');
   const avg = tests => tests.length ? mark(tests.reduce((n, x) => n + x[2], 0) / tests.length) : '—';
-  const examName = id => Pages.EXAMS.find(e => e[0] === id)?.[1] || id;
+  const examName = id => Pages.examName(id);
 
   /* ---- Tiến độ so với cả sách ---- */
   const books = () => BOOK.map(c => ({ c, keys: c.sections.flatMap(s => s.ex.map(e => String(e.n))) })).filter(p => p.keys.length);
@@ -176,30 +176,53 @@ const Report = (() => {
     redraw(msg);
   }
 
-  function teacher() {
-    const list = rows(), total = f => list.reduce((n, r) => n + f(r.s), 0);
-    const n = total(s => s.n), ok = total(s => s.ok);
+  /* Bố cục theo trang quản trị mẫu: thẻ chọn mục, tám ô số liệu, rồi bảng tài khoản học sinh. */
+  const TABS = [['tong-quan', 'Tổng quan', 'home'], ['bieu-do', 'Biểu đồ', 'chart'], ['xuat', 'Xuất & quản lí', 'folder']];
+  /* Mã học sinh suy từ tên và lớp nên máy nào cũng ra như nhau. */
+  const maHS = id => `HS7-${String(parseInt(fnv(id), 16) % 10000).padStart(4, '0')}`;
+  const joined = t => t ? `${new Date(t).toLocaleTimeString('vi-VN')}<br>${new Date(t).toLocaleDateString('vi-VN')}` : '—';
+  function accounts(list, chosen) {
+    const status = Sync.on ? 'Gồm học sinh đăng nhập trên máy này và trên mọi máy đã gửi về Google Trang tính của thầy cô.' : 'Hiện gồm học sinh đăng nhập trên máy này và các mã kết quả thầy cô đã nhập.';
+    return `<section class="r-card-box" data-t="hs"><h2>Toàn bộ tài khoản học sinh (${list.length})</h2><p class="r-lead">${status}</p>
+      <div class="btns">${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
+      ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Mã HS / Ngày ĐK', 'Họ và tên', 'Lớp', 'Bài học', 'Bài tập', 'Truy cập', 'Điểm KT', 'Luyện tập', 'Sao', 'Hồ sơ'], list.map(({ id, u, s, p, first, lastIn, week }) =>
+        `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> lượt<small>7 ngày: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} lượt</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="Xem đủ hồ sơ ${esc(u.name)}">Xem đủ</button></td></tr>`))
+        : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô dán mã kết quả các em gửi.</p>'}</section>
+      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Đặt lại mã PIN</button><button type="button" data-act="remove">Xoá học sinh này</button></div></div>` : ''}`;
+  }
+  function overview(list) {
+    const total = f => list.reduce((n, r) => n + f(r.s), 0), today = byDay(list, 1)[0], tests = list.flatMap(r => r.s.tests);
+    return `${cards([
+      ['Tổng tài khoản học sinh', list.length, `${list.filter(r => r.week).length} đang hoạt động · ${new Set(list.map(r => r.u.cls)).size} lớp`],
+      ['Lượt truy cập', total(s => s.logins), `hôm nay: ${today.logins}`],
+      ['Lượt hoàn thành bài tập', total(s => s.done.size), `trên ${exTotal()} bài SGK Toán 7`],
+      ['Bài kiểm tra đã làm', tests.length, `Điểm TB: ${avg(tests)}/10`],
+      ['Học sinh làm bài tập', list.filter(r => worked(r.s)).length, `hôm nay: ${today.work.size} em`],
+      ['Tiến độ hoàn thành TB', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `của ${exTotal()} bài tập`],
+      ['Câu luyện tập đúng', total(s => s.ok), `trên ${total(s => s.n)} câu đã trả lời`],
+      ['Thời gian học', time(total(s => s.sec)), `${total(s => s.plays)} lượt chơi trò chơi`]])}
+      ${accounts(list, list.find(r => r.id === picked))}`;
+  }
+  function charts(list) {
     const weak = Object.create(null);
     for (const { s } of list) for (const [id, [a, b]] of Object.entries(s.sims)) { const w = weak[id] || (weak[id] = [0, 0]); w[0] += a; w[1] += b; }
     const hard = Object.entries(weak).filter(([, [a, b]]) => b >= 3 && a / b < 0.7).sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1]).slice(0, 3);
-    const chosen = list.find(r => r.id === picked);
-    const today = byDay(list, 1)[0];
-    return `<h1>Quản lí học sinh và thống kê học tập</h1><p class="r-lead">${Sync.on ? 'Gồm học sinh đăng nhập trên máy này và, qua Google Trang tính của thầy cô, trên các máy khác.' : 'Số liệu lưu trên máy này. Học sinh học ở máy khác thì gửi mã kết quả, thầy cô dán vào mục “Nhận kết quả”.'}</p>
-      ${connect()}
-      ${filters(true)}
-      ${cards([['Số lớp', new Set(list.map(r => r.u.cls)).size], ['Học sinh truy cập', list.length, `${today.who.size} em hôm nay`], ['Lượt truy cập', total(s => s.logins), `hôm nay: ${today.logins}`], ['Học sinh làm bài tập', list.filter(r => worked(r.s)).length, `hôm nay: ${today.work.size} em`], ['Tiến độ hoàn thành TB', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `của ${exTotal()} bài tập`], ['Điểm kiểm tra TB', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} bài`], ['Thời gian học', time(total(s => s.sec))], ['Luyện tập đúng', rate(ok, n), `${ok}/${n} câu`], ['Bài đánh dấu làm được', total(s => s.done.size)], ['Lượt chơi trò chơi', total(s => s.plays)]])}
-      ${hard.length ? `<p class="r-weak"><b>Nội dung cần ôn</b> (đúng dưới 70%): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
+    return `${hard.length ? `<p class="r-weak"><b>Nội dung cần ôn</b> (đúng dưới 70%): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
       ${byClass(list)}
-      <div class="ch-grid">${dayCharts(list)}${chapterChart(list)}${scoreChart(list)}</div>
-      <section class="r-box" data-t="hs"><h2>Danh sách học sinh (${list.length})</h2>
-      ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Họ tên', 'Lớp', 'Lượt truy cập', '7 ngày qua', 'Lần đầu', 'Gần nhất', 'Tiến độ bài tập', 'Bài học', 'Kiểm tra TB', 'Thời gian', 'Luyện tập đúng', 'Trò chơi'], list.map(({ id, u, s, p, first, lastIn, week }) =>
-        `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${week}</td><td>${date(first)}</td><td>${date(lastIn)}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td>${p.lessons}/${lessonTotal()}</td><td>${avg(s.tests)}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.plays ? `${s.plays} lượt · ${s.stars}★` : '—'}</td></tr>`))
-        : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô dán mã kết quả các em gửi.</p>'}</section>
-      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Đặt lại mã PIN</button><button type="button" data-act="remove">Xoá học sinh này</button></div></div>` : ''}
-      <section class="r-box">${Sync.on ? '<details><summary>Nhập mã kết quả (khi máy học sinh không tự gửi được)</summary>' : '<h2>Nhận kết quả từ máy khác</h2>'}<label for="r-in">Dán mã học sinh gửi (dán được nhiều mã cùng lúc)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
+      <div class="ch-grid">${dayCharts(list)}${chapterChart(list)}${scoreChart(list)}</div>`;
+  }
+  function manage() {
+    return `<section class="r-box">${Sync.on ? '<details><summary>Nhập mã kết quả (khi máy học sinh không tự gửi được)</summary>' : '<h2>Nhận kết quả từ máy khác</h2>'}<label for="r-in">Dán mã học sinh gửi (dán được nhiều mã cùng lúc)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
         <div class="btns"><button type="button" class="main" data-act="import">Nhập mã</button><label class="filebtn">Chọn tệp kết quả<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div>${Sync.on ? '</details>' : ''}</section>
       <section class="r-box"><h2>Xuất và quản lí</h2><div class="btns"><button type="button" data-act="csv">Tải bảng điểm (CSV)</button><button type="button" data-act="copy">Sao chép bảng để dán vào Excel</button><button type="button" data-act="wipe">Xoá toàn bộ dữ liệu học sinh</button></div>
-        <details><summary>Đổi mật khẩu giáo viên</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Nhập lại" aria-label="Nhập lại mật khẩu" autocomplete="new-password"><button type="button" data-act="pw">Đổi</button></div></details></section>`;
+        <details class="r-pwbox"><summary>Đổi mật khẩu giáo viên</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Nhập lại" aria-label="Nhập lại mật khẩu" autocomplete="new-password"><button type="button" data-act="pw">Đổi</button></div></details></section>`;
+  }
+  function teacher() {
+    const list = rows();
+    return `<h1>Quản lí học sinh và thống kê học tập</h1>
+      ${connect()}
+      <div class="r-tabs" role="tablist" aria-label="Mục quản trị">${TABS.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${Art.icon(ic)}${name}</button>`).join('')}</div>
+      ${tab === 'xuat' ? manage() : filters(true) + (tab === 'bieu-do' ? charts(list) : overview(list))}`;
   }
 
   /* ---- Trang học sinh ---- */
@@ -294,7 +317,8 @@ const Report = (() => {
     el.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       const me = Auth.user(), act = t.dataset.act;
-      if (t.dataset.pick !== undefined) { picked = picked === t.dataset.pick ? null : t.dataset.pick; redraw(); el.querySelector('.r-detail')?.scrollIntoView({ block: 'nearest' }); }
+      if (t.dataset.tab) { tab = t.dataset.tab; redraw(); el.querySelector(`.r-tabs [data-tab=${tab}]`)?.focus(); }
+      else if (t.dataset.pick !== undefined) { picked = picked === t.dataset.pick ? null : t.dataset.pick; redraw(); el.querySelector('.r-detail')?.scrollIntoView({ block: 'nearest' }); }
       else if (act === 'login') Auth.open();
       else if (!me) redraw();
       else if (act === 'code') copy(await pack(me.id), 'Đã sao chép mã. Em dán vào tin nhắn gửi thầy cô.');
@@ -312,7 +336,7 @@ const Report = (() => {
     });
   });
   setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
-  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
 })();

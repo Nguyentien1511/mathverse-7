@@ -164,7 +164,7 @@ function figure(src) {
     ${s.inner ? inner(s) : ''}
     <section><h2>Common mistakes</h2>${list(s.mistakes)}</section>
     <section><h2>Self-check</h2>${s.check.map(([q, a]) => reveal(rich(q), `<p>${rich(a)}</p>`)).join('')}</section>
-    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open simulation: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Do ${range(s)}</a></div>`;
+    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open simulation: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Do ${range(s)}</a><button type="button" data-kt="${Art.lessonNo(s.id)}">20-question quiz</button></div>`;
   }
 
   /* Sách đặt tên giống nhau cho các tiết luyện tập nên ghi thêm tiết đó đứng sau bài nào. */
@@ -242,6 +242,7 @@ function figure(src) {
     else if (t.id === 'allsol') { openAll = !openAll; if (openAll) $('page').querySelectorAll('.ex [data-done]').forEach(x => Auth.log('s', x.dataset.done)); $('page').querySelectorAll('details.sol').forEach(d => d.open = openAll); t.setAttribute('aria-pressed', openAll); t.textContent = openAll ? 'Close all solutions' : 'Open all solutions'; }
     else if (t.id === 'jump') $('inner').scrollIntoView();
     else if (t.dataset.go) $('page').querySelectorAll('#inner .ex')[+t.dataset.go].scrollIntoView();
+    else if (t.dataset.kt) Pages.lesson(+t.dataset.kt);
     else if (t.dataset.sim) {
       const [id, i] = t.dataset.sim.split(':'), [sim, vals] = find(id).sims[+i]; if (!window.lab) return;
       show('sim'); lab.control(sim, vals || {}); try { history.replaceState(null, '', '#' + sim); } catch { /* khung nhúng chặn */ }

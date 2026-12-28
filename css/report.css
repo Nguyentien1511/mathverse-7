@@ -81,3 +81,20 @@ body.show .r-wrap{font-size:18px}
 .r-wrap [data-t=hs] th,.r-wrap [data-t=hs] td{padding:6px 7px;font-size:13px}.r-wrap [data-t=hs] .r-prog{min-width:100px}
 .ch-grid>details{font-size:14px}
 @media(max-width:1200px){.ch-cols li:nth-child(odd) small{visibility:hidden}}
+
+/* Bố cục quản trị: thẻ chọn mục, ô số liệu lớn, khung bảng tài khoản. */
+.r-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.r-tabs button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);font-weight:700;box-shadow:0 1px 3px #0f172b14}
+.r-tabs button svg{width:18px;height:18px}.r-tabs button[aria-selected=true]{background:light-dark(#432dd7,#5b47e0);border-color:transparent;color:#fff}
+.r-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.r-cards div{border:1px solid var(--rule);background:var(--bg);border-radius:20px;padding:18px 22px;box-shadow:0 8px 24px #1c398e12}
+.r-cards span{font-size:14px;font-weight:700}.r-cards b{font-size:34px;font-weight:800;margin:2px 0 4px}.r-cards small{color:light-dark(#432dd7,#b4a9ff);font-weight:600}
+.r-card-box{margin-top:18px;border:1px solid var(--rule);border-radius:22px;padding:18px clamp(12px,2.5vw,30px);box-shadow:0 8px 24px #1c398e12}
+.r-card-box h2{margin:0 0 2px}.r-card-box .btns{margin:0 0 10px}.r-card-box .btns .main{background:var(--act);color:var(--onact)}
+.r-card-box input[type=search]{width:100%;max-width:320px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);padding:8px 10px;min-height:44px;font-size:16px}
+.r-card-box td small{display:block;font-size:12px;color:var(--soft)}
+.r-id b{display:block;font:700 13px/1.4 ui-monospace,monospace;color:light-dark(#432dd7,#b4a9ff)}
+.r-view{border:0;background:light-dark(#e0f2fe,#1c2752);color:light-dark(#075985,#bae6fd);font-weight:700;border-radius:12px;padding:6px 14px;white-space:nowrap}
+.r-score{color:var(--blue)}
+@media(max-width:900px){.r-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.r-cards{gap:10px}.r-cards div{padding:12px 14px}.r-cards b{font-size:26px}.r-tabs button{padding:0 14px}}
