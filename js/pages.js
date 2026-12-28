@@ -22,7 +22,7 @@ const Pages = (() => {
         <div class="p-filter"><div role="group" aria-label="Học kì">${[[0, `Tất cả (${all.length})`], [1, `Học kì I (${hk[0]})`], [2, `Học kì II (${hk[1]})`]].map(([v, n]) => `<button type="button" data-hk="${v}" aria-pressed="${filter.hk === v}">${n}</button>`).join('')}</div>
         <input type="search" id="lib-q" aria-label="Tìm bài học" placeholder="Tìm bài học…" value="${esc(filter.q)}"></div></header>
       <div class="p-chips" role="group" aria-label="Chương">${[[0, '10 chương'], ...NOIDUNG.chapters.map(c => [c.n, `Ch.${c.roman}: ${c.short}`])].map(([v, n]) => `<button type="button" data-ch="${v}" aria-pressed="${filter.ch === v}">${n}</button>`).join('')}</div>
-      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>Trợ lí học tập MATHVERSE 7</b><span>Mỗi bài đều có ảnh bìa, mục tiêu, kiến thức cần nhớ, bài tập có lời giải và Trợ lí AI gợi mở; phần Hình học có thêm mô hình 3D.</span></p>${sayButton('Mỗi bài đều có mục tiêu, kiến thức cần nhớ, bài tập có lời giải và trợ lí trí tuệ nhân tạo gợi mở. Phần Hình học có thêm mô hình ba chiều.', 'vi-VN', 'Nghe')}</div>
+      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>Trợ lí học tập MATHVERSE 7</b><span>Mỗi bài đều có ảnh bìa, mục tiêu, kiến thức cần nhớ, mô phỏng riêng, bài tập có lời giải và Trợ lí AI gợi mở.</span></p>${sayButton('Mỗi bài đều có mục tiêu, kiến thức cần nhớ, mô phỏng riêng, bài tập có lời giải và trợ lí trí tuệ nhân tạo gợi mở.', 'vi-VN', 'Nghe')}</div>
       <ul class="p-cards"></ul><p class="p-none" hidden>Không có bài nào khớp. Em thử từ khác nhé.</p>`);
     const draw = () => {
       const q = filter.q.trim().toLowerCase();

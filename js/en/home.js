@@ -63,10 +63,10 @@ const Home = (() => {
     const me = Auth.user(), p = progress();
     const list = items => `<ul>${items.map(t => `<li>${Art.icon('check')}${t}</li>`).join('')}</ul>`;
     return `<div class="h-boxes">
-      <section class="b-blue"><h2>${Art.icon('cube')}Digital math lab</h2><a href="#hinh-hop"><img src="img/nha.jpg" alt="A house model built from a cuboid and a prism" loading="lazy"></a>${list([`${SIMS.length} interactive 3D models`, 'Rotate, drag vertices, unfold, fold', 'Slow simulations for careful observation'])}</section>
+      <section class="b-blue"><h2>${Art.icon('cube')}Digital math lab</h2><a href="#hinh-hop"><img src="img/nha.jpg" alt="A house model built from a cuboid and a prism" loading="lazy"></a>${list([`${SIMS.length} simulations, one of its own for every lesson`, 'Drag, rotate, unfold, roll, spin, step through', 'Slow simulations for careful observation'])}</section>
       <section class="b-orange"><h2>${Art.icon('chip')}Featured STEM projects</h2><a href="#stem"><img src="img/cau-2.jpg" alt="Triangular-truss suspension bridge built by Group 2" loading="lazy"></a><h3>Triangular truss bridge · Eco House 3D</h3><p>Photos of class 7A1 products and a 7-step STEM process.</p></section>
       <section class="b-cyan"><h2>${Art.icon('chart')}Learning statistics</h2>${me ? `<div class="h-numbers">${stat(Auth.isTeacher() ? [['Students on this device', Object.keys(Auth.users()).length]] : [['Progress', p.pct + '%'], ['Quiz TB', p.quiz], ['XP', p.xp]])}</div><a class="h-btn solid" href="#tk">View details</a>` : '<p>Figures come from the work you do on this device.</p><button type="button" class="h-btn solid" data-login="hs">Sign in to see progress</button>'}</section>
-      <section class="b-green"><h2>${Art.icon('folder')}Offline materials</h2>${list(['The zip copy works without internet', `${lessons().length} lessons and ${exercises()} exercises with solutions`, `${SIMS.length} models and ${Games.list.length} games`, 'Only the AI tutor needs internet and a connection'])}</section></div>`;
+      <section class="b-green"><h2>${Art.icon('folder')}Offline materials</h2>${list(['The zip copy works without internet', `${lessons().length} lessons and ${exercises()} exercises with solutions`, `${SIMS.length} simulations and ${Games.list.length} games`, 'Only the AI tutor needs internet and a connection'])}</section></div>`;
   }
 
   const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • 3D geometry simulation platform, Grade 7</b></p><p>Grade 7 Maths textbook (Kết nối tri thức) • All 10 chapters • AI assistant of ${TEACHER}</p></footer>`;
@@ -112,7 +112,7 @@ const Home = (() => {
     box.innerHTML = `<div class="h-wrap"><div class="h-main">
       <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}A smart learning space for Grade 7 Maths</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan">3D geometry simulation platform, Grade 7</p>
         <ul class="h-chips"><li class="c1">National textbook</li><li class="c2">AI Socratic</li><li class="c3">STEM 3D</li><li class="c4">Digital resources</li><li class="c5">Vietnamese – English</li></ul>
-        <p>Visual, interactive, personalised learning for Grade 7 Maths (${lessons().length} lessons with worked solutions; geometry has 3D models).</p>
+        <p>Visual, interactive, personalised learning for Grade 7 Maths (${lessons().length} lessons with worked solutions, each with its own simulation).</p>
         <div class="h-cta"><a class="h-btn warm" href="#thu-vien">${Art.icon('book')}Library of ${lessons().length} lessons ${Art.icon('arrow')}</a><a class="h-btn" href="#hoc-c3-b8">${Art.icon('play')}Start Lesson 8</a><a class="h-btn ghost" href="#hinh-hop">${Art.icon('cube')}3D Lab</a></div></div>
         <a class="h-preview" href="#hinh-hop"><span><img src="img/cau-1.jpg" alt="Triangular-truss suspension bridge model by Group 1, class 7A1"><i>Real model, class 7A1</i></span><b>Explore the 3D Lab <em>›</em></b></a></section>
       ${tiles()}${chapters()}</div>

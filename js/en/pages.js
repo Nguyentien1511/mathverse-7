@@ -23,7 +23,7 @@ const Pages = (() => {
         <div class="p-filter"><div role="group" aria-label="Semester">${[[0, `All (${all.length})`], [1, `Term 1 (${hk[0]})`], [2, `Term 2 (${hk[1]})`]].map(([v, n]) => `<button type="button" data-hk="${v}" aria-pressed="${filter.hk === v}">${n}</button>`).join('')}</div>
         <input type="search" id="lib-q" aria-label="Search lessons" placeholder="Search lessons…" value="${esc(filter.q)}"></div></header>
       <div class="p-chips" role="group" aria-label="Chapter">${[[0, '10 chapters'], ...NOIDUNG.chapters.map(c => [c.n, `Ch.${c.roman}: ${c.short}`])].map(([v, n]) => `<button type="button" data-ch="${v}" aria-pressed="${filter.ch === v}">${n}</button>`).join('')}</div>
-      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>MATHVERSE 7 study assistant</b><span>Every lesson has a cover, goals, key points, solved exercises and a guiding AI assistant; geometry adds 3D models.</span></p>${sayButton('Every lesson has goals, key points, solved exercises and a guiding AI assistant. Geometry also has 3D models.', 'en-GB', 'Nghe')}</div>
+      <div class="p-guide"><img src="img/robot.jpg" alt=""><p><b>MATHVERSE 7 study assistant</b><span>Every lesson has a cover, goals, key points, its own simulation, solved exercises and a guiding AI assistant.</span></p>${sayButton('Every lesson has goals, key points, its own simulation, solved exercises and a guiding AI assistant.', 'en-GB', 'Nghe')}</div>
       <ul class="p-cards"></ul><p class="p-none" hidden>No matching lesson. Try another word.</p>`);
     const draw = () => {
       const q = filter.q.trim().toLowerCase();

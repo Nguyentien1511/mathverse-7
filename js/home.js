@@ -62,10 +62,10 @@ const Home = (() => {
     const me = Auth.user(), p = progress();
     const list = items => `<ul>${items.map(t => `<li>${Art.icon('check')}${t}</li>`).join('')}</ul>`;
     return `<div class="h-boxes">
-      <section class="b-blue"><h2>${Art.icon('cube')}Phòng thí nghiệm Toán học số</h2><a href="#hinh-hop"><img src="img/nha.jpg" alt="Mô hình ngôi nhà ghép từ hình hộp và lăng trụ" loading="lazy"></a>${list([`${SIMS.length} mô hình 3D tương tác`, 'Xoay, kéo đỉnh, khai triển, gấp hình', 'Chạy mô phỏng chậm để quan sát'])}</section>
+      <section class="b-blue"><h2>${Art.icon('cube')}Phòng thí nghiệm Toán học số</h2><a href="#hinh-hop"><img src="img/nha.jpg" alt="Mô hình ngôi nhà ghép từ hình hộp và lăng trụ" loading="lazy"></a>${list([`${SIMS.length} mô phỏng, mỗi bài học một mô phỏng riêng`, 'Kéo, xoay, khai triển, gieo, quay, chia từng bước', 'Chạy mô phỏng chậm để quan sát'])}</section>
       <section class="b-orange"><h2>${Art.icon('chip')}Dự án STEM nổi bật</h2><a href="#stem"><img src="img/cau-2.jpg" alt="Sản phẩm cầu treo giàn tam giác của Nhóm 2" loading="lazy"></a><h3>Cầu treo giàn tam giác · Eco House 3D</h3><p>Ảnh sản phẩm lớp 7A1 và quy trình 7 bước STEM.</p></section>
       <section class="b-cyan"><h2>${Art.icon('chart')}Thống kê học tập</h2>${me ? `<div class="h-numbers">${stat(Auth.isTeacher() ? [['Học sinh trên máy', Object.keys(Auth.users()).length]] : [['Tiến độ', p.pct + '%'], ['Quiz TB', p.quiz], ['XP', p.xp]])}</div><a class="h-btn solid" href="#tk">Xem chi tiết</a>` : '<p>Số liệu học tập được tính từ bài em làm trên máy này.</p><button type="button" class="h-btn solid" data-login="hs">Đăng nhập xem tiến độ</button>'}</section>
-      <section class="b-green"><h2>${Art.icon('folder')}Học liệu ngoại tuyến</h2>${list(['Bản tệp zip học được khi không có mạng', `${lessons().length} bài học và ${exercises()} bài tập có lời giải`, `${SIMS.length} mô hình và ${Games.list.length} trò chơi`, 'Riêng Trợ lí AI cần mạng và được kết nối'])}</section></div>`;
+      <section class="b-green"><h2>${Art.icon('folder')}Học liệu ngoại tuyến</h2>${list(['Bản tệp zip học được khi không có mạng', `${lessons().length} bài học và ${exercises()} bài tập có lời giải`, `${SIMS.length} mô phỏng và ${Games.list.length} trò chơi`, 'Riêng Trợ lí AI cần mạng và được kết nối'])}</section></div>`;
   }
 
   const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • Nền tảng mô phỏng 3D Hình học Toán 7</b></p><p>SGK Toán 7 Kết nối tri thức • Đủ 10 chương • Trợ lí AI của ${TEACHER}</p></footer>`;
@@ -111,7 +111,7 @@ const Home = (() => {
     box.innerHTML = `<div class="h-wrap"><div class="h-main">
       <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}Hệ sinh thái dạy học Toán 7 thông minh</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan">Nền tảng mô phỏng 3D Hình học Toán 7</p>
         <ul class="h-chips"><li class="c1">SGK Thống Nhất</li><li class="c2">AI Socratic</li><li class="c3">STEM 3D</li><li class="c4">Học liệu số</li><li class="c5">Việt – Anh</li></ul>
-        <p>Kiến tạo học tập Toán 7 trực quan – tương tác – cá nhân hoá theo định hướng phát triển năng lực học sinh (${lessons().length} bài học có lời giải, phần Hình học có mô hình 3D).</p>
+        <p>Kiến tạo học tập Toán 7 trực quan – tương tác – cá nhân hoá theo định hướng phát triển năng lực học sinh (${lessons().length} bài học có lời giải, bài nào cũng có mô phỏng riêng).</p>
         <div class="h-cta"><a class="h-btn warm" href="#thu-vien">${Art.icon('book')}Thư viện ${lessons().length} Bài học ${Art.icon('arrow')}</a><a class="h-btn" href="#hoc-c3-b8">${Art.icon('play')}Vào học Bài 8</a><a class="h-btn ghost" href="#hinh-hop">${Art.icon('cube')}Phòng Lab 3D</a></div></div>
         <a class="h-preview" href="#hinh-hop"><span><img src="img/cau-1.jpg" alt="Mô hình cầu treo giàn tam giác của Nhóm 1, lớp 7A1"><i>Mô hình thật lớp 7A1</i></span><b>Khám phá Phòng Lab 3D <em>›</em></b></a></section>
       ${tiles()}${chapters()}</div>

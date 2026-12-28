@@ -46,7 +46,7 @@ const Speed = (() => {
     const bar = $('tvbar'), on = document.body.classList.contains('show');
     bar.hidden = !on; if (!on || !sim) { bar.replaceChildren(); return; }
     const button = (text, act, pressed) => { const b = M.set(el('button', { type: 'button' }), text); if (pressed !== undefined) b.setAttribute('aria-pressed', pressed); b.onclick = act; return b; };
-    const step = d => { const i = SIMS.findIndex(m => m.id === sim.id); go(SIMS[(i + d + SIMS.length) % SIMS.length].id); };
+    const step = d => { const i = LAB.findIndex(l => l.id === sim.id); go(LAB[(i + d + LAB.length) % LAB.length].id); };
     bar.replaceChildren(el('div', { className: 'tvg' }, button('‹ Previous model', () => step(-1)), button('Next model ›', () => step(1)), button('Start over', () => $('reset').click())),
       ...sim.params.filter(p => visible(p) && (p.opts || p.check) && !p.dock).map(p => el('div', { className: 'tvg', role: 'group' }, ...(p.opts
         ? Object.entries(p.opts).map(([v, text]) => button(text, () => { stop(); setVal(p, v); tvbar(); }, S()[p.k] === v))
@@ -73,18 +73,21 @@ const Speed = (() => {
   $('speed').value = Speed.get();
   $('speed').onchange = e => { Speed.set(e.target.value); if (anim) run(playing(), target, true); };
 
+  /* Mục lục theo thứ tự sách: mỗi mô phỏng thuộc đúng một bài. */
+  const LAB = MUC_LUC.flatMap(([c, ds]) => ds.flatMap(([no, ten, ids]) => ids.map(id => ({ c, no, ten, id }))));
   /* ---- Chuyển mô hình ---- */
   function open(id, snap) {
     if (sim) stop(); spin(false); D.boxDist = 0; sim = SIMS.find(m => m.id === id) || SIMS[0]; st.id = sim.id; st.vals[sim.id] = { ...defaults(sim), ...st.vals[sim.id] };
     store.set('sim', sim.id); $('name').textContent = sim.name; M.set($('lead'), sim.lead); $('picksim').value = sim.id;
+    const bai = LAB.find(l => l.id === sim.id); $('where').textContent = bai ? `Lesson ${bai.no}. ${bai.ten}` : ''; document.querySelector('#topics a[aria-current]')?.removeAttribute('aria-current');
     document.querySelectorAll('#topics a').forEach(a => a.hash === '#' + sim.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     $('steps').replaceChildren(...sim.steps.map(t => M.set(el('li'), t))); asks(); controls(); D.look(...sim.cam); redraw(true); tvbar(); if (snap) D.snap();
     queue = []; ask();
   }
   const go = id => { if (location.hash !== '#' + id) { try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } open(id); };
-  const groups = [...new Set(SIMS.map(m => m.group))];
-  $('topics').append(...groups.flatMap(g => [el('h2', { textContent: g }), ...SIMS.filter(m => m.group === g).map(m => { const a = el('a', { href: '#' + m.id, textContent: m.name }); a.onclick = e => { e.preventDefault(); go(m.id); }; return a; })]));
-  $('picksim').append(...groups.map(g => { const o = el('optgroup', { label: g }); o.append(...SIMS.filter(m => m.group === g).map(m => el('option', { value: m.id, textContent: m.name }))); return o; }));
+  const chuong = n => NOIDUNG.chapters.find(c => c.n === n).title, nhan = l => `Lesson ${l.no} · ${SIMS.find(m => m.id === l.id).name}`;
+  $('topics').append(...MUC_LUC.flatMap(([c]) => [el('h2', { textContent: chuong(c) }), ...LAB.filter(l => l.c === c).map(l => { const a = el('a', { href: '#' + l.id, textContent: nhan(l), title: `Lesson ${l.no}. ${l.ten}` }); a.onclick = e => { e.preventDefault(); go(l.id); }; return a; })]));
+  $('picksim').append(...MUC_LUC.map(([c]) => { const o = el('optgroup', { label: chuong(c) }); o.append(...LAB.filter(l => l.c === c).map(l => el('option', { value: l.id, textContent: nhan(l) }))); return o; }));
   $('picksim').onchange = e => go(e.target.value);
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (SIMS.some(m => m.id === id) && id !== st.id) open(id); });
   $('reset').onclick = () => { stop(); st.vals[sim.id] = defaults(sim); controls(); D.look(...sim.cam); redraw(true); tvbar(); };

@@ -8,7 +8,7 @@ const NOIDUNG = {
    "title": "Chương I. Số hữu tỉ",
    "hk": 1,
    "formula": "$a^m \\cdot a^n = a^{m+n}$",
-   "lab": "",
+   "lab": "truc-huu-ti",
    "summary": "Tập hợp số hữu tỉ, bốn phép tính, luỹ thừa với số mũ tự nhiên, thứ tự thực hiện phép tính và quy tắc chuyển vế.",
    "terms": [
     {
@@ -62,7 +62,7 @@ const NOIDUNG = {
    "title": "Chương II. Số thực",
    "hk": 1,
    "formula": "$\\sqrt{a^2} = |a|$",
-   "lab": "",
+   "lab": "so-thap-phan",
    "summary": "Số thập phân vô hạn tuần hoàn, số vô tỉ, căn bậc hai số học, số thực và giá trị tuyệt đối.",
    "terms": [
     {
@@ -203,7 +203,7 @@ const NOIDUNG = {
    "title": "Chương V. Thu thập và biểu diễn dữ liệu",
    "hk": 1,
    "formula": "$100\\%$",
-   "lab": "",
+   "lab": "du-lieu",
    "summary": "Thu thập, phân loại dữ liệu; biểu đồ hình quạt tròn và biểu đồ đoạn thẳng.",
    "terms": [
     {
@@ -250,7 +250,7 @@ const NOIDUNG = {
    "title": "Chương VI. Tỉ lệ thức và đại lượng tỉ lệ",
    "hk": 2,
    "formula": "$\\frac{a}{b} = \\frac{c}{d}$",
-   "lab": "",
+   "lab": "ti-le-thuc",
    "summary": "Tỉ lệ thức, dãy tỉ số bằng nhau, đại lượng tỉ lệ thuận và tỉ lệ nghịch.",
    "terms": [
     {
@@ -297,7 +297,7 @@ const NOIDUNG = {
    "title": "Chương VII. Biểu thức đại số và đa thức một biến",
    "hk": 2,
    "formula": "$P(x)$",
-   "lab": "",
+   "lab": "bieu-thuc",
    "summary": "Biểu thức đại số, đa thức một biến và các phép cộng, trừ, nhân, chia đa thức.",
    "terms": [
     {
@@ -351,7 +351,7 @@ const NOIDUNG = {
    "title": "Chương VIII. Làm quen với biến cố và xác suất của biến cố",
    "hk": 2,
    "formula": "$0 \\le P \\le 1$",
-   "lab": "",
+   "lab": "xuc-xac",
    "summary": "Biến cố chắc chắn, không thể, ngẫu nhiên; xác suất của biến cố trong các trường hợp đơn giản.",
    "terms": [
     {

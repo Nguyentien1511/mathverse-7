@@ -164,7 +164,7 @@ function figure(src) {
     ${s.inner ? inner(s) : ''}
     <section><h2>Common mistakes</h2>${list(s.mistakes)}</section>
     <section><h2>Self-check</h2>${s.check.map(([q, a]) => reveal(rich(q), `<p>${rich(a)}</p>`)).join('')}</section>
-    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open 3D model: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Do ${range(s)}</a></div>`;
+    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open simulation: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Do ${range(s)}</a></div>`;
   }
 
   function exercises(s) {

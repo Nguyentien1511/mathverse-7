@@ -9,7 +9,7 @@ const NOIDUNG = {
    "title": "Chapter I. Rational numbers",
    "hk": 1,
    "formula": "$a^m \\cdot a^n = a^{m+n}$",
-   "lab": "",
+   "lab": "truc-huu-ti",
    "summary": "Rational numbers, the four operations, powers with natural exponents, order of operations and the transposition rule.",
    "terms": [
     {
@@ -63,7 +63,7 @@ const NOIDUNG = {
    "title": "Chapter II. Real numbers",
    "hk": 1,
    "formula": "$\\sqrt{a^2} = |a|$",
-   "lab": "",
+   "lab": "so-thap-phan",
    "summary": "Recurring decimals, irrational numbers, arithmetic square roots, real numbers and absolute value.",
    "terms": [
     {
@@ -204,7 +204,7 @@ const NOIDUNG = {
    "title": "Chapter V. Collecting and showing data",
    "hk": 1,
    "formula": "$100\\%$",
-   "lab": "",
+   "lab": "du-lieu",
    "summary": "Collecting and classifying data; pie charts and line graphs.",
    "terms": [
     {
@@ -251,7 +251,7 @@ const NOIDUNG = {
    "title": "Chapter VI. Ratios and proportional quantities",
    "hk": 2,
    "formula": "$\\frac{a}{b} = \\frac{c}{d}$",
-   "lab": "",
+   "lab": "ti-le-thuc",
    "summary": "Proportions, equal ratios, direct and inverse proportion.",
    "terms": [
     {
@@ -298,7 +298,7 @@ const NOIDUNG = {
    "title": "Chapter VII. Algebraic expressions and polynomials in one variable",
    "hk": 2,
    "formula": "$P(x)$",
-   "lab": "",
+   "lab": "bieu-thuc",
    "summary": "Algebraic expressions, polynomials in one variable and adding, subtracting, multiplying and dividing them.",
    "terms": [
     {
@@ -352,7 +352,7 @@ const NOIDUNG = {
    "title": "Chapter VIII. Events and their probability",
    "hk": 2,
    "formula": "$0 \\le P \\le 1$",
-   "lab": "",
+   "lab": "xuc-xac",
    "summary": "Certain, impossible and random events; probability in simple cases.",
    "terms": [
     {

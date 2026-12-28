@@ -163,7 +163,7 @@ function figure(src) {
     ${s.inner ? inner(s) : ''}
     <section><h2>Lỗi hay gặp</h2>${list(s.mistakes)}</section>
     <section><h2>Tự kiểm tra</h2>${s.check.map(([q, a]) => reveal(rich(q), `<p>${rich(a)}</p>`)).join('')}</section>
-    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô hình 3D: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Làm ${range(s)}</a></div>`;
+    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Làm ${range(s)}</a></div>`;
   }
 
   function exercises(s) {

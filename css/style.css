@@ -127,3 +127,6 @@ textarea.copybox{margin-top:8px;font:13px/1.5 ui-monospace,monospace}
 #page .ftab th,#page .ftab td{border:1px solid var(--rule);padding:4px 10px;text-align:center}#page .ftab th{background:var(--fill);text-align:left}
 /* Điện thoại: đẳng thức dài được xuống dòng sau dấu = hoặc dấu phép tính thay vì tràn khỏi màn hình. */
 @media(max-width:620px){#page .nb{white-space:normal}}
+/* Lab: ghi rõ mô phỏng đang xem thuộc bài nào. */
+.head .where{margin:0;font-size:13px;font-weight:600;color:var(--blue)}#stage.tight~* .where{font-size:12px}
+body.show .head .where{font-size:18px}

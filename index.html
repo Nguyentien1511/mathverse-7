@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <script src="js/lang.js"></script>
 <title>MATHVERSE 7 Nền tảng mô phỏng 3D Hình học Toán 7</title>
-<meta name="description" content="MATHVERSE 7 – Nền tảng mô phỏng 3D Hình học Toán 7: 16 bài học, 13 mô hình 3D, bài tập có lời giải, trò chơi, STEM và đề kiểm tra.">
+<meta name="description" content="MATHVERSE 7 – Nền tảng mô phỏng 3D Hình học Toán 7: 37 bài học Toán 7, mỗi bài một mô phỏng, bài tập có lời giải, trò chơi, STEM và đề kiểm tra.">
 <meta name="theme-color" content="#155dfc">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MATHVERSE 7 – Nền tảng mô phỏng 3D Hình học Toán 7">
-<meta property="og:description" content="MATHVERSE 7 – Nền tảng mô phỏng 3D Hình học Toán 7: 16 bài học, 13 mô hình 3D, bài tập có lời giải, trò chơi, STEM và đề kiểm tra.">
+<meta property="og:description" content="MATHVERSE 7 – Nền tảng mô phỏng 3D Hình học Toán 7: 37 bài học Toán 7, mỗi bài một mô phỏng, bài tập có lời giải, trò chơi, STEM và đề kiểm tra.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -35,9 +35,9 @@
 <div id="homepage" hidden></div>
 <div id="extra" hidden></div>
 <div id="app" hidden>
-  <nav id="topics" aria-label="Danh sách mô hình"></nav>
+  <nav id="topics" aria-label="Mô phỏng theo từng bài"></nav>
   <main>
-    <div class="head"><label id="pickwrap" for="picksim">Mô hình</label><select id="picksim"></select><h1 id="name"></h1><p id="lead"></p></div>
+    <div class="head"><label id="pickwrap" for="picksim">Mô hình</label><select id="picksim"></select><p id="where" class="where"></p><h1 id="name"></h1><p id="lead"></p></div>
     <div id="stage">
       <canvas id="cv" tabindex="0" aria-label="Mô hình 3D. Kéo để xoay, cuộn để phóng to, phím mũi tên để xoay."></canvas>
       <div id="labels" aria-hidden="true"></div>
@@ -75,8 +75,8 @@
       <p id="qaimsg" class="small"></p>
     </section>
     <section id="p-ai" role="tabpanel" aria-labelledby="t-ai" hidden>
-      <div class="ai-head"><img src="img/robot.jpg" alt=""><p><b>Trợ lí AI của thầy Tiền <em>Gợi mở – Không chép sẵn</em></b><small>Socratic • Toán 7 hình học. Trợ lí có thể mở và xoay mô hình bên cạnh.</small></p></div>
-      <p class="ai-hello"><b>Trợ lí Socratic • MATHVERSE 7</b>Chào em! Thầy đồng hành cùng em học hình học lớp 7. Thầy không đưa đáp án chép sẵn mà gợi mở từng bước. Em đang vướng ở đâu?</p>
+      <div class="ai-head"><img src="img/robot.jpg" alt=""><p><b>Trợ lí AI của thầy Tiền <em>Gợi mở – Không chép sẵn</em></b><small>Socratic • Toán 7. Trợ lí có thể mở và điều khiển mô phỏng bên cạnh.</small></p></div>
+      <p class="ai-hello"><b>Trợ lí Socratic • MATHVERSE 7</b>Chào em! Thầy đồng hành cùng em học Toán lớp 7. Thầy không đưa đáp án chép sẵn mà gợi mở từng bước. Em đang vướng ở đâu?</p>
       <fieldset><legend>Cách trả lời</legend><label><input type="radio" name="mode" id="m-hint" value="hint" checked> Gợi mở từng bước</label><label><input type="radio" name="mode" id="m-full" value="full"> Giải thích đầy đủ</label></fieldset>
       <div id="log" aria-live="polite"></div>
       <div id="asks"></div>
@@ -109,6 +109,6 @@
 <script src="js/math.js"></script>
 <script src="js/engine.js"></script>
 <script>/* Tiếng Việt: js/…; tiếng Anh: js/en/… */
-HH7_LOAD(['sims', 'ai', 'web-ai', 'auth', 'noi-dung', 'art', 'app', 'reader', 'sgk/c1', 'sgk/c2', 'sgk/c3', 'sgk/c4', 'sgk/c5', 'sgk/c6', 'sgk/c7', 'sgk/c8', 'sgk/c9', 'sgk/c10', 'sgk/trong-bai', 'sgk/hoat-dong', 'games', 'games/goc', 'games/tamgiac', 'games/khoi', 'games/bank', 'games/dau-truong', 'games/phieu-luu', 'report', 'home', 'pages']);</script>
+HH7_LOAD(['sims', 'sims2', 'sims3', 'sims4', 'sims5', 'ai', 'web-ai', 'auth', 'noi-dung', 'art', 'app', 'reader', 'sgk/c1', 'sgk/c2', 'sgk/c3', 'sgk/c4', 'sgk/c5', 'sgk/c6', 'sgk/c7', 'sgk/c8', 'sgk/c9', 'sgk/c10', 'sgk/trong-bai', 'sgk/hoat-dong', 'games', 'games/goc', 'games/tamgiac', 'games/khoi', 'games/bank', 'games/dau-truong', 'games/phieu-luu', 'report', 'home', 'pages']);</script>
 </body>
 </html>
