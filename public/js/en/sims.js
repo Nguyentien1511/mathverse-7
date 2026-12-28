@@ -38,11 +38,12 @@ function prism(D, s, pts, names, dims) {
     const [p, r] = walls[i], A = W(...p, y0), B = W(...r, y0), o = mid(A, B);
     if (t < 0.02) { const k = o.clone().sub(c).setY(0).normalize().multiplyScalar(0.75); D.label(o.add(k), text, 'dim'); } else D.label(o.setY(y0 + h * 0.18), text, 'dim');
   });
-  { const [p, r] = walls[0], o = W(...r, y0 + h / 2); if (t < 0.02) o.x += 0.35; D.label(o, 'h = ' + cm(h), 'dim'); }
+  if (s.dc !== false) { const [p, r] = walls[0], o = W(...r, y0 + h / 2); if (t < 0.02) o.x += 0.35; D.label(o, s.ten ? 'height h = ' + cm(h) : 'h = ' + cm(h), 'dim'); }
   if (t < 0.02 && s.nuoc > 0) D.solid(loc.map(([u, v]) => { const m = W(u, v, y0 + 0.02); return m.lerp(c.clone().setY(m.y), 0.02); }), (h - 0.05) * s.nuoc / 100, 'teal');
+  D.net = t > 0.02;
   return { t, W, y0, bot, top };
 }
-const solidParams = more => [P('h', 'Height h', 2, 9, 5), ...more, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true)];
+const solidParams = more => [P('h', 'Height h', 2, 9, 5), ...more, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show base edges', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true })];
 const solidRows = (C, S, h, s) => [
   ['Base perimeter', `C = ${cm(C)}`], ['Base area', `S = ${cm2(S)}`],
   ['Lateral surface area', `C · h = ${n1(C)} · ${n1(h)} = ${cm2(C * h)}`, 'red'],
@@ -50,7 +51,7 @@ const solidRows = (C, S, h, s) => [
   ['Volume', `S · h = ${n1(S)} · ${n1(h)} = ${cm3(S * h)}`, 'yellow'],
   ...(s.nuoc > 0 && s.mo < 2 ? [['Water poured', cm3(S * h * s.nuoc / 100), 'teal']] : [])];
 const solidNote = (s, C) => s.mo > 98 ? `The lateral faces make one rectangle: one side is the base perimeter (${cm(C)}), the other is the height (${cm(s.h)}).`
-  : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(s.h * s.nuoc / 100)}. Water volume equals base area times water level.` : 'Tap the Fold button on the lid to lay the faces out flat.';
+  : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(s.h * s.nuoc / 100)}. Water volume equals base area times water level.` : 'Tap Open on the right to lay the faces out flat.';
 
 /* Tam giác kéo được trên giấy ô li */
 const TRI = { ax: -1, ay: 3.5, bx: -5, by: -2.5, cx: 4.5, cy: -2.5 };
@@ -84,14 +85,18 @@ const glide = (s, set, key, to, step = 1, ms = 600, done) => {
 /** Chấm đỏ đổi một kích thước: kéo được d đơn vị thì giá trị thêm k·d. */
 const sizeKnob = (D, s, set, key, at, u, range, k = 1) => D.knob(at, u, () => { const v0 = s[key]; return d => set({ [key]: within(v0 + k * d, ...range) }); });
 /** Nắm tờ giấy để gấp qua đường gấp: on là điểm trên đường gấp, n chỉ về phía tờ giấy lúc chưa gấp, h là khoảng cách từ chỗ nắm đến đường gấp. */
-const foldGrab = (D, s, set, at, poly, on, n, h) => D.grab(at, poly, () => {
+const foldGrab = (D, s, set, poly, on, n, h) => {
+  const toggle = () => glide(s, set, 'gap', s.gap > 50 ? 0 : 100, 1, 900, () => D.ondrop?.(true)), settle = () => set({ gap: s.gap > 80 ? 100 : s.gap < 20 ? 0 : s.gap });
+  D.dock('right', { items: [{ icon: 'fold', label: 'Fold', refit: true, tap: toggle, drag: () => { const v0 = s.gap; return { move: (dx, dy) => set({ gap: within(v0 + (dx - dy) * 0.6, 0, 100) }), drop: settle }; } }] });
+  D.grab(null, poly, () => {
   const a = D.screen(on), b = D.screen(on.clone().add(n)), vx = b.x - a.x, vy = b.y - a.y, c0 = Math.cos(s.gap / 100 * Math.PI);
   return {
     move: g => set({ gap: Math.round(Math.acos(Math.max(-1, Math.min(1, c0 + (g.dx * vx + g.dy * vy) / (vx * vx + vy * vy || 1) / Math.max(0.4, h)))) / Math.PI * 100) }),
-    drop: () => set({ gap: s.gap > 80 ? 100 : s.gap < 20 ? 0 : s.gap }),
-    tap: () => glide(s, set, 'gap', s.gap > 50 ? 0 : 100, 1, 900, () => D.ondrop?.(true))
+    drop: settle,
+    tap: toggle
   };
-}, 'fold');
+});
+};
 /** Kéo mảnh từ điểm from đến điểm to (toạ độ trên mặt bàn); giá trị key chạy từ 0 đến 100. */
 const slideGrab = (D, s, set, at, poly, key, from, to, snap) => D.grab(at, poly, g0 => {
   const q0 = g0.floor(0.05), v0 = s[key], dx = to.x - from.x, dy = to.y - from.y, L = dx * dx + dy * dy || 1;
@@ -100,24 +105,34 @@ const slideGrab = (D, s, set, at, poly, key, from, to, snap) => D.grab(at, poly,
     drop: () => set({ [key]: snap(s[key]) })
   };
 });
-/** Nắm trên nắp: kéo xuống để mở hộp, kéo lên để gấp lại. */
-const lidGrab = (D, s, set, lid) => D.grab(centre(lid), null, () => {
-  const v0 = s.mo;
-  return { move: g => set({ mo: within(v0 + g.dy / 1.6, 0, 100) }), drop: () => set({ mo: s.mo > 80 ? 100 : s.mo < 20 ? 0 : s.mo }), tap: () => glide(s, set, 'mo', s.mo > 50 ? 0 : 100, 1, 1200, () => D.ondrop?.(true)) };
-}, 'fold');
+/** Nút Mở/Gấp ở cạnh phải: chạm là mở hẳn hoặc gấp lại, kéo xuống để mở từ từ. */
+/** Kéo nút Xoay: sang phải hay lên thì giá trị tăng, k đơn vị cho mỗi điểm ảnh. */
+const turnBy = (s, set, key, k, min, max, step = 1) => () => { const v0 = s[key]; return { move: (dx, dy) => set({ [key]: within(v0 + (dx - dy) * k, min, max, step) }) }; };
+const lidDock = (D, s, set) => D.dock('right', { items: [{
+  icon: 'fold', label: s.mo > 50 ? 'Fold' : 'Open', refit: true,
+  /* Mở thì quay mặt khai triển ra trước, gấp lại thì về góc nhìn phối cảnh. */
+  tap: () => { const open = s.mo <= 50; D.look(...(open ? [-0.08, 0.22] : [-0.55, 0.5])); glide(s, set, 'mo', open ? 100 : 0, 1, 1200, () => D.ondrop?.(true)); },
+  drag: () => { if (s.mo <= 50) D.look(-0.08, 0.22); const v0 = s.mo; return { move: (dx, dy) => set({ mo: within(v0 + dy / 1.6, 0, 100) }), drop: () => set({ mo: s.mo > 80 ? 100 : s.mo < 20 ? 0 : s.mo }) }; }
+}] });
+/** Nhóm nút ẩn, hiện số đo ở cạnh trái. list: [[khoá, nhãn]]. */
+const sizeDock = (D, s, set, list) => D.dock('left', { title: 'Sizes', items: list.map(([k, label]) => ({ icon: 'ruler', label, pressed: s[k], tap: () => set({ [k]: !s[k] }) })) });
 
 const SIMS = [
   /* ================= HÌNH KHỐI ================= */
   {
     id: 'hinh-hop', group: 'Real-world solids', name: 'Cuboid and cube', cam: [-0.55, 0.42], play: 'mo',
     lead: 'Stack unit cubes to understand the volume formula; unfold to understand area.',
-    keo: 'Tap the fold button to open or close the box; drag red dots to resize; drop 1 cm³ cubes into the box.',
+    keo: 'Side buttons: open the box, show or hide length, width, height; drag red dots to resize; drag 1 cm³ cubes into the box.',
     params: [P('a', 'Length a', 1, 8, 5), P('b', 'Width b', 1, 8, 3), P('h', 'Height h', 1, 8, 4), PC('mo', 'Unfold the solid'),
-      PC('khoi', 'Stack 1 cm³ cubes', 35, { if: s => s.mo < 2 }), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 && !s.khoi }), CHK('xuyen', 'See-through', true), TEMP('mx', 0, -20, 20), TEMP('mz', 0, -20, 20), TEMP('mn', 0, 0, 64)],
+      PC('khoi', 'Stack 1 cm³ cubes', 35, { if: s => s.mo < 2 }), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 && !s.khoi }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show length', true, { dock: true }), CHK('dr', 'Show width', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true }), TEMP('mx', 0, -20, 20), TEMP('mz', 0, -20, 20), TEMP('mn', 0, 0, 64)],
     draw(D, s, set) {
       const { a, b, h } = s, show = s.khoi > 0 && s.mo < 2, V0 = a * b * h, k = show ? Math.max(1, Math.round(V0 * s.khoi / 100)) : 0;
-      const { t, bot, top } = prism(D, { ...s, dac: show, nuoc: show ? 0 : s.nuoc }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], [[0, 'a = ' + cm(a)], [1, 'b = ' + cm(b)]]);
-      lidGrab(D, s, set, top);
+      const dims = [s.dd && [0, 'length a = ' + cm(a)], s.dr && [1, 'width b = ' + cm(b)]].filter(Boolean);
+      const { t, bot, top } = prism(D, { ...s, dac: show, nuoc: show ? 0 : s.nuoc, ten: true }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], dims);
+      sizeDock(D, s, set, [['dd', 'Length'], ['dr', 'Width'], ['dc', 'Height']]);
+      /* Cạnh đang đo được tô đậm cùng màu cho dễ chỉ: dài đỏ, rộng xanh, cao vàng. */
+      if (t < 0.02) [[s.dd, bot[0], bot[1], 'red'], [s.dr, bot[1], bot[2], 'teal'], [s.dc, bot[1], top[1], 'yellow']].forEach(([on, p, q, c]) => on && D.line(p, q, c, 0.1));
+      lidDock(D, s, set);
       if (t < 0.02) {
         sizeKnob(D, s, set, 'h', top[1], Y(), [1, 8, 1]);
         sizeKnob(D, s, set, 'a', bot[1], X(), [1, 8, 1], 2);
@@ -155,13 +170,14 @@ const SIMS = [
   {
     id: 'lang-tru-tam-giac', group: 'Real-world solids', name: 'Right triangular prism', cam: [-0.5, 0.45], play: 'mo',
     lead: 'Tents, cake boxes, cheese wedges: two congruent triangular bases and rectangular lateral faces.',
-    keo: 'Tap the fold button on the lid to open or close the box; drag red dots to resize.',
+    keo: 'Side buttons: open the box, show or hide measurements; drag red dots to resize.',
     params: [SEL('day', 'Base shape', { vuong: 'Right triangle', can: 'Isosceles triangle', deu: 'Equilateral triangle' }, 'vuong'),
       P('a', 'Base edge AB', 2, 8, 4, 0.5), P('b', 'Height of the base to AB', 2, 8, 3, 0.5, 'cm', { if: s => s.day !== 'deu' }), ...solidParams([])],
     draw(D, s, set) {
       const { a, h } = s, b = s.day === 'deu' ? a * Math.sqrt(3) / 2 : s.b, x = s.day === 'vuong' ? 0 : a / 2, AC = Math.hypot(x, b), BC = Math.hypot(a - x, b), C = a + AC + BC, S = a * b / 2;
-      const { t, bot, top } = prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]]);
-      lidGrab(D, s, set, top);
+      const { t, bot, top } = prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], s.dd ? [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]] : []);
+      sizeDock(D, s, set, [['dd', 'Base'], ['dc', 'Height']]);
+      lidDock(D, s, set);
       if (t < 0.02) {
         sizeKnob(D, s, set, 'h', top[0], Y(), [2, 9, 1]);
         sizeKnob(D, s, set, 'a', bot[1], X(), [2, 8, 0.5], 2);
@@ -179,7 +195,7 @@ const SIMS = [
   {
     id: 'lang-tru-tu-giac', group: 'Real-world solids', name: 'Right quadrilateral prism', cam: [-0.5, 0.45], play: 'mo',
     lead: 'Change the base to a trapezium, parallelogram or rhombus to see that the formula stays the same.',
-    keo: 'Tap the fold button on the lid to open or close the box; drag red dots to resize.',
+    keo: 'Side buttons: open the box, show or hide measurements; drag red dots to resize.',
     params: [SEL('day', 'Base shape', { thang: 'Isosceles trapezium', binhhanh: 'Parallelogram', thoi: 'Rhombus' }, 'thang'),
       P('a', 'Longer base / base edge / diagonal 1', 4, 9, 7, 0.5), P('b', 'Shorter base / diagonal 2', 2, 7, 4, 0.5, 'cm', { if: s => s.day !== 'binhhanh' }),
       P('hd', 'Height of the base', 2, 6, 3, 0.5, 'cm', { if: s => s.day !== 'thoi' }), ...solidParams([])],
@@ -188,8 +204,9 @@ const SIMS = [
       if (s.day === 'thang') { pts = [[0, 0], [a, 0], [(a + b) / 2, d], [(a - b) / 2, d]]; if (b > a) pts = [[0, 0], [a, 0], [a + (b - a) / 2, d], [-(b - a) / 2, d]]; S = (a + b) * d / 2; }
       else if (s.day === 'binhhanh') { pts = [[0, 0], [a, 0], [a + 1.5, d], [1.5, d]]; S = a * d; } else { pts = [[0, -b / 2], [a / 2, 0], [0, b / 2], [-a / 2, 0]]; S = a * b / 2; }
       const L = pts.map((p, i) => Math.hypot(p[0] - pts[(i + 1) % 4][0], p[1] - pts[(i + 1) % 4][1])), C = L.reduce((x, y) => x + y);
-      const { t, bot, top } = prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.mo > 2 || i < 2 || s.day === 'thang'));
-      lidGrab(D, s, set, top);
+      const { t, bot, top } = prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.dd && (s.mo > 2 || i < 2 || s.day === 'thang')));
+      sizeDock(D, s, set, [['dd', 'Base'], ['dc', 'Height']]);
+      lidDock(D, s, set);
       if (t < 0.02) {
         sizeKnob(D, s, set, 'h', top[0], Y(), [2, 9, 1]);
         if (s.day === 'thoi') {
@@ -215,27 +232,31 @@ const SIMS = [
   {
     id: 'goc-doi-dinh', group: 'Angles and parallel lines', name: 'Adjacent supplementary and vertical angles', cam: [0, 1.569], flat: 'top', play: 'xoay',
     lead: 'Turn an angle half a turn about O and see whether it matches the vertical angle.',
-    keo: 'Tap a rotate button to give a teal angle a half turn, or drag to turn it slowly; the one on ray y changes the angle.',
+    keo: 'The Rotate buttons on the right give a teal angle a half turn; you can also drag the angle or the end of ray y.',
     params: [P('g', 'Angle xOy', 15, 165, 55, 1, '°'), P('xoay', 'Turn angle xOy about O', 0, 180, 0, 1, '°', { apply: s => { s.chieu = 1; s.xoay2 = 0; } }), TEMP('chieu', 1, -1, 1), TEMP('xoay2', 0, 0, 180), TEMP('chieu2', 1, -1, 1)],
     draw(D, s, set) {
       const O = fl(0, 0, 0.05), d = a => fl(Math.cos(a * RAD), Math.sin(a * RAD)), at = (a, r) => O.clone().addScaledVector(d(a), r), g = s.g;
       D.line(at(180, 5), at(0, 5)); D.line(at(g + 180, 4.5), at(g, 4.5)); D.dot(O);
       [[0, g, 'red', 0.6], [g, 180, 'yellow', 0.8], [180, 180 + g, 'red', 0.6], [180 + g, 360, 'yellow', 0.8]].forEach(([a, b, c, r]) => { D.wedge(O, d(a), d(b), r, c, 0.3); D.deg(O, d(a), d(b), r, `${b - a}°`); });
       /* Hai mảnh góc: ^xOy và góc đối đỉnh ^x′Oy′, mảnh nào cũng nhấc lên xoay sang góc kia được. */
-      [['xoay', 'chieu', 0, 2.8], ['xoay2', 'chieu2', 180, 2]].forEach(([key, way, from, reach]) => {
+      [['xoay', 'chieu', 0], ['xoay2', 'chieu2', 180]].forEach(([key, way, from]) => {
         const turn = s[key] * (s[way] < 0 ? -1 : 1), a = from + turn, P0 = O.clone().add(V(0, Math.sin(s[key] * RAD) * 1.6 + 0.04, 0));
         D.wedge(P0, d(a), d(a + g), 2.2, 'teal', s[key] > 0 ? 0.5 : 0.14, s[key] > 0);
-        D.grab(P0.clone().addScaledVector(d(a + g / 2), reach), sector(P0, a, a + g, 2.2), g0 => {
+        D.grab(null, sector(P0, a, a + g, 2.2), g0 => {
           const q0 = g0.floor(0.05); let last = q0 ? turnOf(q0, { x: 0, y: 0 }) : 0, total = turn;
           return {
             move: p => { const q = p.floor(0.05); if (!q) return; const now = turnOf(q, { x: 0, y: 0 }); total = Math.max(-180, Math.min(180, total + wrap(now - last))); last = now; set({ [key]: Math.round(Math.abs(total)), [way]: total < 0 ? -1 : 1 }); },
             drop: () => set(s[key] > 155 ? { [key]: 180 } : s[key] < 25 ? { [key]: 0, [way]: 1 } : {}),
             tap: () => glide(s, set, key, s[key] > 90 ? 0 : 180, 1, 1100)
           };
-        }, 'turn');
+        });
       });
       [['x', 0, 5], ['x′', 180, 5], ['y′', g + 180, 4.5]].forEach(([l, a, r]) => D.label(at(a, r + 0.5), l, 'pt')); D.label(at(g, 5.3), 'y', 'pt'); D.label(at(g > 90 ? 215 : g / 2 - 90, g > 90 ? 0.75 : 0.6), 'O', 'pt');
-      D.handle(at(g, 4.5), 'floor', (x, y) => { const a = Math.round(Math.atan2(y, x) / RAD); if (a > 14 && a < 166) set({ g: a }); }, 'turn', () => glide(s, set, 'g', s.g + 15 > 165 ? 15 : s.g + 15, 1, 300));
+      D.handle(at(g, 4.5), 'floor', (x, y) => { const a = Math.round(Math.atan2(y, x) / RAD); if (a > 14 && a < 166) set({ g: a }); }, true);
+      /* Cạnh phải: xoay từng mảnh góc (chạm là nửa vòng), và đổi góc bằng tia y. */
+      const piece = (key, way, label) => ({ icon: 'turn', label, tap: () => glide(s, set, key, s[key] > 90 ? 0 : 180, 1, 1100), drag: () => { const v0 = s[key]; return { move: (dx, dy) => set({ [key]: within(v0 + (dx + dy) * 0.6, 0, 180), [way]: 1 }), drop: () => set(s[key] > 155 ? { [key]: 180 } : s[key] < 25 ? { [key]: 0 } : {}) }; } });
+      D.dock('right', { title: 'Rotate', items: [piece('xoay', 'chieu', '^xOy'), piece('xoay2', 'chieu2', '^x′Oy′'),
+        { icon: 'turn', label: 'ray y', tap: () => glide(s, set, 'g', s.g + 15 > 165 ? 15 : s.g + 15, 1, 300), drag: turnBy(s, set, 'g', 0.4, 15, 165) }] });
       return { rows: [['Two vertical angles', `^xOy = ^x′Oy′ = ${g}°`, 'red'], ['Two vertical angles', `^yOx′ = ^y′Ox = ${180 - g}°`, 'yellow'], ['Two adjacent supplementary angles', `^xOy + ^yOx′ = ${g}° + ${180 - g}° = 180°`]], note: s.xoay > 178 || s.xoay2 > 178 ? 'They match! Vertical angles are equal.' : g === 90 ? 'If one angle is right, all four are right: the two lines are perpendicular.' : s.xoay > 0 || s.xoay2 > 0 ? 'Not quite. Keep turning the teal piece until it sits exactly on the vertical angle.' : 'Grab a teal piece, turn it half a turn about O and drop it on the vertical angle.' };
     },
     steps: ['Drag the red point and watch all four angles change together.', 'Turn the blue piece 180° to check by superposition.', 'Reasoning: ^xOy and ^x′Oy′ are both supplementary to ^yOx′, so they are equal.'],
@@ -247,7 +268,7 @@ const SIMS = [
   {
     id: 'tia-phan-giac', group: 'Angles and parallel lines', name: 'Angle bisector', cam: [0, 1.569], flat: s => s.gap > 0 && s.gap < 100 ? null : 'top', tilt: [-0.45, 0.75], play: 'gap',
     lead: 'Fold the paper along ray Oz. The two sides of the angle coincide when Oz is the bisector.',
-    keo: 'Tap the fold button or drag the paper to fold; drag the rotate button on ray z to offset it, on ray x to change the angle.',
+    keo: 'Tap Fold or drag the paper to fold; the Rotate buttons on the right offset ray z or change the angle.',
     params: [P('g', 'Angle xOy', 30, 150, 80, 2, '°'), P('lech', 'Shift ray Oz', -12, 12, 0, 1, '°'), PC('gap', 'Fold along ray Oz', 0)],
     draw(D, s, set) {
       /* Hai cạnh Ox, Oy đối xứng qua phương ngang; tia Oz lệch khỏi phương ngang đúng bằng độ lệch. */
@@ -258,10 +279,13 @@ const SIMS = [
       D.line(O, at(-dn, R + 0.6), 'red', 0.06); D.line(F(O), F(at(up, R + 0.6)), 'teal', 0.06); D.dash(O, at(0, R + 1), 'ink', 0.05);
       const v = (f, a) => f(at(a, 1)).sub(f(O)); D.wedge(O, v(id, 0), v(id, -dn), 0.9, 'red', 0.3); D.wedge(F(O), v(F, 0), v(F, up), 0.9, 'teal', 0.3);
       D.deg(O, v(id, 0), v(id, -dn), 0.9, dg(dn)); D.deg(F(O), v(F, 0), v(F, up), 0.9, dg(up)); D.label(at(180, 0.5), 'O', 'pt'); D.label(at(0, R + 1.5), 'z', 'pt'); D.label(at(-dn, R + 1.1), 'y', 'pt'); D.label(F(at(up, R + 1.1)), 'x', 'pt');
-      foldGrab(D, s, set, F(at(up * 0.55, R * 0.66)), sec(up, F), at(0, R * 0.6), d(z + 90), R * 0.66 * Math.sin(up * 0.55 * RAD));
+      foldGrab(D, s, set, sec(up, F), at(0, R * 0.6), d(z + 90), R * 0.66 * Math.sin(up * 0.55 * RAD));
+      D.dock('right', { title: 'Rotate', items: [
+        { icon: 'turn', label: 'ray z', tap: () => glide(s, set, 'lech', s.lech >= 12 ? -12 : Math.min(12, s.lech + 4), 1, 300), drag: turnBy(s, set, 'lech', 0.1, -12, 12) },
+        { icon: 'turn', label: 'ray x', tap: () => glide(s, set, 'g', s.g + 20 > 150 ? 30 : s.g + 20, 2, 300), drag: turnBy(s, set, 'g', 0.4, 30, 150, 2) }] });
       if (s.gap < 2) {
-        D.handle(at(0, R + 0.6), 'floor', (x, y) => set({ lech: within(-turnOf({ x, y }, o), -12, 12) }), 'turn', () => glide(s, set, 'lech', s.lech >= 12 ? -12 : Math.min(12, s.lech + 4), 1, 300));
-        D.handle(at(up, R - 0.5), 'floor', (x, y) => set({ g: within(2 * turnOf({ x, y }, o), 30, 150, 2) }), 'turn', () => glide(s, set, 'g', s.g + 20 > 150 ? 30 : s.g + 20, 2, 300));
+        D.handle(at(0, R + 0.6), 'floor', (x, y) => set({ lech: within(-turnOf({ x, y }, o), -12, 12) }), true);
+        D.handle(at(up, R - 0.5), 'floor', (x, y) => set({ g: within(2 * turnOf({ x, y }, o), 30, 150, 2) }), true);
       }
       return { rows: [['Angle xOz', dg(up), 'teal'], ['Angle zOy', dg(dn), 'red'], ['Angle xOy', dg(s.g)], ['Half of angle xOy', dg(s.g / 2)]], note: s.lech ? 'The two angles differ, so when folded Ox and Oy do not coincide: Oz is not yet the bisector.' : '^xOz = ^zOy = ½ ^xOy: Oz is the bisector of ^xOy.' };
     },
@@ -274,7 +298,7 @@ const SIMS = [
   {
     id: 'song-song', group: 'Angles and parallel lines', name: 'Two parallel lines', cam: [0, 1.569], flat: 'top', play: 'dich',
     lead: 'Move the angle at A to B to compare alternate interior, corresponding and co-interior angles.',
-    keo: 'Drag the angle at A onto B, or the angle at B onto A; drag the rotate buttons to turn lines c, b.',
+    keo: 'Drag the angle at A onto B, or the angle at B onto A; the Rotate buttons on the right turn lines c, b.',
     params: [SEL('cap', 'Angle pair', { slt: 'Alternate interior', dv: 'Corresponding', tcp: 'Co-interior' }, 'slt'), P('g', 'Angle between c and a', 40, 140, 62, 1, '°'), P('lech', 'Rotate line b', -14, 14, 0, 1, '°'), PC('dich', 'Move the angle at A to B', 0, { apply: s => { s.dichB = 0; } }), TEMP('dichB', 0, 0, 100)],
     draw(D, s, set) {
       const d = a => fl(Math.cos(a * RAD), Math.sin(a * RAD)), y = 0.05, g = s.g, k = 2.2 / Math.tan(g * RAD), A = fl(k, 2.2, y), B = fl(-k, -2.2, y), e = s.lech;
@@ -288,9 +312,12 @@ const SIMS = [
       const tB = s.dichB / 100, c2 = s.cap === 'slt' ? rot(B, V(0, y, 0), Y(), tB * Math.PI) : B.clone().lerp(A, tB), r2 = s.cap === 'slt' ? 180 * tB : 0; c2.y += Math.sin(tB * Math.PI) * 1.8 + 0.05;
       D.wedge(c2, d(e + r2), d(g + r2), 1.7, 'yellow', tB > 0 ? 0.6 : 0.16, tB > 0);
       slideGrab(D, s, set, c2.clone().addScaledVector(d((e + g) / 2 + r2), 0.85), sector(c2, e + r2, g + r2, 1.7), 'dichB', { x: -k, y: -2.2 }, { x: k, y: 2.2 }, v => v > 75 ? 100 : v < 25 ? 0 : v);
+      D.dock('right', { title: 'Rotate', items: [
+        { icon: 'turn', label: 'line c', tap: () => glide(s, set, 'g', s.g + 15 > 140 ? 40 : s.g + 15, 1, 300), drag: turnBy(s, set, 'g', 0.4, 40, 140) },
+        { icon: 'turn', label: 'line b', tap: () => glide(s, set, 'lech', s.lech >= 14 ? -14 : Math.min(14, s.lech + 7), 1, 300), drag: turnBy(s, set, 'lech', 0.12, -14, 14) }] });
       if (s.dich < 2 && s.dichB < 2) {
-        D.handle(go(A, g, 2.6), 'floor', (x, y) => set({ g: within(turnOf({ x, y }, { x: 0, y: 0 }), 40, 140) }), 'turn', () => glide(s, set, 'g', s.g + 15 > 140 ? 40 : s.g + 15, 1, 300));
-        D.handle(go(B, e, 6 + k), 'floor', (x, y) => set({ lech: within(turnOf({ x, y }, { x: -k, y: -2.2 }), -14, 14) }), 'turn', () => glide(s, set, 'lech', s.lech >= 14 ? -14 : Math.min(14, s.lech + 7), 1, 300));
+        D.handle(go(A, g, 2.6), 'floor', (x, y) => set({ g: within(turnOf({ x, y }, { x: 0, y: 0 }), 40, 140) }), true);
+        D.handle(go(B, e, 6 + k), 'floor', (x, y) => set({ lech: within(turnOf({ x, y }, { x: -k, y: -2.2 }), -14, 14) }), true);
       }
       const [la, oa] = s.cap === 'tcp' ? [w, u] : [u, w]; // nhãn lệch về phía đường thẳng a, b để hai nhãn không đè nhau
       D.deg(A, d(u), d(w), 0.65, dg(vA)); D.deg(B, d(e), d(g), 0.65, dg(vB));
@@ -341,7 +368,7 @@ const SIMS = [
   {
     id: 'tam-giac-bang-nhau', group: 'Triangles', name: 'Three congruence cases', cam: [0, 1.569], flat: s => s.chong > 0 && s.chong < 100 ? null : 'top', tilt: [-0.3, 0.8], play: 'chong',
     lead: 'Flip triangle A′B′C′ in space to lay it on triangle ABC.',
-    keo: 'Each triangle has rotate, flip and fold buttons (tap near a side to fold over it); drag one onto the other.',
+    keo: 'Each triangle has Rotate, Flip and Fold buttons at the sides (tap near a side to fold over it); drag one onto the other.',
     params: [SEL('th', 'Case', { ccc: 'Side – side – side', cgc: 'Side – angle – side', gcg: 'Angle – side – angle', ccg: 'Side – side – angle (counter-example)' }, 'cgc', { apply: s => { s.tay = 0; s.chong = 0; } }),
       P('AB', 'AB = A′B′', 3, 8, 6, 0.5), P('AC', 'AC = A′C′', 3, 8, 4.5, 0.5, 'cm', { if: s => s.th !== 'gcg' }), P('BC', 'BC = B′C′', 3, 9, 5, 0.5, 'cm', { if: s => s.th === 'ccc' }),
       P('gA', 'Angle A = angle A′', 25, 100, 60, 1, '°', { if: s => s.th === 'cgc' || s.th === 'gcg' }), P('gB', 'Angle B = angle B′', 25, 70, 40, 1, '°', { if: s => s.th === 'gcg' || s.th === 'ccg' }), PC('chong', 'Flip and superpose', 0, { apply: s => { s.tay = 0; } }),
@@ -424,8 +451,7 @@ const SIMS = [
       };
       [0, 1].forEach(i => {
         const [dx, dy, dq] = keys[i], piece = tri[i].map(draw(i)), heart = centre(piece.map(p => p.clone()));
-        /* Cụm nút Xoay – Lật – Gấp đứng yên khi hình xoay hay lật: dưới △ABC, trên △A′B′C′, để khi hai tam giác chồng khít vẫn bấm riêng được. */
-        const reach = Math.max(...tri[i].map(p => Math.hypot(p[0] - mids[i][0], p[1] - mids[i][1]))), bar = V(heart.x, 0.07, heart.z + (i ? -1 : 1) * (reach + 1.05)), e = i ? 2 : 1;
+        const e = i ? 2 : 1;
         D.grab(null, piece, g0 => {
           take(); const q0 = g0.floor(0.06), x0 = home[i][0] + s[dx], y1 = home[i][1] + s[dy];
           return {
@@ -440,12 +466,11 @@ const SIMS = [
             move: g => { const q = g.floor(0.06); if (q0 && q) set({ [dx]: within(x0 + q.x - q0.x, -11, 11, 0.01) - home[i][0], [dy]: within(y1 + q.y - q0.y, -7, 7, 0.01) - home[i][1] }); }
           };
         });
-        D.grab(bar, null, g0 => {
-          take(); const hub = () => ({ x: home[i][0] + s[dx], y: home[i][1] + s[dy] }), q0 = g0.floor(0.06), a0 = q0 ? turnOf(q0, hub()) : 0, r0 = s[dq];
-          return { refit: false, tap: turn30(i), drop: () => snap(i), move: g => { const q = g.floor(0.06); if (q) set({ [dq]: Math.round(wrap(r0 + turnOf(q, hub()) - a0)) }); } };
-        }, 'turn', -1);
-        D.grab(bar, null, () => ({ refit: false, tap: flip(i) }), 'flip', 0);
-        D.grab(bar, null, () => ({ refit: false, tap: () => fold(i, e) }), 'fold', 1);
+        /* Nút của △ABC ở cạnh trái, của △A′B′C′ ở cạnh phải, không che hình. */
+        D.dock(i ? 'right' : 'left', { title: i ? '△A′B′C′' : '△ABC', tone: i ? 'teal' : 'paper', items: [
+          { icon: 'turn', label: 'Rotate', tap: turn30(i), drag: () => { take(); const r0 = s[dq]; return { move: (dx, dy) => set({ [dq]: Math.round(wrap(r0 - (dx + dy) * 0.6)) }), drop: () => snap(i) }; } },
+          { icon: 'flip', label: 'Flip', tap: flip(i) },
+          { icon: 'fold', label: 'Fold', tap: () => fold(i, e) }] });
       });
       return { rows: [['AB and A′B′', cm(c), 'red'], ['AC and A′C′', cm(AC1), 'teal'], ['BC and B′C′', same ? cm(b1) : `${cm(b1)} ≠ ${cm(b2)}`, 'yellow'], ['Area', same ? cm2(S(c, C1)) : `${cm2(S(c, C1))} ≠ ${cm2(S(c, C2))}`]],
         note: s.tay ? (over() ? 'They coincide! The two triangles are congruent.' : onAB() && !same ? 'AB coincides with A′B′ but vertex C′ differs from C: the triangles are not congruent.' : mirror(0) !== mirror(1) ? 'One triangle is face up and the other face down: tap one to flip it, then drag them together.' : 'Drag one triangle onto the other; press Rotate to line them up.')
@@ -469,7 +494,7 @@ const SIMS = [
       const AB = A.distanceTo(B), AC = A.distanceTo(C0), b = angAt(B, A, H), c = angAt(C0, A, H);
       D.wedge(B, A.clone().sub(B), H.clone().sub(B), 0.65, 'red', 0.35); D.wedge(C, A.clone().sub(C), H.clone().sub(C), 0.65, c2, 0.35); D.deg(B, A.clone().sub(B), H.clone().sub(B), 0.65, `${n1(b, 1)}°`); D.deg(C, A.clone().sub(C), H.clone().sub(C), 0.65, `${n1(c, 1)}°`);
       D.label(outward(A, H), 'A', 'pt'); D.label(outward(B, H), 'B', 'pt'); D.label(outward(C, H), 'C', 'pt'); D.label(outward(H, A), 'H', 'pt');
-      foldGrab(D, s, set, centre([A, H, C]), [A, H, C], mid(A, H), X(), (m - x) / 3);
+      foldGrab(D, s, set, [A, H, C], mid(A, H), X(), (m - x) / 3);
       if (s.gap < 2) {
         D.handle(A, 'floor', (px, py) => set({ lech: within(px, -1.5, 1.5, 0.25), h: within(2 * py, 3, 8, 0.5) }));
         D.handle(B, 'floor', px => set({ bc: within(-2 * px, 4, 10, 0.5) }));
@@ -515,7 +540,7 @@ const SIMS = [
       if (A.distanceTo(B) < 0.3) D.label(outward(A, O), '$A \\equiv B$', 'pt'); else { D.label(outward(A, O), 'A', 'pt'); D.label(outward(B, O), 'B', 'pt'); } D.label(MM.clone().add(V(0.5, 0.3, -0.3)), 'M', 'pt'); D.label(fl(0, y1 + 0.8), 'd', 'pt'); D.label(fl(-0.5, -0.6), 'I', 'pt');
       if (s.gap < 2) D.handle(M, 'floor', (x, y2) => set({ x: Math.max(-3, Math.min(3, Math.round(x * 2) / 2)), y: Math.max(-4, Math.min(5, Math.round(y2 * 2) / 2)) })); else D.dot(MM, 'red', 0.16);
       const a = Math.hypot(s.x + m, s.y), b = Math.hypot(s.x - m, s.y);
-      foldGrab(D, s, set, F(fl(w * 0.62, y0 + 0.55, y)), [[0, y0], [w, y0], [w, y1], [0, y1]].map(p => F(fl(...p, 0.01))), fl(0, (y0 + y1) / 2, y), X(), w * 0.62);
+      foldGrab(D, s, set, [[0, y0], [w, y0], [w, y1], [0, y1]].map(p => F(fl(...p, 0.01))), fl(0, (y0 + y1) / 2, y), X(), w * 0.62);
       if (s.gap < 2) D.handle(B, 'floor', px => set({ ab: within(2 * px, 4, 12, 0.5) }));
       return { rows: [['MA', cm(a), 'red'], ['MB', cm(b), 'yellow'], ['IA = IB', cm(m)]], note: on ? 'M is on the perpendicular bisector of AB, so MA = MB.' : `MA ≠ MB, so M is not on the perpendicular bisector. M is closer to ${a < b ? 'A' : 'B'}.` };
     },
@@ -530,7 +555,7 @@ const SIMS = [
   {
     id: 'bat-dang-thuc', group: 'Relations in triangles', name: 'Triangle inequality', cam: [0, 0], flat: 'front', play: 'khep',
     lead: 'Can three sticks close into a triangle? Lower the two side sticks to check.',
-    keo: 'Drag the rotate buttons on the red and yellow rods until the ends meet to close the triangle.',
+    keo: 'Drag the ends of the red and yellow rods until they meet, or use the Rotate buttons on the right.',
     params: [P('a', 'Thanh BC', 2, 10, 7), P('b', 'Thanh CA', 1, 10, 5), P('c', 'Thanh AB', 1, 10, 4), PC('khep', 'Close the two sticks', 55, { apply: s => { s.tay = 0; } }), TEMP('tay', 0, 0, 1), TEMP('e1', 0, 0, 180), TEMP('e2', 0, 0, 180)],
     draw(D, s, set) {
       const { a, b, c } = s, y = 0.12, B = V(-a / 2, y, 0), C = V(a / 2, y, 0), ok = a < b + c && b < a + c && c < a + b, flat = a === b + c || b === a + c || c === a + b, ac = x => Math.acos(Math.max(-1, Math.min(1, x)));
@@ -539,13 +564,19 @@ const SIMS = [
       const gapEnds = A1.distanceTo(A2), closed = ok && (s.tay ? gapEnds < 0.02 : t > 0.98), z = ok && !(s.tay && !closed) ? 0 : 0.12;
       const up = ok ? 0 : 0.26 * t; if (z) { A1.z = z; A2.z = -z; A1.y += up; A2.y += up; }
       /* Nắm đầu thanh; bắt đầu từ đúng tư thế đang đứng. */
+      const tayLen = () => { if (!s.tay) set({ tay: 1, e1: e1 / RAD, e2: e2 / RAD }); };
+      /* Hai đầu thanh gần nhau thì khép khít lại. */
+      const settle = () => {
+        const p = { x: B.x + c * Math.cos(s.e1 * RAD), y: c * Math.sin(s.e1 * RAD) }, q = { x: C.x - b * Math.cos(s.e2 * RAD), y: b * Math.sin(s.e2 * RAD) };
+        if (ok && Math.hypot(p.x - q.x, p.y - q.y) < 0.7) set({ e1: be / RAD, e2: ga / RAD });
+      };
       const stick = (end, key, angle) => D.grab(end, null, () => {
-        if (!s.tay) set({ tay: 1, e1: e1 / RAD, e2: e2 / RAD });
-        return { refit: false, move: g => { const q = g.wall(end.z); if (q) set({ [key]: Math.max(0, Math.min(180, angle(q))) }); }, drop: () => {
-          const p = { x: B.x + c * Math.cos(s.e1 * RAD), y: c * Math.sin(s.e1 * RAD) }, q = { x: C.x - b * Math.cos(s.e2 * RAD), y: b * Math.sin(s.e2 * RAD) };
-          if (ok && Math.hypot(p.x - q.x, p.y - q.y) < 0.7) set({ e1: be / RAD, e2: ga / RAD });
-        }, tap: () => { /* mỗi lần chạm hạ thanh xuống 15°, hết cỡ thì dựng lại */ const now = s.tay ? s[key] : (key === 'e1' ? e1 : e2) / RAD; if (!s.tay) set({ tay: 1, e1: e1 / RAD, e2: e2 / RAD }); glide(s, set, key, now < 1 ? 105 : Math.max(0, now - 15), 0.01, 300); } };
-      }, 'turn');
+        tayLen();
+        return { refit: false, move: g => { const q = g.wall(end.z); if (q) set({ [key]: Math.max(0, Math.min(180, angle(q))) }); }, drop: settle };
+      });
+      /* Chạm: hạ thanh xuống 15°, hết cỡ thì dựng lại. Kéo: xoay từ từ. */
+      const rod = (key, label) => ({ icon: 'turn', label, tap: () => { const now = s.tay ? s[key] : (key === 'e1' ? e1 : e2) / RAD; tayLen(); glide(s, set, key, now < 1 ? 105 : Math.max(0, now - 15), 0.01, 300); }, drag: () => { tayLen(); const v0 = s[key]; return { move: (dx, dy) => set({ [key]: Math.max(0, Math.min(180, v0 - (dx + dy) * 0.4)) }), drop: settle }; } });
+      D.dock('right', { title: 'Rotate', items: [rod('e1', 'rod AB'), rod('e2', 'rod CA')] });
       stick(A1, 'e1', q => Math.atan2(q.y - y, q.x - B.x) / RAD); stick(A2, 'e2', q => Math.atan2(q.y - y, C.x - q.x) / RAD);
       D.line(B, C, 'ink', 0.11); D.line(V(B.x, y + up, z), A1, 'red', 0.11); D.line(V(C.x, y + up, -z), A2, 'yellow', 0.11); D.dot(B, 'ink', 0.18); D.dot(C, 'ink', 0.18);
       D.label(V(0, -0.35, 0.5), 'BC = ' + cm(a), 'dim'); D.label(mid(B, A1).add(V(-0.7, 0.25, 0)), cm(c), 'dim'); D.label(mid(C, A2).add(V(0.7, 0.25, 0)), cm(b), 'dim'); D.label(B.clone().add(V(-0.5, -0.2, 0.2)), 'B', 'pt'); D.label(C.clone().add(V(0.5, -0.2, 0.2)), 'C', 'pt');

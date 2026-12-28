@@ -12,16 +12,18 @@ const PALETTES = {
   dark: { bg: '#0b1126', sheet: '#18234a', grid: '#2a3866', grid5: '#40539a', margin: '#f2674f', ink: '#e9eeff', red: '#ff6d55', yellow: '#ffc93f', teal: '#3cc3d6', paper: '#4b3a7d' }
 };
 
-/* Hình trên các nút kéo: xoay, lật, gấp. */
+/* Hình trên các nút ở cạnh khung: xoay, lật, gấp, số đo. */
 const ICONS = {
   turn: '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19 3.5v4h-4"/>',
   flip: '<path d="M12 3v3m0 4v4m0 4v3M9 12H3m0 0 3.5-3.5M3 12l3.5 3.5M15 12h6m0 0-3.5-3.5M21 12l-3.5 3.5"/>',
-  fold: '<path d="M5 4h14v9l-6 7H5zM19 13h-6v7"/>'
+  fold: '<path d="M5 4h14v9l-6 7H5zM19 13h-6v7"/>',
+  ruler: '<path d="M3 16 16 3l5 5L8 21zM7 12l2.5 2.5M10 9l2.5 2.5M13 6l2.5 2.5"/>'
 };
 class Engine {
   constructor(canvas, labelBox) {
-    this.canvas = canvas; this.labelBox = labelBox; this.icons = [];
-    this.gripBox = document.createElement('div'); this.gripBox.id = 'grips'; this.gripBox.setAttribute('aria-hidden', 'true'); labelBox.after(this.gripBox);
+    this.canvas = canvas; this.labelBox = labelBox;
+    this.docks = { left: [], right: [] }; this.dockEl = {};
+    for (const side of ['left', 'right']) { const e = document.createElement('div'); e.className = 'dock ' + side; canvas.parentElement.append(e); this.dockEl[side] = e; this.bindDock(e, side); }
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.r.outputColorSpace = THREE.SRGBColorSpace;
@@ -80,15 +82,9 @@ class Engine {
   begin() {
     this.root.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
     this.root.clear();
-    this.inst = {}; this.labels = []; this.handles = []; this.grabs = []; this.bounds = new THREE.Box3(); this.segs = []; this.spots = []; this.icons = [];
+    this.inst = {}; this.labels = []; this.handles = []; this.grabs = []; this.bounds = new THREE.Box3(); this.segs = []; this.spots = []; this.docks = { left: [], right: [] }; this.net = false;
   }
   end(refit) {
-    while (this.gripBox.children.length < this.icons.length) this.gripBox.append(document.createElement('span'));
-    this.gripBox.className = this.big ? (this.w < 600 ? 'mid' : 'big') : '';
-    [...this.gripBox.children].forEach((el, i) => {
-      const o = this.icons[i]; el.hidden = !o; if (!o || el.dataset.icon === o.icon) return;
-      el.dataset.icon = o.icon; el.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[o.icon]}</svg>`;
-    });
     for (const { geo, mat, order, list, cast } of Object.values(this.inst)) {
       const m = new THREE.InstancedMesh(geo, mat, list.length);
       list.forEach((x, i) => m.setMatrixAt(i, x));
@@ -100,13 +96,64 @@ class Engine {
       if (el.dataset.raw !== l.text) { el.dataset.raw = l.text; M.set(el, l.text); }
       el.className = l.cls;
     });
-    if (refit && !this.bounds.isEmpty()) {
+    this.renderDocks();
+    /* Hình đang khai triển thì khung đi theo hình từng bước, kể cả khi không yêu cầu chỉnh lại. */
+    if ((refit || this.net) && !this.bounds.isEmpty()) {
       const s = this.bounds.getBoundingSphere(new THREE.Sphere());
       this.goal.r = Math.max(3, s.radius); this.goal.c = s.center;
       // Khung cho hình phẳng: gồm cả chỗ đặt nhãn.
       this.fit = this.bounds.clone(); this.labels.forEach(l => this.fit.expandByPoint(l.p));
     }
     this.dirty = true;
+  }
+  /* ---- Nút đặt ở hai cạnh khung để không che hình. group: { title, tone, items: [{ icon, label, pressed, tap, drag, refit }] } ---- */
+  dock(side, group) { this.docks[side].push(group); }
+  renderDocks() {
+    for (const [side, box] of Object.entries(this.dockEl)) {
+      const groups = this.docks[side], shape = groups.map(g => g.items.length).join();
+      /* Chỉ dựng lại khi số nút đổi, để nút đang được giữ không bị thay mất. */
+      if (box.dataset.shape !== shape) {
+        box.dataset.shape = shape;
+        box.replaceChildren(...groups.map((g, i) => {
+          const wrap = document.createElement('div'); wrap.append(document.createElement('b'));
+          g.items.forEach((_, j) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.at = `${i}.${j}`; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span>'; wrap.append(b); });
+          return wrap;
+        }));
+      }
+      groups.forEach((g, i) => {
+        const wrap = box.children[i], head = wrap.firstChild;
+        head.hidden = !g.title; head.className = g.tone || '';
+        if (head.dataset.raw !== (g.title || '')) { head.dataset.raw = g.title || ''; M.set(head, g.title || ''); }
+        g.items.forEach((o, j) => {
+          const b = wrap.children[j + 1], text = b.lastChild;
+          if (b.dataset.icon !== o.icon) { b.dataset.icon = o.icon; b.firstChild.innerHTML = ICONS[o.icon]; }
+          if (text.dataset.raw !== o.label) { text.dataset.raw = o.label; M.set(text, o.label); }
+          if (o.pressed === undefined) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', !!o.pressed);
+        });
+      });
+    }
+  }
+  /* Chạm là làm ngay (tap), giữ rồi kéo là chỉnh từ từ (drag). Mỗi ngón tay một phiên riêng. */
+  bindDock(box, side) {
+    const held = new Map(), item = b => { const [i, j] = b.dataset.at.split('.'); return this.docks[side][i]?.items[j]; };
+    box.addEventListener('pointerdown', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      delete b.dataset.dragged; try { b.setPointerCapture(e.pointerId); } catch { /* con trỏ đã nhả */ }
+      held.set(e.pointerId, { b, o: item(b), x: e.clientX, y: e.clientY, ctl: null });
+    });
+    box.addEventListener('pointermove', e => {
+      const h = held.get(e.pointerId); if (!h?.o?.drag) return;
+      const dx = e.clientX - h.x, dy = e.clientY - h.y;
+      if (!h.ctl) { if (Math.hypot(dx, dy) < (e.pointerType === 'mouse' ? 6 : 10)) return; this.dragging = true; this.ongrab?.(); h.ctl = h.o.drag(); h.b.dataset.dragged = 1; }
+      h.ctl.move(dx, dy);
+    });
+    const up = e => { const h = held.get(e.pointerId); if (!h) return; held.delete(e.pointerId); if (!h.ctl) return; this.dragging = held.size > 0; h.ctl.drop?.(); this.ondrop?.(!held.size && !!h.o.refit); };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.dragged) { delete b.dataset.dragged; return; }
+      const o = item(b); if (o?.tap) { this.ongrab?.(); o.tap(); }
+    });
   }
   put(key, geo, mat, order, m, cast) { (this.inst[key] || (this.inst[key] = { geo, mat, order, list: [], cast })).list.push(m); }
   grow(...pts) { pts.forEach(p => this.bounds.expandByPoint(p)); }
@@ -206,12 +253,10 @@ class Engine {
     this.labels.push({ p, text, cls: 'ang', corner: { o: o.clone(), a: o.clone().add(u), b: o.clone().add(w) } });
   }
   /** Điểm kéo được. plane: 'floor' hoặc 'wall'. move(x, y) nhận toạ độ phẳng. */
-  handle(p, plane, move, icon, tap) { this.pin(p, icon); this.handles.push({ p: p.clone(), plane, move, tap }); }
+  handle(p, plane, move, hidden) { this.pin(p, hidden); this.handles.push({ p: p.clone(), plane, move }); }
   /** Chấm nắm: luôn vẽ đè lên hình để dễ thấy. Màn hình cảm ứng và trình chiếu (big) thì chấm to hơn. */
-  pin(p, icon, shift) {
-    this.grow(p);
-    /* Nút có hình (xoay, lật, gấp) là phần tử HTML để luôn cùng một cỡ trên màn hình; chấm đỏ thường vẽ trong không gian. */
-    if (icon) { this.icons.push({ p: p.clone(), icon, shift }); return; }
+  pin(p, hidden) {
+    this.grow(p); if (hidden) return;
     this.spots.push(p.clone());
     const r = (this.plane ? 0.15 : 0.18) * (this.big ? (this.w < 600 ? 1.2 : 1.6) : 1), ball = (k, q) => new THREE.Matrix4().makeScale(q, q, q).setPosition(p);
     const red = (key, opacity) => this.mat(key, () => new THREE.MeshBasicMaterial({ color: this.col('red'), transparent: true, opacity, depthTest: false }));
@@ -225,10 +270,9 @@ class Engine {
      start(g) chạy khi bắt đầu nắm, trả về { move(g), drop(g), tap(), refit }.
      g: vị trí con trỏ (x, y), độ dời (dx, dy), và điểm tương ứng trên mặt bàn g.floor(h), trên mặt đứng g.wall(z). */
   /** Vật nắm được: chấm đỏ tại at (có thể bỏ), và/hoặc cả đa giác poly. */
-  /* shift (-1, 0, 1…): nút thuộc một cụm xếp ngang quanh điểm neo at. */
-  grab(at, poly, start, icon, shift) {
-    if (at) this.pin(at, icon, shift);
-    this.grabs.push({ at: at && at.clone(), poly: poly && poly.map(p => p.clone()), start, shift });
+  grab(at, poly, start) {
+    if (at) this.pin(at);
+    this.grabs.push({ at: at && at.clone(), poly: poly && poly.map(p => p.clone()), start });
   }
   /** Chấm đỏ kéo dọc theo hướng u (đổi một kích thước). start() trả về giá trị ban đầu; set nhận độ dài đã kéo. */
   knob(at, u, set) {
@@ -251,7 +295,7 @@ class Engine {
   /* keep: hình rời kéo tự do thì chỉ đi trong phần khung nhìn thấy (không lọt dưới hàng nút, ghi chú hay ra ngoài), để còn nắm lại được. */
   pointerAt(p, p0, keep) {
     const pad = this.pad || { top: 0, bottom: 0 };
-    const x = keep ? Math.max(Math.min(20, p0.x), Math.min(Math.max(this.w - 20, p0.x), p.x)) : p.x, y = keep ? Math.max(Math.min(pad.top, p0.y), Math.min(Math.max(this.h - pad.bottom, p0.y), p.y)) : p.y;
+    const x = keep ? Math.max(Math.min((pad.left || 0) + 20, p0.x), Math.min(Math.max(this.w - (pad.right || 0) - 20, p0.x), p.x)) : p.x, y = keep ? Math.max(Math.min(pad.top, p0.y), Math.min(Math.max(this.h - pad.bottom, p0.y), p.y)) : p.y;
     const hit = plane => {
       const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(x / this.w * 2 - 1, 1 - y / this.h * 2), this.cam);
       return ray.ray.intersectPlane(plane, V(0, 0, 0));
@@ -262,16 +306,10 @@ class Engine {
       wall: (z = 0) => { const q = hit(new THREE.Plane(V(0, 0, 1), -z)); return q && { x: q.x, y: q.y }; }
     };
   }
-  /* Chỗ của một nút trên màn hình. Cụm nút giữ cỡ và khoảng cách theo màn hình, và luôn nằm trong phần khung bấm được. */
-  iconAt(p, shift) {
-    const q = this.screen(p); if (shift === undefined) return q;
-    const size = this.big ? (this.w < 600 ? 36 : 44) : 32, pad = this.pad || { top: 0, bottom: 0 }, side = size * 1.5 + 12;
-    return { x: Math.max(side, Math.min(this.w - side, q.x)) + shift * (size + 10), y: Math.max(pad.top + size / 2, Math.min(this.h - pad.bottom - size / 2 - 8, q.y)) };
-  }
   /* Vật nằm dưới con trỏ: ưu tiên chấm gần nhất, sau đó là mảnh nhỏ nhất chứa con trỏ. */
   under(p, reach = 28) {
     const gap = q => { const s = this.screen(q); return Math.hypot(s.x - p.x, s.y - p.y); };
-    const dots = [...this.handles.map((h, i) => ({ i, d: gap(h.p) })), ...this.grabs.filter(g => g.at).map(g => { const s = this.iconAt(g.at, g.shift); return { g, d: Math.hypot(s.x - p.x, s.y - p.y) }; })].filter(o => o.d < reach).sort((a, b) => a.d - b.d);
+    const dots = [...this.handles.map((h, i) => ({ i, d: gap(h.p) })), ...this.grabs.filter(g => g.at).map(g => ({ g, d: gap(g.at) }))].filter(o => o.d < reach).sort((a, b) => a.d - b.d);
     if (dots.length) return dots[0];
     const hits = [];
     for (const g of this.grabs) {
@@ -297,19 +335,30 @@ class Engine {
   /* Phần khung bị hàng nút (trên) và ghi chú (dưới) che, để hình nằm trọn ở giữa. */
   measure() {
     const stage = this.canvas.parentElement, views = stage.querySelector('.views'), foot = stage.querySelector('.foot'), gap = document.body.classList.contains('show') ? 24 : 18;
-    this.pad = { top: (views ? views.offsetTop + views.offsetHeight : 0) + gap, bottom: (foot ? this.h - foot.offsetTop : 0) + gap };
+    const top = (views ? views.offsetTop + views.offsetHeight : 0) + gap, bottom = (foot ? this.h - foot.offsetTop : 0) + gap, side = e => e.firstChild ? e.offsetWidth + 14 : 0;
+    for (const e of Object.values(this.dockEl)) { e.style.top = top - gap + 6 + 'px'; e.style.bottom = bottom - gap + 6 + 'px'; }
+    this.pad = { top, bottom, left: side(this.dockEl.left), right: side(this.dockEl.right) };
   }
   target(flat) {
     const g = this.goal, tan = Math.tan(this.cam.fov * RAD / 2);
     if (flat && this.fit && !this.fit.isEmpty()) {
-      const size = this.fit.getSize(V(0, 0, 0)), c = this.fit.getCenter(V(0, 0, 0)), { top, bottom } = this.pad;
+      const size = this.fit.getSize(V(0, 0, 0)), c = this.fit.getCenter(V(0, 0, 0)), { top, bottom, left, right } = this.pad;
       const a = Math.abs(Math.cos(g.az)), b = Math.abs(Math.sin(g.az)), wide = flat === 'top' ? size.x * a + size.z * b : size.x, tall = flat === 'top' ? size.x * b + size.z * a : size.y;
-      const ppu = Math.max(4, Math.min((this.w - 56) / Math.max(2, wide), Math.max(60, this.h - top - bottom) / Math.max(2, tall)));
+      const ppu = Math.max(4, Math.min((this.w - Math.max(56, left + right + 24)) / Math.max(2, wide), Math.max(60, this.h - top - bottom) / Math.max(2, tall)));
       const shift = (top - bottom) / 2 / ppu; if (flat === 'top') { c.x -= Math.sin(g.az) * shift; c.z -= Math.cos(g.az) * shift; } else c.y += shift;
+      const across = (left - right) / 2 / ppu; if (flat === 'top') { c.x -= Math.cos(g.az) * across; c.z += Math.sin(g.az) * across; } else c.x -= across;
       return { dist: this.h / (2 * tan * ppu) / g.zoom, c };
     }
     const free = this.h - this.pad.top - this.pad.bottom + 36;
-    return { dist: g.r * 1.18 / (tan * Math.min(0.9, this.cam.aspect, Math.max(0.5, 1.12 * free / this.h))) / g.zoom, c: g.c };
+    const wide = this.w - this.pad.left - this.pad.right;
+    const dist = g.r * 1.18 / (tan * Math.min(0.9, wide / this.h, Math.max(0.5, 1.12 * free / this.h)));
+    if (this.net && this.fit && !this.fit.isEmpty()) {
+      /* Hình khai triển giữ nguyên cỡ như lúc hộp đóng; chỉ thu lại vừa đủ khi không lọt khung. */
+      const size = this.fit.getSize(V(0, 0, 0)), need = Math.max(size.x / Math.max(80, wide - 12), size.y / Math.max(80, free - 20)) * this.h / (2 * tan) + size.z / 2;
+      return { dist: Math.max(this.boxDist || 0, need) / g.zoom, c: this.fit.getCenter(V(0, 0, 0)) };
+    }
+    if (!flat) this.boxDist = dist;
+    return { dist: dist / g.zoom, c: g.c };
   }
   resize() {
     const b = this.canvas.parentElement; this.w = b.clientWidth; this.h = b.clientHeight; if (!this.w || !this.h) return;
@@ -325,8 +374,9 @@ class Engine {
     if (!this.dragging || !this.pad) this.measure();
     const flat = this.isFlat(), t = this.target(flat);
     /* Hình khối: dời tâm chiếu lên giữa phần khung còn trống. */
-    const lift = flat ? 0 : Math.max(0, Math.min((this.pad.bottom - this.pad.top) / 2, this.h * (this.big ? 0.18 : 0.1)));
-    if (lift > 0.5) this.cam.setViewOffset(this.w, this.h, 0, lift, this.w, this.h); else this.cam.clearViewOffset();
+    const lift = flat ? 0 : this.net ? (this.pad.bottom - this.pad.top) / 2 : Math.max(0, Math.min((this.pad.bottom - this.pad.top) / 2, this.h * (this.big ? 0.18 : 0.1)));
+    const aside = flat ? 0 : (this.pad.right - this.pad.left) / 2;
+    if (Math.abs(lift) > 0.5 || aside) this.cam.setViewOffset(this.w, this.h, aside, lift, this.w, this.h); else this.cam.clearViewOffset();
     if (!v.d) { v.d = t.dist; v.c.copy(t.c); }
     d += Math.abs(t.dist - v.d) / t.dist + v.c.distanceTo(t.c); v.d += (t.dist - v.d) * k; v.c.lerp(t.c, k);
     const dist = v.d;
@@ -352,11 +402,7 @@ class Engine {
       }
       return t1 > t0 ? (t1 - t0) * Math.hypot(dx, dy) : 0;
     };
-    const keys = this.icons.map((o, i) => {
-      const q = this.iconAt(o.p, o.shift), el = this.gripBox.children[i]; el.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translate(-50%,-50%)`;
-      return { ...q, r: (el.offsetWidth || 32) / 2 };
-    });
-    const under = r => keys.reduce((c, k) => c + (k.x + k.r > r.x0 && k.x - k.r < r.x1 && k.y + k.r + 14 > r.y0 && k.y - k.r < r.y1 ? 400 : 0), 0); /* 14: chữ dưới nút. Nút che kín nên phạt nặng để nhãn né hẳn. */
+    const edgeL = this.pad?.left || 0, edgeR = this.w - (this.pad?.right || 0);
     const items = this.labels.map((l, i) => ({ l, i, el: box.children[i] })).sort((a, b) => rank(a.l.cls) - rank(b.l.cls));
     for (const { l, i, el } of items) {
       const key = l.text + '|' + l.cls + '|' + fs, [w, h] = this.sizes[key] || (this.sizes[key] = [el.offsetWidth, el.offsetHeight]);
@@ -371,8 +417,8 @@ class Engine {
         for (const q of placed) c += 10 * Math.max(0, Math.min(r.x1, q.x1) - Math.max(r.x0, q.x0)) * Math.max(0, Math.min(r.y1, q.y1) - Math.max(r.y0, q.y0));
         if (l.cls !== 'dim') for (const s of segs) c += 7 * inside(s, r);
         for (const p of spots) if (p.x > r.x0 - 3 && p.x < r.x1 + 3 && p.y > r.y0 - 3 && p.y < r.y1 + 3) c += 90;
-        if (r.x0 < 0 || r.x1 > this.w || r.y0 < 0 || r.y1 > this.h) c += 400;
-        return c + under(r);
+        if (r.x0 < edgeL || r.x1 > edgeR || r.y0 < 0 || r.y1 > this.h) c += 400;
+        return c;
       };
       /* Giữ vị trí cũ nếu vẫn tốt, để nhãn không nhảy khi hình chuyển động. */
       const memo = this.memo[i + '|' + l.cls];
@@ -392,7 +438,7 @@ class Engine {
           let c = extra * 9 + Math.abs(turn) / Math.max(half, 0.1) * 40;
           for (const o of placed) c += 10 * Math.max(0, Math.min(rc.x1, o.x1) - Math.max(rc.x0, o.x0)) * Math.max(0, Math.min(rc.y1, o.y1) - Math.max(rc.y0, o.y0));
           for (const s of segs) c += 7 * inside(s, rc);
-          c += under(rc);
+          if (rc.x0 < edgeL || rc.x1 > edgeR) c += 400;
           if (c < top) { top = c; best = [x - at.x, y - at.y]; }
         }
       } else {
@@ -424,7 +470,6 @@ class Engine {
       const grab = { i: o.i, p0: p, moved: false };
       held.set(e.pointerId, grab); this.dragging = true; this.ongrab?.();
       if (o.g) grab.ctl = o.g.start(this.pointerAt(p, p)) || {};
-      else grab.tap = this.handles[o.i]?.tap;
       el.style.cursor = 'grabbing';
     });
     el.addEventListener('pointermove', e => {
@@ -445,7 +490,7 @@ class Engine {
           const [a, b] = [...free.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
           if (pinch) this.zoom(d / pinch); pinch = d;
         } else if (free.size === 1) { g.az -= (p.x - was.x) * 0.008; g.el = clampEl(g.el + (p.y - was.y) * 0.008); }
-      } else { if (e.pointerType === 'mouse') { const hit = this.under(p); el.style.cursor = hit ? (hit.g?.shift !== undefined ? 'pointer' : 'move') : ''; } return; }
+      } else { if (e.pointerType === 'mouse') el.style.cursor = this.under(p) ? 'move' : ''; return; }
       this.dirty = true;
     });
     const up = e => {
@@ -453,7 +498,6 @@ class Engine {
       const was = held.get(e.pointerId); if (!was) return;
       held.delete(e.pointerId); this.dragging = held.size > 0; el.style.cursor = '';
       if (was.ctl && e.type === 'pointerup') (was.moved ? was.ctl.drop?.(this.pointerAt(pos(e), was.p0)) : was.ctl.tap?.(this.pointerAt(pos(e), was.p0)));
-      else if (!was.moved && e.type === 'pointerup') was.tap?.();
       /* Còn em khác đang kéo thì chưa chỉnh lại khung nhìn. */
       if (was.moved || was.ctl) this.ondrop?.(!held.size && was.ctl?.refit !== false);
     };

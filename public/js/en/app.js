@@ -48,7 +48,7 @@ const Speed = (() => {
     const button = (text, act, pressed) => { const b = M.set(el('button', { type: 'button' }), text); if (pressed !== undefined) b.setAttribute('aria-pressed', pressed); b.onclick = act; return b; };
     const step = d => { const i = SIMS.findIndex(m => m.id === sim.id); go(SIMS[(i + d + SIMS.length) % SIMS.length].id); };
     bar.replaceChildren(el('div', { className: 'tvg' }, button('‹ Previous model', () => step(-1)), button('Next model ›', () => step(1)), button('Start over', () => $('reset').click())),
-      ...sim.params.filter(p => visible(p) && (p.opts || p.check)).map(p => el('div', { className: 'tvg', role: 'group' }, ...(p.opts
+      ...sim.params.filter(p => visible(p) && (p.opts || p.check) && !p.dock).map(p => el('div', { className: 'tvg', role: 'group' }, ...(p.opts
         ? Object.entries(p.opts).map(([v, text]) => button(text, () => { stop(); setVal(p, v); tvbar(); }, S()[p.k] === v))
         : [button(p.label, () => { stop(); setVal(p, !S()[p.k]); tvbar(); }, !!S()[p.k])]))));
     D.measure(); D.dirty = true;
@@ -75,7 +75,7 @@ const Speed = (() => {
 
   /* ---- Chuyển mô hình ---- */
   function open(id, snap) {
-    if (sim) stop(); spin(false); sim = SIMS.find(m => m.id === id) || SIMS[0]; st.id = sim.id; st.vals[sim.id] = { ...defaults(sim), ...st.vals[sim.id] };
+    if (sim) stop(); spin(false); D.boxDist = 0; sim = SIMS.find(m => m.id === id) || SIMS[0]; st.id = sim.id; st.vals[sim.id] = { ...defaults(sim), ...st.vals[sim.id] };
     store.set('sim', sim.id); $('name').textContent = sim.name; M.set($('lead'), sim.lead); $('picksim').value = sim.id;
     document.querySelectorAll('#topics a').forEach(a => a.hash === '#' + sim.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     $('steps').replaceChildren(...sim.steps.map(t => M.set(el('li'), t))); asks(); controls(); D.look(...sim.cam); redraw(true); tvbar(); if (snap) D.snap();
