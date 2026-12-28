@@ -218,3 +218,84 @@ details.g-how summary{cursor:pointer;font-weight:600;color:var(--teal);padding:3
 .q-doors button:hover{filter:brightness(1.14)}
 @media(max-width:560px){.g-svg.q-scene text,.g-svg.q-scene text.q-lane{font-size:21px}.g-svg.q-scene text.gbig{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.q-bell,.q-racer.swim .q-arms,.q-hero.attack,.q-foe-in.hurt,.q-foe-in.attack{animation:none}.q-racer{transition:none}.q-rocket.launch{animation-duration:.01s}}
+
+/* ---- Nền 3D: mỗi trò một khung cảnh (ảnh dựng sẵn trong img/games/) và vài khối hình bay lơ lửng ---- */
+#games::before{content:"";position:fixed;inset:0;z-index:-1;background:#bfe6ff center/cover no-repeat;animation:g-drift 36s ease-in-out infinite alternate;pointer-events:none}
+#games[data-bg=hub]::before{background-image:url(../img/games/hub.webp)}
+#games[data-bg=trieu-phu]::before,#games .g-wrap[data-game=trieu-phu] .g-bar{background-image:url(../img/games/trieu-phu.webp)}
+#games[data-bg=chuong-vang]::before,#games .g-wrap[data-game=chuong-vang] .g-bar{background-image:url(../img/games/chuong-vang.webp)}
+#games[data-bg=nhanh-chop]::before,#games .g-wrap[data-game=nhanh-chop] .g-bar{background-image:url(../img/games/nhanh-chop.webp)}
+#games[data-bg=leo-dinh]::before,#games .g-wrap[data-game=leo-dinh] .g-bar{background-image:url(../img/games/leo-dinh.webp)}
+#games[data-bg=duong-dua]::before,#games .g-wrap[data-game=duong-dua] .g-bar{background-image:url(../img/games/duong-dua.webp)}
+#games[data-bg=ngo-khong]::before,#games .g-wrap[data-game=ngo-khong] .g-bar{background-image:url(../img/games/ngo-khong.webp)}
+#games[data-bg=ro-bot]::before,#games .g-wrap[data-game=ro-bot] .g-bar{background-image:url(../img/games/ro-bot.webp)}
+#games[data-bg=nham-goc]::before,#games .g-wrap[data-game=nham-goc] .g-bar{background-image:url(../img/games/nham-goc.webp)}
+#games[data-bg=mua-so-do]::before,#games .g-wrap[data-game=mua-so-do] .g-bar{background-image:url(../img/games/mua-so-do.webp)}
+#games[data-bg=tham-tu-goc]::before,#games .g-wrap[data-game=tham-tu-goc] .g-bar{background-image:url(../img/games/tham-tu-goc.webp)}
+#games[data-bg=lap-chung-minh]::before,#games .g-wrap[data-game=lap-chung-minh] .g-bar{background-image:url(../img/games/lap-chung-minh.webp)}
+#games[data-bg=tram-phan-loai]::before,#games .g-wrap[data-game=tram-phan-loai] .g-bar{background-image:url(../img/games/tram-phan-loai.webp)}
+#games[data-bg=chon-dat]::before,#games .g-wrap[data-game=chon-dat] .g-bar{background-image:url(../img/games/chon-dat.webp)}
+#games[data-bg=lat-the]::before,#games .g-wrap[data-game=lat-the] .g-bar{background-image:url(../img/games/lat-the.webp)}
+#games[data-bg=ghep-que]::before,#games .g-wrap[data-game=ghep-que] .g-bar{background-image:url(../img/games/ghep-que.webp)}
+#games[data-bg=gap-hop]::before,#games .g-wrap[data-game=gap-hop] .g-bar{background-image:url(../img/games/gap-hop.webp)}
+#games[data-bg=xuong-hop]::before,#games .g-wrap[data-game=xuong-hop] .g-bar{background-image:url(../img/games/xuong-hop.webp)}
+@keyframes g-drift{from{transform:scale(1.04) translate(-.8%,-.6%)}to{transform:scale(1.1) translate(.9%,.8%)}}
+/* Thẻ nội dung nằm trên khung cảnh, đủ đục để chữ và hình vẽ rõ. */
+#games .g-wrap:not(.g-hub){margin:14px auto;padding-bottom:26px;border-radius:22px;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 14px 44px #070b2e59}
+#games .g-bar{position:relative;isolation:isolate;align-items:flex-end;min-height:168px;margin:4px 0 10px;padding:12px 16px;border-radius:16px;overflow:hidden;background-color:#3b2a8e;background-position:center 60%;background-size:cover;color:#fff}
+#games .g-bar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 38%,#0a0d30c4)}
+#games .g-bar h1{color:#fff;text-shadow:0 2px 3px #000c,0 0 14px #000a}
+#games .g-hud{gap:8px}#games .g-hud span{padding:2px 12px;border-radius:999px;background:#fffffff0;color:#2b335f}#games .g-hud b{color:#10163d}#games .g-hud:empty{display:none}
+#games .g-svg:not(.q-scene){background:var(--bg)}
+/* Trang chọn trò */
+#games .g-hub .g-banner{background:linear-gradient(100deg,#1c1a6ef0 8%,#3b2bb0b8 48%,#0000 88%),url(../img/games/hub.webp) center 58%/cover;min-height:200px;text-shadow:0 1px 8px #0008}
+#games .g-hub .g-lead{max-width:640px}
+#games .g-group{display:table;padding:4px 16px;border-radius:999px;background:var(--bg);box-shadow:0 6px 18px #070b2e33}
+#games .g-cards a{background:var(--bg);border-color:transparent;box-shadow:0 8px 22px #070b2e38;padding:8px 8px 12px;transition:transform .2s,box-shadow .2s}
+#games .g-cards a:hover{background:var(--bg);border-color:var(--act);transform:translateY(-4px);box-shadow:0 14px 30px #070b2e52}
+#games .g-thumb{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:6px;background:var(--fill)}
+#games .g-cards a>span{padding-inline:5px}
+/* Khối hình bay ở hai bên */
+.g-float{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.g-float i{position:absolute;width:clamp(44px,6vw,92px);aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 8px 10px #070b2e4d);animation:g-bob 9s ease-in-out infinite alternate}
+.g-float i:nth-child(1){left:3%;top:20%;background-image:url(../img/games/khoi-1.webp)}
+.g-float i:nth-child(2){right:4%;top:28%;background-image:url(../img/games/khoi-2.webp);animation-duration:11s;animation-delay:-3s}
+.g-float i:nth-child(3){left:8%;top:55%;background-image:url(../img/games/khoi-3.webp);animation-duration:8s;animation-delay:-5s}
+.g-float i:nth-child(4){right:9%;top:64%;background-image:url(../img/games/khoi-4.webp);animation-duration:12s;animation-delay:-2s}
+.g-float i:nth-child(5){left:2%;top:80%;background-image:url(../img/games/khoi-5.webp);animation-duration:10s;animation-delay:-7s}
+.g-float i:nth-child(6){right:2%;top:84%;background-image:url(../img/games/khoi-6.webp);animation-duration:13s;animation-delay:-9s}
+@keyframes g-bob{from{transform:translate(0,-14px) rotate(-14deg)}to{transform:translate(10px,22px) rotate(20deg)}}
+@media(max-width:900px){.g-float{display:none}#games .g-wrap:not(.g-hub){margin:8px;border-radius:18px}}
+@media(max-width:620px){#games .g-bar{min-height:120px;padding:10px 12px}#games .g-hub .g-banner{background-image:linear-gradient(180deg,#1c1a6ee6,#3b2bb0c2),url(../img/games/hub.webp)}}
+@media(prefers-color-scheme:dark){#games::before{filter:brightness(.6)}}
+@media(prefers-reduced-motion:reduce){#games::before,.g-float i{animation:none}}
+
+/* ---- Màn hình bìa của từng trò ---- */
+.g-cover{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100%;box-sizing:border-box;padding:8px 12px 28px;overflow:hidden}
+.g-cover .g-top{align-self:flex-start;margin:0;z-index:2}.g-cover .g-top a{padding:2px 16px;border-radius:999px;background:#fff;color:#0b5a63;box-shadow:0 4px 14px #070b2e40}
+.g-sign{position:relative;max-width:min(780px,96%);margin-top:clamp(26px,6vh,64px);padding:28px clamp(18px,4vw,54px) 18px;text-align:center;border:6px solid #8a4d1c;border-radius:30px;background:repeating-linear-gradient(178deg,#0000 0 17px,#a8651f1f 17px 20px),linear-gradient(#ffdf9a,#f0b35a);box-shadow:inset 0 0 0 4px #ffe9bb,0 16px 30px #070b2e66}
+.g-sign::before,.g-sign::after{content:"";position:absolute;bottom:calc(100% + 4px);left:13%;width:9px;height:130px;border-radius:4px;background:repeating-linear-gradient(45deg,#d8a55f 0 5px,#8a5a2b 5px 10px)}.g-sign::after{left:auto;right:13%}
+.g-leaf{position:absolute;width:46px;height:46px;border-radius:0 100%;background:linear-gradient(135deg,#8be04e,#2f9a3a);box-shadow:30px 14px 0 -6px #54b83e,-8px 34px 0 -10px #3da83a;top:-20px;left:-18px;transform:rotate(-24deg)}
+.g-leaf+.g-leaf{left:auto;right:-10px;top:auto;bottom:-12px;transform:rotate(156deg)}
+.g-plank{position:absolute;z-index:1;top:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 28px;border:3px solid #6f370d;border-radius:14px;background:linear-gradient(#d68a40,#a85c22);color:#fff;font-weight:800;font-size:clamp(18px,2.6vw,28px);text-shadow:0 2px 0 #6f370d;box-shadow:0 6px 10px #070b2e4d}
+.g-title{display:block;text-wrap:balance;margin:0;font-size:clamp(32px,5.6vw,66px);font-weight:800;line-height:1.24}
+.g-title span{display:inline-block;position:relative;isolation:isolate;--c:#146fd1;color:var(--c)}.g-title span:nth-child(4n+2){--c:#f0600a}.g-title span:nth-child(4n+3){--c:#0f9a45}.g-title span:nth-child(4n){--c:#dd1570}
+.g-title span::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:.2em #fff;text-shadow:0 .1em 0 #fff,0 .18em .1em #5a2d0ab3}
+.g-sub{display:inline-block;margin-top:8px;padding:2px 16px;border-radius:999px;background:#fff8e6;color:#6b430a;font-weight:700;font-size:clamp(13px,1.6vw,18px)}
+.g-wrap button.g-go,.g-cover button.g-go{z-index:2;display:flex;align-items:center;gap:16px;margin-top:clamp(22px,6vh,64px);padding:12px 46px;border:5px solid #83390a;border-radius:24px;background:linear-gradient(#ffa548,#e65f14);color:#fff;font-size:clamp(24px,3.4vw,40px);font-weight:800;text-shadow:0 3px 0 #83390a;box-shadow:inset 0 4px 0 #ffcb8c,0 9px 0 #6f2f07,0 18px 26px #070b2e66;animation:g-pulse 1.8s ease-in-out infinite}
+.g-cover button.g-go:hover{filter:brightness(1.08)}.g-cover button.g-go i{width:0;height:0;border-block:.42em solid #0000;border-left:.7em solid #fff}
+/* Nhấp nháy bằng quầng sáng: nút đứng yên nên dễ chạm trúng. */
+@keyframes g-pulse{50%{box-shadow:inset 0 4px 0 #ffcb8c,0 9px 0 #6f2f07,0 0 0 14px #ffd85c73,0 18px 26px #070b2e66}}
+.g-kid{position:absolute;bottom:0;width:auto;pointer-events:none;filter:drop-shadow(0 10px 8px #070b2e59);animation:g-hop 3.2s ease-in-out infinite}
+.g-cover .g-kid{height:clamp(170px,48vh,480px)}.g-cover .g-kid.trai{left:max(1%,calc(50% - 640px))}.g-cover .g-kid.gai{right:max(1%,calc(50% - 640px));animation-delay:-1.6s}
+@keyframes g-hop{50%{translate:0 -10px}}
+.g-fly{position:absolute;top:13%;right:13%;width:clamp(44px,6vw,86px);pointer-events:none;animation:g-flutter 7s ease-in-out infinite alternate}
+@keyframes g-flutter{from{transform:translate(0,0) rotate(-10deg)}to{transform:translate(-80px,56px) rotate(16deg)}}
+#games .g-hub .g-banner{position:relative;overflow:hidden}.g-banner .g-kid{height:158px;bottom:-8px}.g-banner .g-kid.trai{right:150px}.g-banner .g-kid.gai{right:14px;animation-delay:-1.6s}
+@media(min-width:1000px){#games .g-hub .g-banner{padding-right:320px}}
+@media(max-width:999px){.g-banner .g-kid{display:none}}
+/* Màn hình hẹp hay đứng: hai bạn đứng hẳn bên dưới nút, không che chữ. */
+@media(max-width:900px),(max-aspect-ratio:1/1){.g-cover{min-height:calc(100vh - 110px);padding-bottom:calc(clamp(140px,25vh,300px) + 18px)}.g-cover .g-kid{height:clamp(140px,25vh,300px)}.g-cover button.g-go{margin-top:clamp(22px,4vh,48px)}}
+@media(max-height:700px) and (min-width:901px){.g-cover .g-kid{height:clamp(140px,37vh,260px)}.g-cover button.g-go{margin-top:26px}}
+@media(max-width:620px){.g-sign{border-width:4px;border-radius:22px}.g-fly{top:auto;bottom:34%}}
+@media(prefers-reduced-motion:reduce){.g-kid,.g-fly,.g-cover button.g-go{animation:none}}

@@ -34,28 +34,44 @@ const Games = (() => {
     run.dead = true; run.off.forEach(f => f()); run = null;
   }
 
+  /* Khung cảnh 3D phía sau (css/games.css chọn ảnh theo data-bg) và sáu khối hình bay. */
+  const scenery = id => { root().dataset.bg = id; return '<div class="g-float" aria-hidden="true">' + '<i></i>'.repeat(6) + '</div>'; };
   const GROUPS = [['show', 'Knowledge arena'], ['quest', 'Races and adventures'], ['skill', 'Skill practice']];
   const card = g => {
     const b = best(g.id);
-    return `<li><a href="#game-${g.id}"><svg viewBox="0 0 160 70" aria-hidden="true">${g.icon}</svg><span class="g-name">${g.name}</span><span class="g-topic">${g.topic}</span><span class="g-desc">${g.desc}</span><span class="g-best">${b === null ? 'Not played' : `${starRow(stars(b))} Best ${b}`}</span></a></li>`;
+    return `<li><a href="#game-${g.id}"><img class="g-thumb" src="img/games/${g.id}-s.webp" alt="" width="480" height="270" loading="lazy"><span class="g-name">${g.name}</span><span class="g-topic">${g.topic}</span><span class="g-desc">${g.desc}</span><span class="g-best">${b === null ? 'Not played' : `${starRow(stars(b))} Best ${b}`}</span></a></li>`;
   };
 
   function hub() {
     stop();
     const total = list.reduce((s, g) => s + stars(best(g.id) ?? 0), 0);
-    root().innerHTML = `<div class="g-wrap g-hub"><header class="g-banner"><p class="g-kicker">Grade 7 math games – Geometry</p><h1>Geometry games</h1>
+    root().innerHTML = `${scenery('hub')}<div class="g-wrap g-hub"><header class="g-banner"><p class="g-kicker">Grade 7 math games – Geometry</p><h1>Geometry games</h1>
       <p class="g-lead">${list.length} games for chapters III, IV, IX, X. Each is worth up to 100 points and 3 stars. You have <strong>${total}/${list.length * 3}</strong> stars.${Auth.user() ? '' : ' <button type="button" class="g-login">Sign in</button> so your teacher can see your results.'}</p>
-      <div class="g-jump">${GROUPS.map(([key, title]) => `<button type="button" data-jump="${key}">${title}<i>${list.filter(g => (g.group || 'skill') === key).length}</i></button>`).join('')}</div></header>
+      ${kids}<div class="g-jump">${GROUPS.map(([key, title]) => `<button type="button" data-jump="${key}">${title}<i>${list.filter(g => (g.group || 'skill') === key).length}</i></button>`).join('')}</div></header>
       ${GROUPS.map(([key, title]) => `<h2 class="g-group" id="nhom-${key}">${title}</h2><ul class="g-cards">${list.filter(g => (g.group || 'skill') === key).map(card).join('')}</ul>`).join('')}</div>`;
     root().querySelectorAll('[data-jump]').forEach(b => b.onclick = () => root().querySelector('#nhom-' + b.dataset.jump).scrollIntoView({ block: 'start' }));
     root().querySelector('.g-login')?.addEventListener('click', () => Auth.open('hs'));
     root().scrollTop = 0; scrollTo(0, 0);
   }
 
+  /* Màn hình bìa của mỗi trò: biển gỗ treo tên trò chơi, nút vào chơi, hai bạn học sinh. */
+  const WORDS = { back: '‹ All games', plank: 'Game', go: 'Play' };
+  const kids = '<img class="g-kid trai" src="img/games/be-trai.webp" alt=""><img class="g-kid gai" src="img/games/be-gai.webp" alt="">';
+  function cover(g) {
+    stop();
+    const el = root();
+    el.innerHTML = `${scenery(g.id)}<div class="g-cover"><p class="g-top"><a href="#game">${WORDS.back}</a></p>
+      <div class="g-sign"><b class="g-leaf"></b><b class="g-leaf"></b><span class="g-plank">${WORDS.plank}</span>
+      <h1 class="g-title">${g.name.split(' ').map(w => `<span data-t="${w}">${w}</span>`).join(' ')}</h1><span class="g-sub">${g.topic}</span></div>
+      <button type="button" class="g-go"><i></i>${WORDS.go}</button>${kids}<img class="g-fly" src="img/games/buom.webp" alt=""></div>`;
+    el.scrollTop = 0; scrollTo(0, 0);
+    el.querySelector('.g-go').onclick = () => play(g);
+  }
+
   function play(g) {
     stop();
     const el = root();
-    el.innerHTML = `<div class="g-wrap" data-game="${g.id}"><p class="g-top"><a href="#game">‹ All games</a></p>
+    el.innerHTML = `${scenery(g.id)}<div class="g-wrap" data-game="${g.id}"><p class="g-top"><a href="#game">‹ All games</a></p>
       <header class="g-bar"><h1>${g.name}</h1><p class="g-hud"></p></header>${g.group ? `<details class="g-how" open><summary>How to play</summary>${rich(g.how)}</details>` : `<p class="g-how">${rich(g.how)}</p>`}
       <div class="g-task" aria-live="polite"></div><div class="g-board"></div><p class="g-msg" role="status"></p><div class="g-acts"></div></div>`;
     el.scrollTop = 0; scrollTo(0, 0);
@@ -99,7 +115,7 @@ const Games = (() => {
 
   return {
     add: g => list.push(g), list, hub, stop, stars,
-    open: id => { const g = list.find(x => x.id === id); if (g) play(g); else hub(); },
+    open: id => { const g = list.find(x => x.id === id); if (g) cover(g); else hub(); },
     u: { rnd, pick, shuffle, num, dist, polar, xy, sector, line, text, dot, svg, pointer, rich }
   };
 })();
