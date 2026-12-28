@@ -49,7 +49,7 @@ const Pages = (() => {
   let openProject = null;
   function stem() {
     const data = load('stem', {});
-    const of = p => data[p.id] ||= { done: {}, note: '', load: {} };
+    const of = p => data[p.id] || (data[p.id] = { done: {}, note: '', load: {} });
     const pct = p => Math.round(Object.keys(of(p).done).length / p.steps.length * 100);
     const PHOTOS = [['cau-1.jpg', 'Group 1: triangular truss suspension bridge'], ['cau-2.jpg', 'Group 2: finished product'], ['quy-trinh-1.jpg', 'Building process, part 1'], ['quy-trinh-2.jpg', 'Building process, part 2'], ['nha.jpg', 'Eco House 3D reference model']];
     const detail = p => {

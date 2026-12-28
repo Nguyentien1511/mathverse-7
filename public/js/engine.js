@@ -33,7 +33,7 @@ class Engine {
     this.box = new THREE.BoxGeometry(1, 1, 1);
     this.view = { az: -0.55, el: 0.45, zoom: 1, r: 8, c: V(0, 0, 0) };
     this.goal = { az: -0.55, el: 0.45, zoom: 1, r: 8, c: V(0, 0, 0) };
-    this.labels = []; this.handles = []; this.mats = {}; this.segs = []; this.spots = []; this.sizes = {}; this.memo = {};
+    this.labels = []; this.handles = []; this.grabs = []; this.mats = {}; this.segs = []; this.spots = []; this.sizes = {}; this.memo = {};
     this.plane = null; // 'top' | 'front': hình phẳng, vẽ như trong sách giáo khoa
     this.setTheme('light');
     this.bindPointer();
@@ -73,7 +73,7 @@ class Engine {
   begin() {
     this.root.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
     this.root.clear();
-    this.inst = {}; this.labels = []; this.handles = []; this.bounds = new THREE.Box3(); this.segs = []; this.spots = [];
+    this.inst = {}; this.labels = []; this.handles = []; this.grabs = []; this.bounds = new THREE.Box3(); this.segs = []; this.spots = [];
   }
   end(refit) {
     for (const { geo, mat, order, list, cast } of Object.values(this.inst)) {
@@ -193,7 +193,73 @@ class Engine {
     this.labels.push({ p, text, cls: 'ang', corner: { o: o.clone(), a: o.clone().add(u), b: o.clone().add(w) } });
   }
   /** Điểm kéo được. plane: 'floor' hoặc 'wall'. move(x, y) nhận toạ độ phẳng. */
-  handle(p, plane, move) { this.dot(p, 'red', 0.18); this.handles.push({ p: p.clone(), plane, move }); }
+  handle(p, plane, move) { this.pin(p); this.handles.push({ p: p.clone(), plane, move }); }
+  /** Chấm nắm: luôn vẽ đè lên hình để dễ thấy. Màn hình cảm ứng và trình chiếu (big) thì chấm to hơn. */
+  pin(p) {
+    this.grow(p); this.spots.push(p.clone());
+    const r = (this.plane ? 0.15 : 0.18) * (this.big ? (this.w < 600 ? 1.2 : 1.6) : 1), ball = (k, q) => new THREE.Matrix4().makeScale(q, q, q).setPosition(p);
+    const red = (key, opacity) => this.mat(key, () => new THREE.MeshBasicMaterial({ color: this.col('red'), transparent: true, opacity, depthTest: false }));
+    this.put('halo', this.ball, red('halo', 0.25), 20, ball('halo', r * 1.9));
+    this.put('grip', this.ball, red('grip', 1), 21, ball('grip', r));
+  }
+  /** Mũi tên chỉ hướng kéo, cũng vẽ đè lên hình. */
+  over(a, b) { this.put('over', this.cyl, this.mat('over', () => new THREE.MeshBasicMaterial({ color: this.col('red'), transparent: true, depthTest: false })), 19, this.bar(a, b, this.big ? 0.06 : 0.04)); }
+
+  /* ---- Nắm – kéo – thả ----
+     start(g) chạy khi bắt đầu nắm, trả về { move(g), drop(g), tap(), refit }.
+     g: vị trí con trỏ (x, y), độ dời (dx, dy), và điểm tương ứng trên mặt bàn g.floor(h), trên mặt đứng g.wall(z). */
+  /** Vật nắm được: chấm đỏ tại at (có thể bỏ), và/hoặc cả đa giác poly. */
+  grab(at, poly, start) {
+    if (at) this.pin(at);
+    this.grabs.push({ at: at && at.clone(), poly: poly && poly.map(p => p.clone()), start });
+  }
+  /** Chấm đỏ kéo dọc theo hướng u (đổi một kích thước). start() trả về giá trị ban đầu; set nhận độ dài đã kéo. */
+  knob(at, u, set) {
+    u = u.clone().normalize();
+    const side = Math.abs(u.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0);
+    for (const k of [-1, 1]) {
+      const tip = at.clone().addScaledVector(u, (this.big ? 0.9 : 0.66) * k);
+      this.over(at, tip);
+      for (const s of [-1, 1]) this.over(tip, tip.clone().addScaledVector(u, -0.22 * k).addScaledVector(side, 0.15 * s));
+    }
+    this.grab(at, null, g => {
+      /* Đổi chuyển động trên màn hình thành độ dài dọc trục, tính một lần lúc bắt đầu nắm. */
+      const a = this.screen(at), b = this.screen(at.clone().add(u));
+      let vx = b.x - a.x, vy = b.y - a.y;
+      if (Math.hypot(vx, vy) < 8) { vx = 0; vy = -40; }
+      const move = set();
+      return { move: g2 => move((g2.dx * vx + g2.dy * vy) / (vx * vx + vy * vy)) };
+    });
+  }
+  pointerAt(p, p0) {
+    const hit = plane => {
+      const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(p.x / this.w * 2 - 1, 1 - p.y / this.h * 2), this.cam);
+      return ray.ray.intersectPlane(plane, V(0, 0, 0));
+    };
+    return {
+      x: p.x, y: p.y, dx: p.x - p0.x, dy: p.y - p0.y,
+      floor: (h = 0) => { const q = hit(new THREE.Plane(V(0, 1, 0), -h)); return q && { x: q.x, y: -q.z }; },
+      wall: (z = 0) => { const q = hit(new THREE.Plane(V(0, 0, 1), -z)); return q && { x: q.x, y: q.y }; }
+    };
+  }
+  /* Vật nằm dưới con trỏ: ưu tiên chấm gần nhất, sau đó là mảnh nhỏ nhất chứa con trỏ. */
+  under(p, reach = 28) {
+    const gap = q => { const s = this.screen(q); return Math.hypot(s.x - p.x, s.y - p.y); };
+    const dots = [...this.handles.map((h, i) => ({ i, d: gap(h.p) })), ...this.grabs.filter(g => g.at).map(g => ({ g, d: gap(g.at) }))].filter(o => o.d < reach).sort((a, b) => a.d - b.d);
+    if (dots.length) return dots[0];
+    const hits = [];
+    for (const g of this.grabs) {
+      if (!g.poly) continue;
+      const s = g.poly.map(q => this.screen(q));
+      let inside = false, area = 0;
+      for (let i = 0, j = s.length - 1; i < s.length; j = i++) {
+        if ((s[i].y > p.y) !== (s[j].y > p.y) && p.x < (s[j].x - s[i].x) * (p.y - s[i].y) / (s[j].y - s[i].y) + s[i].x) inside = !inside;
+        area += s[j].x * s[i].y - s[i].x * s[j].y;
+      }
+      if (inside) hits.push({ g, area: Math.abs(area) });
+    }
+    return hits.sort((a, b) => a.area - b.area)[0];
+  }
 
   /* ---- Camera ---- */
   look(az, el) { const g = this.goal; g.az = az; g.el = el; g.zoom = 1; g.manual = false; this.dirty = true; }
@@ -228,7 +294,7 @@ class Engine {
     if (!this.dragging || !this.pad) this.measure();
     const flat = this.isFlat(), t = this.target(flat);
     /* Hình khối: dời tâm chiếu lên giữa phần khung còn trống. */
-    const lift = flat ? 0 : Math.max(0, Math.min((this.pad.bottom - this.pad.top) / 2, this.h * 0.1));
+    const lift = flat ? 0 : Math.max(0, Math.min((this.pad.bottom - this.pad.top) / 2, this.h * (this.big ? 0.18 : 0.1)));
     if (lift > 0.5) this.cam.setViewOffset(this.w, this.h, 0, lift, this.w, this.h); else this.cam.clearViewOffset();
     if (!v.d) { v.d = t.dist; v.c.copy(t.c); }
     d += Math.abs(t.dist - v.d) / t.dist + v.c.distanceTo(t.c); v.d += (t.dist - v.d) * k; v.c.lerp(t.c, k);
@@ -308,31 +374,50 @@ class Engine {
   screen(p) { const q = p.clone().project(this.cam); return { x: (q.x + 1) / 2 * this.w, y: (1 - q.y) / 2 * this.h }; }
 
   bindPointer() {
-    const el = this.canvas, at = new Map(); let grab = null, pinch = 0;
+    /* held: các ngón (hay chuột) đang nắm một vật, mỗi ngón một phiên riêng để nhiều em cùng kéo trên tivi.
+       free: ngón chạm vào chỗ trống, dùng để xoay (một ngón) hoặc phóng to (hai ngón). */
+    const el = this.canvas, free = new Map(), held = new Map(); let pinch = 0;
     const pos = e => { const b = el.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-    const near = p => this.handles.map(h => { const s = this.screen(h.p); return { h, d: Math.hypot(s.x - p.x, s.y - p.y) }; }).filter(o => o.d < 26).sort((a, b) => a.d - b.d)[0]?.h;
     const clampEl = x => Math.max(0.06, Math.min(1.569, x));
+    el.addEventListener('contextmenu', e => e.preventDefault()); // giữ tay lâu trên màn hình cảm ứng không bật bảng chọn
     el.addEventListener('pointerdown', e => {
-      el.setPointerCapture(e.pointerId); const p = pos(e); at.set(e.pointerId, p); pinch = 0;
-      if (at.size === 1) { const h = near(p); grab = h ? { i: this.handles.indexOf(h) } : null; this.dragging = !!grab; }
-      else { grab = null; this.dragging = false; }
+      try { el.setPointerCapture(e.pointerId); } catch { /* con trỏ đã nhả */ }
+      const p = pos(e), o = this.under(p, e.pointerType === 'mouse' ? 28 : 44);
+      if (!o) { free.set(e.pointerId, p); pinch = 0; return; }
+      const grab = { i: o.i, p0: p, moved: false };
+      held.set(e.pointerId, grab); this.dragging = true; this.ongrab?.();
+      if (o.g) grab.ctl = o.g.start(this.pointerAt(p, p)) || {};
+      el.style.cursor = 'grabbing';
     });
     el.addEventListener('pointermove', e => {
-      const p = pos(e), was = at.get(e.pointerId);
-      if (!was) { el.style.cursor = near(p) ? 'pointer' : 'grab'; return; }
-      at.set(e.pointerId, p); const g = this.goal;
-      if (at.size === 2) {
-        const [a, b] = [...at.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (pinch) this.zoom(d / pinch); pinch = d;
-      } else if (grab) {
-        const h = this.handles[grab.i]; if (!h) return;
-        const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(p.x / this.w * 2 - 1, 1 - p.y / this.h * 2), this.cam);
-        const hit = ray.ray.intersectPlane(h.plane === 'floor' ? new THREE.Plane(V(0, 1, 0), -h.p.y) : new THREE.Plane(V(0, 0, 1), -h.p.z), V(0, 0, 0));
-        if (hit) h.move(hit.x, h.plane === 'floor' ? -hit.z : hit.y);
-      } else { g.az -= (p.x - was.x) * 0.008; g.el = clampEl(g.el + (p.y - was.y) * 0.008); }
+      const p = pos(e), grab = held.get(e.pointerId), was = free.get(e.pointerId), g = this.goal;
+      if (grab) {
+        /* Chạm nhẹ tay không tính là kéo. */
+        if (!grab.moved && Math.hypot(p.x - grab.p0.x, p.y - grab.p0.y) < (e.pointerType === 'mouse' ? 5 : 10)) return;
+        grab.moved = true;
+        if (grab.ctl) grab.ctl.move?.(this.pointerAt(p, grab.p0));
+        else {
+          const h = this.handles[grab.i]; if (!h) return;
+          const at = this.pointerAt(p, grab.p0), q = h.plane === 'floor' ? at.floor(h.p.y) : at.wall(h.p.z);
+          if (q) h.move(q.x, q.y);
+        }
+      } else if (was) {
+        free.set(e.pointerId, p);
+        if (free.size === 2) {
+          const [a, b] = [...free.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (pinch) this.zoom(d / pinch); pinch = d;
+        } else if (free.size === 1) { g.az -= (p.x - was.x) * 0.008; g.el = clampEl(g.el + (p.y - was.y) * 0.008); }
+      } else { if (e.pointerType === 'mouse') el.style.cursor = this.under(p) ? 'move' : ''; return; }
       this.dirty = true;
     });
-    const up = e => { at.delete(e.pointerId); pinch = 0; if (!at.size) { const was = this.dragging; grab = null; this.dragging = false; if (was) this.ondrop?.(); } };
+    const up = e => {
+      free.delete(e.pointerId); pinch = 0;
+      const was = held.get(e.pointerId); if (!was) return;
+      held.delete(e.pointerId); this.dragging = held.size > 0; el.style.cursor = '';
+      if (was.ctl && e.type === 'pointerup') (was.moved ? was.ctl.drop?.(this.pointerAt(pos(e), was.p0)) : was.ctl.tap?.());
+      /* Còn em khác đang kéo thì chưa chỉnh lại khung nhìn. */
+      if (was.moved || was.ctl) this.ondrop?.(!held.size && was.ctl?.refit !== false);
+    };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
     el.addEventListener('keydown', e => {

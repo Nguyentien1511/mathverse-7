@@ -39,7 +39,7 @@ function prism(D, s, pts, names, dims) {
   });
   { const [p, r] = walls[0], o = W(...r, y0 + h / 2); if (t < 0.02) o.x += 0.35; D.label(o, 'h = ' + cm(h), 'dim'); }
   if (t < 0.02 && s.nuoc > 0) D.solid(loc.map(([u, v]) => { const m = W(u, v, y0 + 0.02); return m.lerp(c.clone().setY(m.y), 0.02); }), (h - 0.05) * s.nuoc / 100, 'teal');
-  return { t, W, y0 };
+  return { t, W, y0, bot, top };
 }
 const solidParams = more => [P('h', 'Chiều cao h', 2, 9, 5), ...more, PC('mo', 'Khai triển hình'), PC('nuoc', 'Rót nước vào hình', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'Nhìn xuyên thấu', true)];
 const solidRows = (C, S, h, s) => [
@@ -49,7 +49,7 @@ const solidRows = (C, S, h, s) => [
   ['Thể tích', `S · h = ${n1(S)} · ${n1(h)} = ${cm3(S * h)}`, 'yellow'],
   ...(s.nuoc > 0 && s.mo < 2 ? [['Nước đã rót', cm3(S * h * s.nuoc / 100), 'teal']] : [])];
 const solidNote = (s, C) => s.mo > 98 ? `Các mặt bên ghép thành một hình chữ nhật: một cạnh là chu vi đáy (${cm(C)}), cạnh kia là chiều cao (${cm(s.h)}).`
-  : s.nuoc > 0 && s.mo < 2 ? `Mực nước cao ${cm(s.h * s.nuoc / 100)}. Thể tích nước bằng diện tích đáy nhân với mực nước.` : 'Kéo thanh “Khai triển hình” để trải các mặt ra mặt phẳng.';
+  : s.nuoc > 0 && s.mo < 2 ? `Mực nước cao ${cm(s.h * s.nuoc / 100)}. Thể tích nước bằng diện tích đáy nhân với mực nước.` : 'Nắm chấm đỏ trên nắp kéo xuống để trải các mặt ra mặt phẳng.';
 
 /* Tam giác kéo được trên giấy ô li */
 const TRI = { ax: -1, ay: 3.5, bx: -5, by: -2.5, cx: 4.5, cy: -2.5 };
@@ -66,16 +66,73 @@ const triHandles = (D, s, set) => ['a', 'b', 'c'].forEach(k => D.handle(fl(s[k +
 const angAt = (o, a, b) => a.clone().sub(o).angleTo(b.clone().sub(o)) / RAD;
 const outward = (p, c, d = 0.55) => toward(p, c, -d);
 
+/* ---- Kéo thả ---- */
+const within = (v, lo, hi, step = 1) => +(Math.round(Math.max(lo, Math.min(hi, v)) / step) * step).toFixed(3);
+const turnOf = (q, o) => Math.atan2(q.y - o.y, q.x - o.x) / RAD, wrap = a => ((a % 360) + 540) % 360 - 180;
+const centre = pts => pts.reduce((m, p) => m.add(p), V(0, 0, 0)).divideScalar(pts.length);
+/* Giá trị ẩn chỉ dùng khi đang kéo thả. */
+const TEMP = (k, v, min = -360, max = 360) => ({ k, v, min, max, hidden: true, tam: true });
+/** Các đỉnh của hình quạt, để nắm cả mảnh góc. */
+const sector = (o, a, b, r) => [o.clone(), ...Array.from({ length: 9 }, (_, i) => o.clone().addScaledVector(fl(Math.cos((a + (b - a) * i / 8) * RAD), Math.sin((a + (b - a) * i / 8) * RAD)), r))];
+/** Chấm đỏ đổi một kích thước: kéo được d đơn vị thì giá trị thêm k·d. */
+const sizeKnob = (D, s, set, key, at, u, range, k = 1) => D.knob(at, u, () => { const v0 = s[key]; return d => set({ [key]: within(v0 + k * d, ...range) }); });
+/** Nắm tờ giấy để gấp qua đường gấp: on là điểm trên đường gấp, n chỉ về phía tờ giấy lúc chưa gấp, h là khoảng cách từ chỗ nắm đến đường gấp. */
+const foldGrab = (D, s, set, at, poly, on, n, h) => D.grab(at, poly, () => {
+  const a = D.screen(on), b = D.screen(on.clone().add(n)), vx = b.x - a.x, vy = b.y - a.y, c0 = Math.cos(s.gap / 100 * Math.PI);
+  return {
+    move: g => set({ gap: Math.round(Math.acos(Math.max(-1, Math.min(1, c0 + (g.dx * vx + g.dy * vy) / (vx * vx + vy * vy || 1) / Math.max(0.4, h)))) / Math.PI * 100) }),
+    drop: () => set({ gap: s.gap > 80 ? 100 : s.gap < 20 ? 0 : s.gap })
+  };
+});
+/** Kéo mảnh từ điểm from đến điểm to (toạ độ trên mặt bàn); giá trị key chạy từ 0 đến 100. */
+const slideGrab = (D, s, set, at, poly, key, from, to, snap) => D.grab(at, poly, g0 => {
+  const q0 = g0.floor(0.05), v0 = s[key], dx = to.x - from.x, dy = to.y - from.y, L = dx * dx + dy * dy || 1;
+  return {
+    move: g => { const q = g.floor(0.05); if (q0 && q) set({ [key]: within(v0 + ((q.x - q0.x) * dx + (q.y - q0.y) * dy) / L * 100, 0, 100) }); },
+    drop: () => set({ [key]: snap(s[key]) })
+  };
+});
+/** Nắm trên nắp: kéo xuống để mở hộp, kéo lên để gấp lại. */
+const lidGrab = (D, s, set, lid) => D.grab(centre(lid), null, () => {
+  const v0 = s.mo;
+  return { move: g => set({ mo: within(v0 + g.dy / 1.6, 0, 100) }), drop: () => set({ mo: s.mo > 80 ? 100 : s.mo < 20 ? 0 : s.mo }) };
+});
+
 const SIMS = [
   /* ================= HÌNH KHỐI ================= */
   {
     id: 'hinh-hop', group: 'Hình khối trong thực tiễn', name: 'Hình hộp chữ nhật, lập phương', cam: [-0.55, 0.42], play: 'mo',
     lead: 'Xếp khối đơn vị để hiểu công thức thể tích, trải hình để hiểu diện tích.',
+    keo: 'Kéo chấm đỏ để đổi kích thước hoặc mở hộp; kéo khối 1 cm³ thả vào hộp.',
     params: [P('a', 'Chiều dài a', 1, 8, 5), P('b', 'Chiều rộng b', 1, 8, 3), P('h', 'Chiều cao h', 1, 8, 4), PC('mo', 'Khai triển hình'),
-      PC('khoi', 'Xếp khối 1 cm³', 35, { if: s => s.mo < 2 }), PC('nuoc', 'Rót nước vào hình', 0, { if: s => s.mo < 2 && !s.khoi }), CHK('xuyen', 'Nhìn xuyên thấu', true)],
-    draw(D, s) {
+      PC('khoi', 'Xếp khối 1 cm³', 35, { if: s => s.mo < 2 }), PC('nuoc', 'Rót nước vào hình', 0, { if: s => s.mo < 2 && !s.khoi }), CHK('xuyen', 'Nhìn xuyên thấu', true), TEMP('mx', 0, -20, 20), TEMP('mz', 0, -20, 20), TEMP('mn', 0, 0, 64)],
+    draw(D, s, set) {
       const { a, b, h } = s, show = s.khoi > 0 && s.mo < 2, V0 = a * b * h, k = show ? Math.max(1, Math.round(V0 * s.khoi / 100)) : 0;
-      prism(D, { ...s, dac: show, nuoc: show ? 0 : s.nuoc }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], [[0, 'a = ' + cm(a)], [1, 'b = ' + cm(b)]]);
+      const { t, bot, top } = prism(D, { ...s, dac: show, nuoc: show ? 0 : s.nuoc }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], [[0, 'a = ' + cm(a)], [1, 'b = ' + cm(b)]]);
+      lidGrab(D, s, set, top);
+      if (t < 0.02) {
+        sizeKnob(D, s, set, 'h', top[1], Y(), [1, 8, 1]);
+        sizeKnob(D, s, set, 'a', bot[1], X(), [1, 8, 1], 2);
+        sizeKnob(D, s, set, 'b', bot[2], V(0, 0, -1), [1, 8, 1], 2);
+      }
+      /* Kho khối đặt trước hộp: nắm một khối, một hàng hay một lớp rồi thả vào hộp. */
+      if (s.mo < 2) {
+        const have = show ? Math.max(1, Math.round(V0 * s.khoi / 100)) : 0, z = b / 2 + 2.4;
+        [[1, -2.6, [[0, 0]]], [a, 0, [[-0.95, 0], [0, 0], [0.95, 0]]], [a * b, 2.9, [[-0.48, -0.48], [0.48, -0.48], [-0.48, 0.48], [0.48, 0.48]]]].forEach(([n, x, shape]) => {
+          shape.forEach(([u, v]) => D.cube(V(x + u, 0.5, z + v), 'teal'));
+          D.label(V(x, 0.2, z + 1.25), '+' + n, 'dim');
+          D.grab(V(x, 1.15, z), null, g0 => {
+            const up = h + 0.9, move = g => { const q = g.floor(up); if (q) set({ mx: q.x, mz: -q.y, mn: n }); };
+            move(g0);
+            return { move, tap: () => set({ mn: 0 }), drop: g => {
+              const box = [...bot, ...top].map(p => D.screen(p)), xs = box.map(p => p.x), ys = box.map(p => p.y);
+              const hit = g.x > Math.min(...xs) - 12 && g.x < Math.max(...xs) + 12 && g.y > Math.min(...ys) - 40 && g.y < Math.max(...ys) + 12;
+              set(hit ? { mn: 0, khoi: Math.min(V0, have + n) * 100 / V0 } : { mn: 0 });
+            } };
+          });
+        });
+        if (s.mn) for (let i = 0; i < s.mn; i++) D.cube(V(s.mx + (s.mn > 1 ? i % a - (a - 1) / 2 : 0), h + 0.9, s.mz + (s.mn > a ? Math.floor(i / a) - (b - 1) / 2 : 0)), 'yellow');
+      }
       for (let i = 0; i < k; i++) { const l = Math.floor(i / (a * b)), r = i % (a * b); D.cube(fl(r % a - a / 2 + 0.5, Math.floor(r / a) - b / 2 + 0.5, l + 0.51), l % 2 ? 'yellow' : 'teal'); }
       const cube = a === b && b === h;
       return { rows: solidRows(2 * (a + b), a * b, h, { ...s, nuoc: show ? 0 : s.nuoc }), note: show ? `Đã xếp ${k} / ${V0} khối. Mỗi lớp có ${a} · ${b} = ${a * b} khối, cần ${h} lớp.` : cube ? `Ba kích thước bằng nhau: đây là hình lập phương cạnh ${cm(a)}.` : solidNote(s, 2 * (a + b)) };
@@ -90,11 +147,18 @@ const SIMS = [
   {
     id: 'lang-tru-tam-giac', group: 'Hình khối trong thực tiễn', name: 'Lăng trụ đứng tam giác', cam: [-0.5, 0.45], play: 'mo',
     lead: 'Lều trại, hộp bánh, miếng phô mai: hai đáy là tam giác bằng nhau, mặt bên là hình chữ nhật.',
+    keo: 'Kéo chấm đỏ để đổi kích thước; kéo chấm trên nắp xuống để mở hộp.',
     params: [SEL('day', 'Dạng đáy', { vuong: 'Tam giác vuông', can: 'Tam giác cân', deu: 'Tam giác đều' }, 'vuong'),
-      P('a', 'Cạnh đáy AB', 2, 8, 4, 0.5), P('b', 'Chiều cao của đáy ứng với AB', 2, 8, 3, 0.5, 'cm', { if: s => s.day !== 'deu' }), ...solidParams([])].map(p => p.k === 'mo' ? { ...p, v: 35 } : p),
-    draw(D, s) {
+      P('a', 'Cạnh đáy AB', 2, 8, 4, 0.5), P('b', 'Chiều cao của đáy ứng với AB', 2, 8, 3, 0.5, 'cm', { if: s => s.day !== 'deu' }), ...solidParams([])],
+    draw(D, s, set) {
       const { a, h } = s, b = s.day === 'deu' ? a * Math.sqrt(3) / 2 : s.b, x = s.day === 'vuong' ? 0 : a / 2, AC = Math.hypot(x, b), BC = Math.hypot(a - x, b), C = a + AC + BC, S = a * b / 2;
-      prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]]);
+      const { t, bot, top } = prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]]);
+      lidGrab(D, s, set, top);
+      if (t < 0.02) {
+        sizeKnob(D, s, set, 'h', top[0], Y(), [2, 9, 1]);
+        sizeKnob(D, s, set, 'a', bot[1], X(), [2, 8, 0.5], 2);
+        if (s.day !== 'deu') sizeKnob(D, s, set, 'b', top[2], V(0, 0, -1), [2, 8, 0.5], 2);
+      }
       return { rows: solidRows(C, S, h, s), note: solidNote(s, C) };
     },
     steps: ['Hỏi: hình có mấy mặt, mấy cạnh, mấy đỉnh? Xoay hình để đếm.', 'Khai triển hết cỡ, chỉ ra hai đáy (vàng) và ba mặt bên (đỏ).', 'Đổi dạng đáy, giữ nguyên chiều cao: đại lượng nào thay đổi, công thức nào vẫn đúng?'],
@@ -107,15 +171,28 @@ const SIMS = [
   {
     id: 'lang-tru-tu-giac', group: 'Hình khối trong thực tiễn', name: 'Lăng trụ đứng tứ giác', cam: [-0.5, 0.45], play: 'mo',
     lead: 'Đổi đáy thành hình thang, bình hành hoặc thoi để thấy công thức không đổi.',
+    keo: 'Kéo chấm đỏ để đổi kích thước; kéo chấm trên nắp xuống để mở hộp.',
     params: [SEL('day', 'Dạng đáy', { thang: 'Hình thang cân', binhhanh: 'Hình bình hành', thoi: 'Hình thoi' }, 'thang'),
       P('a', 'Đáy lớn / cạnh đáy / đường chéo 1', 4, 9, 7, 0.5), P('b', 'Đáy nhỏ / đường chéo 2', 2, 7, 4, 0.5, 'cm', { if: s => s.day !== 'binhhanh' }),
       P('hd', 'Chiều cao của đáy', 2, 6, 3, 0.5, 'cm', { if: s => s.day !== 'thoi' }), ...solidParams([])],
-    draw(D, s) {
+    draw(D, s, set) {
       const { a, h } = s, b = s.b, d = s.hd; let pts, S;
       if (s.day === 'thang') { pts = [[0, 0], [a, 0], [(a + b) / 2, d], [(a - b) / 2, d]]; if (b > a) pts = [[0, 0], [a, 0], [a + (b - a) / 2, d], [-(b - a) / 2, d]]; S = (a + b) * d / 2; }
       else if (s.day === 'binhhanh') { pts = [[0, 0], [a, 0], [a + 1.5, d], [1.5, d]]; S = a * d; } else { pts = [[0, -b / 2], [a / 2, 0], [0, b / 2], [-a / 2, 0]]; S = a * b / 2; }
       const L = pts.map((p, i) => Math.hypot(p[0] - pts[(i + 1) % 4][0], p[1] - pts[(i + 1) % 4][1])), C = L.reduce((x, y) => x + y);
-      prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.mo > 2 || i < 2 || s.day === 'thang'));
+      const { t, bot, top } = prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.mo > 2 || i < 2 || s.day === 'thang'));
+      lidGrab(D, s, set, top);
+      if (t < 0.02) {
+        sizeKnob(D, s, set, 'h', top[0], Y(), [2, 9, 1]);
+        if (s.day === 'thoi') {
+          sizeKnob(D, s, set, 'a', bot[1], bot[1].clone().sub(bot[3]), [4, 9, 0.5], 2);
+          sizeKnob(D, s, set, 'b', bot[2], bot[2].clone().sub(bot[0]), [2, 7, 0.5], 2);
+        } else {
+          sizeKnob(D, s, set, 'a', bot[1], X(), [4, 9, 0.5], 2);
+          if (s.day === 'thang') sizeKnob(D, s, set, 'b', bot[2], X(), [2, 7, 0.5], 2);
+          sizeKnob(D, s, set, 'hd', mid(top[2], top[3]), V(0, 0, -1), [2, 6, 0.5], 2);
+        }
+      }
       return { rows: solidRows(C, S, h, s), note: solidNote(s, C) };
     },
     steps: ['Quan sát: hình hộp chữ nhật có phải lăng trụ đứng tứ giác không?', 'Đổi dạng đáy và ghi lại chu vi, diện tích đáy, thể tích vào bảng.', 'Phát biểu công thức chung cho mọi lăng trụ đứng.'],
@@ -130,15 +207,24 @@ const SIMS = [
   {
     id: 'goc-doi-dinh', group: 'Góc và đường thẳng song song', name: 'Góc kề bù, góc đối đỉnh', cam: [0, 1.569], flat: 'top', play: 'xoay',
     lead: 'Xoay một góc nửa vòng quanh O xem nó có trùng khít góc đối đỉnh.',
-    params: [P('g', 'Góc xOy', 15, 165, 55, 1, '°'), P('xoay', 'Xoay góc xOy quanh O', 0, 180, 0, 1, '°')],
+    keo: 'Nắm mảnh góc màu xanh xoay quanh O rồi thả; kéo đầu tia y để đổi góc.',
+    params: [P('g', 'Góc xOy', 15, 165, 55, 1, '°'), P('xoay', 'Xoay góc xOy quanh O', 0, 180, 0, 1, '°', { apply: s => { s.chieu = 1; } }), TEMP('chieu', 1, -1, 1)],
     draw(D, s, set) {
       const O = fl(0, 0, 0.05), d = a => fl(Math.cos(a * RAD), Math.sin(a * RAD)), at = (a, r) => O.clone().addScaledVector(d(a), r), g = s.g;
       D.line(at(180, 5), at(0, 5)); D.line(at(g + 180, 4.5), at(g, 4.5)); D.dot(O);
       [[0, g, 'red', 0.6], [g, 180, 'yellow', 0.8], [180, 180 + g, 'red', 0.6], [180 + g, 360, 'yellow', 0.8]].forEach(([a, b, c, r]) => { D.wedge(O, d(a), d(b), r, c, 0.3); D.deg(O, d(a), d(b), r, `${b - a}°`); });
-      if (s.xoay > 0) { const lift = V(0, Math.sin(s.xoay * RAD) * 1.6 + 0.04, 0); D.wedge(O.clone().add(lift), d(s.xoay), d(s.xoay + g), 1.2, 'teal', 0.5); }
+      const turn = s.xoay * (s.chieu < 0 ? -1 : 1), lift = V(0, Math.sin(s.xoay * RAD) * 1.6 + 0.04, 0), P0 = O.clone().add(lift);
+      D.wedge(P0, d(turn), d(turn + g), 2.2, 'teal', s.xoay > 0 ? 0.5 : 0.16, s.xoay > 0);
+      D.grab(P0.clone().addScaledVector(d(turn + g / 2), 1.7), sector(P0, turn, turn + g, 2.2), g0 => {
+        const q0 = g0.floor(0.05); let last = q0 ? turnOf(q0, { x: 0, y: 0 }) : 0, total = turn;
+        return {
+          move: p => { const q = p.floor(0.05); if (!q) return; const now = turnOf(q, { x: 0, y: 0 }); total = Math.max(-180, Math.min(180, total + wrap(now - last))); last = now; set({ xoay: Math.round(Math.abs(total)), chieu: total < 0 ? -1 : 1 }); },
+          drop: () => set(s.xoay > 155 ? { xoay: 180 } : s.xoay < 25 ? { xoay: 0, chieu: 1 } : {})
+        };
+      });
       [['x', 0, 5], ['x′', 180, 5], ['y′', g + 180, 4.5]].forEach(([l, a, r]) => D.label(at(a, r + 0.5), l, 'pt')); D.label(at(g, 5.3), 'y', 'pt'); D.label(at(g > 90 ? 215 : g / 2 - 90, g > 90 ? 0.75 : 0.6), 'O', 'pt');
       D.handle(at(g, 4.5), 'floor', (x, y) => { const a = Math.round(Math.atan2(y, x) / RAD); if (a > 14 && a < 166) set({ g: a }); });
-      return { rows: [['Hai góc đối đỉnh', `^xOy = ^x′Oy′ = ${g}°`, 'red'], ['Hai góc đối đỉnh', `^yOx′ = ^y′Ox = ${180 - g}°`, 'yellow'], ['Hai góc kề bù', `^xOy + ^yOx′ = ${g}° + ${180 - g}° = 180°`]], note: s.xoay > 178 ? 'Trùng khít! Hai góc đối đỉnh thì bằng nhau.' : g === 90 ? 'Một góc vuông thì cả bốn góc đều vuông: hai đường thẳng vuông góc.' : 'Kéo điểm đỏ để đổi góc, rồi kéo thanh “Xoay góc xOy” đến 180° để chồng ^xOy lên ^x′Oy′.' };
+      return { rows: [['Hai góc đối đỉnh', `^xOy = ^x′Oy′ = ${g}°`, 'red'], ['Hai góc đối đỉnh', `^yOx′ = ^y′Ox = ${180 - g}°`, 'yellow'], ['Hai góc kề bù', `^xOy + ^yOx′ = ${g}° + ${180 - g}° = 180°`]], note: s.xoay > 178 ? 'Trùng khít! Hai góc đối đỉnh thì bằng nhau.' : g === 90 ? 'Một góc vuông thì cả bốn góc đều vuông: hai đường thẳng vuông góc.' : s.xoay > 0 ? 'Chưa khít. Xoay tiếp mảnh xanh cho đến khi nằm đúng trên góc đối đỉnh ^x′Oy′.' : 'Nắm mảnh xanh xoay nửa vòng quanh O rồi thả lên góc đối đỉnh ^x′Oy′.' };
     },
     steps: ['Kéo điểm đỏ, quan sát bốn góc cùng thay đổi.', 'Xoay mảnh xanh 180° để kiểm tra bằng cách chồng hình.', 'Lập luận: ^xOy và ^x′Oy′ cùng kề bù với ^yOx′ nên bằng nhau.'],
     ask: ['Hai góc bằng nhau có chung đỉnh thì có luôn đối đỉnh không?', 'Chứng minh hai góc đối đỉnh bằng nhau thế nào?'],
@@ -149,15 +235,22 @@ const SIMS = [
   {
     id: 'tia-phan-giac', group: 'Góc và đường thẳng song song', name: 'Tia phân giác của một góc', cam: [0, 1.569], flat: s => s.gap > 0 && s.gap < 100 ? null : 'top', tilt: [-0.45, 0.75], play: 'gap',
     lead: 'Gấp giấy theo tia Oz. Hai cạnh của góc trùng nhau khi Oz là tia phân giác.',
+    keo: 'Nắm nửa tờ giấy để gấp; kéo đầu tia z cho lệch, đầu tia x để đổi góc.',
     params: [P('g', 'Góc xOy', 30, 150, 80, 2, '°'), P('lech', 'Lệch tia Oz', -12, 12, 0, 1, '°'), PC('gap', 'Gấp giấy theo tia Oz', 0)],
-    draw(D, s) {
-      const O = fl(-3, 0, 0.03), up = s.g / 2 + s.lech, dn = s.g / 2 - s.lech, d = a => fl(Math.cos(a * RAD), Math.sin(a * RAD));
-      const F = p => rot(p, O, X(), s.gap / 100 * Math.PI * 0.995), at = (a, r) => O.clone().addScaledVector(d(a), r), R = 7;
+    draw(D, s, set) {
+      /* Hai cạnh Ox, Oy đối xứng qua phương ngang; tia Oz lệch khỏi phương ngang đúng bằng độ lệch. */
+      const O = fl(-3, 0, 0.03), o = { x: -3, y: 0 }, up = s.g / 2 + s.lech, dn = s.g / 2 - s.lech, z = -s.lech, d = a => fl(Math.cos(a * RAD), Math.sin(a * RAD));
+      const F = p => rot(p, O, d(z), s.gap / 100 * Math.PI * 0.995), at = (a, r) => O.clone().addScaledVector(d(z + a), r), R = 7;
       const sec = (a, f) => { const p = [f(O)]; for (let i = 0; i <= 14; i++) p.push(f(at(a * i / 14, R))); return p; };
       const id = p => p.clone(); D.paper(sec(-dn, id)); D.paper(sec(up, F));
       D.line(O, at(-dn, R + 0.6), 'red', 0.06); D.line(F(O), F(at(up, R + 0.6)), 'teal', 0.06); D.dash(O, at(0, R + 1), 'ink', 0.05);
       const v = (f, a) => f(at(a, 1)).sub(f(O)); D.wedge(O, v(id, 0), v(id, -dn), 0.9, 'red', 0.3); D.wedge(F(O), v(F, 0), v(F, up), 0.9, 'teal', 0.3);
       D.deg(O, v(id, 0), v(id, -dn), 0.9, dg(dn)); D.deg(F(O), v(F, 0), v(F, up), 0.9, dg(up)); D.label(at(180, 0.5), 'O', 'pt'); D.label(at(0, R + 1.5), 'z', 'pt'); D.label(at(-dn, R + 1.1), 'y', 'pt'); D.label(F(at(up, R + 1.1)), 'x', 'pt');
+      foldGrab(D, s, set, F(at(up * 0.55, R * 0.66)), sec(up, F), at(0, R * 0.6), d(z + 90), R * 0.66 * Math.sin(up * 0.55 * RAD));
+      if (s.gap < 2) {
+        D.handle(at(0, R + 0.6), 'floor', (x, y) => set({ lech: within(-turnOf({ x, y }, o), -12, 12) }));
+        D.handle(at(up, R - 0.5), 'floor', (x, y) => set({ g: within(2 * turnOf({ x, y }, o), 30, 150, 2) }));
+      }
       return { rows: [['Góc xOz', dg(up), 'teal'], ['Góc zOy', dg(dn), 'red'], ['Góc xOy', dg(s.g)], ['Một nửa góc xOy', dg(s.g / 2)]], note: s.lech ? 'Hai góc khác nhau nên khi gấp, tia Ox và Oy không trùng: Oz chưa phải tia phân giác.' : '^xOz = ^zOy = ½ ^xOy: Oz là tia phân giác của ^xOy.' };
     },
     steps: ['Làm trước với giấy thật: vẽ một góc, gấp cho hai cạnh trùng nhau.', 'Trên mô hình, kéo “Gấp giấy” đến 100%.', 'Cho Oz lệch vài độ rồi gấp lại. Điều kiện nào bị phá vỡ?'],
@@ -169,20 +262,26 @@ const SIMS = [
   {
     id: 'song-song', group: 'Góc và đường thẳng song song', name: 'Hai đường thẳng song song', cam: [0, 1.569], flat: 'top', play: 'dich',
     lead: 'Di chuyển góc ở A đến B để so sánh góc so le trong, đồng vị, trong cùng phía.',
+    keo: 'Kéo mảnh góc ở A thả vào B; kéo đầu đường c, b để xoay.',
     params: [SEL('cap', 'Cặp góc', { slt: 'So le trong', dv: 'Đồng vị', tcp: 'Trong cùng phía' }, 'slt'), P('g', 'Góc giữa c và a', 40, 140, 62, 1, '°'), P('lech', 'Xoay đường thẳng b', -14, 14, 0, 1, '°'), PC('dich', 'Đưa góc ở A đến B', 0)],
-    draw(D, s) {
+    draw(D, s, set) {
       const d = a => fl(Math.cos(a * RAD), Math.sin(a * RAD)), y = 0.05, g = s.g, k = 2.2 / Math.tan(g * RAD), A = fl(k, 2.2, y), B = fl(-k, -2.2, y), e = s.lech;
       const go = (o, a, r) => o.clone().addScaledVector(d(a), r); D.line(fl(-8, 2.2, y), fl(8, 2.2, y)); D.line(go(B, e + 180, 8 - k), go(B, e, 8 + k)); D.line(go(A, g, 3), go(B, g + 180, 3), 'ink');
       const [u, w] = { slt: [180, 180 + g], dv: [0, g], tcp: [g - 180, 0] }[s.cap], t = s.dich / 100, vA = w - u, vB = g - e;
       D.wedge(A, d(u), d(w), 0.65, 'red', 0.35); D.wedge(B, d(e), d(g), 0.65, 'yellow', 0.45);
       const lift = Math.sin(t * Math.PI) * 1.8 + 0.05, c = s.cap === 'slt' ? rot(A, V(0, y, 0), Y(), t * Math.PI) : A.clone().lerp(B, t), r = s.cap === 'slt' ? 180 * t : 0; c.y += lift;
-      if (t > 0) D.wedge(c, d(u + r), d(w + r), 0.8, 'teal', 0.55);
+      D.wedge(c, d(u + r), d(w + r), 1.7, 'teal', t > 0 ? 0.5 : 0.14, t > 0);
+      slideGrab(D, s, set, c.clone().addScaledVector(d((u + w) / 2 + r), 1.35), sector(c, u + r, w + r, 1.7), 'dich', { x: k, y: 2.2 }, { x: -k, y: -2.2 }, v => v > 75 ? 100 : v < 25 ? 0 : v);
+      if (s.dich < 2) {
+        D.handle(go(A, g, 2.6), 'floor', (x, y) => set({ g: within(turnOf({ x, y }, { x: 0, y: 0 }), 40, 140) }));
+        D.handle(go(B, e, 6 + k), 'floor', (x, y) => set({ lech: within(turnOf({ x, y }, { x: -k, y: -2.2 }), -14, 14) }));
+      }
       const [la, oa] = s.cap === 'tcp' ? [w, u] : [u, w]; // nhãn lệch về phía đường thẳng a, b để hai nhãn không đè nhau
       D.deg(A, d(u), d(w), 0.65, dg(vA)); D.deg(B, d(e), d(g), 0.65, dg(vB));
       D.label(fl(8.5, 2.2), 'a', 'pt'); D.label(go(B, e, 8.5 + k), 'b', 'pt'); D.label(go(A, g, 3.5), 'c', 'pt'); D.dot(A); D.dot(B); D.label(go(A, g / 2 + 90, 0.7), 'A', 'pt'); D.label(go(B, g / 2 + 270, 0.7), 'B', 'pt');
       const nm = { slt: 'so le trong', dv: 'đồng vị', tcp: 'trong cùng phía' }[s.cap], ok = !e;
       return { rows: [['Góc ở A', dg(vA), 'red'], ['Góc ở B', dg(vB), 'yellow'], s.cap === 'tcp' ? ['Tổng hai góc', `${dg(vA)} + ${dg(vB)} = ${dg(vA + vB)}`] : ['Hiệu hai góc', dg(Math.abs(vA - vB))], ['Quan hệ của a và b', ok ? 'a ∥ b' : 'a cắt b (khi kéo dài)']],
-        note: s.cap === 'tcp' ? (ok ? 'a ∥ b nên hai góc trong cùng phía bù nhau (tổng 180°).' : 'Tổng khác 180° nên a không song song với b.') : ok ? `a ∥ b nên hai góc ${nm} bằng nhau.` : `Hai góc ${nm} khác nhau nên a không song song với b.` };
+        note: s.dich === 100 && s.cap !== 'tcp' ? (ok ? `Đặt vừa khít! a ∥ b nên hai góc ${nm} bằng nhau.` : `Đặt không khít: hai góc ${nm} khác nhau nên a không song song với b.`) : s.cap === 'tcp' ? (ok ? 'a ∥ b nên hai góc trong cùng phía bù nhau (tổng 180°).' : 'Tổng khác 180° nên a không song song với b.') : ok ? `a ∥ b nên hai góc ${nm} bằng nhau.` : `Hai góc ${nm} khác nhau nên a không song song với b.` };
     },
     steps: ['Giữ b song song a, đổi góc của cát tuyến c. Cặp góc nào luôn bằng nhau?', 'Đưa góc ở A đến B để kiểm tra bằng cách chồng hình.', 'Xoay b đi vài độ. Từ đó phát biểu dấu hiệu nhận biết hai đường thẳng song song.'],
     ask: ['Phân biệt dấu hiệu nhận biết và tính chất hai đường thẳng song song', 'Tiên đề Euclid nói gì, cho ví dụ trên mô hình'],
@@ -196,18 +295,25 @@ const SIMS = [
   {
     id: 'tong-ba-goc', group: 'Tam giác', name: 'Tổng ba góc của tam giác', cam: [0, 1.569], flat: 'top', play: 'xe',
     lead: 'Cắt góc B, góc C rồi ghép vào đỉnh A. Ba góc luôn tạo thành góc bẹt.',
-    params: [...triParams, PC('xe', 'Cắt và ghép góc', 0)],
+    keo: 'Kéo góc B và góc C thả vào đỉnh A; kéo các đỉnh để đổi tam giác.',
+    params: [...triParams, PC('xe', 'Cắt và ghép góc', 0, { apply: s => { s.xb = s.xc = s.xe; } }), TEMP('xb', 0, 0, 100), TEMP('xc', 0, 0, 100)],
     draw(D, s, set) {
-      const [A, B, C] = triPts(s, 0.04), t = s.xe / 100, b = Math.round(angAt(B, A, C)), c = Math.round(angAt(C, A, B)), a = 180 - b - c;
+      const [A, B, C] = triPts(s, 0.04), tb = s.xb / 100, tc = s.xc / 100, b = Math.round(angAt(B, A, C)), c = Math.round(angAt(C, A, B)), a = 180 - b - c;
       D.paper([A, B, C], 'paper'); D.line(A, B); D.line(B, C); D.line(C, A);
       const G = A.clone().add(B).add(C).divideScalar(3), dir = C.clone().sub(B).normalize(), top = 0.03;
       D.dash(A.clone().addScaledVector(dir, -5), A.clone().addScaledVector(dir, 5), 'teal'); D.label(A.clone().addScaledVector(dir, -5.5), 'x', 'pt'); D.label(A.clone().addScaledVector(dir, 5.5), 'y', 'pt');
       const sg = Math.sign((C.x - B.x) * (A.z - B.z) - (C.z - B.z) * (A.x - B.x)) || 1;
-      const fly = (o, p, q, col, w, lbl) => { const m = mid(o, A), k = w * sg * Math.PI * t, R = v => rot(v, m, Y(), k), O = R(o); O.y += Math.sin(t * Math.PI) * 1.8 + top; D.wedge(O, R(p).sub(R(o)), R(q).sub(R(o)), 0.8, col, k ? 0.7 : 0.35); if (k) D.wedge(o, p.clone().sub(o), q.clone().sub(o), 0.8, col, 0.2); D.deg(O, R(p).sub(R(o)), R(q).sub(R(o)), 0.8, lbl); };
-      fly(B, A, C, 'red', 1, `${b}°`); fly(C, A, B, 'yellow', -1, `${c}°`); D.wedge(A, B.clone().sub(A), C.clone().sub(A), 0.8, 'teal', 0.35); D.deg(A, B.clone().sub(A), C.clone().sub(A), 0.8, `${a}°`);
+      const fly = (o, p, q, col, w, lbl, t, key) => {
+        const m = mid(o, A), k = w * sg * Math.PI * t, R = v => rot(v, m, Y(), k), O = R(o); O.y += Math.sin(t * Math.PI) * 1.8 + top;
+        const u1 = R(p).sub(R(o)), u2 = R(q).sub(R(o)), half = u1.clone().normalize().add(u2.clone().normalize()).normalize();
+        D.wedge(O, u1, u2, 0.8, col, k ? 0.7 : 0.35); if (k) D.wedge(o, p.clone().sub(o), q.clone().sub(o), 0.8, col, 0.2); D.deg(O, u1, u2, 0.8, lbl);
+        const rim = [u1, half, u2].map(v => O.clone().addScaledVector(v.clone().normalize(), 1.35));
+        slideGrab(D, s, set, O.clone().addScaledVector(half, 1.25), [O, ...rim], key, { x: o.x, y: -o.z }, { x: A.x, y: -A.z }, v => v > 50 ? 100 : 0);
+      };
+      fly(B, A, C, 'red', 1, `${b}°`, tb, 'xb'); fly(C, A, B, 'yellow', -1, `${c}°`, tc, 'xc'); D.wedge(A, B.clone().sub(A), C.clone().sub(A), 0.8, 'teal', 0.35); D.deg(A, B.clone().sub(A), C.clone().sub(A), 0.8, `${a}°`);
       [[A, 'A'], [B, 'B'], [C, 'C']].forEach(([p, n]) => D.label(outward(p, G, 0.65), n, 'pt')); triHandles(D, s, set);
       const m = Math.max(a, b, c);
-      return { rows: [['Góc A', a + '°', 'teal'], ['Góc B', b + '°', 'red'], ['Góc C', c + '°', 'yellow'], ['Tổng', `${a}° + ${b}° + ${c}° = 180°`], ['Cạnh đối diện A, B, C', [B.distanceTo(C), C.distanceTo(A), A.distanceTo(B)].map(n1).join(' · ')], ['Loại tam giác', m > 90 ? 'Tam giác tù' : m === 90 ? 'Tam giác vuông' : 'Tam giác nhọn']], note: t > 0.98 ? 'Ba góc ghép thành góc bẹt xAy, và xy ∥ BC. Tổng ba góc bằng 180°.' : 'Kéo các đỉnh màu đỏ để đổi tam giác, rồi ghép các góc lại.' };
+      return { rows: [['Góc A', a + '°', 'teal'], ['Góc B', b + '°', 'red'], ['Góc C', c + '°', 'yellow'], ['Tổng', `${a}° + ${b}° + ${c}° = 180°`], ['Cạnh đối diện A, B, C', [B.distanceTo(C), C.distanceTo(A), A.distanceTo(B)].map(n1).join(' · ')], ['Loại tam giác', m > 90 ? 'Tam giác tù' : m === 90 ? 'Tam giác vuông' : 'Tam giác nhọn']], note: tb > 0.98 && tc > 0.98 ? 'Ba góc ghép thành góc bẹt xAy, và xy ∥ BC. Tổng ba góc bằng 180°.' : tb > 0.98 ? 'Đã ghép góc B vào đỉnh A. Kéo tiếp góc C.' : tc > 0.98 ? 'Đã ghép góc C vào đỉnh A. Kéo tiếp góc B.' : 'Nắm chấm đỏ trong góc B, góc C kéo thả vào đỉnh A.' };
     },
     steps: ['Mỗi nhóm kéo một tam giác khác nhau và ghi tổng ba góc.', 'Ghép ^B, ^C vào đỉnh A. Vì sao cạnh ngoài nằm trên đường thẳng song song với BC?', 'Viết chứng minh bằng hai cặp góc so le trong.'],
     ask: ['Chứng minh tổng ba góc bằng 180° từng bước', 'Góc ngoài của tam giác liên hệ thế nào với hai góc trong?'],
@@ -219,17 +325,28 @@ const SIMS = [
   {
     id: 'tam-giac-bang-nhau', group: 'Tam giác', name: 'Ba trường hợp bằng nhau', cam: [0, 1.569], flat: s => s.chong > 0 && s.chong < 100 ? null : 'top', tilt: [-0.3, 0.8], play: 'chong',
     lead: 'Lật tam giác A′B′C′ trong không gian để chồng lên tam giác ABC.',
-    params: [SEL('th', 'Trường hợp', { ccc: 'Cạnh – cạnh – cạnh', cgc: 'Cạnh – góc – cạnh', gcg: 'Góc – cạnh – góc', ccg: 'Cạnh – cạnh – góc (phản ví dụ)' }, 'cgc'),
+    keo: 'Chạm △A′B′C′ để lật, kéo đặt lên △ABC; kéo chấm ngoài đỉnh C′ để xoay.',
+    params: [SEL('th', 'Trường hợp', { ccc: 'Cạnh – cạnh – cạnh', cgc: 'Cạnh – góc – cạnh', gcg: 'Góc – cạnh – góc', ccg: 'Cạnh – cạnh – góc (phản ví dụ)' }, 'cgc', { apply: s => { s.tay = 0; s.chong = 0; } }),
       P('AB', 'AB = A′B′', 3, 8, 6, 0.5), P('AC', 'AC = A′C′', 3, 8, 4.5, 0.5, 'cm', { if: s => s.th !== 'gcg' }), P('BC', 'BC = B′C′', 3, 9, 5, 0.5, 'cm', { if: s => s.th === 'ccc' }),
-      P('gA', 'Góc A = góc A′', 25, 100, 60, 1, '°', { if: s => s.th === 'cgc' || s.th === 'gcg' }), P('gB', 'Góc B = góc B′', 25, 70, 40, 1, '°', { if: s => s.th === 'gcg' || s.th === 'ccg' }), PC('chong', 'Lật và chồng hình', 0)],
-    draw(D, s) {
+      P('gA', 'Góc A = góc A′', 25, 100, 60, 1, '°', { if: s => s.th === 'cgc' || s.th === 'gcg' }), P('gB', 'Góc B = góc B′', 25, 70, 40, 1, '°', { if: s => s.th === 'gcg' || s.th === 'ccg' }), PC('chong', 'Lật và chồng hình', 0, { apply: s => { s.tay = 0; } }),
+      TEMP('tay', 0, 0, 1), TEMP('tx', 0, -40, 40), TEMP('ty', 0, -40, 40), TEMP('quay', 0, -3600, 3600), TEMP('lat', 0, 0, 100)],
+    draw(D, s, set) {
       const c = s.AB; let C1, C2, same = true; const at = x => [x, 0];
       if (s.th === 'ccc') { const x = (c * c + s.AC ** 2 - s.BC ** 2) / 2 / c, y2 = s.AC ** 2 - x * x; if (y2 > 0.02) C1 = [x, Math.sqrt(y2)]; }
       if (s.th === 'cgc') C1 = [s.AC * Math.cos(s.gA * RAD), s.AC * Math.sin(s.gA * RAD)];
       if (s.th === 'gcg') { const r = c * Math.sin(s.gB * RAD) / Math.sin((s.gA + s.gB) * RAD); C1 = [r * Math.cos(s.gA * RAD), r * Math.sin(s.gA * RAD)]; }
       if (s.th === 'ccg') { const k = c * Math.cos(s.gB * RAD), q = s.AC ** 2 - (c * Math.sin(s.gB * RAD)) ** 2, f = r => [c - r * Math.cos(s.gB * RAD), r * Math.sin(s.gB * RAD)]; if (q > 0) { const r = Math.sqrt(q); C1 = f(k + r); if (k - r > 0.3 && r > 0.1) { C2 = f(k - r); same = false; } } }
       if (!C1) { D.line(fl(-c / 2, 0, 0.05), fl(c / 2, 0, 0.05), 'red', 0.08); D.label(fl(-c / 2, 0.6), 'A', 'pt'); D.label(fl(c / 2, 0.6), 'B', 'pt'); return { rows: [['Kết quả', 'Không dựng được tam giác']], note: 'Với các số đo này, hai cạnh còn lại không gặp nhau. Hãy đổi độ dài.' }; }
-      C2 = C2 || C1; const sh = -Math.max(c, C1[0], C2[0]) - 1.25, y0 = -Math.max(C1[1], C2[1]) / 2, k = s.chong / 100, w = p => fl(p[0] + sh, p[1] + y0, 0.03), F = p => { const q = rot(w(p), V(0, 0.03, 0), N(), (1 - k) * Math.PI); q.y = Math.max(q.y, 0.03) + 0.035; return q; };
+      C2 = C2 || C1; const sh = -Math.max(c, C1[0], C2[0]) - 1.25, y0 = -Math.max(C1[1], C2[1]) / 2, w = p => fl(p[0] + sh, p[1] + y0, 0.03);
+      /* Kéo tay: G là trọng tâm khi △A′B′C′ nằm khớp lên △ABC, rest là chỗ đứng ban đầu (đối xứng sang bên phải). */
+      const G = [(c + C2[0]) / 3 + sh, C2[1] / 3 + y0], rest = [-G[0], G[1]];
+      const fits = () => s.lat > 99 && Math.abs(wrap(s.quay)) < 0.5 && Math.hypot(rest[0] + s.tx - G[0], rest[1] + s.ty - G[1]) < 0.01;
+      const k = s.tay ? (fits() ? 1 : 0) : s.chong / 100;
+      const F = p => {
+        if (!s.tay) { const q = rot(w(p), V(0, 0.03, 0), N(), (1 - k) * Math.PI); q.y = Math.max(q.y, 0.03) + 0.035; return q; }
+        const vx = p[0] + sh - G[0], vy = p[1] + y0 - G[1], f = s.lat / 100 * Math.PI, x = -Math.cos(f) * vx, turn = s.quay * RAD;
+        return fl(rest[0] + s.tx + x * Math.cos(turn) - vy * Math.sin(turn), rest[1] + s.ty + x * Math.sin(turn) + vy * Math.cos(turn), 0.065 + Math.abs(vx) * Math.sin(f));
+      };
       const T = (f, C, fill, op, m) => {
         const [A, B, Q] = [at(0), at(c), C].map(f), G = A.clone().add(B).add(Q).divideScalar(3); D.paper([A, B, Q], fill, op);
         const e = (p, q, on, col) => D.line(p, q, on ? col : 'ink', on ? 0.085 : 0.045), t = s.th; e(A, B, true, 'red'); e(A, Q, t !== 'gcg', 'teal'); e(B, Q, t === 'ccc', 'yellow'); D.tick(A, B, 1, Q); if (t !== 'gcg') D.tick(A, Q, 2, B); if (t === 'ccc') D.tick(B, Q, 3, A);
@@ -238,8 +355,27 @@ const SIMS = [
       };
       const b1 = T(w, C1, 'paper', 1, ''), b2 = T(F, C2, same ? 'teal' : 'red', 0.45, '′'), S = (x, C) => Math.abs(c * C[1]) / 2;
       const nm = { ccc: 'c.c.c', cgc: 'c.g.c', gcg: 'g.c.g' }[s.th], AC1 = Math.hypot(...C1);
+      /* Bắt đầu kéo tay từ đúng chỗ tam giác đang đứng. */
+      const take = () => { if (!s.tay) set(s.chong >= 50 ? { tay: 1, lat: 100, quay: 0, tx: G[0] - rest[0], ty: 0 } : { tay: 1, lat: 0, quay: 0, tx: 0, ty: 0 }); };
+      const snap = () => { if (s.tay && s.lat > 99 && Math.abs(wrap(s.quay)) < 22 && Math.hypot(rest[0] + s.tx - G[0], rest[1] + s.ty - G[1]) < 1.1) set({ quay: 0, tx: G[0] - rest[0], ty: 0 }); };
+      const flip = () => {
+        take(); const from = s.lat, to = from >= 50 ? 0 : 100, t0 = performance.now();
+        const step = now => { const u = Math.min(1, (now - t0) / 700); set({ lat: from + (to - from) * u }); if (u < 1 && s.tay) requestAnimationFrame(step); else snap(); };
+        requestAnimationFrame(step);
+      };
+      const piece = [at(0), at(c), C2].map(F), heart = centre(piece), spin = heart.clone().lerp(piece[2], 1.4);
+      D.grab(heart, piece, g0 => {
+        take(); const q0 = g0.floor(0.06), x0 = s.tx, y1 = s.ty;
+        return { refit: false, tap: flip, drop: snap, move: g => { const q = g.floor(0.06); if (q0 && q) set({ tx: within(rest[0] + x0 + q.x - q0.x, -11, 11, 0.01) - rest[0], ty: within(rest[1] + y1 + q.y - q0.y, -7, 7, 0.01) - rest[1] }); } };
+      });
+      D.stroke(piece[2], spin, 'red', 0.02);
+      D.grab(spin, null, g0 => {
+        take(); const mass = () => ({ x: rest[0] + s.tx, y: rest[1] + s.ty }), q0 = g0.floor(0.06), a0 = q0 ? turnOf(q0, mass()) : 0, r0 = s.quay;
+        return { refit: false, drop: snap, move: g => { const q = g.floor(0.06); if (q) set({ quay: Math.round(wrap(r0 + turnOf(q, mass()) - a0)) }); } };
+      });
       return { rows: [['AB và A′B′', cm(c), 'red'], ['AC và A′C′', cm(AC1), 'teal'], ['BC và B′C′', same ? cm(b1) : `${cm(b1)} ≠ ${cm(b2)}`, 'yellow'], ['Diện tích', same ? cm2(S(c, C1)) : `${cm2(S(c, C1))} ≠ ${cm2(S(c, C2))}`]],
-        note: s.th !== 'ccg' ? `△ABC = △A′B′C′ (${nm}). ${k > 0.98 ? 'Hai hình trùng khít.' : 'Kéo thanh lật để kiểm tra.'}` : same ? 'Với số đo này chỉ dựng được một tam giác. Giảm AC để thấy phản ví dụ.' : 'Hai cạnh và một góc không xen giữa bằng nhau, nhưng hai tam giác khác nhau. Góc phải xen giữa hai cạnh.' };
+        note: s.tay ? (fits() ? (same ? 'Trùng khít! Hai tam giác bằng nhau.' : 'AB trùng A′B′ nhưng đỉnh C′ lệch khỏi C: hai tam giác không bằng nhau.') : s.lat < 50 ? 'Chạm vào △A′B′C′ để lật nó, rồi kéo đặt lên △ABC.' : 'Kéo △A′B′C′ đặt lên △ABC; kéo chấm ngoài đỉnh C′ để xoay.')
+          : s.th !== 'ccg' ? `△ABC = △A′B′C′ (${nm}). ${k > 0.98 ? 'Hai hình trùng khít.' : 'Chạm △A′B′C′ để lật rồi kéo đặt lên △ABC.'}` : same ? 'Với số đo này chỉ dựng được một tam giác. Giảm AC để thấy phản ví dụ.' : 'Hai cạnh và một góc không xen giữa bằng nhau, nhưng hai tam giác khác nhau. Góc phải xen giữa hai cạnh.' };
     },
     steps: ['Mỗi nhóm nhận ba số đo và vẽ tam giác trên giấy, rồi so sánh các bài.', 'Chọn từng trường hợp, lật và chồng hình để kiểm tra.', 'Chọn “Cạnh – cạnh – góc”: vì sao góc phải xen giữa hai cạnh?'],
     ask: ['Vì sao góc – góc – góc không phải trường hợp bằng nhau?', 'Cho em một bài chứng minh dùng trường hợp c.g.c'],
@@ -251,13 +387,19 @@ const SIMS = [
   {
     id: 'tam-giac-can', group: 'Tam giác', name: 'Tam giác cân', cam: [0, 1.569], flat: s => s.gap > 0 && s.gap < 100 ? null : 'top', tilt: [-0.45, 0.7], play: 'gap',
     lead: 'Gấp tam giác theo đường cao AH để nhận ra hai góc ở đáy bằng nhau.',
+    keo: 'Nắm nửa bên phải để gấp; kéo đỉnh A, đỉnh B để đổi tam giác.',
     params: [P('bc', 'Cạnh đáy BC', 4, 10, 7, 0.5), P('h', 'Chiều cao AH', 3, 8, 5, 0.5), P('lech', 'Lệch đỉnh A', -1.5, 1.5, 0, 0.25), PC('gap', 'Gấp theo AH', 0)],
-    draw(D, s) {
+    draw(D, s, set) {
       const m = s.bc / 2, x = s.lech, h0 = -s.h / 2, y = 0.03, A = fl(x, h0 + s.h, y), H = fl(x, h0, y), B = fl(-m, h0, y), C0 = fl(m, h0, y), C = rot(C0, H, N(), -s.gap / 100 * Math.PI * 0.99);
       D.paper([A, B, H]); D.paper([A, H, C]); const c2 = x ? 'teal' : 'red'; D.line(A, B, 'red', 0.07); D.line(A, C, c2, 0.07); D.line(B, H); D.line(H, C); if (!x) { D.tick(A, B, 1, H); D.tick(A, C, 1, H); } D.dash(A, H); D.right(H, B.clone().sub(H), A.clone().sub(H));
       const AB = A.distanceTo(B), AC = A.distanceTo(C0), b = angAt(B, A, H), c = angAt(C0, A, H);
       D.wedge(B, A.clone().sub(B), H.clone().sub(B), 0.65, 'red', 0.35); D.wedge(C, A.clone().sub(C), H.clone().sub(C), 0.65, c2, 0.35); D.deg(B, A.clone().sub(B), H.clone().sub(B), 0.65, `${n1(b, 1)}°`); D.deg(C, A.clone().sub(C), H.clone().sub(C), 0.65, `${n1(c, 1)}°`);
       D.label(outward(A, H), 'A', 'pt'); D.label(outward(B, H), 'B', 'pt'); D.label(outward(C, H), 'C', 'pt'); D.label(outward(H, A), 'H', 'pt');
+      foldGrab(D, s, set, centre([A, H, C]), [A, H, C], mid(A, H), X(), (m - x) / 3);
+      if (s.gap < 2) {
+        D.handle(A, 'floor', (px, py) => set({ lech: within(px, -1.5, 1.5, 0.25), h: within(2 * py, 3, 8, 0.5) }));
+        D.handle(B, 'floor', px => set({ bc: within(-2 * px, 4, 10, 0.5) }));
+      }
       return { rows: [['AB', cm(AB), 'red'], ['AC', cm(AC), c2], ['Góc B', n1(b, 1) + '°', 'red'], ['Góc C', n1(c, 1) + '°', c2], ['HB và HC', `${cm(m + x)} và ${cm(m - x)}`]], note: x ? 'AB ≠ AC nên hai nửa không trùng khít: tam giác không cân.' : Math.abs(AB - s.bc) < 0.06 ? 'AB = AC ≈ BC: tam giác gần như đều, mỗi góc khoảng 60°.' : 'AB = AC thì góc B = góc C. Hai nửa trùng khít khi gấp theo AH.' };
     },
     steps: ['Gấp hình theo AH: B trùng với điểm nào?', 'Lệch đỉnh A, gấp lại và so sánh hai góc đáy.', 'Giải thích bằng △AHB = △AHC, rồi nêu hai chiều của tính chất.'],
@@ -270,13 +412,14 @@ const SIMS = [
   {
     id: 'duong-xien', group: 'Tam giác', name: 'Đường vuông góc, đường xiên', cam: [0, 0], flat: 'front', play: null,
     lead: 'Từ đỉnh cột A căng dây xuống mặt đất: dây nào ngắn nhất?',
+    keo: 'Kéo B, C dọc mặt đất; kéo đỉnh A để đổi chiều cao cột.',
     params: [P('h', 'Khoảng cách AH', 2, 8, 5, 0.5), P('hb', 'Hình chiếu HB', 0.5, 7, 3, 0.5), P('hc', 'Hình chiếu HC', 0.5, 7, 5.5, 0.5), CHK('compa', 'Vẽ đường tròn tâm A, bán kính AH', false)],
     draw(D, s, set) {
       const y = 0.03, A = V(0, s.h, 0), H = V(0, y, 0), B = V(-s.hb, y, 0), C = V(s.hc, y, 0), AB = Math.hypot(s.h, s.hb), AC = Math.hypot(s.h, s.hc);
       D.line(V(-8, y, 0), V(8, y, 0)); D.line(A, H, 'teal', 0.1); D.line(A, B, 'red', 0.07); D.line(A, C, 'yellow', 0.07); D.right(H, X(), Y()); D.dot(A); D.dot(H); if (s.compa) D.curve(A, s.h - y, X(), Y(), 'teal', 0.03);
       D.label(V(0, s.h + 0.5, 0), 'A', 'pt'); D.label(V(0, -0.5, 0.3), 'H', 'pt'); D.label(V(-s.hb, -0.5, 0.3), 'B', 'pt'); D.label(V(s.hc, -0.5, 0.3), 'C', 'pt'); D.label(V(8.4, 0, 0), 'd', 'pt');
       D.label(V(0, s.h * 0.45, 0), cm(s.h), 'dim'); D.label(mid(A, B).add(V(-0.8, 0.2, 0)), cm(AB), 'dim'); D.label(mid(A, C).add(V(0.8, 0.2, 0)), cm(AC), 'dim');
-      const q = x => Math.max(0.5, Math.min(7, Math.round(x * 2) / 2)); D.handle(B, 'floor', x => set({ hb: q(-x) })); D.handle(C, 'floor', x => set({ hc: q(x) }));
+      const q = x => Math.max(0.5, Math.min(7, Math.round(x * 2) / 2)); D.handle(B, 'wall', x => set({ hb: q(-x) })); D.handle(C, 'wall', x => set({ hc: q(x) })); D.handle(A, 'wall', (x, h) => set({ h: within(h, 2, 8, 0.5) }));
       return { rows: [['Đường vuông góc AH', cm(s.h), 'teal'], ['Đường xiên AB', cm(AB), 'red'], ['Đường xiên AC', cm(AC), 'yellow'], ['Hình chiếu HB, HC', `${cm(s.hb)}, ${cm(s.hc)}`]], note: s.hb === s.hc ? 'HB = HC nên AB = AC. Đường vuông góc AH vẫn ngắn nhất.' : `AH < ${s.hb < s.hc ? 'AB < AC' : 'AC < AB'}. Đường vuông góc ngắn nhất trong mọi đường kẻ từ A đến d.` };
     },
     steps: ['Kéo B, C dọc mặt đất, tìm vị trí để dây ngắn nhất.', 'Bật đường tròn tâm A: vì sao B, C luôn nằm ngoài đường tròn?', 'Rút ra: đường vuông góc ngắn hơn mọi đường xiên.'],
@@ -288,6 +431,7 @@ const SIMS = [
   {
     id: 'trung-truc', group: 'Tam giác', name: 'Đường trung trực của đoạn thẳng', cam: [0, 1.569], flat: s => s.gap > 0 && s.gap < 100 ? null : 'top', tilt: [-0.45, 0.7], play: 'gap',
     lead: 'Điểm M trên đường trung trực luôn cách đều hai đầu đoạn thẳng.',
+    keo: 'Kéo điểm M, điểm B; nắm nửa tờ giấy bên phải để gấp.',
     params: [P('ab', 'Đoạn thẳng AB', 4, 12, 8, 0.5), P('y', 'Vị trí M dọc theo d', -4, 5, 3.5, 0.5), P('x', 'Độ lệch của M khỏi d', -3, 3, 0, 0.5), PC('gap', 'Gấp giấy theo d', 0)],
     draw(D, s, set) {
       const m = s.ab / 2, y = 0.03, O = fl(0, 0, y), F = p => rot(p, O, N(), -s.gap / 100 * Math.PI * 0.99), A = fl(-m, 0, y), B = F(fl(m, 0, y)), M = fl(s.x, s.y, y), w = Math.max(m, Math.abs(s.x)) + 0.9, y0 = Math.min(0, s.y) - 1.4, y1 = Math.max(0, s.y) + 1.1, on = !s.x;
@@ -297,6 +441,8 @@ const SIMS = [
       if (A.distanceTo(B) < 0.3) D.label(outward(A, O), '$A \\equiv B$', 'pt'); else { D.label(outward(A, O), 'A', 'pt'); D.label(outward(B, O), 'B', 'pt'); } D.label(MM.clone().add(V(0.5, 0.3, -0.3)), 'M', 'pt'); D.label(fl(0, y1 + 0.8), 'd', 'pt'); D.label(fl(-0.5, -0.6), 'I', 'pt');
       if (s.gap < 2) D.handle(M, 'floor', (x, y2) => set({ x: Math.max(-3, Math.min(3, Math.round(x * 2) / 2)), y: Math.max(-4, Math.min(5, Math.round(y2 * 2) / 2)) })); else D.dot(MM, 'red', 0.16);
       const a = Math.hypot(s.x + m, s.y), b = Math.hypot(s.x - m, s.y);
+      foldGrab(D, s, set, F(fl(w * 0.62, y0 + 0.55, y)), [[0, y0], [w, y0], [w, y1], [0, y1]].map(p => F(fl(...p, 0.01))), fl(0, (y0 + y1) / 2, y), X(), w * 0.62);
+      if (s.gap < 2) D.handle(B, 'floor', px => set({ ab: within(2 * px, 4, 12, 0.5) }));
       return { rows: [['MA', cm(a), 'red'], ['MB', cm(b), 'yellow'], ['IA = IB', cm(m)]], note: on ? 'M thuộc đường trung trực của AB nên MA = MB.' : `MA ≠ MB nên M không thuộc đường trung trực. M gần ${a < b ? 'A' : 'B'} hơn.` };
     },
     steps: ['Đưa “Gấp giấy” về 0, kéo M ra khỏi d rồi so sánh MA, MB.', 'Đưa M về trên d và gấp giấy: MA có trùng MB không?', 'Phát biểu tính chất thuận và đảo của đường trung trực.'],
@@ -310,18 +456,29 @@ const SIMS = [
   {
     id: 'bat-dang-thuc', group: 'Quan hệ trong tam giác', name: 'Bất đẳng thức tam giác', cam: [0, 0], flat: 'front', play: 'khep',
     lead: 'Ba thanh gỗ có khép lại thành tam giác được không? Hạ hai thanh bên để kiểm tra.',
-    params: [P('a', 'Thanh BC', 2, 10, 7), P('b', 'Thanh CA', 1, 10, 5), P('c', 'Thanh AB', 1, 10, 4), PC('khep', 'Khép hai thanh lại', 55)],
-    draw(D, s) {
+    keo: 'Kéo đầu thanh đỏ và thanh vàng cho chạm nhau để khép thành tam giác.',
+    params: [P('a', 'Thanh BC', 2, 10, 7), P('b', 'Thanh CA', 1, 10, 5), P('c', 'Thanh AB', 1, 10, 4), PC('khep', 'Khép hai thanh lại', 55, { apply: s => { s.tay = 0; } }), TEMP('tay', 0, 0, 1), TEMP('e1', 0, 0, 180), TEMP('e2', 0, 0, 180)],
+    draw(D, s, set) {
       const { a, b, c } = s, y = 0.12, B = V(-a / 2, y, 0), C = V(a / 2, y, 0), ok = a < b + c && b < a + c && c < a + b, flat = a === b + c || b === a + c || c === a + b, ac = x => Math.acos(Math.max(-1, Math.min(1, x)));
-      const be = ac((a * a + c * c - b * b) / 2 / a / c), ga = ac((a * a + b * b - c * c) / 2 / a / b), t = s.khep / 100, st = 1.85, e1 = st + (be - st) * t, e2 = st + (ga - st) * t;
-      const A1 = V(B.x + c * Math.cos(e1), y + c * Math.sin(e1), 0), A2 = V(C.x - b * Math.cos(e2), y + b * Math.sin(e2), 0), z = ok ? 0 : 0.12;
-      const up = ok ? 0 : 0.26 * t; if (!ok) { A1.z = z; A2.z = -z; A1.y += up; A2.y += up; }
+      const be = ac((a * a + c * c - b * b) / 2 / a / c), ga = ac((a * a + b * b - c * c) / 2 / a / b), t = s.khep / 100, st = 1.85, e1 = s.tay ? s.e1 * RAD : st + (be - st) * t, e2 = s.tay ? s.e2 * RAD : st + (ga - st) * t;
+      const A1 = V(B.x + c * Math.cos(e1), y + c * Math.sin(e1), 0), A2 = V(C.x - b * Math.cos(e2), y + b * Math.sin(e2), 0);
+      const gapEnds = A1.distanceTo(A2), closed = ok && (s.tay ? gapEnds < 0.02 : t > 0.98), z = ok && !(s.tay && !closed) ? 0 : 0.12;
+      const up = ok ? 0 : 0.26 * t; if (z) { A1.z = z; A2.z = -z; A1.y += up; A2.y += up; }
+      /* Nắm đầu thanh; bắt đầu từ đúng tư thế đang đứng. */
+      const stick = (end, key, angle) => D.grab(end, null, () => {
+        if (!s.tay) set({ tay: 1, e1: e1 / RAD, e2: e2 / RAD });
+        return { refit: false, move: g => { const q = g.wall(end.z); if (q) set({ [key]: Math.max(0, Math.min(180, angle(q))) }); }, drop: () => {
+          const p = { x: B.x + c * Math.cos(s.e1 * RAD), y: c * Math.sin(s.e1 * RAD) }, q = { x: C.x - b * Math.cos(s.e2 * RAD), y: b * Math.sin(s.e2 * RAD) };
+          if (ok && Math.hypot(p.x - q.x, p.y - q.y) < 0.7) set({ e1: be / RAD, e2: ga / RAD });
+        } };
+      });
+      stick(A1, 'e1', q => Math.atan2(q.y - y, q.x - B.x) / RAD); stick(A2, 'e2', q => Math.atan2(q.y - y, C.x - q.x) / RAD);
       D.line(B, C, 'ink', 0.11); D.line(V(B.x, y + up, z), A1, 'red', 0.11); D.line(V(C.x, y + up, -z), A2, 'yellow', 0.11); D.dot(B, 'ink', 0.18); D.dot(C, 'ink', 0.18);
       D.label(V(0, -0.35, 0.5), 'BC = ' + cm(a), 'dim'); D.label(mid(B, A1).add(V(-0.7, 0.25, 0)), cm(c), 'dim'); D.label(mid(C, A2).add(V(0.7, 0.25, 0)), cm(b), 'dim'); D.label(B.clone().add(V(-0.5, -0.2, 0.2)), 'B', 'pt'); D.label(C.clone().add(V(0.5, -0.2, 0.2)), 'C', 'pt');
-      if (ok && t > 0.98) { D.paper([B, C, A1], 'teal', 0.35); D.label(A1.clone().add(V(0, 0.5, 0)), 'A', 'pt'); }
+      if (closed) { D.paper([B, C, A1], 'teal', 0.35); D.label(A1.clone().add(V(0, 0.5, 0)), 'A', 'pt'); }
       const [x, p, q] = [a, b, c].sort((m, n) => n - m), miss = x - p - q;
       return { rows: [['BC + CA > AB', `${a + b} ${a + b > c ? '>' : a + b === c ? '=' : '<'} ${c}  ${a + b > c ? 'đúng' : 'sai'}`], ['AB + BC > CA', `${a + c} ${a + c > b ? '>' : a + c === b ? '=' : '<'} ${b}  ${a + c > b ? 'đúng' : 'sai'}`], ['AB + CA > BC', `${b + c} ${b + c > a ? '>' : b + c === a ? '=' : '<'} ${a}  ${b + c > a ? 'đúng' : 'sai'}`], ['Kiểm tra nhanh', `cạnh lớn nhất ${x}, tổng hai cạnh kia ${p + q}`]],
-        note: ok ? 'Khép được: mỗi cạnh nhỏ hơn tổng hai cạnh còn lại.' : flat ? 'Ba điểm thẳng hàng: hai thanh nằm rạp lên thanh thứ ba, không tạo thành tam giác.' : `Không khép được: thiếu ${cm(miss)} để hai đầu thanh chạm nhau.` };
+        note: ok && s.tay && !closed ? `Hai đầu thanh còn cách nhau ${cm(gapEnds)}. Kéo tiếp cho chúng chạm nhau.` : ok ? 'Khép được: mỗi cạnh nhỏ hơn tổng hai cạnh còn lại.' : flat ? 'Ba điểm thẳng hàng: hai thanh nằm rạp lên thanh thứ ba, không tạo thành tam giác.' : `Không khép được: thiếu ${cm(miss)} để hai đầu thanh chạm nhau.` };
     },
     steps: ['Dự đoán: bộ 7, 5, 4 có tạo thành tam giác không? Bộ 9, 4, 3 thì sao?', 'Khép hai thanh để kiểm tra từng dự đoán, ghi vào bảng đúng/sai.', 'Tìm quy tắc kiểm tra nhanh chỉ cần một phép so sánh.'],
     ask: ['Biết hai cạnh 3 cm và 7 cm, cạnh thứ ba nằm trong khoảng nào?', 'Đặt mô hình thành bộ ba không tạo được tam giác và giải thích'],
@@ -332,14 +489,17 @@ const SIMS = [
   {
     id: 'dong-quy', group: 'Quan hệ trong tam giác', name: 'Các đường đồng quy', cam: [0, 1.569], flat: s => s.kim ? null : 'top', tilt: [-0.2, 0.85], play: null,
     lead: 'Trọng tâm, tâm nội tiếp, tâm ngoại tiếp, trực tâm: đặt thử tấm bìa lên mũi kim.',
-    params: [SEL('loai', 'Loại đường', { tt: 'Ba đường trung tuyến', pg: 'Ba đường phân giác', tr: 'Ba đường trung trực', dc: 'Ba đường cao' }, 'tt'), ...triParams, CHK('kim', 'Đặt tấm bìa lên mũi kim', false, { look: [-0.3, 0.32] })],
+    keo: 'Kéo các đỉnh; khi đặt lên mũi kim, kéo mũi kim để tìm điểm thăng bằng.',
+    params: [SEL('loai', 'Loại đường', { tt: 'Ba đường trung tuyến', pg: 'Ba đường phân giác', tr: 'Ba đường trung trực', dc: 'Ba đường cao' }, 'tt', { apply: s => { s.ghim = 0; } }), ...triParams, CHK('kim', 'Đặt tấm bìa lên mũi kim', false, { look: [-0.3, 0.32], apply: s => { s.ghim = 0; } }), TEMP('ghim', 0, 0, 1), TEMP('px', 0, -20, 20), TEMP('py', 0, -20, 20)],
     draw(D, s, set) {
       const [A, B, C] = triPts(s, 0.03), a = B.distanceTo(C), b = C.distanceTo(A), c = A.distanceTo(B), k = s.loai, G = A.clone().add(B).add(C).divideScalar(3);
       const foot = (p, u, v) => { const d = v.clone().sub(u); return u.clone().addScaledVector(d, p.clone().sub(u).dot(d) / d.lengthSq()); }, w3 = (x, y, z) => A.clone().multiplyScalar(x).addScaledVector(B, y).addScaledVector(C, z).divideScalar(x + y + z);
       const cA = Math.cos(angAt(A, B, C) * RAD), cB = Math.cos(angAt(B, A, C) * RAD), cC = Math.cos(angAt(C, A, B) * RAD);
       const Q = { tt: G, pg: w3(a, b, c), tr: w3(a * cA, b * cB, c * cC) }; Q.dc = A.clone().add(B).add(C).addScaledVector(Q.tr, -2); const I = Q[k], nm = { tt: 'G', pg: 'I', tr: 'O', dc: 'H' }[k];
-      const off = G.clone().sub(I), L = off.length(), tilt = s.kim ? Math.min(0.55, L * 0.22) : 0, ax = L > 1e-3 ? V(off.z, 0, -off.x).negate() : X(), up = s.kim ? 3 : 0;
-      const T = p => { const q = tilt ? rot(p, I, ax, -tilt) : p.clone(); q.y += up; return q; }; { const g = T(G); if (tilt && g.y > T(I).y) ax.negate(); }
+      /* Mũi kim đứng ở điểm đặc biệt đang chọn, trừ khi học sinh đã kéo nó đi chỗ khác. */
+      const pin = s.kim && s.ghim ? fl(s.px, s.py, 0.03) : I;
+      const off = G.clone().sub(pin), L = off.length(), tilt = s.kim ? Math.min(0.55, L * 0.22) : 0, ax = L > 1e-3 ? V(off.z, 0, -off.x).negate() : X(), up = s.kim ? 3 : 0;
+      const T = p => { const q = tilt ? rot(p, pin, ax, -tilt) : p.clone(); q.y += up; return q; }; { const g = T(G); if (tilt && g.y > T(pin).y) ax.negate(); }
       const tri = [A, B, C], ops = [[B, C], [C, A], [A, B]]; D.paper(tri.map(T)); tri.forEach((p, i) => D.line(T(p), T(tri[(i + 1) % 3]), 'ink', 0.06));
       const cols = ['red', 'yellow', 'teal'], ds = [];
       tri.forEach((p, i) => {
@@ -351,11 +511,16 @@ const SIMS = [
       });
       const RX = T(I.clone().add(X())).sub(T(I)), RN = T(I.clone().add(N())).sub(T(I)); if (k === 'pg') D.curve(T(I), ds[0], RX, RN, 'red'); if (k === 'tr') D.curve(T(I), ds[0], RX, RN, 'red');
       D.dot(T(I), 'red', 0.17); D.label(T(I).add(V(0.45, 0.35, 0.3)), nm, 'pt'); tri.forEach((p, i) => D.label(T(outward(p, G, 0.65)), 'ABC'[i], 'pt'));
-      if (s.kim) { D.line(V(I.x, 0, I.z), V(I.x, 2.95, I.z), 'ink', 0.07); D.dot(V(I.x, 0.05, I.z), 'ink', 0.3); } else triHandles(D, s, set);
+      if (s.kim) {
+        D.line(V(pin.x, 0, pin.z), V(pin.x, 2.95, pin.z), 'ink', 0.07); D.dot(V(pin.x, 0.05, pin.z), 'ink', 0.3);
+        D.grab(V(pin.x, 0.4, pin.z), null, () => ({ refit: false,
+          move: g => { const q = g.floor(0.4); if (q) set({ ghim: 1, px: within(q.x, -9, 9, 0.01), py: within(q.y, -7, 7, 0.01) }); },
+          drop: () => { if (Math.hypot(s.px - G.x, s.py + G.z) < 0.35) set({ px: G.x, py: -G.z }); } }));
+      } else triHandles(D, s, set);
       const AM = A.distanceTo(mid(B, C)), mx = Math.max(...[cA, cB, cC].map(x => Math.acos(x) / RAD)), where = mx > 90.4 ? 'nằm ngoài tam giác (tam giác tù)' : mx > 89.6 ? (k === 'dc' ? 'trùng đỉnh góc vuông' : 'là trung điểm cạnh huyền') : 'nằm trong tam giác (tam giác nhọn)';
       const rows = { tt: [['Trung tuyến AM', cm(AM)], ['AG', cm(ds[0]), 'red'], ['Tỉ số AG : AM', `${n1(ds[0])} : ${n1(AM)} = 2/3`], ['BG, CG', `${cm(ds[1])}, ${cm(ds[2])}`]], pg: [['Khoảng cách từ I đến BC', cm(ds[0]), 'red'], ['Khoảng cách từ I đến CA', cm(ds[1]), 'yellow'], ['Khoảng cách từ I đến AB', cm(ds[2]), 'teal']], tr: [['OA', cm(ds[0])], ['OB', cm(ds[1])], ['OC', cm(ds[2])], ['Vị trí của O', where]], dc: [['Đường cao từ A', cm(ds[0]), 'red'], ['Đường cao từ B', cm(ds[1]), 'yellow'], ['Đường cao từ C', cm(ds[2]), 'teal'], ['Vị trí của H', where]] }[k];
       const base = { tt: 'Ba đường trung tuyến đồng quy tại trọng tâm G, AG = ⅔ AM.', pg: 'I cách đều ba cạnh: tâm đường tròn nội tiếp.', tr: 'O cách đều ba đỉnh: tâm đường tròn ngoại tiếp.', dc: `Ba đường cao đồng quy tại trực tâm H, ${where}.` }[k];
-      return { rows, note: s.kim ? (L < 0.06 ? `Tấm bìa thăng bằng vì mũi kim đặt đúng trọng tâm.` : `Tấm bìa nghiêng: ${nm} cách trọng tâm ${cm(L)}. Chỉ trọng tâm mới giữ thăng bằng.`) : base };
+      return { rows, note: s.kim && s.ghim ? (L < 0.06 ? 'Thăng bằng rồi! Mũi kim đang đặt đúng trọng tâm.' : `Tấm bìa nghiêng: mũi kim cách trọng tâm ${cm(L)}. Kéo mũi kim để tìm điểm thăng bằng.`) : s.kim ? (L < 0.06 ? `Tấm bìa thăng bằng vì mũi kim đặt đúng trọng tâm.` : `Tấm bìa nghiêng: ${nm} cách trọng tâm ${cm(L)}. Chỉ trọng tâm mới giữ thăng bằng.`) : base };
     },
     steps: ['Chọn từng loại đường, kéo các đỉnh: ba đường có luôn gặp nhau không?', 'Đặt tấm bìa lên mũi kim ở từng điểm. Điểm nào giữ thăng bằng?', 'Thử tam giác tù, vuông, đều và ghi vị trí của bốn điểm vào bảng.'],
     ask: ['Khi nào bốn điểm đặc biệt trùng nhau?', 'Muốn đặt vòi phun nước cách đều ba lối đi thì dùng điểm nào?'],

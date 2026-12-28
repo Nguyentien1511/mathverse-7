@@ -119,7 +119,7 @@ const Quiz = (() => {
   function sound(name) {
     if (muted) return;
     try {
-      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       audio.resume();
       for (const [f, at, len, type = 'sine', vol = 0.12] of TUNES[name]) {
         const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;

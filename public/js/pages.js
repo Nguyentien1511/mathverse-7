@@ -48,7 +48,7 @@ const Pages = (() => {
   let openProject = null;
   function stem() {
     const data = load('stem', {});
-    const of = p => data[p.id] ||= { done: {}, note: '', load: {} };
+    const of = p => data[p.id] || (data[p.id] = { done: {}, note: '', load: {} });
     const pct = p => Math.round(Object.keys(of(p).done).length / p.steps.length * 100);
     const PHOTOS = [['cau-1.jpg', 'Nhóm 1: cầu treo giàn tam giác'], ['cau-2.jpg', 'Nhóm 2: sản phẩm hoàn chỉnh'], ['quy-trinh-1.jpg', 'Quy trình chế tạo, phần 1'], ['quy-trinh-2.jpg', 'Quy trình chế tạo, phần 2'], ['nha.jpg', 'Mẫu tham chiếu Eco House 3D']];
     const detail = p => {

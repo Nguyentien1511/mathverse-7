@@ -28,7 +28,7 @@ const AI = {
     return `\n\nTHE EXERCISE THE STUDENT IS ASKING ABOUT (${/^\d/.test(x.n) ? 'exercise' : 'item'} ${x.n} page ${x.p}, Grade 7 Math textbook, Connecting Knowledge series, summarised prompt): ${x.q}${x.f ? `\nFIGURE WITH THE PROMPT (drawing code: point names and coordinates, s = segment, a = angle, r = right angle, t = equal marks): ${[].concat(x.f).join(' | ')}` : ''}\nREFERENCE SOLUTION (use it to guide correctly according to the chosen answer style; do not copy it straight away while giving hints): ${x.a.join(' ')}\nThe notation ^ABC means angle ABC.`;
   },
   catalog() {
-    return SIMS.map(m => `- ${m.id}: ${m.name}. ` + m.params.map(p => `${p.k} (${p.label}: ${p.opts ? Object.entries(p.opts).map(([k, v]) => k + '=' + v).join(', ') : p.check ? 'true/false' : p.min + '..' + p.max + ' ' + (p.unit || '')})`).join('; ')).join('\n');
+    return SIMS.map(m => `- ${m.id}: ${m.name}. ` + m.params.filter(p => !p.tam).map(p => `${p.k} (${p.label}: ${p.opts ? Object.entries(p.opts).map(([k, v]) => k + '=' + v).join(', ') : p.check ? 'true/false' : p.min + '..' + p.max + ' ' + (p.unit || '')})`).join('; ')).join('\n');
   },
   rules: `You are “Mr. Tiền's AI tutor”, teaching Grade 7 Geometry following Vietnam's 2018 curriculum. Reply in clear, friendly, concise English suitable for 12–13 year olds, adding the Vietnamese term in brackets for key concepts.
 Use only Grade 7 knowledge: no Pythagorean theorem, no similar triangles, no trigonometry. Use a decimal point. Check every calculation before writing.

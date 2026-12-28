@@ -21,6 +21,7 @@ const Speed = (() => {
     D.plane = plane; D.sim = sim.id;
     D.begin(); out = sim.draw(D, S(), v => { Object.assign(S(), v); sync(); redraw(false); }); D.end(refit);
     M.set($('note'), out.note);
+    if ($('grabtip').dataset.sim !== sim.id) { $('grabtip').dataset.sim = sim.id; M.set($('grabtip'), sim.keo || ''); $('grabtip').hidden = !sim.keo; }
     $('rows').replaceChildren(...out.rows.map(([k, v, c]) => { const dd = el('dd'); if (c) { const i = el('i'); i.style.background = D.col(c); dd.append(i); } dd.append(M.set(el('span'), v)); return el('div', {}, M.set(el('dt'), k), dd); }));
     playLabel();
   }
@@ -39,6 +40,19 @@ const Speed = (() => {
     sync();
   }
   const fit = (p, v) => +(Math.round(Math.max(p.min, Math.min(p.max, v)) / p.step) * p.step).toFixed(3);
+
+  /* ---- Thanh nút lớn cho tivi (chỉ hiện khi trình chiếu, lúc bảng điều khiển bên phải đã ẩn) ---- */
+  function tvbar() {
+    const bar = $('tvbar'), on = document.body.classList.contains('show');
+    bar.hidden = !on; if (!on || !sim) { bar.replaceChildren(); return; }
+    const button = (text, act, pressed) => { const b = M.set(el('button', { type: 'button' }), text); if (pressed !== undefined) b.setAttribute('aria-pressed', pressed); b.onclick = act; return b; };
+    const step = d => { const i = SIMS.findIndex(m => m.id === sim.id); go(SIMS[(i + d + SIMS.length) % SIMS.length].id); };
+    bar.replaceChildren(el('div', { className: 'tvg' }, button('‹ Previous model', () => step(-1)), button('Next model ›', () => step(1)), button('Start over', () => $('reset').click())),
+      ...sim.params.filter(p => visible(p) && (p.opts || p.check)).map(p => el('div', { className: 'tvg', role: 'group' }, ...(p.opts
+        ? Object.entries(p.opts).map(([v, text]) => button(text, () => { stop(); setVal(p, v); tvbar(); }, S()[p.k] === v))
+        : [button(p.label, () => { stop(); setVal(p, !S()[p.k]); tvbar(); }, !!S()[p.k])]))));
+    D.measure(); D.dirty = true;
+  }
   function sync() { for (const e of $('controls').querySelectorAll('[data-k]')) { const v = S()[e.dataset.k]; if (e.type === 'checkbox') e.checked = v; else e.value = e.type === 'text' ? n1(v) : v; } }
 
   /* ---- Chạy mô phỏng ---- */
@@ -64,7 +78,7 @@ const Speed = (() => {
     if (sim) stop(); sim = SIMS.find(m => m.id === id) || SIMS[0]; st.id = sim.id; st.vals[sim.id] = { ...defaults(sim), ...st.vals[sim.id] };
     store.set('sim', sim.id); $('name').textContent = sim.name; M.set($('lead'), sim.lead); $('picksim').value = sim.id;
     document.querySelectorAll('#topics a').forEach(a => a.hash === '#' + sim.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    $('steps').replaceChildren(...sim.steps.map(t => M.set(el('li'), t))); asks(); controls(); D.look(...sim.cam); redraw(true); if (snap) D.snap();
+    $('steps').replaceChildren(...sim.steps.map(t => M.set(el('li'), t))); asks(); controls(); D.look(...sim.cam); redraw(true); tvbar(); if (snap) D.snap();
     queue = []; ask();
   }
   const go = id => { if (location.hash !== '#' + id) { try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } open(id); };
@@ -73,9 +87,9 @@ const Speed = (() => {
   $('picksim').append(...groups.map(g => { const o = el('optgroup', { label: g }); o.append(...SIMS.filter(m => m.group === g).map(m => el('option', { value: m.id, textContent: m.name }))); return o; }));
   $('picksim').onchange = e => go(e.target.value);
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (SIMS.some(m => m.id === id) && id !== st.id) open(id); });
-  $('reset').onclick = () => { stop(); st.vals[sim.id] = defaults(sim); controls(); D.look(...sim.cam); redraw(true); };
+  $('reset').onclick = () => { stop(); st.vals[sim.id] = defaults(sim); controls(); D.look(...sim.cam); redraw(true); tvbar(); };
   document.querySelector('.views').onclick = e => { const v = e.target.dataset.v; ({ iso: () => D.look(-0.55, 0.5), front: () => D.look(0, 0.08), top: () => D.look(0, 1.569), in: () => D.zoom(1.2), out: () => D.zoom(1 / 1.2) })[v]?.(); };
-  $('present').onclick = () => { const on = document.body.classList.toggle('show'); $('present').setAttribute('aria-pressed', on); $('present').textContent = on ? 'Exit presentation' : 'Present'; if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); };
+  $('present').onclick = () => { const on = document.body.classList.toggle('show'); $('present').setAttribute('aria-pressed', on); $('present').textContent = on ? 'Exit presentation' : 'Present'; D.big = on || matchMedia('(pointer: coarse)').matches; tvbar(); redraw(true); if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('show')) $('present').click(); });
 
   /* ---- Thẻ ---- */
@@ -116,9 +130,9 @@ const Speed = (() => {
       const p = sim.params.find(q => q.k === k); if (!p) { skipped.push(k); continue; }
       if (p.opts) { if (!Object.hasOwn(p.opts, v)) { skipped.push(k); continue; } S()[k] = v; p.apply?.(S()); done.push(`${p.label}: ${p.opts[v]}`); }
       else if (p.check) { S()[k] = v === true || v === 'true'; if (p.look && S()[k]) D.look(...p.look); done.push(`${p.label}: ${S()[k] ? 'on' : 'off'}`); }
-      else { const n = Number(v); if (v === null || v === '' || !isFinite(n)) { skipped.push(k); continue; } const f = p.hidden ? Math.max(p.min, Math.min(p.max, n)) : fit(p, n); if (k === sim.play && !D.calm) plays.push([p, f]); else S()[k] = f; if (!p.hidden) done.push(`${p.label} = ${n1(f)}${p.unit === '°' ? '°' : ' ' + p.unit}`); }
+      else { const n = Number(v); if (v === null || v === '' || !isFinite(n)) { skipped.push(k); continue; } const f = p.hidden ? Math.max(p.min, Math.min(p.max, n)) : fit(p, n); if (k === sim.play && !D.calm) plays.push([p, f]); else { S()[k] = f; p.apply?.(S()); } if (!p.hidden) done.push(`${p.label} = ${n1(f)}${p.unit === '°' ? '°' : ' ' + p.unit}`); }
     }
-    controls(); redraw(true); plays.forEach(([p, f]) => run(p, f)); return { done, skipped };
+    controls(); redraw(true); tvbar(); plays.forEach(([p, f]) => run(p, f)); return { done, skipped };
   }
   const lab = { now: () => ({ sim, s: S(), out }), control };
 
@@ -166,12 +180,14 @@ const Speed = (() => {
     $('loading').hidden = true; Object.assign(st, saved); D.setTheme(theme());
     const paint = () => { D.setTheme(theme()); redraw(false); }; dark.addEventListener('change', paint);
     const themeWatch = new MutationObserver(paint); themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    D.ondrop = () => redraw(true); D.resize();
+    D.ondrop = refit => redraw(refit); D.ongrab = () => stop(); D.big = matchMedia('(pointer: coarse)').matches; D.resize();
     const h = location.hash.slice(1); open(SIMS.some(m => m.id === h) ? h : saved?.id || store.get('sim', SIMS[0].id), true);
     if (saved?.score && !Object.keys(hist).length && !Auth.user()) hist = saved.score;
     tab(st.tab); role(); stats(); st.chat.forEach(m => bubble(m.content, m.role === 'user' ? 'me' : 'ai')); if (st.plan) showPlan(st.plan);
     for (const [k, v] of Object.entries(saved?.fields || {})) if ($(k)) $(k).value = v; if (saved?.mode === 'full') $('m-full').checked = true;
     AI.init(); window.lab = lab;
+    /* Địa chỉ có ?tv=1 (đánh dấu trên tivi) thì mở thẳng chế độ trình chiếu. */
+    if (new URLSearchParams(location.search).get('tv') === '1') $('present').click();
   }
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => ({ ...st, score: hist, mode: document.querySelector('[name=mode]:checked').value, fields: Object.fromEntries(['aiq', 'pl-type', 'pl-time', 'pl-note'].map(k => [k, $(k).value])) }));

@@ -24,7 +24,9 @@ main,aside,#topics{min-height:0}main{display:flex;flex-direction:column}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels{font-size:17px}#labels>span{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.2;font-weight:500;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg),0 0 5px var(--bg)}
 #labels>.pt{font-style:italic;font-size:1.15em}#labels>.dim{background:var(--bg);border-radius:5px;padding:0 4px;text-shadow:none;font-size:.92em}#labels>.ang{font-size:.95em}
-.views{position:absolute;top:10px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}
+.views{position:absolute;top:10px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.views button{pointer-events:auto}
+#grabtip{flex-basis:100%;width:fit-content;margin:0;font-size:13.5px;line-height:1.35;font-weight:600;color:var(--ink)}#grabtip::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:#f2553d;box-shadow:0 0 0 3px #f2553d44}
+#stage.tight #grabtip{font-size:11.5px}body.show #grabtip{font-size:19px}
 .views button{background:var(--bg);border:1px solid var(--rule);min-height:40px;padding:4px 12px;font-size:14px}.views button:hover{background:var(--fill)}
 .foot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:stretch;pointer-events:none}.foot button{pointer-events:auto;flex:none}
 #note{flex:1;margin:0;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:9px 14px;font-weight:500;line-height:1.4}
@@ -53,7 +55,14 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend,form>label{font-weight:600;pa
 #log{display:grid;gap:10px}#log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#log .me{background:var(--violet);color:#fff;border-radius:12px 12px 2px 12px;padding:9px 13px;justify-self:end;max-width:88%}#log .ai{background:var(--fill);border-radius:12px 12px 12px 2px;padding:11px 14px}#log .act{font-size:14px;color:var(--teal);font-weight:600}
 #asks{display:grid;gap:6px;margin-top:12px}#asks button{text-align:left;font-weight:500;border-color:var(--rule)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--fill);padding:16px;border-radius:8px;margin:12px 0}
-body.show #topics,body.show aside{display:none}body.show #app{grid-template:minmax(0,1fr)/minmax(0,1fr)}body.show #note{font-size:22px}
+body.show #topics,body.show aside{display:none}
+#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#stage button{touch-action:manipulation}
+body.show .foot{flex-wrap:wrap}#tvbar{display:flex;flex-basis:100%;flex-wrap:wrap;gap:10px 24px;pointer-events:none}#tvbar[hidden]{display:none}
+.tvg{display:flex;flex-wrap:wrap;gap:8px}.tvg button{pointer-events:auto;min-height:60px;padding:8px 22px;font-size:19px;font-weight:700;background:var(--bg);color:var(--ink);border:2px solid var(--rule);border-radius:14px}
+.tvg button[aria-pressed=true]{background:#155dfc;border-color:#155dfc;color:#fff}
+body.show .views button{min-height:56px;padding:8px 20px;font-size:18px}body.show .run button{min-height:60px;font-size:20px;padding:8px 28px}body.show .run select{min-height:40px;font-size:17px}
+@media(max-height:820px){.tvg button{min-height:46px;padding:3px 14px;font-size:15.5px;border-radius:11px}#tvbar{gap:6px 16px}.tvg{gap:6px}body.show .views button{min-height:44px;padding:3px 14px;font-size:15px}body.show .run button{min-height:46px;font-size:16px;padding:4px 18px}body.show .run select{min-height:32px;font-size:14px}body.show #note{font-size:17px;padding:6px 12px}body.show #grabtip{font-size:15px}body.show .head h1{font-size:24px}body.show .head p{display:none}}
+body.show #app{grid-template:minmax(0,1fr)/minmax(0,1fr)}body.show #note{font-size:22px}
 @media(max-width:1120px){
  body:not(.show){height:auto}#app{grid-template-columns:minmax(0,1fr);display:block}#topics{display:none}#picksim{display:block;margin-bottom:12px;font-weight:600}
  body:not(.show) #stage{height:min(62vh,560px);flex:none}.head{padding-inline:16px}aside{border:0}aside section{overflow:visible;padding-inline:16px}

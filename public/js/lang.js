@@ -1,6 +1,9 @@
 /* Ngôn ngữ giao diện: 'vi' (mặc định) hoặc 'en'. Đổi bằng nút VI | EN; địa chỉ có ?lang=en cũng được.
    Bản tiếng Anh của các tệp nằm trong js/en/, sinh bởi i18n/build.mjs. */
 (() => {
+  /* Trình duyệt cũ trên một số tivi tương tác chưa có hai hàm này. */
+  if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value(i) { return this[i < 0 ? this.length + i : i]; }, configurable: true, writable: true });
   const ok = v => v === 'vi' || v === 'en' ? v : null;
   const read = () => { try { return ok(localStorage.getItem('hh7.lang')); } catch { return null; } };
   /* Khi trình duyệt chặn bộ nhớ, window.name vẫn giữ được lựa chọn qua lần tải lại. */
