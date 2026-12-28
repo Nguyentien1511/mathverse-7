@@ -1,5 +1,5 @@
 /* Tài khoản, phân quyền giáo viên – học sinh và nhật kí học tập.
-   Dữ liệu nằm trong trình duyệt của máy này, không gửi đi đâu.
+   Dữ liệu nằm trong trình duyệt của máy này; chỉ gửi đi khi giáo viên bật gom kết quả (dong-bo.js).
    Đây là phân quyền giao diện cho lớp học, không phải bảo mật chống can thiệp. */
 const Auth = (() => {
   const P = 'hh7.', SES = 'hh7.session', IDLE = 30 * 60000, LIMIT = 8000;
@@ -45,11 +45,14 @@ const Auth = (() => {
   /* ---- Nhật kí của học sinh: [thời điểm, loại, đối tượng, giá trị] ---- */
   const events = id => get('ev.' + id, []);
   const saveEvents = (id, list) => set('ev.' + id, list.slice(-LIMIT));
+  const hoSo = () => ({ id: me.id, name: me.name, cls: me.cls });
+  const tell = (name, detail) => dispatchEvent(new CustomEvent(name, { detail }));
   function log(type, a, b) {
     if (me?.role !== 'hs') return;
     const list = events(me.id);
     list.push(b === undefined ? [Date.now(), type, a] : [Date.now(), type, a, b]);
     saveEvents(me.id, list);
+    tell('hh7:log', { who: hoSo(), e: list[list.length - 1] });
   }
   /* Thời gian học: chỉ tính lúc trang đang hiện và có thao tác trong 3 phút gần nhất. */
   function count() {
@@ -58,7 +61,7 @@ const Auth = (() => {
     me.tick = now; me.seen = document.visibilityState === 'visible';
     if (me.role === 'hs') {
       const list = events(me.id), ev = [...list].reverse().find(e => e[1] === 'in' && e[0] === me.start);
-      if (ev) { ev[3] = Math.round(me.sec); saveEvents(me.id, list); }
+      if (ev && ev[3] !== Math.round(me.sec)) { ev[3] = Math.round(me.sec); saveEvents(me.id, list); tell('hh7:log', { who: hoSo(), e: ev, quiet: true }); }
     }
     keepSession();
   }
@@ -66,7 +69,7 @@ const Auth = (() => {
     if (me) count();
     const now = Date.now();
     me = { ...who, start: now, sec: 0, tick: now, input: now, seen: true };
-    if (me.role === 'hs') { const list = events(me.id); list.push([now, 'in', '', 0]); saveEvents(me.id, list); }
+    if (me.role === 'hs') { const list = events(me.id); list.push([now, 'in', '', 0]); saveEvents(me.id, list); tell('hh7:login', { who: hoSo(), all: list }); }
     keepSession(); emit();
   }
   function logout(msg) {
@@ -156,7 +159,7 @@ const Auth = (() => {
     const tabs = `<div class="roles" role="group" aria-label="Vai trò"><button type="button" data-role="hs" aria-pressed="${role === 'hs'}">Học sinh</button><button type="button" data-role="gv" aria-pressed="${role === 'gv'}">Giáo viên</button></div>`;
     const body = role === 'hs'
       ? `${field('lg-name', 'Họ và tên', 'autocomplete="off" maxlength="50"')}${field('lg-class', 'Lớp', 'autocomplete="off" maxlength="10" placeholder="7A"')}${field('lg-pin', 'Mã PIN 4 chữ số', 'type="password" inputmode="numeric" autocomplete="off" maxlength="4"')}
-         <p class="small">Lần đầu, em tự đặt mã PIN. Những lần sau dùng đúng mã đó.</p>`
+         <p class="small">Lần đầu, em tự đặt mã PIN. Những lần sau dùng đúng mã đó.</p>${Sync.on ? '<p class="small">Họ tên, lớp và việc học của em (đăng nhập, bài làm, điểm) được gửi về cho thầy cô.</p>' : ''}`
       : a.teacher
         ? `${field('lg-pw', 'Mật khẩu giáo viên', 'type="password" autocomplete="current-password"')}<details><summary>Quên mật khẩu</summary><p class="small">Đặt lại mật khẩu sẽ xoá toàn bộ tài khoản và kết quả học sinh trên máy này.</p><button type="button" data-forget>Xoá dữ liệu và đặt lại</button></details>`
         : `<p class="small">Máy này chưa có mật khẩu giáo viên. Thầy cô tạo trước khi cho học sinh dùng máy.</p>${field('lg-pw', 'Mật khẩu mới (ít nhất 6 kí tự)', 'type="password" autocomplete="new-password"')}${field('lg-pw2', 'Nhập lại mật khẩu', 'type="password" autocomplete="new-password"')}`;
@@ -209,7 +212,8 @@ const Auth = (() => {
     /* Máy đã có giáo viên (máy dùng cho lớp): mời đăng nhập một lần khi mở trang. */
     let asked = false;
     try { asked = sessionStorage.getItem('hh7.asked'); sessionStorage.setItem('hh7.asked', '1'); } catch { asked = true; }
-    if (!me && !asked && accounts().teacher) open('hs');
+    /* Trang đã bật gom kết quả: máy riêng của học sinh cũng được mời đăng nhập. */
+    if (!me && !asked && (accounts().teacher || Sync.on)) open('hs');
   });
 
   return {

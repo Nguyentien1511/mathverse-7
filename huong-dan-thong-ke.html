@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gom kết quả học sinh về Google Trang tính – MATHVERSE 7</title>
+<style>
+  body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px 16px 60px;color:#14213d;background:#fff}
+  h1{font-size:24px;line-height:1.3}h2{font-size:19px;margin-top:28px}li{margin-bottom:8px}
+  textarea{width:100%;box-sizing:border-box;font:13px/1.45 ui-monospace,monospace;border:1.5px solid #cdd8ee;border-radius:8px;padding:10px;white-space:pre}
+  button{font:inherit;font-weight:700;background:#155dfc;color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+  code{background:#eef3ff;border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<p><a href="./#tk">← Về trang Thống kê</a></p>
+<h1>Gom kết quả học sinh về Google Trang tính</h1>
+<p>Dành cho thầy cô, làm một lần. Sau đó học sinh đăng nhập ở máy nào, lượt đăng nhập và bài làm cũng được gửi về trang tính của thầy cô.</p>
+
+<h2>Các bước</h2>
+<ol>
+  <li>Mở <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> bằng Gmail cá nhân (tài khoản của trường có thể không cho chia sẻ), tạo bảng tính trống, đặt tên “Kết quả MATHVERSE 7”.</li>
+  <li>Chọn <b>Tiện ích mở rộng → Apps Script</b>.</li>
+  <li>Xoá mã có sẵn, dán toàn bộ mã ở dưới vào.</li>
+  <li>Ở dòng <code>MA_GIAO_VIEN</code>, thay <code>DOI-MA-NAY</code> bằng mã riêng của thầy cô (ít nhất 8 kí tự), rồi bấm <b>Lưu</b>.</li>
+  <li>Bấm <b>Triển khai → Tuỳ chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>.<br>Thực thi dưới dạng: <b>Tôi</b>. Người có quyền truy cập: <b>Bất kỳ ai</b>. Bấm <b>Triển khai</b>.</li>
+  <li>Cấp quyền khi được hỏi. Google có thể báo “chưa xác minh ứng dụng” vì đây là mã thầy cô tự dán: nếu mã đúng là mã ở trang này, chọn <b>Nâng cao</b> rồi tiếp tục.</li>
+  <li>Sao chép <b>URL ứng dụng web</b> (kết thúc bằng <code>/exec</code>) và gửi cho người quản trị trang để gắn vào tệp <code>js/cau-hinh.js</code>. <b>Không gửi mã giáo viên cho ai.</b></li>
+  <li>Khi trang đã gắn địa chỉ: thầy cô đăng nhập <b>Giáo viên</b>, mở <b>Thống kê</b>, nhập mã giáo viên ở ô <b>Mã đọc số liệu</b>.</li>
+</ol>
+
+<h2>Mã Apps Script</h2>
+<p><button type="button" id="copy">Sao chép mã</button> <span id="done" role="status"></span></p>
+<textarea id="code" rows="22" readonly spellcheck="false" aria-label="Mã Apps Script">/** MATHVERSE 7 – gom kết quả học tập vào Google Trang tính này. */
+
+// Đổi thành mã riêng của thầy cô (ít nhất 8 kí tự). Không gửi mã này cho ai.
+const MA_GIAO_VIEN = 'DOI-MA-NAY';
+
+const TEN_TRANG = 'NhatKi';
+const VIEC = { in: 'Đăng nhập', q: 'Luyện tập', d: 'Đánh dấu làm được', s: 'Mở lời giải', g: 'Trò chơi', l: 'Mở bài học', t: 'Kiểm tra' };
+const COT = ['Nhận lúc', 'Lúc làm', 'Họ tên', 'Lớp', 'Việc', 'Nội dung', 'Giá trị', 'Mốc'];
+
+function doGet() { return traLoi_({ ok: true, ten: 'MATHVERSE 7' }); }
+
+function doPost(e) {
+  try {
+    if (e.postData.contents.length > 100000) return traLoi_({ ok: false, loi: 'qua-lon' });
+    const d = JSON.parse(e.postData.contents);
+    if (d.act === 'ghi') return ghi_(d);
+    if (d.act === 'doc') return doc_(d);
+    return traLoi_({ ok: false, loi: 'khong-ro' });
+  } catch (loi) {
+    console.error(loi);
+    return traLoi_({ ok: false, loi: 'hong' });
+  }
+}
+
+// Máy học sinh gửi lên: ghi mỗi việc thành một dòng.
+function ghi_(d) {
+  const luc = new Date(), hang = [];
+  (Array.isArray(d.l) ? d.l : []).slice(0, 50).forEach(function (h) {
+    const ten = chu_(h && h.n, 50), lop = chu_(h && h.c, 10);
+    if (!ten || !lop || !Array.isArray(h.e)) return;
+    h.e.slice(0, 200).forEach(function (x) {
+      if (!Array.isArray(x)) return;
+      const moc = Number(x[0]);
+      if (!(moc > 0 && moc < luc.getTime() + 864e5) || !VIEC.hasOwnProperty(x[1])) return;
+      hang.push([luc, new Date(moc), ten, lop, VIEC[x[1]], chu_(x[2], 80), x[3] === undefined || x[3] === null ? '' : Number(x[3]), moc]);
+    });
+  });
+  if (hang.length) {
+    const khoa = LockService.getScriptLock();
+    khoa.waitLock(20000);
+    try {
+      const trang = trang_(), cuoi = trang.getLastRow();
+      if (cuoi > 200000) return traLoi_({ ok: false, loi: 'day' });
+      const thieu = cuoi + hang.length - trang.getMaxRows();
+      if (thieu > 0) trang.insertRowsAfter(trang.getMaxRows(), thieu + 500);
+      const o = trang.getRange(cuoi + 1, 1, hang.length, COT.length);
+      o.setNumberFormats(hang.map(function () { return ['dd/MM/yyyy HH:mm', 'dd/MM/yyyy HH:mm', '@', '@', '@', '@', '0', '0']; }));
+      o.setValues(hang);
+    } finally { khoa.releaseLock(); }
+  }
+  return traLoi_({ ok: true, n: hang.length });
+}
+
+// Máy giáo viên đọc về: cần đúng mã giáo viên.
+function doc_(d) {
+  if (MA_GIAO_VIEN === 'DOI-MA-NAY' || MA_GIAO_VIEN.length < 8) return traLoi_({ ok: false, loi: 'chua-dat-ma' });
+  const nho = CacheService.getScriptCache(), sai = Number(nho.get('sai') || 0);
+  if (sai >= 20) return traLoi_({ ok: false, loi: 'khoa' });
+  if (d.ma !== MA_GIAO_VIEN) { nho.put('sai', String(sai + 1), 600); return traLoi_({ ok: false, loi: 'sai-ma' }); }
+  const trang = trang_(), cuoi = trang.getLastRow(), tu = Math.max(2, Math.floor(Number(d.tu) || 2));
+  if (tu > cuoi + 1) return traLoi_({ ok: true, lai: true });
+  const n = Math.min(3000, cuoi - tu + 1);
+  const viec = {};
+  Object.keys(VIEC).forEach(function (k) { viec[VIEC[k]] = k; });
+  const r = n > 0 ? trang.getRange(tu, 3, n, 6).getValues().map(function (x) {
+    return [x[0], x[1], Number(x[5]), viec[x[2]] || '', x[3], x[4]];
+  }) : [];
+  return traLoi_({ ok: true, r: r, tiep: tu + Math.max(n, 0), con: tu + n <= cuoi });
+}
+
+function trang_() {
+  const so = SpreadsheetApp.getActiveSpreadsheet();
+  let trang = so.getSheetByName(TEN_TRANG);
+  if (!trang) {
+    trang = so.insertSheet(TEN_TRANG);
+    trang.getRange(1, 1, 1, COT.length).setValues([COT]).setFontWeight('bold');
+    trang.setFrozenRows(1);
+  }
+  return trang;
+}
+
+// Chữ do người dùng gõ không được thành công thức trong trang tính.
+function chu_(v, n) {
+  const s = String(v === undefined || v === null ? '' : v).slice(0, n);
+  return /^[=+\-@]/.test(s) ? ' ' + s : s;
+}
+
+function traLoi_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+</textarea>
+
+<h2>Cần biết</h2>
+<ul>
+  <li>Trang tính lưu họ tên, lớp và việc học của học sinh trong tài khoản Google của thầy cô. Hãy báo cho phụ huynh, nhà trường và đừng chia sẻ trang tính cho người ngoài.</li>
+  <li>Muốn xoá dữ liệu của một em, xoá các dòng của em đó trong trang tính và xoá em đó ở trang Thống kê.</li>
+  <li>Ai biết địa chỉ nhận cũng gửi được dữ liệu (kể cả dữ liệu giả); chỉ người có mã giáo viên đọc được. Không dùng làm điểm chính thức.</li>
+  <li>Sửa mã sau này: <b>Triển khai → Quản lý các bản triển khai → Chỉnh sửa → Phiên bản mới</b> để giữ nguyên địa chỉ.</li>
+</ul>
+<script>
+document.getElementById('copy').onclick = async () => {
+  const box = document.getElementById('code'), say = t => { document.getElementById('done').textContent = t; };
+  try { await navigator.clipboard.writeText(box.value); say('Đã sao chép.'); }
+  catch { box.select(); say('Hãy bấm Ctrl+C để sao chép.'); }
+};
+</script>
+</body>
+</html>

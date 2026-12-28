@@ -19,7 +19,8 @@
   window.HH7_NAME = n => lang === 'en' ? String(n).replace(new RegExp(`^(${Object.keys(NAMES).join('|')})`), k => NAMES[k]) : String(n);
 
   window.HH7_LOAD = files => {
-    const dir = f => lang === 'en' && f !== 'art' ? 'js/en/' : 'js/';
+    /* Tranh, cấu hình và phần gửi nhận không có chữ hiển thị nên dùng chung một bản. */
+    const dir = f => lang === 'en' && !['art', 'cau-hinh', 'dong-bo'].includes(f) ? 'js/en/' : 'js/';
     for (const f of lang === 'en' ? ['dom', ...files] : files) document.write(`<script src="${dir(f)}${f}.js"><\/script>`);
   };
 

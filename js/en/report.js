@@ -31,7 +31,7 @@ const Report = (() => {
   const gameName = id => Games.list.find(g => g.id === id)?.name || id;
   const section = id => BOOK.flatMap(c => c.sections).find(s => s.id === id);
   const short = id => { const t = section(id)?.title || id; return t.match(/^Lesson \d+/)?.[0] || t; };
-  const exName = key => { const [a, b, p] = key.split(':'); return b === undefined ? `Exercise ${a}` : `${HH7_NAME(b)} (${short(a)}${p ? `, tr. ${p}` : ''})`; };
+  const exName = key => { const [a, b, p] = key.split(':'); return b === undefined ? (/^\d/.test(a) ? `Exercise ${a}` : HH7_NAME(a)) : `${HH7_NAME(b)} (${short(a)}${p ? `, tr. ${p}` : ''})`; };
   const time = sec => sec < 60 ? (sec ? 'under 1 minute' : '0 min') : sec < 3600 ? `${Math.round(sec / 60)} min` : `${Math.floor(sec / 3600)} h ${Math.round(sec % 3600 / 60)} min`;
   const date = t => t ? new Date(t).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
   const rate = (ok, n) => n ? `${Math.round(ok / n * 100)}%` : '—';
@@ -40,13 +40,33 @@ const Report = (() => {
   const avg = tests => tests.length ? mark(tests.reduce((n, x) => n + x[2], 0) / tests.length) : '—';
   const examName = id => Pages.EXAMS.find(e => e[0] === id)?.[1] || id;
 
+  /* ---- Tiến độ so với cả sách ---- */
+  const books = () => BOOK.map(c => ({ c, keys: c.sections.flatMap(s => s.ex.map(e => String(e.n))) })).filter(p => p.keys.length);
+  const exTotal = () => books().reduce((n, p) => n + p.keys.length, 0);
+  const lessonTotal = () => BOOK.flatMap(c => c.sections).filter(s => s.goals).length;
+  /* Đếm trên toàn bộ nhật kí, không theo bộ lọc thời gian: tiến độ là phần đã làm từ trước đến nay. */
+  function progress(id) {
+    const s = sum(Auth.events(id)), keys = new Set(books().flatMap(p => p.keys));
+    return { done: s.done, ex: [...s.done.keys()].filter(k => keys.has(k)).length, lessons: [...s.lessons].filter(x => section(x)?.goals).length };
+  }
+  const share = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+  const pct = (a, b) => { const v = share(a, b); return v > 0 && v < 1 ? '&lt;1%' : `${Math.round(v)}%`; };
+  const meter = (a, b) => `<span class="r-meter"><i style="width:${share(a, b)}%"></i></span>`;
+  function chapters(p) {
+    const list = books();
+    return list.map(({ c, keys }) => {
+      const n = keys.filter(k => p.done.has(k)).length, twice = list.filter(x => x.c.name === c.name).length > 1;
+      return `<div class="stat r-ch"><span>${esc(c.name)}${twice ? ` (volume ${c.tap})` : ''}</span><b><i style="width:${share(n, keys.length)}%"></i></b><span>${n}/${keys.length}</span></div>`;
+    }).join('');
+  }
+
   /* ---- Mảnh giao diện ---- */
   const cards = list => `<div class="r-cards">${list.map(([label, value, sub]) => `<div><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>`;
   const bars = sims => Object.entries(sims).map(([id, [ok, n]]) => `<div class="stat"><span>${esc(simName(id))}</span><b><i style="width:${ok / n * 100}%"></i></b><span>${ok}/${n}</span></div>`).join('');
   const table = (head, rows) => `<div class="r-scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
-  function detail(s) {
+  function detail(s, p) {
     const games = Object.entries(s.games);
-    return `<div class="r-cols">
+    return `<section><h3>Exercise progress by chapter</h3><p>Completed ${p.ex}/${exTotal()} exercises (${pct(p.ex, exTotal())}) · opened ${p.lessons}/${lessonTotal()} lessons.</p>${chapters(p)}</section><div class="r-cols">
       <section><h3>Tests (${s.tests.length})</h3>${s.tests.length ? `<ul class="r-logins">${s.tests.slice(-8).reverse().map(([t, id, v]) => `<li>${date(t)} · ${esc(examName(id))}: <b>${mark(v)}</b>/10</li>`).join('')}</ul>` : '<p class="small">No tests taken yet.</p>'}</section>
       <section><h3>Practice by model</h3>${bars(s.sims) || '<p class="small">No questions answered yet.</p>'}</section>
       <section><h3>Games</h3>${games.length ? table(['Game', 'Plays', 'Best', 'Stars'], games.map(([id, g]) => `<tr><th scope="row">${esc(gameName(id))}</th><td>${g.plays}</td><td>${g.best}</td><td>${Games.stars(g.best)}</td></tr>`)) : '<p class="small">No games played yet.</p>'}</section>
@@ -59,8 +79,46 @@ const Report = (() => {
 
   /* ---- Trang giáo viên ---- */
   const rows = () => Object.entries(Auth.users()).filter(([, u]) => !cls || u.cls === cls)
-    .map(([id, u]) => ({ id, u, s: sum(Auth.events(id), since()) }))
+    .map(([id, u]) => ({ id, u, s: sum(Auth.events(id), since()), p: progress(id) }))
     .sort((a, b) => a.u.cls.localeCompare(b.u.cls, 'vi') || a.u.name.split(' ').at(-1).localeCompare(b.u.name.split(' ').at(-1), 'vi') || a.u.name.localeCompare(b.u.name, 'vi'));
+  function byDay(list) {
+    const days = [];
+    for (let i = 0; i < 7; i++) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ t: d.getTime(), logins: 0, who: new Set(), done: 0, q: 0 }); }
+    for (const { id } of list) for (const [t, type, , b] of Auth.events(id)) {
+      const day = days.find(x => t >= x.t);
+      if (!day) continue;
+      day.who.add(id);
+      if (type === 'in') day.logins++; else if (type === 'd' && b) day.done++; else if (type === 'q') day.q++;
+    }
+    return table(['Date', 'Sign-ins', 'Students', 'Items marked done', 'Practice questions'], days.map(x => `<tr><th scope="row">${new Date(x.t).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: '2-digit' })}</th><td>${x.logins}</td><td>${x.who.size}</td><td>${x.done}</td><td>${x.q}</td></tr>`));
+  }
+  function connect() {
+    if (window.claude) return '';
+    if (!Sync.on) return `<section class="r-connect"><p><b>Want to see students who study on other devices?</b> Connect this site to a Google Sheet of yours (a one-time step). Then their results arrive here wherever they sign in.</p><a class="go" href="huong-dan-thong-ke.html">How to set it up (Vietnamese)</a></section>`;
+    const last = Sync.lastPull();
+    return `<section class="r-connect">${Sync.code()
+      ? `<p><b>Results from students’ devices</b> update every minute. <span class="r-when">${last ? `Last update: ${date(last)}.` : 'Not loaded yet.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Update now</button><button type="button" data-act="resync">Reload everything</button><button type="button" data-act="forget">Change read code</button></div>`
+      : `<label for="r-code"><b>Read code</b> (the code you set in Apps Script). Enter it only on your own device.</label><div class="r-code"><input type="password" id="r-code" autocomplete="off"><button type="button" class="main" data-act="sync">Load results</button></div>`}</section>`;
+  }
+  const WHY = { 'sai-ma': 'Wrong read code.', 'chua-dat-ma': 'The teacher code in Apps Script has not been changed (at least 8 characters).', khoa: 'Too many wrong codes. Wait 10 minutes and try again.' };
+  let pulling = false;
+  /* Tải phần mới từ Google Trang tính; chỉ vẽ lại khi giáo viên không đang gõ dở. */
+  async function sync(all = false, quiet = false) {
+    if (!Sync.on || !Sync.code() || pulling || !Auth.isTeacher()) return;
+    pulling = true;
+    let msg = '', got = 0;
+    if (!quiet) say('Loading results…');
+    try {
+      got = await Sync.pull(all, (n, c, e) => Auth.merge(n, c, valid(e)));
+      msg = got ? `Received ${got} new records.` : 'No new results.';
+    } catch (e) { msg = WHY[e.message] || 'Could not reach the Google Sheet. Check the network and the deployment (who has access: Anyone).'; }
+    pulling = false;
+    const el = root(), box = el.querySelector('#r-in'), typing = box?.value || el.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (el.hidden || !Auth.isTeacher()) return;
+    if (quiet && (!got || typing)) { const when = el.querySelector('.r-when'); if (when && Sync.lastPull()) when.textContent = `Last update: ${date(Sync.lastPull())}.`; return; }
+    redraw(msg);
+  }
+
   function teacher() {
     const list = rows(), total = f => list.reduce((n, r) => n + f(r.s), 0);
     const n = total(s => s.n), ok = total(s => s.ok);
@@ -68,14 +126,16 @@ const Report = (() => {
     for (const { s } of list) for (const [id, [a, b]] of Object.entries(s.sims)) { const w = weak[id] || (weak[id] = [0, 0]); w[0] += a; w[1] += b; }
     const hard = Object.entries(weak).filter(([, [a, b]]) => b >= 3 && a / b < 0.7).sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1]).slice(0, 3);
     const chosen = list.find(r => r.id === picked);
-    return `<h1>Student statistics</h1><p class="r-lead">Figures are stored on this device. Students who study on another device send a result code; paste it under “Receive results”.</p>
+    return `<h1>Student statistics</h1><p class="r-lead">${Sync.on ? 'Includes students who signed in on this device and, through your Google Sheet, on other devices.' : 'Data is stored on this device. Students on other devices send a result code, which you paste under “Receive results”.'}</p>
+      ${connect()}
       ${filters(true)}
-      ${cards([['Students', list.length, `${list.filter(r => r.s.last).length} students active`], ['Sign-ins', total(s => s.logins)], ['Study time', time(total(s => s.sec))], ['Practice correct', rate(ok, n), `${ok}/${n} questions`], ['Items marked done', total(s => s.done.size)], ['Games played', total(s => s.plays)], ['Average test score', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} tests`]])}
+      ${cards([['Students', list.length, `${list.filter(r => r.s.last).length} students active`], ['Sign-ins', total(s => s.logins)], ['Average exercise progress', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`], ['Study time', time(total(s => s.sec))], ['Practice correct', rate(ok, n), `${ok}/${n} questions`], ['Items marked done', total(s => s.done.size)], ['Games played', total(s => s.plays)], ['Average test score', avg(list.flatMap(r => r.s.tests)), `${total(s => s.tests.length)} tests`]])}
       ${hard.length ? `<p class="r-weak"><b>Topics to revise</b> (below 70% correct): ${hard.map(([id, [a, b]]) => `${esc(simName(id))} ${rate(a, b)}`).join(' · ')}</p>` : ''}
-      ${list.length ? table(['Name', 'Class', 'Sign-ins', 'Last seen', 'Time', 'Practice correct', 'Test average', 'Done', 'Games'], list.map(({ id, u, s }) =>
-        `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${date(s.last)}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${avg(s.tests)}</td><td>${s.done.size}</td><td>${s.plays ? `${s.plays} plays · ${s.stars}★` : '—'}</td></tr>`))
+      ${list.length ? table(['Name', 'Class', 'Sign-ins', 'Last seen', 'Exercise progress', 'Lessons', 'Time', 'Practice correct', 'Test average', 'Games'], list.map(({ id, u, s, p }) =>
+        `<tr${id === picked ? ' class="on"' : ''}><th scope="row"><button type="button" data-pick="${esc(id)}" aria-expanded="${id === picked}">${esc(u.name)}</button></th><td>${esc(u.cls)}</td><td>${s.logins}</td><td>${date(s.last)}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td>${p.lessons}/${lessonTotal()}</td><td>${time(s.sec)}</td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${avg(s.tests)}</td><td>${s.plays ? `${s.plays} plays · ${s.stars}★` : '—'}</td></tr>`))
         : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or paste the result codes they send.</p>'}
-      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}
+      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}
+      ${list.length ? `<section class="r-box"><h2>Sign-ins in the last 7 days</h2>${byDay(list)}</section>` : ''}
       <section class="r-box"><h2>Receive results from another device</h2><label for="r-in">Paste the codes students sent (several at once are fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
         <div class="btns"><button type="button" class="main" data-act="import">Import codes</button><label class="filebtn">Choose result files<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div></section>
       <section class="r-box"><h2>Export and manage</h2><div class="btns"><button type="button" data-act="csv">Download scores (CSV)</button><button type="button" data-act="copy">Copy table for Excel</button><button type="button" data-act="wipe">Delete all student data</button></div>
@@ -84,11 +144,11 @@ const Report = (() => {
 
   /* ---- Trang học sinh ---- */
   function student(me) {
-    const s = sum(Auth.events(me.id), since());
+    const s = sum(Auth.events(me.id), since()), p = progress(me.id);
     return `<h1>My results</h1><p class="r-lead">${esc(me.name)} · Class ${esc(me.cls)}</p>${filters(false)}
-      ${cards([['Sign-ins', s.logins], ['Study time', time(s.sec)], ['Practice correct', rate(s.ok, s.n), `${s.ok}/${s.n} questions`], ['Items marked done', s.done.size], ['Game stars', `${s.stars}★`, `${s.plays} plays`]])}
-      ${detail(s)}
-      <section class="r-box"><h2>Send results to your teacher</h2><p>If you study on your own device, copy the code or download the file and send it to your teacher.</p>
+      ${cards([['Sign-ins', s.logins], ['Exercise progress', pct(p.ex, exTotal()), `${p.ex}/${exTotal()} exercises`], ['Study time', time(s.sec)], ['Practice correct', rate(s.ok, s.n), `${s.ok}/${s.n} questions`], ['Items marked done', s.done.size], ['Game stars', `${s.stars}★`, `${s.plays} plays`]])}
+      ${detail(s, p)}
+      <section class="r-box"><h2>Send results to your teacher</h2><p>${Sync.on ? 'Your results are sent automatically when you are online. If your teacher does not see them, also send the code or file below.' : 'If you study on your own device, copy the code or download the file and send it to your teacher.'}</p>
         <div class="btns"><button type="button" class="main" data-act="code">Copy result code</button><button type="button" data-act="file">Download result file</button></div></section>`;
   }
 
@@ -102,6 +162,9 @@ const Report = (() => {
     return `HH7${tag}.${b64(bytes)}.${fnv(data)}`;
   }
   const KINDS = ['in', 'q', 'd', 's', 'g', 'l', 't'];
+  // chỉ nhận đúng kiểu dữ liệu, giá trị ngoài khoảng bị bỏ
+  const valid = (list, now = Date.now()) => list.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && e[0] > 0 && e[0] < now + DAY && KINDS.includes(e[1]) && typeof e[2] === 'string' && e[2].length <= 80
+    && (e[3] === undefined || (Number.isFinite(e[3]) && e[3] >= 0 && e[3] <= (e[1] === 'in' ? 86400 : 100)))).map(e => e.slice(0, 4));
   async function unpack(code) {
     if (code.length > 2e6) throw new Error('the code is too long');
     const [head, body, check] = code.split('.');
@@ -111,10 +174,7 @@ const Report = (() => {
     if (fnv(data) !== check) throw new Error('the code was altered or is incomplete');
     const o = JSON.parse(data), now = Date.now();
     if (o.v !== 1 || typeof o.n !== 'string' || typeof o.c !== 'string' || !Array.isArray(o.e) || o.e.length > 20000) throw new Error('the code has the wrong format');
-    // chỉ nhận đúng kiểu dữ liệu, giá trị ngoài khoảng bị bỏ
-    const list = o.e.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && e[0] > 0 && e[0] < now + DAY && KINDS.includes(e[1]) && typeof e[2] === 'string' && e[2].length <= 80
-      && (e[3] === undefined || (Number.isFinite(e[3]) && e[3] >= 0 && e[3] <= (e[1] === 'in' ? 86400 : 100)))).map(e => e.slice(0, 4));
-    return { n: o.n, c: o.c, e: list };
+    return { n: o.n, c: o.c, e: valid(o.e, now) };
   }
   async function receive(text) {
     const flat = text.replace(/\s+/g, ''), codes = flat.match(/HH7[ZJ]\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || [];
@@ -128,8 +188,8 @@ const Report = (() => {
 
   /* ---- Xuất bảng ---- */
   function sheet() {
-    const head = ['Name', 'Class', 'Sign-ins', 'Last sign-in', 'Study time (minutes)', 'Practice questions correct', 'Practice questions answered', 'Accuracy', 'Items marked done', 'Solutions opened', 'Games played', 'Total stars', 'Tests taken', 'Average test score (out of 10)', ...Games.list.map(g => `${g.name} (best score)`)];
-    return [head, ...rows().map(({ u, s }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
+    const head = ['Name', 'Class', 'Sign-ins', 'Last sign-in', 'Study time (minutes)', 'Practice questions correct', 'Practice questions answered', 'Accuracy', 'Items marked done', 'Solutions opened', 'Games played', 'Total stars', 'Tests taken', 'Average test score (out of 10)', `Exercises done (out of ${exTotal()})`, 'Exercise progress (%)', `Lessons opened (out of ${lessonTotal()})`, ...Games.list.map(g => `${g.name} (best score)`)];
+    return [head, ...rows().map(({ u, s, p }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', p.ex, String(share(p.ex, exTotal())), p.lessons, ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
   }
   const safe = v => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // không cho Excel chạy như công thức
   const csv = () => '\uFEFF' + sheet().map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
@@ -157,7 +217,7 @@ const Report = (() => {
     el.innerHTML = `<div class="r-wrap">${!me ? '<h1>Statistics</h1><p>Sign in to see learning results.</p><div class="btns"><button type="button" class="main" data-act="login">Sign in</button></div>' : me.role === 'gv' ? teacher() : student(me)}
       <p class="r-msg" role="status"${note ? '' : ' hidden'}>${esc(note)}</p></div>`;
   }
-  const open = () => { note = ''; draw(); };
+  const open = () => { note = ''; draw(); sync(false, true); };
   const redraw = msg => { const y = root().scrollTop, x = scrollY; note = msg || ''; draw(); root().scrollTop = y; scrollTo(0, x); };
   /* Nút cần bấm hai lần mới làm, tránh xoá nhầm. */
   const sure = btn => { if (btn.dataset.sure) return true; const was = btn.textContent; btn.dataset.sure = 1; btn.textContent = 'Press again to confirm'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = was; }, 5000); return false; };
@@ -178,6 +238,8 @@ const Report = (() => {
       else if (act === 'code') copy(await pack(me.id), 'Code copied. Paste it into a message to your teacher.');
       else if (act === 'file') say(await save(`results-${plain(me.name)}-${plain(me.cls)}.txt`, await pack(me.id)));
       else if (me.role !== 'gv') return;
+      else if (act === 'sync' || act === 'resync') { const input = el.querySelector('#r-code'); if (input) { if (!input.value.trim()) return say('Please enter the read code.'); Sync.setCode(input.value); redraw(); } sync(act === 'resync'); }
+      else if (act === 'forget') { Sync.setCode(''); redraw(); }
       else if (act === 'import') { const text = el.querySelector('#r-in').value; redraw(await receive(text)); }
       else if (act === 'csv') say(await save('thong-ke-hinh-hoc-7.csv', csv()));
       else if (act === 'copy') copy(sheet().map(r => r.map(v => safe(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), 'Table copied. Open Excel and paste.');
@@ -187,6 +249,7 @@ const Report = (() => {
       else if (act === 'pw') say(await Auth.setTeacher(el.querySelector('#r-pw').value, el.querySelector('#r-pw2').value) || 'Password changed.');
     });
   });
+  setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
   addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
