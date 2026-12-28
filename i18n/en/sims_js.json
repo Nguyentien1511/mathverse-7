@@ -451,6 +451,17 @@
 "Nắm một mảnh xanh, xoay nửa vòng quanh O rồi thả lên góc đối đỉnh.": "Grab a teal piece, turn it half a turn about O and drop it on the vertical angle.",
 "Hai hình đang một ngửa một úp: chạm vào một tam giác để lật, rồi kéo cho chồng lên nhau.": "One triangle is face up and the other face down: tap one to flip it, then drag them together.",
 "Kéo tam giác này đặt lên tam giác kia; kéo chấm ngoài hình để xoay.": "Drag one triangle onto the other; drag an outer dot to rotate.",
-"Chạm một tam giác để lật, rồi kéo cho hai hình chồng lên nhau.": "Tap a triangle to flip it, then drag the two figures together."
+"Chạm một tam giác để lật, rồi kéo cho hai hình chồng lên nhau.": "Tap a triangle to flip it, then drag the two figures together.",
+"Chạm nút gấp để mở, đóng hộp; kéo chấm đỏ đổi kích thước; kéo khối 1 cm³ thả vào hộp.": "Tap the fold button to open or close the box; drag red dots to resize; drop 1 cm³ cubes into the box.",
+"Chạm nút gấp trên nắp để mở, đóng hộp; kéo chấm đỏ đổi kích thước.": "Tap the fold button on the lid to open or close the box; drag red dots to resize.",
+"Chạm nút xoay để quay mảnh góc xanh nửa vòng, hoặc kéo để xoay từ từ; nút ở tia y đổi góc.": "Tap a rotate button to give a teal angle a half turn, or drag to turn it slowly; the one on ray y changes the angle.",
+"Chạm nút gấp hoặc kéo tờ giấy để gấp; kéo nút xoay ở tia z cho lệch, ở tia x để đổi góc.": "Tap the fold button or drag the paper to fold; drag the rotate button on ray z to offset it, on ray x to change the angle.",
+"Kéo góc ở A thả vào B, hoặc góc ở B thả vào A; kéo nút xoay để xoay đường c, b.": "Drag the angle at A onto B, or the angle at B onto A; drag the rotate buttons to turn lines c, b.",
+"Nút xoay, lật, gấp ở mỗi tam giác (chạm sát cạnh nào thì gấp qua cạnh đó); kéo hình đặt chồng lên nhau.": "Each triangle has rotate, flip and fold buttons (tap near a side to fold over it); drag one onto the other.",
+"Chạm nút gấp hoặc kéo nửa bên phải để gấp; kéo đỉnh A, đỉnh B để đổi tam giác.": "Tap the fold button or drag the right half to fold; drag vertex A or B to change the triangle.",
+"Kéo điểm M, điểm B; chạm nút gấp hoặc kéo tờ giấy bên phải để gấp.": "Drag points M and B; tap the fold button or drag the right half of the paper to fold.",
+"Kéo nút xoay ở đầu thanh đỏ và thanh vàng cho chạm nhau để khép thành tam giác.": "Drag the rotate buttons on the red and yellow rods until the ends meet to close the triangle.",
+"Kéo tam giác này đặt lên tam giác kia; bấm nút Xoay để quay cho khớp.": "Drag one triangle onto the other; press Rotate to line them up.",
+"Chạm nút Gấp trên nắp để trải các mặt ra mặt phẳng.": "Tap the Fold button on the lid to lay the faces out flat."
 }
 }

@@ -18,7 +18,7 @@ const Speed = (() => {
     const plane = (typeof sim.flat === 'function' ? sim.flat(S()) : sim.flat) || null;
     if (D.sim === sim.id ? D.plane !== plane : !plane && sim.tilt) D.look(...(plane ? sim.cam : sim.tilt));
     D.plane = plane; D.sim = sim.id;
-    D.begin(); out = sim.draw(D, S(), v => { Object.assign(S(), v); sync(); redraw(false); }); D.end(refit);
+    const own = S(); D.begin(); out = sim.draw(D, own, v => { if (S() !== own) return; /* mô hình đã đổi hoặc đã làm lại */ Object.assign(own, v); sync(); redraw(false); }); D.end(refit);
     M.set($('note'), out.note);
     if ($('grabtip').dataset.sim !== sim.id) { $('grabtip').dataset.sim = sim.id; M.set($('grabtip'), sim.keo || ''); $('grabtip').hidden = !sim.keo; }
     $('rows').replaceChildren(...out.rows.map(([k, v, c]) => { const dd = el('dd'); if (c) { const i = el('i'); i.style.background = D.col(c); dd.append(i); } dd.append(M.set(el('span'), v)); return el('div', {}, M.set(el('dt'), k), dd); }));
