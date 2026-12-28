@@ -231,9 +231,12 @@ class Engine {
       return { move: g2 => move((g2.dx * vx + g2.dy * vy) / (vx * vx + vy * vy)) };
     });
   }
-  pointerAt(p, p0) {
+  /* keep: hình rời kéo tự do thì chỉ đi trong phần khung nhìn thấy (không lọt dưới hàng nút, ghi chú hay ra ngoài), để còn nắm lại được. */
+  pointerAt(p, p0, keep) {
+    const pad = this.pad || { top: 0, bottom: 0 };
+    const x = keep ? Math.max(Math.min(20, p0.x), Math.min(Math.max(this.w - 20, p0.x), p.x)) : p.x, y = keep ? Math.max(Math.min(pad.top, p0.y), Math.min(Math.max(this.h - pad.bottom, p0.y), p.y)) : p.y;
     const hit = plane => {
-      const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(p.x / this.w * 2 - 1, 1 - p.y / this.h * 2), this.cam);
+      const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(x / this.w * 2 - 1, 1 - y / this.h * 2), this.cam);
       return ray.ray.intersectPlane(plane, V(0, 0, 0));
     };
     return {
@@ -262,10 +265,12 @@ class Engine {
   }
 
   /* ---- Camera ---- */
-  look(az, el) { const g = this.goal; g.az = az; g.el = el; g.zoom = 1; g.manual = false; this.dirty = true; }
+  turn(deg) { this.goal.az += deg * RAD; this.dirty = true; }
+  look(az, el) { const g = this.goal; this.view.az = az + Math.atan2(Math.sin(this.view.az - az), Math.cos(this.view.az - az)); /* quay về theo đường ngắn nhất */ g.az = az; g.el = el; g.zoom = 1; g.manual = false; this.dirty = true; }
   snap() { const { c, ...g } = this.goal; Object.assign(this.view, g); this.view.d = 0; this.dirty = true; }
   /** Đang nhìn thẳng vào hình phẳng (theo đích của camera). */
-  isFlat() { const g = this.goal; return this.plane && Math.abs(g.az) < 0.1 && (this.plane === 'top' ? g.el > 1.45 : g.el < 0.12) ? this.plane : null; }
+  /* Nhìn từ trên thì xoay quanh trục đứng chỉ là xoay tờ giấy, hình vẫn phẳng. */
+  isFlat() { const g = this.goal; return this.plane && (this.plane === 'top' ? g.el > 1.45 : Math.abs(Math.sin(g.az / 2)) < 0.05 && g.el < 0.12) ? this.plane : null; }
   /* Phần khung bị hàng nút (trên) và ghi chú (dưới) che, để hình nằm trọn ở giữa. */
   measure() {
     const stage = this.canvas.parentElement, views = stage.querySelector('.views'), foot = stage.querySelector('.foot'), gap = document.body.classList.contains('show') ? 24 : 18;
@@ -275,8 +280,9 @@ class Engine {
     const g = this.goal, tan = Math.tan(this.cam.fov * RAD / 2);
     if (flat && this.fit && !this.fit.isEmpty()) {
       const size = this.fit.getSize(V(0, 0, 0)), c = this.fit.getCenter(V(0, 0, 0)), { top, bottom } = this.pad;
-      const ppu = Math.max(4, Math.min((this.w - 56) / Math.max(2, size.x), Math.max(60, this.h - top - bottom) / Math.max(2, flat === 'top' ? size.z : size.y)));
-      const shift = (top - bottom) / 2 / ppu; if (flat === 'top') c.z -= shift; else c.y += shift;
+      const a = Math.abs(Math.cos(g.az)), b = Math.abs(Math.sin(g.az)), wide = flat === 'top' ? size.x * a + size.z * b : size.x, tall = flat === 'top' ? size.x * b + size.z * a : size.y;
+      const ppu = Math.max(4, Math.min((this.w - 56) / Math.max(2, wide), Math.max(60, this.h - top - bottom) / Math.max(2, tall)));
+      const shift = (top - bottom) / 2 / ppu; if (flat === 'top') { c.x -= Math.sin(g.az) * shift; c.z -= Math.cos(g.az) * shift; } else c.y += shift;
       return { dist: this.h / (2 * tan * ppu) / g.zoom, c };
     }
     const free = this.h - this.pad.top - this.pad.bottom + 36;
@@ -288,6 +294,8 @@ class Engine {
     this.r.setSize(this.w, this.h, false); this.cam.aspect = this.w / this.h; this.cam.updateProjectionMatrix(); this.dirty = true;
   }
   frame() {
+    const now = performance.now(), dt = Math.min(0.05, (now - (this.then || now)) / 1000); this.then = now;
+    if (this.spin && !this.dragging && this.w) { this.goal.az += dt * 0.5; this.view.az += dt * 0.5; this.dirty = true; }
     if (!this.dirty || !this.w) return;
     const v = this.view, g = this.goal, k = this.calm ? 1 : 0.16; let d = 0;
     for (const key of ['az', 'el']) { const e = g[key] - v[key]; v[key] += e * k; d += Math.abs(e); }
@@ -383,7 +391,7 @@ class Engine {
     el.addEventListener('pointerdown', e => {
       try { el.setPointerCapture(e.pointerId); } catch { /* con trỏ đã nhả */ }
       const p = pos(e), o = this.under(p, e.pointerType === 'mouse' ? 28 : 44);
-      if (!o) { free.set(e.pointerId, p); pinch = 0; return; }
+      if (!o) { free.set(e.pointerId, p); pinch = 0; this.onfree?.(); return; }
       const grab = { i: o.i, p0: p, moved: false };
       held.set(e.pointerId, grab); this.dragging = true; this.ongrab?.();
       if (o.g) grab.ctl = o.g.start(this.pointerAt(p, p)) || {};
@@ -395,7 +403,7 @@ class Engine {
         /* Chạm nhẹ tay không tính là kéo. */
         if (!grab.moved && Math.hypot(p.x - grab.p0.x, p.y - grab.p0.y) < (e.pointerType === 'mouse' ? 5 : 10)) return;
         grab.moved = true;
-        if (grab.ctl) grab.ctl.move?.(this.pointerAt(p, grab.p0));
+        if (grab.ctl) grab.ctl.move?.(this.pointerAt(p, grab.p0, grab.ctl.keep));
         else {
           const h = this.handles[grab.i]; if (!h) return;
           const at = this.pointerAt(p, grab.p0), q = h.plane === 'floor' ? at.floor(h.p.y) : at.wall(h.p.z);

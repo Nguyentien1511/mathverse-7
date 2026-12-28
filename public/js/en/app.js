@@ -75,7 +75,7 @@ const Speed = (() => {
 
   /* ---- Chuyển mô hình ---- */
   function open(id, snap) {
-    if (sim) stop(); sim = SIMS.find(m => m.id === id) || SIMS[0]; st.id = sim.id; st.vals[sim.id] = { ...defaults(sim), ...st.vals[sim.id] };
+    if (sim) stop(); spin(false); sim = SIMS.find(m => m.id === id) || SIMS[0]; st.id = sim.id; st.vals[sim.id] = { ...defaults(sim), ...st.vals[sim.id] };
     store.set('sim', sim.id); $('name').textContent = sim.name; M.set($('lead'), sim.lead); $('picksim').value = sim.id;
     document.querySelectorAll('#topics a').forEach(a => a.hash === '#' + sim.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     $('steps').replaceChildren(...sim.steps.map(t => M.set(el('li'), t))); asks(); controls(); D.look(...sim.cam); redraw(true); tvbar(); if (snap) D.snap();
@@ -88,9 +88,25 @@ const Speed = (() => {
   $('picksim').onchange = e => go(e.target.value);
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (SIMS.some(m => m.id === id) && id !== st.id) open(id); });
   $('reset').onclick = () => { stop(); st.vals[sim.id] = defaults(sim); controls(); D.look(...sim.cam); redraw(true); tvbar(); };
-  document.querySelector('.views').onclick = e => { const v = e.target.dataset.v; ({ iso: () => D.look(-0.55, 0.5), front: () => D.look(0, 0.08), top: () => D.look(0, 1.569), in: () => D.zoom(1.2), out: () => D.zoom(1 / 1.2) })[v]?.(); };
-  $('present').onclick = () => { const on = document.body.classList.toggle('show'); $('present').setAttribute('aria-pressed', on); $('present').textContent = on ? 'Exit presentation' : 'Present'; D.big = on || matchMedia('(pointer: coarse)').matches; tvbar(); redraw(true); if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); };
-  addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('show')) $('present').click(); });
+  const views = document.querySelector('.views'), spin = on => { D.spin = on; views.querySelector('[data-v=spin]').setAttribute('aria-pressed', on); D.dirty = true; };
+  views.onclick = e => {
+    const v = e.target.closest('button')?.dataset.v;
+    if (v === 'spin') return spin(!D.spin);
+    if (v === 'full') return full(!document.body.classList.contains('full'));
+    if (v === 'left' || v === 'right') { spin(false); return D.turn(v === 'left' ? -30 : 30); }
+    if (v === 'iso' || v === 'front' || v === 'top') spin(false);
+    ({ iso: () => D.look(-0.55, 0.5), front: () => D.look(0, 0.08), top: () => D.look(0, 1.569), in: () => D.zoom(1.2), out: () => D.zoom(1 / 1.2) })[v]?.();
+  };
+  function present(on) { if (!on) mark(false); document.body.classList.toggle('show', on); $('present').setAttribute('aria-pressed', on); $('present').textContent = on ? 'Exit presentation' : 'Present'; D.big = on || matchMedia('(pointer: coarse)').matches; tvbar(); redraw(true); if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); }
+  $('present').onclick = () => present(!document.body.classList.contains('show'));
+  /* Toàn màn hình: chỉ còn hình và các nút. Nơi trình duyệt không cho phủ kín màn hình thì vẫn ẩn hết phần thừa trong khung. */
+  function mark(on) {
+    const b = views.querySelector('[data-v=full]');
+    document.body.classList.toggle('full', on); b.setAttribute('aria-pressed', on); b.querySelector('.lb').textContent = on ? 'Exit full screen' : 'Full screen';
+  }
+  function full(on) { mark(on); present(on); }
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('full')) full(false); });
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.body.classList.contains('full')) full(false); else if (document.body.classList.contains('show')) present(false); });
 
   /* ---- Thẻ ---- */
   const tab = t => { st.tab = t; document.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('p-' + b.dataset.t).hidden = !on; }); };
@@ -180,7 +196,7 @@ const Speed = (() => {
     $('loading').hidden = true; Object.assign(st, saved); D.setTheme(theme());
     const paint = () => { D.setTheme(theme()); redraw(false); }; dark.addEventListener('change', paint);
     const themeWatch = new MutationObserver(paint); themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    D.ondrop = refit => redraw(refit); D.ongrab = () => stop(); D.big = matchMedia('(pointer: coarse)').matches; D.resize();
+    D.ondrop = refit => redraw(refit); D.ongrab = () => { stop(); spin(false); }; D.onfree = () => spin(false); D.big = matchMedia('(pointer: coarse)').matches; D.resize();
     const h = location.hash.slice(1); open(SIMS.some(m => m.id === h) ? h : saved?.id || store.get('sim', SIMS[0].id), true);
     if (saved?.score && !Object.keys(hist).length && !Auth.user()) hist = saved.score;
     tab(st.tab); role(); stats(); st.chat.forEach(m => bubble(m.content, m.role === 'user' ? 'me' : 'ai')); if (st.plan) showPlan(st.plan);

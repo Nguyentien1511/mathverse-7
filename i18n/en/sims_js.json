@@ -443,6 +443,14 @@
 "Kéo các đỉnh; khi đặt lên mũi kim, kéo mũi kim để tìm điểm thăng bằng.": "Drag the vertices; with the card on the needle, drag the needle to find the balance point.",
 "Thăng bằng rồi! Mũi kim đang đặt đúng trọng tâm.": "Balanced! The needle is exactly at the centroid.",
 "Tấm bìa nghiêng: mũi kim cách trọng tâm ": "The card tilts: the needle is away from the centroid by ",
-". Kéo mũi kim để tìm điểm thăng bằng.": ". Drag the needle to find the balance point."
+". Kéo mũi kim để tìm điểm thăng bằng.": ". Drag the needle to find the balance point.",
+"Kéo được cả hai tam giác đặt chồng lên nhau; chạm để lật, kéo chấm ngoài hình để xoay.": "Drag either triangle onto the other; tap to flip, drag an outer dot to rotate.",
+"Xoay được cả hai mảnh góc xanh quanh O rồi thả; kéo đầu tia y để đổi góc.": "Turn either teal angle about O and drop it; drag the end of ray y to change the angle.",
+"Kéo góc ở A thả vào B, hoặc góc ở B thả vào A; kéo đầu đường c, b để xoay.": "Drag the angle at A onto B, or the angle at B onto A; drag the ends of lines c, b to rotate them.",
+"Chưa khít. Xoay tiếp mảnh xanh cho đến khi nằm đúng trên góc đối đỉnh.": "Not quite. Keep turning the teal piece until it sits exactly on the vertical angle.",
+"Nắm một mảnh xanh, xoay nửa vòng quanh O rồi thả lên góc đối đỉnh.": "Grab a teal piece, turn it half a turn about O and drop it on the vertical angle.",
+"Hai hình đang một ngửa một úp: chạm vào một tam giác để lật, rồi kéo cho chồng lên nhau.": "One triangle is face up and the other face down: tap one to flip it, then drag them together.",
+"Kéo tam giác này đặt lên tam giác kia; kéo chấm ngoài hình để xoay.": "Drag one triangle onto the other; drag an outer dot to rotate.",
+"Chạm một tam giác để lật, rồi kéo cho hai hình chồng lên nhau.": "Tap a triangle to flip it, then drag the two figures together."
 }
 }

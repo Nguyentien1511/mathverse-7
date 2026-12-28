@@ -56,6 +56,9 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend,form>label{font-weight:600;pa
 #asks{display:grid;gap:6px;margin-top:12px}#asks button{text-align:left;font-weight:500;border-color:var(--rule)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--fill);padding:16px;border-radius:8px;margin:12px 0}
 body.show #topics,body.show aside{display:none}
+.views button{display:inline-flex;align-items:center;gap:6px}.views .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.views button[aria-pressed=true]{background:#155dfc;border-color:#155dfc;color:#fff}
+body.full #top,body.full .head,body.full #fab{display:none}
+@media(max-width:1500px){.views [data-v=left] .lb,.views [data-v=right] .lb{display:none}}@media(max-width:1500px){body:not(.show) .views{gap:4px}body:not(.show) .views button{padding:4px 8px;font-size:13.5px}}@media(max-width:700px){.views [data-v=full] .lb{display:none}}
 #stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#stage button{touch-action:manipulation}
 body.show .foot{flex-wrap:wrap}#tvbar{display:flex;flex-basis:100%;flex-wrap:wrap;gap:10px 24px;pointer-events:none}#tvbar[hidden]{display:none}
 .tvg{display:flex;flex-wrap:wrap;gap:8px}.tvg button{pointer-events:auto;min-height:60px;padding:8px 22px;font-size:19px;font-weight:700;background:var(--bg);color:var(--ink);border:2px solid var(--rule);border-radius:14px}

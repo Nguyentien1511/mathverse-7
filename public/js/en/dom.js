@@ -7,7 +7,7 @@
     'Số câu đúng trên tổng số câu đã làm': 'Correct answers out of questions attempted', 'Đăng nhập': 'Sign in', 'Trình chiếu': 'Present', 'Mục lục': 'Menu',
     'Trợ lí AI của thầy Tiền': "Mr. Tiền's AI tutor", 'Hỏi bài gợi mở': 'Guided help', 'Danh sách mô hình': 'Model list', 'Mô hình': 'Model',
     'Mô hình 3D. Kéo để xoay, cuộn để phóng to, phím mũi tên để xoay.': '3D model. Drag to rotate, scroll to zoom, arrow keys to rotate.', 'Đang dựng mô hình 3D…': 'Building the 3D model…',
-    'Phối cảnh': 'Perspective', 'Nhìn thẳng': 'Front view', 'Nhìn từ trên': 'Top view', 'Phóng to': 'Zoom in', 'Thu nhỏ': 'Zoom out',
+    'Phối cảnh': 'Perspective', 'Nhìn thẳng': 'Front view', 'Nhìn từ trên': 'Top view', 'Phóng to': 'Zoom in', 'Thu nhỏ': 'Zoom out', 'Xoay trái': 'Rotate left', 'Xoay phải': 'Rotate right', 'Tự xoay': 'Auto-rotate', 'Toàn màn hình': 'Full screen',
     'Chạy mô phỏng': 'Run simulation', 'Tốc độ': 'Speed', 'Rất chậm': 'Very slow', 'Chậm': 'Slow', 'Bình thường': 'Normal', 'Nhanh': 'Fast',
     'Công cụ': 'Tools', 'Khám phá': 'Explore', 'Luyện tập': 'Practice', 'Hỏi AI': 'Ask AI', 'Soạn bài': 'Lesson prep', 'Về mặc định': 'Reset',
     'Số đo trên mô hình': 'Measurements', 'Độ dài, diện tích làm tròn đến hàng phần trăm.': 'Lengths and areas are rounded to two decimal places.',

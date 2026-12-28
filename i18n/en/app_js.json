@@ -37,6 +37,8 @@
 "Trình duyệt chưa bật WebGL nên không dựng được hình 3D. Hãy cập nhật trình duyệt hoặc bật tăng tốc phần cứng.": "WebGL is not enabled in this browser, so the 3D figure cannot be built. Update your browser or turn on hardware acceleration.",
 "‹ Mô hình trước": "‹ Previous model",
 "Mô hình sau ›": "Next model ›",
-"Làm lại": "Start over"
+"Làm lại": "Start over",
+"Thoát toàn màn hình": "Exit full screen",
+"Toàn màn hình": "Full screen"
 }
 }
