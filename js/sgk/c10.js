@@ -16,13 +16,13 @@ BOOK.push({ name: "Chương X. Một số hình khối trong thực tiễn", tap
     E("10.5", 91, "Hộp sữa 1 lít dạng hình hộp chữ nhật, cao 20 cm, dài 10 cm. a) Tính chiều rộng. b) Tính diện tích vật liệu làm vỏ.", ["a) 1 lít = 1000 cm³. Chiều rộng = 1000 : (20 · 10) = 5 cm.", "b) S = 2 · (10 + 5) · 20 + 2 · 10 · 5 = 700 cm²."]),
     E("10.6", 91, "Bể dạng hình hộp chữ nhật dài 2 m, lúc đầu rỗng. Đổ 120 thùng, mỗi thùng 20 l, mực nước cao 0,8 m. a) Tính chiều rộng bể. b) Đổ thêm 60 thùng thì đầy. Bể cao bao nhiêu?", ["a) 120 · 20 = 2400 l = 2,4 m³. Chiều rộng = 2,4 : (2 · 0,8) = 1,5 m.", "b) Cả bể chứa 180 · 20 = 3600 l = 3,6 m³. Chiều cao = 3,6 : (2 · 1,5) = 1,2 m."])
   ] },
-{ id: "c10-lt1", title: "Luyện tập (sau bài 36)", ex: [
+{ id: "c10-lt1", title: "Luyện tập", ex: [
     E("10.7", 93, "Kể tên các đỉnh, cạnh, đường chéo của hình lập phương MNPQ.EFGH (Hình 10.16).", ["Đỉnh: M, N, P, Q, E, F, G, H.", "Cạnh: MN, NP, PQ, QM, EF, FG, GH, HE, ME, NF, PG, QH.", "Đường chéo: MG, NH, PE, QF."], "M 75,10; N 195,10; P 160,40; Q 40,40; E 75,100; F 195,100; G 160,130; H 40,130; s M N P Q M; s Q H G P; s N F G; d M E F; d E H"),
     E("10.8", 93, "Hộp đựng đồ dạng hình hộp chữ nhật, kích thước 50 cm, 40 cm, cao 30 cm (Hình 10.17). a) Tính thể tích. b) Tính diện tích vải phủ mặt ngoài.", ["a) V = 50 · 40 · 30 = 60 000 cm³.", "b) S = 2 · (50 + 40) · 30 + 2 · 50 · 40 = 9400 cm²."]),
     E("10.9", 93, "Khay đá có 18 ngăn hình lập phương cạnh 2 cm. Tổng thể tích đá khi đổ đầy?", ["Mỗi viên: 2³ = 8 cm³.", "18 viên: 18 · 8 = 144 cm³."]),
     E("10.10", 93, "Thùng lập phương cạnh 7 dm, nước sâu 4 dm. Thả 25 viên gạch 2 dm × 1 dm × 0,5 dm (ngập hẳn). Nước dâng lên còn cách miệng thùng bao nhiêu?", ["Thể tích 25 viên gạch: 25 · (2 · 1 · 0,5) = 25 dm³.", "Nước dâng thêm: 25 : (7 · 7) = 25/49 ≈ 0,51 dm.", "Cách miệng thùng: 7 − 4 − 0,51 ≈ 2,49 dm."])
   ] },
-{ id: "c10-b37", title: "Bài 37. Lăng trụ đứng tam giác và lăng trụ đứng tứ giác",
+{ id: "c10-b37", title: "Bài 37. Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác",
   goals: ["Nhận biết mặt đáy, mặt bên, cạnh bên.", "Tính diện tích xung quanh, thể tích lăng trụ đứng.", "Giải bài toán thực tế có dạng lăng trụ."],
   know: ["Hai mặt đáy song song và bằng nhau; các mặt bên là hình chữ nhật; các cạnh bên song song, bằng nhau và bằng chiều cao.", "S xung quanh = chu vi đáy · chiều cao.", "V = diện tích đáy · chiều cao.", "S toàn phần = S xung quanh + 2 · S đáy."],
   fig: "A 20,20; B 130,20; C 80,50; D 20,120; E 130,120; F 80,150; s A B C A; s A D F E B; s C F; d D E",
@@ -39,7 +39,7 @@ BOOK.push({ name: "Chương X. Một số hình khối trong thực tiễn", tap
     E("10.15", 99, "Một hình gồm lăng trụ là hình hộp 10 cm × 5 cm ghép với lăng trụ tam giác có đáy cạnh 10 cm, đường cao 3 cm; cả hai cao 8 cm (Hình 10.35). Tính thể tích.", ["V hộp = 10 · 5 · 8 = 400 cm³.", "V lăng trụ tam giác = (10 · 3 : 2) · 8 = 120 cm³.", "Tổng: 520 cm³."], "A 20,55; B 170,55; C 215,10; D 65,10; T 45,88; E 20,165; F 170,165; G 215,120; H 65,120; K 45,198; _m 45,165; s A B C D A; s A T B; s A E K F G C; s B F; s T K; d D H G; d H E F; d _m K; txt 140,1 10 cm; txt 243,66 8 cm; txt 218,148 5 cm; txt 70,184 3 cm"),
     E("10.16", 99, "Hộp khẩu trang dạng hình hộp chữ nhật 20 cm × 10 cm × 8 cm. a) Tính thể tích. b) Tính diện tích bìa làm hộp.", ["a) V = 20 · 10 · 8 = 1600 cm³.", "b) S = 2 · (20 + 10) · 8 + 2 · 20 · 10 = 880 cm²."])
   ] },
-{ id: "c10-lt2", title: "Luyện tập (sau bài 37)", ex: [
+{ id: "c10-lt2", title: "Luyện tập", ex: [
     E("10.17", 101, "Viết tên đỉnh, cạnh, mặt bên, mặt đáy của lăng trụ đứng tứ giác MNPQ.M′N′P′Q′ (Hình 10.40).", ["Đỉnh: M, N, P, Q, M′, N′, P′, Q′.", "Cạnh: MN, NP, PQ, QM, M′N′, N′P′, P′Q′, Q′M′, MM′, NN′, PP′, QQ′.", "Mặt đáy: MNPQ, M′N′P′Q′. Mặt bên: MNN′M′, NPP′N′, PQQ′P′, QMM′Q′."], "M 40,15; N 65,60; P 140,68; Q 195,15; M′ 40,165; N′ 65,210; P′ 140,218; Q′ 195,165; s M N P Q M; s M M′ N′ P′ Q′ Q; s N N′; s P P′; d M′ Q′"),
     E("10.18", 101, "Bánh ngọt dạng lăng trụ đứng, đáy là tam giác vuông 6, 8, 10 cm, chiều cao lăng trụ 3 cm (Hình 10.41). a) Tính thể tích. b) Tính diện tích vật liệu làm hộp đựng.", ["a) V = (6 · 8 : 2) · 3 = 72 cm³.", "b) S = (6 + 8 + 10) · 3 + 2 · 24 = 120 cm²."]),
     E("10.19", 101, "Mương dạng lăng trụ đứng dài 20 m, sâu 1,5 m, mặt rộng 1,8 m, đáy rộng 1,2 m (Hình 10.42). Tính thể tích đất phải đào.", ["Đáy lăng trụ là hình thang: S = (1,8 + 1,2) · 1,5 : 2 = 2,25 m².", "V = 2,25 · 20 = 45 m³."], "D 20,50 w; C 140,50 n; B 120,150 s; A 40,150 s; H 40,50 n; _e 185,5; _f 305,5; _g 285,105; _k 205,105; s D C B A D; s D _e _f C; s _f _g B; d _e _k _g; d A _k; d H A; r A H C; txt 95,41 1,8 m; txt 80,164 1,2 m; txt 62,100 1,5 m; txt 226,135 20 m")

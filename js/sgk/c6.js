@@ -302,7 +302,7 @@ BOOK.push({
   },
   {
    "id": "c6-lt1",
-   "title": "Luyện tập chung (sau bài 21)",
+   "title": "Luyện tập chung",
    "ex": [
     {
      "n": "6.11",
@@ -850,7 +850,7 @@ BOOK.push({
   },
   {
    "id": "c6-lt2",
-   "title": "Luyện tập chung (sau bài 23)",
+   "title": "Luyện tập chung",
    "ex": [
     {
      "n": "6.27",

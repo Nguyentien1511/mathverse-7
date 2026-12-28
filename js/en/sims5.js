@@ -178,16 +178,16 @@
 
 /* Mục lục Lab: chương → bài → mô phỏng của riêng bài đó (không mô phỏng nào dùng cho hai bài). */
 const MUC_LUC = [
-  [1, [[1, 'Tập hợp các số hữu tỉ', ['truc-huu-ti']], [2, 'Cộng, trừ, nhân, chia số hữu tỉ', ['phep-tinh-huu-ti']], [3, 'Luỹ thừa với số mũ tự nhiên', ['luy-thua']], [4, 'Thứ tự phép tính. Quy tắc chuyển vế', ['chuyen-ve']]]],
-  [2, [[5, 'Số thập phân vô hạn tuần hoàn', ['so-thap-phan']], [6, 'Số vô tỉ. Căn bậc hai số học', ['can-bac-hai']], [7, 'Tập hợp các số thực', ['so-thuc']]]],
-  [3, [[8, 'Góc ở vị trí đặc biệt. Tia phân giác', ['goc-doi-dinh', 'tia-phan-giac']], [9, 'Hai đường thẳng song song và dấu hiệu nhận biết', ['song-song']], [10, 'Tiên đề Euclid', ['tien-de-euclid']], [11, 'Định lí và chứng minh định lí', ['dinh-li']]]],
-  [4, [[12, 'Tổng các góc trong một tam giác', ['tong-ba-goc']], [13, 'Trường hợp bằng nhau thứ nhất', ['tam-giac-bang-nhau']], [14, 'Trường hợp bằng nhau thứ hai và thứ ba', ['bang-nhau-2-3']], [15, 'Trường hợp bằng nhau của tam giác vuông', ['tam-giac-vuong']], [16, 'Tam giác cân. Đường trung trực', ['tam-giac-can', 'trung-truc']]]],
+  [1, [[1, 'Tập hợp các số hữu tỉ', ['truc-huu-ti']], [2, 'Cộng, trừ, nhân, chia số hữu tỉ', ['phep-tinh-huu-ti']], [3, 'Luỹ thừa với số mũ tự nhiên của một số hữu tỉ', ['luy-thua']], [4, 'Thứ tự thực hiện các phép tính. Quy tắc chuyển vế', ['chuyen-ve']]]],
+  [2, [[5, 'Làm quen với số thập phân vô hạn tuần hoàn', ['so-thap-phan']], [6, 'Số vô tỉ. Căn bậc hai số học', ['can-bac-hai']], [7, 'Tập hợp các số thực', ['so-thuc']]]],
+  [3, [[8, 'Góc ở vị trí đặc biệt. Tia phân giác của một góc', ['goc-doi-dinh', 'tia-phan-giac']], [9, 'Hai đường thẳng song song và dấu hiệu nhận biết', ['song-song']], [10, 'Tiên đề Euclid. Tính chất của hai đường thẳng song song', ['tien-de-euclid']], [11, 'Định lí và chứng minh định lí', ['dinh-li']]]],
+  [4, [[12, 'Tổng các góc trong một tam giác', ['tong-ba-goc']], [13, 'Hai tam giác bằng nhau. Trường hợp bằng nhau thứ nhất của tam giác', ['tam-giac-bang-nhau']], [14, 'Trường hợp bằng nhau thứ hai và thứ ba của tam giác', ['bang-nhau-2-3']], [15, 'Các trường hợp bằng nhau của tam giác vuông', ['tam-giac-vuong']], [16, 'Tam giác cân. Đường trung trực của đoạn thẳng', ['tam-giac-can', 'trung-truc']]]],
   [5, [[17, 'Thu thập và phân loại dữ liệu', ['du-lieu']], [18, 'Biểu đồ hình quạt tròn', ['bieu-do-quat']], [19, 'Biểu đồ đoạn thẳng', ['bieu-do-doan']]]],
-  [6, [[20, 'Tỉ lệ thức', ['ti-le-thuc']], [21, 'Tính chất dãy tỉ số bằng nhau', ['day-ti-so']], [22, 'Đại lượng tỉ lệ thuận', ['ti-le-thuan']], [23, 'Đại lượng tỉ lệ nghịch', ['ti-le-nghich']]]],
-  [7, [[24, 'Biểu thức đại số', ['bieu-thuc']], [25, 'Đa thức một biến', ['da-thuc']], [26, 'Cộng và trừ đa thức', ['gach-dai-so']], [27, 'Nhân đa thức', ['nhan-da-thuc']], [28, 'Chia đa thức', ['chia-da-thuc']]]],
-  [8, [[29, 'Làm quen với biến cố', ['xuc-xac']], [30, 'Xác suất của biến cố', ['vong-quay']]]],
-  [9, [[31, 'Góc và cạnh đối diện', ['goc-canh']], [32, 'Đường vuông góc và đường xiên', ['duong-xien']], [33, 'Quan hệ giữa ba cạnh', ['bat-dang-thuc']], [34, 'Đồng quy của trung tuyến, phân giác', ['dong-quy']], [35, 'Đồng quy của trung trực, đường cao', ['dong-quy-cao']]]],
-  [10, [[36, 'Hình hộp chữ nhật và hình lập phương', ['hinh-hop']], [37, 'Lăng trụ đứng tam giác, tứ giác', ['lang-tru-tam-giac', 'lang-tru-tu-giac']]]]
+  [6, [[20, 'Tỉ lệ thức', ['ti-le-thuc']], [21, 'Tính chất của dãy tỉ số bằng nhau', ['day-ti-so']], [22, 'Đại lượng tỉ lệ thuận', ['ti-le-thuan']], [23, 'Đại lượng tỉ lệ nghịch', ['ti-le-nghich']]]],
+  [7, [[24, 'Biểu thức đại số', ['bieu-thuc']], [25, 'Đa thức một biến', ['da-thuc']], [26, 'Phép cộng và phép trừ đa thức một biến', ['gach-dai-so']], [27, 'Phép nhân đa thức một biến', ['nhan-da-thuc']], [28, 'Phép chia đa thức một biến', ['chia-da-thuc']]]],
+  [8, [[29, 'Làm quen với biến cố', ['xuc-xac']], [30, 'Làm quen với xác suất của biến cố', ['vong-quay']]]],
+  [9, [[31, 'Quan hệ giữa góc và cạnh đối diện trong một tam giác', ['goc-canh']], [32, 'Quan hệ giữa đường vuông góc và đường xiên', ['duong-xien']], [33, 'Quan hệ giữa ba cạnh của một tam giác', ['bat-dang-thuc']], [34, 'Sự đồng quy của ba trung tuyến, ba đường phân giác trong một tam giác', ['dong-quy']], [35, 'Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác', ['dong-quy-cao']]]],
+  [10, [[36, 'Hình hộp chữ nhật và hình lập phương', ['hinh-hop']], [37, 'Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác', ['lang-tru-tam-giac', 'lang-tru-tu-giac']]]]
 ];
 /* Khi bài học đã nạp: gắn cho mỗi bài đúng mô phỏng của nó, giữ tham số đặt sẵn nếu bài đã khai báo. */
 addEventListener('DOMContentLoaded', () => {

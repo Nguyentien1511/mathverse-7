@@ -24,7 +24,7 @@ const AI = {
   /** Bài tập sách giáo khoa học sinh đang hỏi (đặt bởi reader.js), kèm dữ kiện hình và lời giải để AI không đoán. */
   exercise() {
     const x = this.book; if (!x) return '';
-    return `\n\nBÀI TẬP HỌC SINH ĐANG HỎI (${/^\d/.test(x.n) ? 'bài' : 'mục'} ${x.n} trang ${x.p}, SGK Toán 7 Kết nối tri thức, đề tóm tắt): ${x.q}${x.f ? `\nHÌNH VẼ KÈM ĐỀ (mã vẽ: tên điểm và toạ độ, s = đoạn nối, a = góc, r = góc vuông, t = vạch bằng nhau): ${[].concat(x.f).map(f => typeof f === 'string' ? f : JSON.stringify(f)).join(' | ')}` : ''}\nLỜI GIẢI THAM KHẢO (dùng để hướng dẫn đúng theo cách trả lời đã chọn, không chép ngay khi đang gợi mở): ${x.a.join(' ')}\nKí hiệu ^ABC nghĩa là góc ABC.`;
+    return `\n\nBÀI TẬP HỌC SINH ĐANG HỎI (${/^\d/.test(x.n) ? 'bài' : 'mục'} ${x.n} trang ${x.p || '–'}, SGK Toán 7 Kết nối tri thức, đề tóm tắt): ${x.q}${x.f ? `\nHÌNH VẼ KÈM ĐỀ (mã vẽ: tên điểm và toạ độ, s = đoạn nối, a = góc, r = góc vuông, t = vạch bằng nhau): ${[].concat(x.f).map(f => typeof f === 'string' ? f : JSON.stringify(f)).join(' | ')}` : ''}\nLỜI GIẢI THAM KHẢO (dùng để hướng dẫn đúng theo cách trả lời đã chọn, không chép ngay khi đang gợi mở): ${x.a.join(' ')}\nKí hiệu ^ABC nghĩa là góc ABC.`;
   },
   catalog() {
     return SIMS.map(m => `- ${m.id}: ${m.name}. ` + m.params.filter(p => !p.tam).map(p => `${p.k} (${p.label}: ${p.opts ? Object.entries(p.opts).map(([k, v]) => k + '=' + v).join(', ') : p.check ? 'true/false' : p.min + '..' + p.max + ' ' + (p.unit || '')})`).join('; ')).join('\n');

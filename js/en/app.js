@@ -78,16 +78,17 @@ const Speed = (() => {
   /* ---- Chuyển mô hình ---- */
   function open(id, snap) {
     if (sim) stop(); spin(false); D.boxDist = 0; sim = SIMS.find(m => m.id === id) || SIMS[0]; st.id = sim.id; st.vals[sim.id] = { ...defaults(sim), ...st.vals[sim.id] };
-    store.set('sim', sim.id); $('name').textContent = sim.name; M.set($('lead'), sim.lead); $('picksim').value = sim.id;
-    const bai = LAB.find(l => l.id === sim.id); $('where').textContent = bai ? `Lesson ${bai.no}. ${bai.ten}` : ''; document.querySelector('#topics a[aria-current]')?.removeAttribute('aria-current');
+    store.set('sim', sim.id); $('name').textContent = sim.name; M.set($('lead'), `Simulation: ${sim.name}. ${sim.lead}`); $('picksim').value = sim.id;
+    const bai = LAB.find(l => l.id === sim.id); $('where').textContent = bai ? chuong(bai.c) : ''; if (bai) $('name').textContent = `Lesson ${bai.no}. ${bai.ten}`; document.querySelector('#topics a[aria-current]')?.removeAttribute('aria-current');
     document.querySelectorAll('#topics a').forEach(a => a.hash === '#' + sim.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     $('steps').replaceChildren(...sim.steps.map(t => M.set(el('li'), t))); asks(); controls(); D.look(...sim.cam); redraw(true); tvbar(); if (snap) D.snap();
     queue = []; ask();
   }
   const go = id => { if (location.hash !== '#' + id) { try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } open(id); };
-  const chuong = n => NOIDUNG.chapters.find(c => c.n === n).title, nhan = l => `Lesson ${l.no} · ${SIMS.find(m => m.id === l.id).name}`;
-  $('topics').append(...MUC_LUC.flatMap(([c]) => [el('h2', { textContent: chuong(c) }), ...LAB.filter(l => l.c === c).map(l => { const a = el('a', { href: '#' + l.id, textContent: nhan(l), title: `Lesson ${l.no}. ${l.ten}` }); a.onclick = e => { e.preventDefault(); go(l.id); }; return a; })]));
-  $('picksim').append(...MUC_LUC.map(([c]) => { const o = el('optgroup', { label: chuong(c) }); o.append(...LAB.filter(l => l.c === c).map(l => el('option', { value: l.id, textContent: nhan(l) }))); return o; }));
+  /* Tên hiển thị là tên bài đúng như sách; tên mô phỏng ghi nhỏ bên dưới. */
+  const chuong = n => NOIDUNG.chapters.find(c => c.n === n).title, nhan = l => `Lesson ${l.no}. ${l.ten}`, ten = id => SIMS.find(m => m.id === id).name, nhieu = l => LAB.filter(x => x.no === l.no).length > 1;
+  $('topics').append(...MUC_LUC.flatMap(([c]) => [el('h2', { textContent: chuong(c) }), ...LAB.filter(l => l.c === c).map(l => { const a = el('a', { href: '#' + l.id }, el('span', { textContent: nhan(l) }), el('small', { textContent: ten(l.id) })); a.onclick = e => { e.preventDefault(); go(l.id); }; return a; })]));
+  $('picksim').append(...MUC_LUC.map(([c]) => { const o = el('optgroup', { label: chuong(c) }); o.append(...LAB.filter(l => l.c === c).map(l => el('option', { value: l.id, textContent: nhieu(l) ? `${nhan(l)} – ${ten(l.id)}` : nhan(l) }))); return o; }));
   $('picksim').onchange = e => go(e.target.value);
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (SIMS.some(m => m.id === id) && id !== st.id) open(id); });
   $('reset').onclick = () => { stop(); st.vals[sim.id] = defaults(sim); controls(); D.look(...sim.cam); redraw(true); tvbar(); };

@@ -134,7 +134,7 @@ function figure(src) {
   const reveal = (sum, body, cls = '') => `<details class="${cls}"><summary>${sum}</summary>${body}</details>`;
 
   /* Một bài tập hoặc một mục trong bài. key dùng để lưu trạng thái đã làm. */
-  const item = (e, title, tag, key) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>SGK trang ${e.p}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> Đã làm được</label></header>
+  const item = (e, title, tag, key) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>${e.p ? `SGK trang ${e.p}` : 'Trang biên soạn'}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> Đã làm được</label></header>
     <p class="q">${rich(e.q)}</p>${e.f ? [].concat(e.f).map(figure).join('') : ''}
     ${e.h ? reveal('Gợi ý', `<p>${rich(e.h)}</p>`) : ''}
     ${reveal('Lời giải', list(e.a), 'sol')}
@@ -166,10 +166,23 @@ function figure(src) {
     <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Làm ${range(s)}</a></div>`;
   }
 
+  /* Sách đặt tên giống nhau cho các tiết luyện tập nên ghi thêm tiết đó đứng sau bài nào. */
+  const sau = s => { if (!/-lt\d$/.test(s.id)) return ''; const l = all(), truoc = l.slice(0, l.findIndex(x => x.id === s.id)).reverse().find(x => x.goals); return truoc ? ` · sau Bài ${Art.lessonNo(truoc.id)}` : ''; };
+  /* Hai bảng thuật ngữ cuối tập 1, lập từ thuật ngữ của các chương. */
+  function thuatNgu(s) {
+    const rows = NOIDUNG.chapters.flatMap(c => c.terms.map(t => ({ ...t, c }))).sort((a, b) => a.vi.localeCompare(b.vi, 'vi'));
+    const bang = s.gloss === 'abc'
+      ? `<div class="ftab"><table><tr><th>Thuật ngữ</th><th>Tiếng Anh</th><th>Chương</th></tr>${rows.map(t => `<tr><th>${esc(t.vi)}</th><td lang="en">${esc(t.en)}</td><td>${t.c.roman}</td></tr>`).join('')}</table></div>`
+      : NOIDUNG.chapters.map(c => `<h2>${esc(c.title)}</h2><dl class="tn">${c.terms.map(t => `<dt>${esc(t.vi)} <span lang="en">(${esc(t.en)})</span></dt><dd>${rich(t.defVi)}</dd>`).join('')}</dl>`).join('');
+    return `<p class="where">${esc(s.ch.name)}</p><h1>${esc(s.title)}</h1><p>Bảng do trang biên soạn từ thuật ngữ của các chương; số trang em xem trong sách giáo khoa.</p>${bang}${next(s)}`;
+  }
+
   function exercises(s) {
-    return `<p class="where">${esc(s.ch.name)}</p><h1>${esc(s.title)}</h1>
+    if (s.gloss) return thuatNgu(s);
+    return `<p class="where">${esc(s.ch.name)}${sau(s)}</p><h1>${esc(s.title)}</h1>
     <p>Tự làm trước, sau đó mở lời giải. Đề được tóm tắt, em đọc đề đầy đủ trong sách giáo khoa tập ${s.ch.tap}.</p>
     <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Xem lại bài học</a>` : ''}${allsol()}${copyall}</div>
+    ${s.sims && !s.goals ? `<div class="btns">${s.sims.map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}</div>` : ''}
     ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Bài ${e.n}` : e.n, 'h2', e.n)).join('')}
     ${next(s)}`;
   }
@@ -177,11 +190,13 @@ function figure(src) {
 
   function toc() {
     const mode = view === 'hoc' ? 'hoc' : 'bt';
-    $('toc').innerHTML = BOOK.map(c => `<h2>${esc(c.name)}</h2>` + c.sections.filter(s => mode === 'bt' || s.goals).map(s => {
+    /* Mục lục đủ như trong sách: tiết luyện tập, hoạt động trải nghiệm, ôn tập đều có; những mục này mở trang bài tập. */
+    const kieu = s => mode === 'hoc' && s.goals ? 'hoc' : 'bt';
+    $('toc').innerHTML = BOOK.map((c, i) => (c.tap !== BOOK[i - 1]?.tap ? `<p class="tap">Toán 7 – Tập ${c.tap}</p>` : '') + `<h2>${esc(c.name)}</h2>` + c.sections.map(s => {
       const k = nums(s).filter(n => done[n]).length;
-      return `<a href="#${mode}-${s.id}" ${s.id === cur ? 'aria-current="page"' : ''}>${esc(s.title)}${mode === 'bt' ? `<small>${k}/${s.ex.length} bài đã làm được</small>` : ''}</a>`;
+      return `<a href="#${kieu(s)}-${s.id}" ${s.id === cur ? 'aria-current="page"' : ''}>${esc(s.title)}${mode === 'bt' && s.ex.length ? `<small>${k}/${s.ex.length} bài đã làm được</small>` : ''}</a>`;
     }).join('')).join('');
-    $('pickpage').innerHTML = BOOK.map(c => `<optgroup label="${esc(c.name)}">${c.sections.filter(s => mode === 'bt' || s.goals).map(s => `<option value="${mode}-${s.id}" ${s.id === cur ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</optgroup>`).join('');
+    $('pickpage').innerHTML = BOOK.map(c => `<optgroup label="${esc(c.name)}">${c.sections.map(s => `<option value="${kieu(s)}-${s.id}" ${s.id === cur ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</optgroup>`).join('');
   }
 
   function show(v, id) {
@@ -233,7 +248,7 @@ function figure(src) {
       const s = find(cur), x = [...s.ex, ...(s.inner || [])].find(q => q.n === t.dataset.ask && String(q.p) === t.dataset.p);
       show(s.sims ? 'sim' : 'ai'); if (s.sims && window.lab) lab.control(s.sims[0][0], s.sims[0][1] || {});
       if (typeof AI !== 'undefined') AI.book = x;
-      $('t-ai').click(); $('aiq').value = `Hướng dẫn em làm ${/^\d/.test(x.n) ? `bài ${x.n}` : `mục ${HH7_NAME(x.n)} trang ${x.p}`} (Toán 7, Kết nối tri thức): ${x.q.replace(/\^(?=[A-Za-z])(?![^$]*\$(?:[^$]*\$[^$]*\$)*[^$]*$)/g, 'góc ')}`; $('aiq').focus(); $('aiq').scrollIntoView({ block: 'center' });
+      $('t-ai').click(); $('aiq').value = `Hướng dẫn em làm ${/^\d/.test(x.n) ? `bài ${x.n}` : `mục ${HH7_NAME(x.n)}${x.p ? ` trang ${x.p}` : ''}`} (Toán 7, Kết nối tri thức): ${x.q.replace(/\^(?=[A-Za-z])(?![^$]*\$(?:[^$]*\$[^$]*\$)*[^$]*$)/g, 'góc ')}`; $('aiq').focus(); $('aiq').scrollIntoView({ block: 'center' });
     }
   });
   $('aiclear').addEventListener('click', () => { if (typeof AI !== 'undefined') AI.book = null; });

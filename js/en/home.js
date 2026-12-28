@@ -129,7 +129,7 @@ const Home = (() => {
     const links = [['home', 'home', 'Home'], ['thu-vien', 'book', 'Lesson library'], ['bt-c3-b8', 'pen', `Exercises (${exercises()})`], ['hinh-hop', 'cube', '3D Lab'], ['stem', 'chip', 'Real-world STEM projects'], ['game', 'game', `Math games (${Games.list.length})`], ['de-kt', 'test', 'Practice – Tests'], ['tu-lieu', 'folder', 'English – Vietnamese resources'], ['ai', 'bot', 'AI tutor (Socratic)'], ['tk', 'chart', 'Achievements and progress']];
     d.innerHTML = `<div class="d-head"><p><b>Grade 7 Maths contents</b><small>${NOIDUNG.chapters.length} chapters • ${lessons().length} lessons</small></p><button type="button" class="d-close" aria-label="Close menu">×</button></div>
       <nav aria-label="Sections">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>Textbook: Kết nối tri thức</h2>
-      ${NOIDUNG.chapters.map(c => { const list = lessons().filter(l => l.ch.name.startsWith(`Chapter ${c.roman}.`)); return `<details><summary>Ch.${c.roman}: ${c.short}<i>${list.length}</i></summary>${list.map(l => `<a href="#hoc-${l.id}">${esc(l.title)}</a>`).join('')}</details>`; }).join('')}`;
+      ${BOOK.map((c, i) => `${c.tap !== BOOK[i - 1]?.tap ? `<h2>Volume ${c.tap}</h2>` : ''}<details><summary>${esc(c.name)}<i>${c.sections.length}</i></summary>${c.sections.map(s => `<a href="#${s.goals ? 'hoc' : 'bt'}-${s.id}">${esc(s.title)}</a>`).join('')}</details>`).join('')}`;
     d.querySelector('.d-close').onclick = () => d.close();
     d.onclick = e => { if (e.target === d || e.target.closest('a')) d.close(); };
     d.showModal();

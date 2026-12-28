@@ -343,7 +343,7 @@ BOOK.push({
   },
   {
    "id": "c8-lt1",
-   "title": "Luyện tập chung (sau bài 30)",
+   "title": "Luyện tập chung",
    "ex": [
     {
      "n": "8.8",

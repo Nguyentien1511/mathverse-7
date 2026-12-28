@@ -128,7 +128,7 @@ const Home = (() => {
     const links = [['home', 'home', 'Trang chủ'], ['thu-vien', 'book', 'Thư viện bài học'], ['bt-c3-b8', 'pen', `Bài tập (${exercises()} bài)`], ['hinh-hop', 'cube', 'Phòng Lab 3D'], ['stem', 'chip', 'Dự án STEM thực tiễn'], ['game', 'game', `Trò chơi Toán học (${Games.list.length})`], ['de-kt', 'test', 'Luyện tập – Kiểm tra'], ['tu-lieu', 'folder', 'Kho học liệu Việt – Anh'], ['ai', 'bot', 'Trợ lí AI (Socratic)'], ['tk', 'chart', 'Thành tích và tiến độ']];
     d.innerHTML = `<div class="d-head"><p><b>Mục lục Toán 7</b><small>${NOIDUNG.chapters.length} chương • ${lessons().length} bài học</small></p><button type="button" class="d-close" aria-label="Đóng menu">×</button></div>
       <nav aria-label="Các khu">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>SGK Toán 7 – Kết nối tri thức</h2>
-      ${NOIDUNG.chapters.map(c => { const list = lessons().filter(l => l.ch.name.startsWith(`Chương ${c.roman}.`)); return `<details><summary>Ch.${c.roman}: ${c.short}<i>${list.length}</i></summary>${list.map(l => `<a href="#hoc-${l.id}">${esc(l.title)}</a>`).join('')}</details>`; }).join('')}`;
+      ${BOOK.map((c, i) => `${c.tap !== BOOK[i - 1]?.tap ? `<h2>Tập ${c.tap}</h2>` : ''}<details><summary>${esc(c.name)}<i>${c.sections.length}</i></summary>${c.sections.map(s => `<a href="#${s.goals ? 'hoc' : 'bt'}-${s.id}">${esc(s.title)}</a>`).join('')}</details>`).join('')}`;
     d.querySelector('.d-close').onclick = () => d.close();
     d.onclick = e => { if (e.target === d || e.target.closest('a')) d.close(); };
     d.showModal();

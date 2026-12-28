@@ -562,3 +562,5 @@ const NOIDUNG = {
   }
  ]
 };
+/* Tên chương ở thẻ, mục lục đúng như sách: lấy từ tên đầy đủ, bỏ phần “Chương …”. */
+NOIDUNG.chapters.forEach(c => { c.short = c.title.replace(/^(Chương|Chapter) [IVX]+\. /, ''); });

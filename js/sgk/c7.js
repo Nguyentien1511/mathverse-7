@@ -557,7 +557,7 @@ BOOK.push({
   },
   {
    "id": "c7-lt1",
-   "title": "Luyện tập chung (sau bài 26)",
+   "title": "Luyện tập chung",
    "ex": [
     {
      "n": "7.18",
@@ -1010,7 +1010,7 @@ BOOK.push({
   },
   {
    "id": "c7-lt2",
-   "title": "Luyện tập chung (sau bài 28)",
+   "title": "Luyện tập chung",
    "ex": [
     {
      "n": "7.36",

@@ -1,5 +1,5 @@
 BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam giác", tap: 2, sections: [
-{ id: "c9-b31", title: "Bài 31. Quan hệ giữa góc và cạnh đối diện",
+{ id: "c9-b31", title: "Bài 31. Quan hệ giữa góc và cạnh đối diện trong một tam giác",
   goals: ["So sánh được các góc khi biết độ dài các cạnh và ngược lại.", "Tìm được cạnh lớn nhất của tam giác vuông, tam giác tù."],
   know: ["Trong một tam giác, góc đối diện với cạnh lớn hơn là góc lớn hơn.", "Ngược lại, cạnh đối diện với góc lớn hơn là cạnh lớn hơn.", "Trong tam giác tù, cạnh đối diện góc tù là cạnh lớn nhất; trong tam giác vuông, cạnh huyền là cạnh lớn nhất."],
   fig: "A 20,110; B 170,110; C 55,20; s A B C A; txt 108,54 lớn nhất; a C A B; aa A C B",
@@ -15,7 +15,7 @@ BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam
     E("9.4", 62, "Mai, Việt, Hà đi đến trường D theo AD, BD, CD. A, B, C thẳng hàng, B nằm giữa, ^ACD tù. Ai đi xa nhất, gần nhất?", ["Trong ΔBCD, ^BCD tù nên BD > CD.", "^ABD là góc ngoài của ΔBCD nên ^ABD > ^BCD, cũng là góc tù. Trong ΔABD suy ra AD > BD.", "AD > BD > CD: Mai đi xa nhất, Hà đi gần nhất."], "A 10,120 s; B 80,120 s; C 140,120 s; D 190,20 ne; s A C; s A D; s B D; s C D"),
     E("9.5", 62, "ΔABC có ^A tù, AC = 500 m. Đặt loa tại một điểm giữa A và B; bán kính nghe rõ 500 m. Tại C có nghe rõ không?", ["Gọi D là vị trí loa. ΔADC có ^A tù nên CD là cạnh lớn nhất: CD > AC = 500 m.", "Vậy tại C không nghe rõ."], "A 80,90 s; B 10,90; C 140,15; D 45,90 s; s A B C A; s D C; p D; a C A B")
   ] },
-{ id: "c9-b32", title: "Bài 32. Đường vuông góc và đường xiên",
+{ id: "c9-b32", title: "Bài 32. Quan hệ giữa đường vuông góc và đường xiên",
   goals: ["Nhận biết đường vuông góc, đường xiên, hình chiếu.", "Dùng “đường vuông góc ngắn hơn mọi đường xiên” để so sánh và tìm khoảng cách."],
   know: ["Từ A ngoài đường thẳng d, kẻ AH ⊥ d (H ∈ d): AH là đường vuông góc; AM với M ∈ d, M ≠ H là đường xiên.", "Đường vuông góc ngắn hơn mọi đường xiên.", "Độ dài AH là khoảng cách từ A đến d."],
   fig: "A 70,10; H 70,100 s; M 150,100 s; _1 10,100; _2 190,100; s _1 _2; s A H; s A M; r A H M; txt 186,90 d",
@@ -45,7 +45,7 @@ BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam
     E("9.12", 69, "M nằm trong ΔABC, AM cắt BC tại N (Hình 9.18). a) Chứng minh MA + MB < NA + NB. b) Chứng minh NA + NB < CA + CB. c) Suy ra MA + MB < CA + CB.", ["a) Trong ΔMNB: MB < MN + NB. Cộng MA: MA + MB < MA + MN + NB = NA + NB.", "b) Trong ΔCAN: NA < CA + CN. Cộng NB: NA + NB < CA + CN + NB = CA + CB.", "c) Từ a) và b): MA + MB < CA + CB."], "A 15,120; B 160,120; C 50,10; N 110,70 ne; M 70.4,90.8 n; s A B C A; s A N; s M B"),
     E("9.13", 69, "D nằm giữa B và C. Chứng minh AD nhỏ hơn nửa chu vi ΔABC.", ["ΔABD: AD < AB + BD. ΔACD: AD < AC + CD.", "Cộng lại: 2AD < AB + AC + BD + CD = AB + AC + BC.", "Vậy AD < (AB + AC + BC) : 2."], "A 55,10; B 10,100; C 160,100; D 95,100 s; s A B C A; s A D")
   ] },
-{ id: "c9-lt1", title: "Luyện tập chung (sau bài 33)", ex: [
+{ id: "c9-lt1", title: "Luyện tập chung", ex: [
     E("9.14", 71, "Hình vuông ABCD, M trên cạnh BC hoặc CD (Hình 9.21). Giải thích vì sao AM ≥ cạnh hình vuông.", ["Nếu M ∈ BC: AB ⊥ BC nên AB là đường vuông góc, AM là đường xiên: AM ≥ AB (bằng khi M trùng B).", "Nếu M ∈ CD: AD ⊥ CD nên AM ≥ AD (bằng khi M trùng D)."], "A 10,10; B 10,120; C 120,120; D 120,10; M 58,120 s; s A B C D A; s A M"),
     E("9.15", 71, "Có tam giác với ba cạnh 2,5 cm; 3,4 cm; 6 cm không?", ["Không, vì 2,5 + 3,4 = 5,9 < 6."]),
     E("9.16", 71, "Tính chu vi tam giác cân có hai cạnh 2 cm và 5 cm.", ["Bộ 2, 2, 5 không được vì 2 + 2 < 5.", "Ba cạnh là 5, 5, 2 nên chu vi 12 cm."]),
@@ -53,7 +53,7 @@ BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam
     E("9.18", 71, "Tam giác có hai cạnh a, b. Giải thích vì sao chu vi lớn hơn 2a và nhỏ hơn 2(a + b).", ["Gọi cạnh thứ ba là c. c < a + b nên a + b + c < 2(a + b).", "a < b + c nên a + b + c > 2a."]),
     E("9.19", 71, "Hai khu vườn A, B cùng phía kênh d. Tìm điểm C trên bờ kênh để tổng CA + CB nhỏ nhất (Hình 9.22: B′ sao cho d là trung trực của BB′).", ["Lấy B′ sao cho d là đường trung trực của BB′, khi đó CB = CB′ với mọi C ∈ d.", "CA + CB = CA + CB′ ≥ AB′.", "Dấu bằng khi C nằm trên đoạn AB′. Vậy C là giao điểm của AB′ với d."], "A 40,120 sw; B 170,125 se; B′ 170,15 ne; C 101.9,70 nw; _1 10,70; _2 225,70; s _1 _2; s A C B; s C B′; d B B′; txt 222,60 d")
   ] },
-{ id: "c9-b34", title: "Bài 34. Ba đường trung tuyến, ba đường phân giác",
+{ id: "c9-b34", title: "Bài 34. Sự đồng quy của ba trung tuyến, ba đường phân giác trong một tam giác",
   goals: ["Vẽ được trung tuyến, phân giác của tam giác.", "Dùng tính chất trọng tâm: AG = 2/3 AM.", "Dùng tính chất giao điểm ba đường phân giác."],
   know: ["Trung tuyến nối đỉnh với trung điểm cạnh đối diện.", "Ba đường trung tuyến đồng quy tại trọng tâm G; G cách mỗi đỉnh bằng 2/3 độ dài trung tuyến từ đỉnh đó.", "Ba đường phân giác đồng quy tại một điểm cách đều ba cạnh."],
   fig: "A 80,10; B 10,110; C 170,110; M 90,110 s; N 125,60 ne; P 45,60 nw; G 86.7,76.7 ne; s A B C A; s A M; s B N; s C P; p G",
@@ -70,7 +70,7 @@ BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam
     E("9.24", 76, "BE, CF là đường phân giác của ΔABC cân tại A. Chứng minh BE = CF.", ["^ABE = ^B : 2 = ^C : 2 = ^ACF.", "AB = AC, góc A chung nên ΔABE = ΔACF (g.c.g), suy ra BE = CF."], "A 80,10; B 20,120; C 140,120; E 111,67 ne; F 49,67 nw; s A B C A; s B E; s C F"),
     E("9.25", 76, "Phân giác góc B và C cắt nhau tại D; DP ⊥ BC, DQ ⊥ CA, DR ⊥ AB. a) Vì sao DP = DR? b) Vì sao DP = DQ? c) Vì sao D thuộc phân giác góc A?", ["a) ΔBDP = ΔBDR (cạnh huyền – góc nhọn) nên DP = DR.", "b) ΔCDP = ΔCDQ (cạnh huyền – góc nhọn) nên DP = DQ.", "c) DR = DQ, ΔADR = ΔADQ (cạnh huyền – cạnh góc vuông) nên ^DAR = ^DAQ: D nằm trên tia phân giác góc A."])
   ] },
-{ id: "c9-b35", title: "Bài 35. Ba đường trung trực, ba đường cao",
+{ id: "c9-b35", title: "Bài 35. Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác",
   goals: ["Vẽ được ba đường trung trực, ba đường cao.", "Biết giao điểm ba trung trực cách đều ba đỉnh.", "Biết trực tâm nằm ở đâu với tam giác nhọn, vuông, tù."],
   know: ["Ba đường trung trực đồng quy tại điểm cách đều ba đỉnh (tâm đường tròn đi qua ba đỉnh).", "Ba đường cao đồng quy tại trực tâm H.", "Tam giác nhọn: H nằm trong. Tam giác vuông: H là đỉnh góc vuông. Tam giác tù: H nằm ngoài.", "Trong tam giác đều, trọng tâm, trực tâm, giao điểm phân giác và giao điểm trung trực trùng nhau."],
   fig: "A 70,10; B 10,110; C 160,110; H 70,56 ne; D 70,110 s; s A B C A; s A D; d B H; d C H; r A D C",
@@ -86,7 +86,7 @@ BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam
     E("9.29", 81, "a) Một chi tiết máy đường viền tròn bị gãy (Hình 9.46). Làm thế nào xác định bán kính? b) Tìm trên bản đồ điểm M cách đều ba khu dân cư A, B, C không thẳng hàng.", ["a) Lấy ba điểm A, B, C trên phần viền tròn còn lại. Vẽ trung trực của AB và BC, giao điểm O là tâm. Bán kính là OA.", "b) M là giao điểm các đường trung trực của ΔABC (chỉ cần hai đường)."], "circ 90,90 70; A 29.4,55 w; B 90,20 n; C 150.6,55 e; O 90,90 s; s A B C; d O A; d O B; d O C; p O A B C"),
     E("9.30", 81, "Hai đường thẳng b, c không vuông góc cắt nhau tại A; H không thuộc b, c (Hình 9.47). Tìm B ∈ b, C ∈ c để H là trực tâm ΔABC.", ["Qua H kẻ đường vuông góc với b, cắt c tại C.", "Qua H kẻ đường vuông góc với c, cắt b tại B.", "Khi đó CH ⊥ AB, BH ⊥ AC nên H là trực tâm ΔABC."], "A 10,70 w; B 177.8,21.4 n; C 183.1,124.7 s; H 165,62 w; _1 215,11; _2 215,135; s A _1; s A _2; d H B; d H C; s B C; p H; txt 217,3 b; txt 219,143 c")
   ] },
-{ id: "c9-lt2", title: "Luyện tập chung (sau bài 35)", ex: [
+{ id: "c9-lt2", title: "Luyện tập chung", ex: [
     E("9.31", 83, "Chứng minh: tam giác có trung tuyến và đường cao từ cùng một đỉnh trùng nhau là tam giác cân.", ["AM vừa là trung tuyến vừa là đường cao: MB = MC, AM ⊥ BC.", "ΔAMB = ΔAMC (hai cạnh góc vuông) nên AB = AC."], "A 70,10; B 15,100; C 125,100; M 70,100 s; s A B C A; s A M; r A M C; t B M 1; t M C 1"),
     E("9.32", 83, "A, B, C thẳng hàng; d ⊥ AB tại A; M ∈ d (M ≠ A). Đường thẳng qua B vuông góc với CM cắt d tại N. Chứng minh BM ⊥ CN.", ["Xét ΔMNC: CA ⊥ MN nên CA là đường cao; NB ⊥ CM nên NB là đường cao.", "Hai đường cao cắt nhau tại B, vậy B là trực tâm của ΔMNC.", "Do đó MB là đường cao thứ ba: BM ⊥ CN."], "A 60,100 sw; B 100,100 s; C 180,100 se; M 60,20 w; N 60,160 w; _d 60,0; _e 60,172; s _d _e; s A C; s C M; s N B; d C N; d M B; txt 70,4 d"),
     E("9.33", 83, "Cần đục lỗ ở tâm một mảnh tôn hình tròn. Xác định tâm thế nào?", ["Đánh dấu ba điểm A, B, C trên mép.", "Vẽ trung trực của AB và BC; giao điểm của chúng là tâm."], "circ 80,80 65; A 23.7,47.5 w; B 80,15 n; C 136.3,112.5 e; O 80,80 s; s A B C; p A B C O"),

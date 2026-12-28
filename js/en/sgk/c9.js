@@ -1,6 +1,6 @@
 /* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/c9.js – đừng sửa trực tiếp. */
 BOOK.push({ name: "Chapter IX. Relations between the elements of a triangle", tap: 2, sections: [
-{ id: "c9-b31", title: "Lesson 31. Angles and their opposite sides",
+{ id: "c9-b31", title: "Lesson 31. Angles and opposite sides in a triangle",
   goals: ["Compare angles when side lengths are known, and the other way round.", "Find the longest side of a right or obtuse triangle."],
   know: ["In a triangle, the angle opposite the longer side is the larger angle.", "Conversely, the side opposite the larger angle is the longer side.", "In an obtuse triangle the side opposite the obtuse angle is the longest; in a right triangle the hypotenuse is the longest."],
   fig: "A 20,110; B 170,110; C 55,20; s A B C A; txt 108,54 longest; a C A B; aa A C B",
@@ -46,7 +46,7 @@ BOOK.push({ name: "Chapter IX. Relations between the elements of a triangle", ta
     E("9.12", 69, "M is inside ΔABC, AM meets BC at N (Figure 9.18). a) Prove MA + MB < NA + NB. b) Prove NA + NB < CA + CB. c) Deduce MA + MB < CA + CB.", ["a) In ΔMNB: MB < MN + NB. Add MA: MA + MB < MA + MN + NB = NA + NB.", "b) In ΔCAN: NA < CA + CN. Add NB: NA + NB < CA + CN + NB = CA + CB.", "c) From a) and b): MA + MB < CA + CB."], "A 15,120; B 160,120; C 50,10; N 110,70 ne; M 70.4,90.8 n; s A B C A; s A N; s M B"),
     E("9.13", 69, "D is between B and C. Prove AD is less than half the perimeter of ΔABC.", ["ΔABD: AD < AB + BD. ΔACD: AD < AC + CD.", "Adding: 2AD < AB + AC + BD + CD = AB + AC + BC.", "So AD < (AB + AC + BC) : 2."], "A 55,10; B 10,100; C 160,100; D 95,100 s; s A B C A; s A D")
   ] },
-{ id: "c9-lt1", title: "Review (after lesson 33)", ex: [
+{ id: "c9-lt1", title: "Mixed practice", ex: [
     E("9.14", 71, "Square ABCD, M on side BC or CD (Figure 9.21). Explain why AM ≥ the side of the square.", ["If M ∈ BC: AB ⊥ BC, so AB is the perpendicular and AM is oblique: AM ≥ AB (equal when M = B).", "If M ∈ CD: AD ⊥ CD, so AM ≥ AD (equal when M = D)."], "A 10,10; B 10,120; C 120,120; D 120,10; M 58,120 s; s A B C D A; s A M"),
     E("9.15", 71, "Is there a triangle with sides 2.5 cm; 3.4 cm; 6 cm?", ["No, since 2.5 + 3.4 = 5.9 < 6."]),
     E("9.16", 71, "Find the perimeter of an isosceles triangle with sides 2 cm and 5 cm.", ["2, 2, 5 is impossible since 2 + 2 < 5.", "The sides are 5, 5, 2, so the perimeter is 12 cm."]),
@@ -54,7 +54,7 @@ BOOK.push({ name: "Chapter IX. Relations between the elements of a triangle", ta
     E("9.18", 71, "A triangle has sides a, b. Explain why its perimeter is more than 2a and less than 2(a + b).", ["Let the third side be c. c < a + b, so a + b + c < 2(a + b).", "a < b + c, so a + b + c > 2a."]),
     E("9.19", 71, "Two gardens A, B are on the same side of canal d. Find point C on the bank so that CA + CB is smallest (Figure 9.22: B′ such that d is the perpendicular bisector of BB′).", ["Take B′ so that d is the perpendicular bisector of BB′; then CB = CB′ for every C ∈ d.", "CA + CB = CA + CB′ ≥ AB′.", "Equality holds when C lies on segment AB′. So C is the intersection of AB′ and d."], "A 40,120 sw; B 170,125 se; B′ 170,15 ne; C 101.9,70 nw; _1 10,70; _2 225,70; s _1 _2; s A C B; s C B′; d B B′; txt 222,60 d")
   ] },
-{ id: "c9-b34", title: "Lesson 34. The three medians and three angle bisectors",
+{ id: "c9-b34", title: "Lesson 34. Concurrency of the three medians and the three angle bisectors of a triangle",
   goals: ["Draw medians and angle bisectors of a triangle.", "Use the centroid property: AG = 2/3 AM.", "Use the property of the intersection of the three bisectors."],
   know: ["A median joins a vertex to the midpoint of the opposite side.", "The three medians meet at the centroid G; G is 2/3 of each median from its vertex.", "The three bisectors meet at a point equidistant from the three sides."],
   fig: "A 80,10; B 10,110; C 170,110; M 90,110 s; N 125,60 ne; P 45,60 nw; G 86.7,76.7 ne; s A B C A; s A M; s B N; s C P; p G",
@@ -71,7 +71,7 @@ BOOK.push({ name: "Chapter IX. Relations between the elements of a triangle", ta
     E("9.24", 76, "BE, CF are angle bisectors of ΔABC, isosceles at A. Prove BE = CF.", ["^ABE = ^B : 2 = ^C : 2 = ^ACF.", "AB = AC, angle A common, so ΔABE = ΔACF (ASA), hence BE = CF."], "A 80,10; B 20,120; C 140,120; E 111,67 ne; F 49,67 nw; s A B C A; s B E; s C F"),
     E("9.25", 76, "The bisectors of angles B and C meet at D; DP ⊥ BC, DQ ⊥ CA, DR ⊥ AB. a) Why is DP = DR? b) Why is DP = DQ? c) Why is D on the bisector of angle A?", ["a) ΔBDP = ΔBDR (hypotenuse – acute angle), so DP = DR.", "b) ΔCDP = ΔCDQ (hypotenuse – acute angle), so DP = DQ.", "c) DR = DQ, ΔADR = ΔADQ (hypotenuse – leg), so ^DAR = ^DAQ: D lies on the bisector of angle A."])
   ] },
-{ id: "c9-b35", title: "Lesson 35. The three perpendicular bisectors and three altitudes",
+{ id: "c9-b35", title: "Lesson 35. Concurrency of the three perpendicular bisectors and the three altitudes of a triangle",
   goals: ["Draw the three perpendicular bisectors and three altitudes.", "Know that the perpendicular bisectors meet equidistant from the vertices.", "Know where the orthocentre lies for acute, right and obtuse triangles."],
   know: ["The three perpendicular bisectors meet at a point equidistant from the vertices (centre of the circle through them).", "The three altitudes meet at the orthocentre H.", "Acute triangle: H is inside. Right triangle: H is the right-angle vertex. Obtuse triangle: H is outside.", "In an equilateral triangle the centroid, orthocentre, bisector and perpendicular bisector intersections coincide."],
   fig: "A 70,10; B 10,110; C 160,110; H 70,56 ne; D 70,110 s; s A B C A; s A D; d B H; d C H; r A D C",
@@ -87,7 +87,7 @@ BOOK.push({ name: "Chapter IX. Relations between the elements of a triangle", ta
     E("9.29", 81, "a) A round machine part is broken (Figure 9.46). How can its radius be found? b) Find on a map the point M equidistant from three non-collinear residential areas A, B, C.", ["a) Take three points A, B, C on the remaining round edge. Draw the perpendicular bisectors of AB and BC; their intersection O is the centre. The radius is OA.", "b) M is the intersection of the perpendicular bisectors of ΔABC (two suffice)."], "circ 90,90 70; A 29.4,55 w; B 90,20 n; C 150.6,55 e; O 90,90 s; s A B C; d O A; d O B; d O C; p O A B C"),
     E("9.30", 81, "Two non-perpendicular lines b, c meet at A; H is on neither (Figure 9.47). Find B ∈ b, C ∈ c so that H is the orthocentre of ΔABC.", ["Through H draw the perpendicular to b, meeting c at C.", "Through H draw the perpendicular to c, meeting b at B.", "Then CH ⊥ AB, BH ⊥ AC, so H is the orthocentre of ΔABC."], "A 10,70 w; B 177.8,21.4 n; C 183.1,124.7 s; H 165,62 w; _1 215,11; _2 215,135; s A _1; s A _2; d H B; d H C; s B C; p H; txt 217,3 b; txt 219,143 c")
   ] },
-{ id: "c9-lt2", title: "Review (after lesson 35)", ex: [
+{ id: "c9-lt2", title: "Mixed practice", ex: [
     E("9.31", 83, "Prove: a triangle whose median and altitude from one vertex coincide is isosceles.", ["AM is both median and altitude: MB = MC, AM ⊥ BC.", "ΔAMB = ΔAMC (two legs), so AB = AC."], "A 70,10; B 15,100; C 125,100; M 70,100 s; s A B C A; s A M; r A M C; t B M 1; t M C 1"),
     E("9.32", 83, "A, B, C are collinear; d ⊥ AB at A; M ∈ d (M ≠ A). The line through B perpendicular to CM meets d at N. Prove BM ⊥ CN.", ["In ΔMNC: CA ⊥ MN, so CA is an altitude; NB ⊥ CM, so NB is an altitude.", "The two altitudes meet at B, so B is the orthocentre of ΔMNC.", "Hence MB is the third altitude: BM ⊥ CN."], "A 60,100 sw; B 100,100 s; C 180,100 se; M 60,20 w; N 60,160 w; _d 60,0; _e 60,172; s _d _e; s A C; s C M; s N B; d C N; d M B; txt 70,4 d"),
     E("9.33", 83, "A hole must be punched at the centre of a round metal sheet. How is the centre found?", ["Mark three points A, B, C on the edge.", "Draw the perpendicular bisectors of AB and BC; their intersection is the centre."], "circ 80,80 65; A 23.7,47.5 w; B 80,15 n; C 136.3,112.5 e; O 80,80 s; s A B C; p A B C O"),

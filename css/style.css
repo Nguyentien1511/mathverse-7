@@ -130,3 +130,8 @@ textarea.copybox{margin-top:8px;font:13px/1.5 ui-monospace,monospace}
 /* Lab: ghi rõ mô phỏng đang xem thuộc bài nào. */
 .head .where{margin:0;font-size:13px;font-weight:600;color:var(--blue)}#stage.tight~* .where{font-size:12px}
 body.show .head .where{font-size:18px}
+/* Mục lục theo sách: tên chương viết hoa, có ngăn tập 1, tập 2. */
+#toc h2,#topics h2,#drawer summary{text-transform:uppercase}
+#toc .tap{margin:20px 10px 0;font-weight:800;font-size:14px;color:var(--blue)}
+#topics a small{display:block;font-weight:400;font-size:12px;opacity:.75}
+#page dl.tn dt{font-weight:700;margin-top:10px}#page dl.tn dt span{font-weight:400;color:var(--soft)}#page dl.tn dd{margin:2px 0 0;text-align:left;font-weight:400}#page dl.tn div{display:block}

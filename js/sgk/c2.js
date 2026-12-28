@@ -715,7 +715,7 @@ BOOK.push({
   },
   {
    "id": "c2-lt1",
-   "title": "Luyện tập chung (sau bài 7)",
+   "title": "Luyện tập chung",
    "ex": [
     {
      "n": "2.19",
