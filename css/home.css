@@ -245,6 +245,8 @@ body.aiview #p-ai{padding-top:18px}
 .e-quiz button:hover{background:var(--fill)}.e-quiz button[aria-pressed=true]{border-color:var(--blue);background:var(--fill)}
 .e-quiz button small{flex:none;font-size:12px;font-weight:700;color:var(--blue)}
 .e-head .small{margin:8px 0 0;font-size:13px;color:var(--soft)}
+/* Hình minh hoạ của câu trắc nghiệm */
+.e-fig{clear:both;display:flex;justify-content:center;margin:0 0 10px}#extra .e-fig svg.fig{margin:4px 0;max-width:min(100%,340px);max-height:260px}
 
 #ai-code{width:min(380px,92vw);padding:20px;border:0;border-radius:18px;background:var(--bg);color:var(--ink)}#ai-code::backdrop{background:#0a102999}
 #ai-code input{width:100%;min-height:44px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}

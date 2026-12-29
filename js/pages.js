@@ -192,20 +192,17 @@ const Pages = (() => {
   const chapterOfQuestion = q => /hình hộp|lập phương|lăng trụ|Bể /i.test(q) ? 10
     : /đối diện|đường xiên|ngắn nhất|trung tuyến|trọng tâm|trực tâm|đường cao|cách đều ba|ba đường|cạnh lớn nhất|góc lớn nhất|cạnh thứ ba|ba cạnh của một tam giác|Bộ ba|trung trực nằm|AB < AD|đứng tại B|vuông tại B/i.test(q) ? 9
     : /đối đỉnh|kề bù|phân giác|so le|trong cùng phía|a \/\/ b|song song|Euclid|Định lí|giả thiết|cùng vuông góc/i.test(q) ? 3 : 4;
+  /* Một câu trong ngân hàng [hỏi, đúng, sai, sai, sai, giải thích, hình] với bốn đáp án xáo thứ tự. */
+  const toItem = ([q, right, a, b, c, why, fig]) => { const opts = Games.u.shuffle([right, a, b, c]); return { q, opts, ans: opts.indexOf(right), why, fig }; };
+  /* Đề tổng hợp: 10 câu có hình vẽ, lấy lần lượt từng chương từ ngân hàng theo bài. */
   function compose(chs) {
-    const pool = [[], [], [], []], seen = new Set();
-    const add = item => { if (seen.has(item[1]) || !chs.includes(chapterOfQuestion(item[1]))) return; seen.add(item[1]); pool[item[0]].push(item); };
-    Quiz.BANK.forEach(add);
-    for (const level of [2, 3]) for (const gen of Quiz.GEN[level]) add(gen());
-    pool.forEach((list, i) => { pool[i] = Games.u.shuffle(list); });
-    const out = [...pool[1].splice(0, 4), ...pool[2].splice(0, 4), ...pool[3].splice(0, 2)];
-    for (const level of [2, 1, 3]) while (out.length < COUNT && pool[level].length) out.push(pool[level].pop());
-    return out.sort((a, b) => a[0] - b[0]).map(Quiz.make);
+    const piles = chs.map(ch => ({ ch, left: Games.u.shuffle(lessons().filter(l => l.c.n === ch).flatMap(l => TN[l.no].filter(q => q[6]))) }));
+    return Array.from({ length: COUNT }, (_, i) => { const p = piles[i % piles.length]; return { ...toItem(p.left.pop()), ch: p.ch }; });
   }
   /* Trắc nghiệm theo bài: đủ 20 câu của bài, xáo thứ tự câu và thứ tự bốn đáp án. */
   const LESSON_MINUTES = 30;
   const lessonOf = id => +(/^bai(\d+)$/.exec(id)?.[1] || 0);
-  const fromBank = n => Games.u.shuffle([...TN[n]]).map(([q, right, a, b, c, why]) => { const opts = Games.u.shuffle([right, a, b, c]); return { q, opts, ans: opts.indexOf(right), why }; });
+  const fromBank = n => Games.u.shuffle([...TN[n]]).map(toItem);
   const lessonTitle = n => lessons().find(l => l.no === n)?.title || `Bài ${n}`;
   const examName = id => lessonOf(id) ? `Trắc nghiệm Bài ${lessonOf(id)}` : EXAMS.find(e => e[0] === id)?.[1] || id;
   let exam = null, ticking = 0;
@@ -237,7 +234,7 @@ const Pages = (() => {
   }
   function questions() {
     const over = exam.result !== null;
-    return exam.items.map((x, i) => `<fieldset class="e-q"><legend><b>Câu ${i + 1}:</b> ${rich(x.q)}</legend><div class="e-opts">${x.opts.map((o, k) => {
+    return exam.items.map((x, i) => `<fieldset class="e-q"><legend><b>Câu ${i + 1}:</b> ${rich(x.q)}</legend>${x.fig ? `<div class="e-fig">${figure(x.fig)}</div>` : ''}<div class="e-opts">${x.opts.map((o, k) => {
       const mark = over ? (k === x.ans ? 'ok' : exam.picked[i] === k ? 'no' : '') : '';
       return `<label class="${mark}"><input type="radio" name="q${i}" value="${k}" data-i="${i}" ${exam.picked[i] === k ? 'checked' : ''} ${over ? 'disabled' : ''}><b>${'ABCD'[k]}.</b> <span>${rich(o)}</span></label>`;
     }).join('')}</div>${over ? `<p class="e-why ${exam.picked[i] === x.ans ? 'good' : 'bad'}">${exam.picked[i] === x.ans ? 'Đúng.' : exam.picked[i] === undefined ? 'Em chưa chọn.' : 'Chưa đúng.'} Đáp án ${'ABCD'[x.ans]}. ${rich(x.why)}</p>` : ''}</fieldset>`).join('');
