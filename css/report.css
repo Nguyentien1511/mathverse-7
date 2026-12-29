@@ -98,3 +98,10 @@ body.show .r-wrap{font-size:18px}
 .r-score{color:var(--blue)}
 @media(max-width:900px){.r-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.r-cards{gap:10px}.r-cards div{padding:12px 14px}.r-cards b{font-size:26px}.r-tabs button{padding:0 14px}}
+
+/* Danh sách lớp: đưa lên và tải về, ở đầu trang giáo viên. */
+.r-roster{margin:0 0 14px;padding:14px 16px;border:1.5px solid var(--act);border-radius:16px}.r-roster .btns{margin:0 0 6px}.r-roster p{margin:4px 0}
+.r-roster .filebtn.main,.r-roster .btns .main{background:var(--act);color:var(--onact);font-weight:700}
+.r-defcls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;font-size:14px}.r-defcls input{width:110px;min-height:40px;padding:4px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.r-roster textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:8px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.5 inherit}
+.r-preview{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}

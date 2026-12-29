@@ -92,7 +92,7 @@ const Auth = (() => {
     const a = accounts(), id = idOf(name, cls), u = a.users[id];
     if (u?.pin) { if (!await opens(u.pin, pin)) return wrong('Wrong PIN. If you forgot it, ask your teacher to reset it.'); }
     else {
-      if (!create) return 'new';
+      if (!create && !u) return 'new';
       a.users[id] = { name: u?.name || name, cls: u?.cls || cls, pin: await seal(pin), created: u?.created || Date.now() };
       if (!saveAccounts(a)) return 'The browser is blocking storage, so you cannot sign in.';
     }
@@ -130,6 +130,19 @@ const Auth = (() => {
   function wipe() { if (me?.role === 'gv') wipeStudents(); }
   /* Quên mật khẩu: chỉ đặt lại được khi xoá luôn dữ liệu học sinh trên máy. */
   function forgetTeacher() { wipeStudents(); const a = accounts(); a.teacher = null; saveAccounts(a); logout(); }
+  /* Danh sách lớp thầy cô đưa lên: tạo sẵn tài khoản chưa có mã PIN; em nào đã có thì giữ nguyên. */
+  function importRoster(list) {
+    if (me?.role !== 'gv') return null;
+    const a = accounts();
+    let added = 0, had = 0, bad = 0;
+    for (const [rawName, rawCls] of list) {
+      const name = clean(rawName), cls = cleanClass(rawCls), id = idOf(name, cls);
+      if (!validName(name) || !validClass(cls)) bad++;
+      else if (a.users[id]) had++;
+      else { a.users[id] = { name, cls, created: Date.now() }; added++; }
+    }
+    return saveAccounts(a) ? { added, had, bad } : null;
+  }
   /* Gộp kết quả học sinh gửi từ máy khác (dữ liệu đã kiểm tra ở report.js). */
   function merge(name, cls, list) {
     if (me?.role !== 'gv') return null;
@@ -221,6 +234,6 @@ const Auth = (() => {
     user: () => me, isTeacher: () => me?.role === 'gv',
     /* Tiến độ, điểm và kỉ lục tách riêng theo từng người; khách dùng khoá cũ. */
     key: k => me?.role === 'hs' ? `u.${me.id}.${k}` : me?.role === 'gv' ? `gv.${k}` : k,
-    users: () => accounts().users, events, log, open, logout, setTeacher, removeStudent, resetPin, wipe, merge, fnv, esc
+    users: () => accounts().users, events, log, open, logout, setTeacher, removeStudent, resetPin, wipe, merge, importRoster, fnv, esc
   };
 })();

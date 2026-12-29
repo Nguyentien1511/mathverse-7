@@ -185,10 +185,10 @@ const Report = (() => {
   function accounts(list, chosen) {
     const status = Sync.on ? 'Includes students who signed in on this device and on every device that reports to your Google Sheet.' : 'Currently includes students who signed in on this device and the result codes you have imported.';
     return `<section class="r-card-box" data-t="hs"><h2>All student accounts (${list.length})</h2><p class="r-lead">${status}</p>
-      <div class="btns">${list.length ? '<button type="button" class="main" data-act="list">Download student list</button>' : ''}${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
+      <div class="btns">${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['ID / Registered', 'Full name', 'Class', 'Lessons', 'Exercises', 'Visits', 'Test score', 'Practice', 'Stars', 'Profile'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> visits<small>7 days: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} attempts</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="View the full record of ${esc(u.name)}">View all</button></td></tr>`))
-        : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or paste the result codes they send.</p>'}</section>
+        : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or upload your class list at the top of the page.</p>'}</section>
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}`;
   }
   function overview(list) {
@@ -218,9 +218,33 @@ const Report = (() => {
       <section class="r-box"><h2>Export and manage</h2><div class="btns"><button type="button" data-act="csv">Download scores (CSV)</button><button type="button" data-act="copy">Copy table for Excel</button><button type="button" data-act="wipe">Delete all student data</button></div>
         <details class="r-pwbox"><summary>Change teacher password</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="New password" aria-label="New password" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Repeat" aria-label="Repeat new password" autocomplete="new-password"><button type="button" data-act="pw">Change</button></div></details></section>`;
   }
+  /* ---- Danh sách lớp: đưa lên từ Excel, tải về ---- */
+  let pending = null, typed = ''; // danh sách vừa đọc, chờ thầy cô bấm Thêm; lớp gõ tay
+  function preview() {
+    const { list, skipped, noClass } = pending, classes = [...new Set(list.map(x => x[1]))];
+    return `<div class="r-preview"><p><b>Found ${list.length} students</b> · class ${esc(classes.join(', '))}. Check them, then press Add.</p>
+      ${table(['STT', 'Full name', 'Class'], list.slice(0, 10).map(([name, c], i) => `<tr><td>${i + 1}</td><th scope="row">${esc(name)}</th><td>${esc(c)}</td></tr>`))}
+      ${list.length > 10 ? `<p class="small">${list.length - 10} more students in the list.</p>` : ''}${skipped ? `<p class="small">Skipped ${skipped} rows that are not names.</p>` : ''}${noClass ? `<p class="small">${noClass} students have no class: fill in the Class box and choose the file again.</p>` : ''}
+      <div class="btns"><button type="button" class="main" data-act="roster-ok">Add ${list.length} students</button><button type="button" data-act="roster-no">Cancel</button></div></div>`;
+  }
+  function rosterBox(list) {
+    return `<section class="r-roster"><div class="btns"><label class="filebtn main">Upload student list<input type="file" id="r-roster" accept=".xlsx,.xls,.csv,.txt"></label>${list.length ? '<button type="button" data-act="list">Download the list</button>' : ''}</div>
+      <p class="small">Choose an Excel (.xlsx) or CSV file with a <b>Full name</b> column and a <b>Class</b> column. The file is read only on this device.</p>
+      <div class="r-defcls"><label for="r-defcls">Class (if the file has no Class column)</label><input id="r-defcls" maxlength="10" placeholder="7A" autocomplete="off" value="${esc(typed)}"></div>
+      <details><summary>Or paste a list copied from Excel</summary><textarea id="r-paste" rows="5" aria-label="List pasted from Excel" placeholder="Nguyễn Văn An&#9;7A"></textarea><div class="btns"><button type="button" data-act="paste">Read the pasted list</button></div></details>
+      ${pending ? preview() : ''}</section>`;
+  }
+  function takeRoster(result) {
+    pending = result.list.length ? result : null;
+    redraw(result.list.length ? '' : result.noClass ? `Found ${result.noClass} names but no class. Fill in the Class box and try again.` : 'No student names found in the list.');
+    root().querySelector('.r-preview')?.scrollIntoView({ block: 'nearest' });
+  }
+  const rosterError = e => e?.message === 'xls' ? 'This is an old-style Excel file (.xls). Open it, save it as .xlsx and upload that.' : e?.message === 'to' ? 'The file is too large. Keep only the student list in it.' : 'This file cannot be read. Save it as CSV, or copy the cells in Excel and paste them into the box below.';
+
   function teacher() {
     const list = rows();
     return `<h1>Students and learning statistics</h1>
+      ${rosterBox(list)}
       ${connect()}
       <div class="r-tabs" role="tablist" aria-label="Management sections">${TABS.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${Art.icon(ic)}${name}</button>`).join('')}</div>
       ${tab === 'xuat' ? manage() : filters(true) + (tab === 'bieu-do' ? charts(list) : overview(list))}`;
@@ -316,9 +340,10 @@ const Report = (() => {
     el.addEventListener('change', async e => {
       const f = e.target.dataset.f;
       if (f) { if (f === 'cls') cls = e.target.value; else if (f === 'order') order = e.target.value; else range = e.target.value; redraw(); el.querySelector(`[data-f=${f}]`)?.focus(); }
+      else if (e.target.id === 'r-roster') { const file = e.target.files[0]; if (file) Roster.fromFile(file, typed).then(takeRoster, err => { pending = null; redraw(rosterError(err)); }); }
       else if (e.target.id === 'r-files') { const text = (await Promise.all([...e.target.files].slice(0, 100).map(x => x.size < 2e6 ? x.text() : ''))).join('\n'); redraw(await receive(text)); }
     });
-    el.addEventListener('input', e => { if (e.target.dataset.search !== undefined) { find = e.target.value; applyFind(); } });
+    el.addEventListener('input', e => { if (e.target.id === 'r-defcls') typed = e.target.value; else if (e.target.dataset.search !== undefined) { find = e.target.value; applyFind(); } });
     el.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       const me = Auth.user(), act = t.dataset.act;
@@ -330,6 +355,13 @@ const Report = (() => {
       else if (act === 'file') say(await save(`results-${plain(me.name)}-${plain(me.cls)}.txt`, await pack(me.id)));
       else if (me.role !== 'gv') return;
       else if (act === 'list') say(await save(`danh-sach-hoc-sinh${cls ? '-' + plain(cls) : ''}.csv`, toCsv(roster())));
+      else if (act === 'paste') takeRoster(Roster.fromText(el.querySelector('#r-paste').value, typed));
+      else if (act === 'roster-no') { pending = null; redraw(); }
+      else if (act === 'roster-ok') {
+        const r = pending && Auth.importRoster(pending.list);
+        if (!r) return say('The list cannot be saved in this browser.');
+        pending = null; redraw(`Added ${r.added} students to the list.${r.had ? ` ${r.had} were already there.` : ''}${r.bad ? ` ${r.bad} invalid rows.` : ''}`);
+      }
       else if (act === 'sync' || act === 'resync') { const input = el.querySelector('#r-code'); if (input) { if (!input.value.trim()) return say('Please enter the read code.'); Sync.setCode(input.value); redraw(); } sync(act === 'resync'); }
       else if (act === 'forget') { Sync.setCode(''); redraw(); }
       else if (act === 'import') { const text = el.querySelector('#r-in').value; redraw(await receive(text)); }
@@ -342,7 +374,7 @@ const Report = (() => {
     });
   });
   setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
-  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+  addEventListener('hh7:user', () => { pending = null; typed = ''; picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
 })();

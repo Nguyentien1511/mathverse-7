@@ -1,8 +1,8 @@
 /* Chữ cố định trong index.html, bản tiếng Anh. Chạy trước các tệp của ứng dụng. */
 (() => {
   const T = {
-    'MATHVERSE 7 Nền tảng mô phỏng 3D Hình học Toán 7': 'MATHVERSE 7 – 3D Geometry Lab for Grade 7',
-    'Mở mục lục': 'Open the menu', 'Nền tảng mô phỏng 3D Hình học Toán 7': '3D geometry lab for Grade 7',
+    'MATHVERSE 7 Nền tảng mô phỏng 3D Toán 7': 'MATHVERSE 7 – 3D Maths Lab for Grade 7',
+    'Mở mục lục': 'Open the menu', 'Nền tảng mô phỏng 3D Toán 7': '3D maths lab for Grade 7',
     'Chế độ': 'Sections', 'Trang chủ': 'Home', 'Bài học': 'Lessons', 'Bài tập': 'Exercises', 'Lab 3D': '3D Lab', 'Trò chơi': 'Games', 'Học liệu': 'Resources', 'Kiểm tra': 'Tests', 'Trợ lí AI': 'AI Tutor', 'Thống kê': 'Statistics',
     'Số câu đúng trên tổng số câu đã làm': 'Correct answers out of questions attempted', 'Đăng nhập': 'Sign in', 'Trình chiếu': 'Present', 'Mục lục': 'Menu',
     'Trợ lí AI của thầy Tiền': "Mr. Tiền's AI tutor", 'Hỏi bài gợi mở': 'Guided help', 'Mô phỏng theo từng bài': 'Simulations by lesson', 'Mô hình': 'Model',

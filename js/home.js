@@ -68,7 +68,7 @@ const Home = (() => {
       <section class="b-green"><h2>${Art.icon('folder')}Học liệu ngoại tuyến</h2>${list(['Bản tệp zip học được khi không có mạng', `${lessons().length} bài học và ${exercises()} bài tập có lời giải`, `${SIMS.length} mô phỏng và ${Games.list.length} trò chơi`, 'Riêng Trợ lí AI cần mạng và được kết nối'])}</section></div>`;
   }
 
-  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • Nền tảng mô phỏng 3D Hình học Toán 7</b></p><p>SGK Toán 7 Kết nối tri thức • Đủ 10 chương • Trợ lí AI của ${TEACHER}</p></footer>`;
+  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • Nền tảng mô phỏng 3D Toán 7</b></p><p>SGK Toán 7 Kết nối tri thức • Đủ 10 chương • Trợ lí AI của ${TEACHER}</p></footer>`;
 
   /* Khi không có AI (mở từ tệp, máy chủ riêng): tìm bài học có từ trùng với câu hỏi. */
   function related(q) {
@@ -109,7 +109,7 @@ const Home = (() => {
   function open() {
     const box = $('homepage');
     box.innerHTML = `<div class="h-wrap"><div class="h-main">
-      <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}Hệ sinh thái dạy học Toán 7 thông minh</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan">Nền tảng mô phỏng 3D Hình học Toán 7</p>
+      <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}Hệ sinh thái dạy học Toán 7 thông minh</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan"><span>Nền tảng mô phỏng</span><b>3D</b><span>Toán 7</span></p>
         <ul class="h-chips"><li class="c1">SGK Thống Nhất</li><li class="c2">AI Socratic</li><li class="c3">STEM 3D</li><li class="c4">Học liệu số</li><li class="c5">Việt – Anh</li></ul>
         <p>Kiến tạo học tập Toán 7 trực quan – tương tác – cá nhân hoá theo định hướng phát triển năng lực học sinh (${lessons().length} bài học có lời giải, bài nào cũng có mô phỏng riêng).</p>
         <div class="h-cta"><a class="h-btn warm" href="#thu-vien">${Art.icon('book')}Thư viện ${lessons().length} Bài học ${Art.icon('arrow')}</a><a class="h-btn" href="#hoc-c3-b8">${Art.icon('play')}Vào học Bài 8</a><a class="h-btn ghost" href="#hinh-hop">${Art.icon('cube')}Phòng Lab 3D</a></div></div>

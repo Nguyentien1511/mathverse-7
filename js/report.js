@@ -184,10 +184,10 @@ const Report = (() => {
   function accounts(list, chosen) {
     const status = Sync.on ? 'Gồm học sinh đăng nhập trên máy này và trên mọi máy đã gửi về Google Trang tính của thầy cô.' : 'Hiện gồm học sinh đăng nhập trên máy này và các mã kết quả thầy cô đã nhập.';
     return `<section class="r-card-box" data-t="hs"><h2>Toàn bộ tài khoản học sinh (${list.length})</h2><p class="r-lead">${status}</p>
-      <div class="btns">${list.length ? '<button type="button" class="main" data-act="list">Tải danh sách học sinh</button>' : ''}${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
+      <div class="btns">${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Mã HS / Ngày ĐK', 'Họ và tên', 'Lớp', 'Bài học', 'Bài tập', 'Truy cập', 'Điểm KT', 'Luyện tập', 'Sao', 'Hồ sơ'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> lượt<small>7 ngày: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} lượt</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="Xem đủ hồ sơ ${esc(u.name)}">Xem đủ</button></td></tr>`))
-        : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô dán mã kết quả các em gửi.</p>'}</section>
+        : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô tải danh sách lớp lên ở đầu trang.</p>'}</section>
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Đặt lại mã PIN</button><button type="button" data-act="remove">Xoá học sinh này</button></div></div>` : ''}`;
   }
   function overview(list) {
@@ -217,9 +217,33 @@ const Report = (() => {
       <section class="r-box"><h2>Xuất và quản lí</h2><div class="btns"><button type="button" data-act="csv">Tải bảng điểm (CSV)</button><button type="button" data-act="copy">Sao chép bảng để dán vào Excel</button><button type="button" data-act="wipe">Xoá toàn bộ dữ liệu học sinh</button></div>
         <details class="r-pwbox"><summary>Đổi mật khẩu giáo viên</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Nhập lại" aria-label="Nhập lại mật khẩu" autocomplete="new-password"><button type="button" data-act="pw">Đổi</button></div></details></section>`;
   }
+  /* ---- Danh sách lớp: đưa lên từ Excel, tải về ---- */
+  let pending = null, typed = ''; // danh sách vừa đọc, chờ thầy cô bấm Thêm; lớp gõ tay
+  function preview() {
+    const { list, skipped, noClass } = pending, classes = [...new Set(list.map(x => x[1]))];
+    return `<div class="r-preview"><p><b>Đọc được ${list.length} học sinh</b> · lớp ${esc(classes.join(', '))}. Thầy cô xem lại rồi bấm Thêm.</p>
+      ${table(['STT', 'Họ và tên', 'Lớp'], list.slice(0, 10).map(([name, c], i) => `<tr><td>${i + 1}</td><th scope="row">${esc(name)}</th><td>${esc(c)}</td></tr>`))}
+      ${list.length > 10 ? `<p class="small">Còn ${list.length - 10} em nữa trong danh sách.</p>` : ''}${skipped ? `<p class="small">Bỏ qua ${skipped} dòng không phải họ tên.</p>` : ''}${noClass ? `<p class="small">Còn ${noClass} em chưa biết lớp: nhập ô Lớp rồi chọn tệp lại.</p>` : ''}
+      <div class="btns"><button type="button" class="main" data-act="roster-ok">Thêm ${list.length} học sinh</button><button type="button" data-act="roster-no">Huỷ</button></div></div>`;
+  }
+  function rosterBox(list) {
+    return `<section class="r-roster"><div class="btns"><label class="filebtn main">Tải danh sách học sinh lên<input type="file" id="r-roster" accept=".xlsx,.xls,.csv,.txt"></label>${list.length ? '<button type="button" data-act="list">Tải danh sách về</button>' : ''}</div>
+      <p class="small">Chọn tệp Excel (.xlsx) hoặc CSV có cột <b>Họ và tên</b> và <b>Lớp</b>. Tệp chỉ được đọc trên máy này.</p>
+      <div class="r-defcls"><label for="r-defcls">Lớp (khi tệp không có cột Lớp)</label><input id="r-defcls" maxlength="10" placeholder="7A" autocomplete="off" value="${esc(typed)}"></div>
+      <details><summary>Hoặc dán danh sách chép từ Excel</summary><textarea id="r-paste" rows="5" aria-label="Danh sách dán từ Excel" placeholder="Nguyễn Văn An&#9;7A"></textarea><div class="btns"><button type="button" data-act="paste">Đọc danh sách vừa dán</button></div></details>
+      ${pending ? preview() : ''}</section>`;
+  }
+  function takeRoster(result) {
+    pending = result.list.length ? result : null;
+    redraw(result.list.length ? '' : result.noClass ? `Đọc được ${result.noClass} tên nhưng chưa biết lớp. Hãy nhập ô Lớp rồi thử lại.` : 'Không thấy tên học sinh nào trong danh sách.');
+    root().querySelector('.r-preview')?.scrollIntoView({ block: 'nearest' });
+  }
+  const rosterError = e => e?.message === 'xls' ? 'Đây là tệp Excel kiểu cũ (.xls). Hãy mở tệp, chọn Lưu thành .xlsx rồi tải lên.' : e?.message === 'to' ? 'Tệp quá lớn. Hãy chỉ để lại danh sách học sinh.' : 'Không đọc được tệp này. Hãy lưu thành CSV, hoặc chép các ô trong Excel rồi dán vào ô bên dưới.';
+
   function teacher() {
     const list = rows();
     return `<h1>Quản lí học sinh và thống kê học tập</h1>
+      ${rosterBox(list)}
       ${connect()}
       <div class="r-tabs" role="tablist" aria-label="Mục quản trị">${TABS.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${Art.icon(ic)}${name}</button>`).join('')}</div>
       ${tab === 'xuat' ? manage() : filters(true) + (tab === 'bieu-do' ? charts(list) : overview(list))}`;
@@ -315,9 +339,10 @@ const Report = (() => {
     el.addEventListener('change', async e => {
       const f = e.target.dataset.f;
       if (f) { if (f === 'cls') cls = e.target.value; else if (f === 'order') order = e.target.value; else range = e.target.value; redraw(); el.querySelector(`[data-f=${f}]`)?.focus(); }
+      else if (e.target.id === 'r-roster') { const file = e.target.files[0]; if (file) Roster.fromFile(file, typed).then(takeRoster, err => { pending = null; redraw(rosterError(err)); }); }
       else if (e.target.id === 'r-files') { const text = (await Promise.all([...e.target.files].slice(0, 100).map(x => x.size < 2e6 ? x.text() : ''))).join('\n'); redraw(await receive(text)); }
     });
-    el.addEventListener('input', e => { if (e.target.dataset.search !== undefined) { find = e.target.value; applyFind(); } });
+    el.addEventListener('input', e => { if (e.target.id === 'r-defcls') typed = e.target.value; else if (e.target.dataset.search !== undefined) { find = e.target.value; applyFind(); } });
     el.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       const me = Auth.user(), act = t.dataset.act;
@@ -329,6 +354,13 @@ const Report = (() => {
       else if (act === 'file') say(await save(`ket-qua-${plain(me.name)}-${plain(me.cls)}.txt`, await pack(me.id)));
       else if (me.role !== 'gv') return;
       else if (act === 'list') say(await save(`danh-sach-hoc-sinh${cls ? '-' + plain(cls) : ''}.csv`, toCsv(roster())));
+      else if (act === 'paste') takeRoster(Roster.fromText(el.querySelector('#r-paste').value, typed));
+      else if (act === 'roster-no') { pending = null; redraw(); }
+      else if (act === 'roster-ok') {
+        const r = pending && Auth.importRoster(pending.list);
+        if (!r) return say('Không lưu được danh sách trên trình duyệt này.');
+        pending = null; redraw(`Đã thêm ${r.added} học sinh vào danh sách.${r.had ? ` ${r.had} em đã có sẵn.` : ''}${r.bad ? ` ${r.bad} dòng không hợp lệ.` : ''}`);
+      }
       else if (act === 'sync' || act === 'resync') { const input = el.querySelector('#r-code'); if (input) { if (!input.value.trim()) return say('Hãy nhập mã đọc số liệu.'); Sync.setCode(input.value); redraw(); } sync(act === 'resync'); }
       else if (act === 'forget') { Sync.setCode(''); redraw(); }
       else if (act === 'import') { const text = el.querySelector('#r-in').value; redraw(await receive(text)); }
@@ -341,7 +373,7 @@ const Report = (() => {
     });
   });
   setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
-  addEventListener('hh7:user', () => { picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+  addEventListener('hh7:user', () => { pending = null; typed = ''; picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
 })();

@@ -20,7 +20,7 @@
 
   window.HH7_LOAD = files => {
     /* Tranh, cấu hình và phần gửi nhận không có chữ hiển thị nên dùng chung một bản. */
-    const dir = f => lang === 'en' && !['art', 'cau-hinh', 'dong-bo'].includes(f) ? 'js/en/' : 'js/';
+    const dir = f => lang === 'en' && !['art', 'cau-hinh', 'dong-bo', 'roster'].includes(f) ? 'js/en/' : 'js/';
     for (const f of lang === 'en' ? ['dom', ...files] : files) document.write(`<script src="${dir(f)}${f}.js"><\/script>`);
   };
 

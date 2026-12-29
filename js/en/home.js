@@ -69,7 +69,7 @@ const Home = (() => {
       <section class="b-green"><h2>${Art.icon('folder')}Offline materials</h2>${list(['The zip copy works without internet', `${lessons().length} lessons and ${exercises()} exercises with solutions`, `${SIMS.length} simulations and ${Games.list.length} games`, 'Only the AI tutor needs internet and a connection'])}</section></div>`;
   }
 
-  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • 3D geometry simulation platform, Grade 7</b></p><p>Grade 7 Maths textbook (Connecting Knowledge) • All 10 chapters • AI assistant of ${TEACHER}</p></footer>`;
+  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • 3D simulation platform, Grade 7 Maths</b></p><p>Grade 7 Maths textbook (Connecting Knowledge) • All 10 chapters • AI assistant of ${TEACHER}</p></footer>`;
 
   /* Khi không có AI (mở từ tệp, máy chủ riêng): tìm bài học có từ trùng với câu hỏi. */
   function related(q) {
@@ -110,7 +110,7 @@ const Home = (() => {
   function open() {
     const box = $('homepage');
     box.innerHTML = `<div class="h-wrap"><div class="h-main">
-      <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}A smart learning space for Grade 7 Maths</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan">3D geometry simulation platform, Grade 7</p>
+      <section class="h-hero"><div class="h-intro"><p class="h-kicker">${Art.icon('spark')}A smart learning space for Grade 7 Maths</p><h1>MATHVERSE <span>7</span></h1><p class="h-slogan"><b>3D</b><span>simulation platform</span><span>Grade 7 Maths</span></p>
         <ul class="h-chips"><li class="c1">National textbook</li><li class="c2">AI Socratic</li><li class="c3">STEM 3D</li><li class="c4">Digital resources</li><li class="c5">Vietnamese – English</li></ul>
         <p>Visual, interactive, personalised learning for Grade 7 Maths (${lessons().length} lessons with worked solutions, each with its own simulation).</p>
         <div class="h-cta"><a class="h-btn warm" href="#thu-vien">${Art.icon('book')}Library of ${lessons().length} lessons ${Art.icon('arrow')}</a><a class="h-btn" href="#hoc-c3-b8">${Art.icon('play')}Start Lesson 8</a><a class="h-btn ghost" href="#hinh-hop">${Art.icon('cube')}3D Lab</a></div></div>
