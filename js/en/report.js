@@ -153,6 +153,7 @@ const Report = (() => {
   function connect() {
     if (window.claude) return '';
     if (!Sync.on) return `<section class="r-connect"><p><b>⚠ No Google Sheet connected: only students who sign in on this device are counted.</b></p><p>Students using a phone or another computer will not appear here. Connect once and data from every device arrives by itself.</p><a class="go" href="huong-dan-thong-ke.html">Connect now</a></section>`;
+    if (!Sync.reads) return `<section class="r-connect"><p><b>✔ Collecting results through a Google Form.</b> Whatever device a student uses, their results are sent to your form automatically.</p><p>To see them here: open the form → <b>Responses</b> → <b>Link to Sheets</b>. In the sheet, click the letter <b>B</b> at the top of the column, press Ctrl+C, then paste into the code box.</p><button type="button" class="main" data-tab="xuat">Paste responses</button></section>`;
     const last = Sync.lastPull();
     return `<section class="r-connect">${Sync.code()
       ? `<p><b>Results from students’ devices</b> update every minute. <span class="r-when">${last ? `Last update: ${date(last)}.` : 'Not loaded yet.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Update now</button><button type="button" data-act="resync">Reload everything</button><button type="button" data-act="forget">Change read code</button></div>`
@@ -162,7 +163,7 @@ const Report = (() => {
   let pulling = false;
   /* Tải phần mới từ Google Trang tính; chỉ vẽ lại khi giáo viên không đang gõ dở. */
   async function sync(all = false, quiet = false) {
-    if (!Sync.on || !Sync.code() || pulling || !Auth.isTeacher()) return;
+    if (!Sync.reads || !Sync.code() || pulling || !Auth.isTeacher()) return;
     pulling = true;
     let msg = '', got = 0;
     if (!quiet) say('Loading results…');
@@ -183,9 +184,9 @@ const Report = (() => {
   const maHS = id => `HS7-${String(parseInt(fnv(id), 16) % 10000).padStart(4, '0')}`;
   const joined = t => t ? `${new Date(t).toLocaleTimeString('en-GB')}<br>${new Date(t).toLocaleDateString('en-GB')}` : '—';
   function accounts(list, chosen) {
-    const status = Sync.on ? 'Includes students who signed in on this device and on every device that reports to your Google Sheet.' : 'Currently includes students who signed in on this device and the result codes you have imported.';
+    const status = Sync.reads ? 'Includes students who signed in on this device and on every device that reports to your Google Sheet.' : 'Currently includes students who signed in on this device and the result codes you have imported.';
     return `<section class="r-card-box" data-t="hs"><h2>All student accounts (${list.length})</h2><p class="r-lead">${status}</p>
-      <div class="btns">${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
+      <div class="btns">${Sync.reads && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['ID / Registered', 'Full name', 'Class', 'Lessons', 'Exercises', 'Visits', 'Test score', 'Practice', 'Stars', 'Profile'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> visits<small>7 days: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} attempts</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="View the full record of ${esc(u.name)}">View all</button></td></tr>`))
         : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or upload your class list at the top of the page.</p>'}</section>
@@ -213,8 +214,8 @@ const Report = (() => {
       <div class="ch-grid">${dayCharts(list)}${chapterChart(list)}${scoreChart(list)}</div>`;
   }
   function manage() {
-    return `<section class="r-box">${Sync.on ? '<details><summary>Enter result codes (if a student’s device cannot send them)</summary>' : '<h2>Receive results from another device</h2>'}<label for="r-in">Paste the codes students sent (several at once are fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
-        <div class="btns"><button type="button" class="main" data-act="import">Import codes</button><label class="filebtn">Choose result files<input type="file" id="r-files" accept=".txt,text/plain" multiple></label></div>${Sync.on ? '</details>' : ''}</section>
+    return `<section class="r-box">${Sync.reads ? '<details><summary>Enter result codes (if a student’s device cannot send them)</summary>' : '<h2>Receive results from another device</h2>'}<label for="r-in">Paste the codes students sent (several at once is fine)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
+        <div class="btns"><button type="button" class="main" data-act="import">Import codes</button><label class="filebtn">Choose result files<input type="file" id="r-files" accept=".txt,.csv,text/plain,text/csv" multiple></label></div>${Sync.reads ? '</details>' : ''}</section>
       <section class="r-box"><h2>Export and manage</h2><div class="btns"><button type="button" data-act="csv">Download scores (CSV)</button><button type="button" data-act="copy">Copy table for Excel</button><button type="button" data-act="wipe">Delete all student data</button></div>
         <details class="r-pwbox"><summary>Change teacher password</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="New password" aria-label="New password" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Repeat" aria-label="Repeat new password" autocomplete="new-password"><button type="button" data-act="pw">Change</button></div></details></section>`;
   }

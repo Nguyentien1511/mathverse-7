@@ -2,8 +2,16 @@
    Tệp này chỉ lo gửi và nhận; chữ hiển thị nằm ở report.js. */
 const Sync = (() => {
   const url = typeof HH7_MAY_CHU === 'string' ? HH7_MAY_CHU.trim() : '';
-  /* Chỉ nhận địa chỉ Apps Script. Trang claude.ai không cho gọi ra ngoài nên tắt. */
-  const on = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(url) && !window.claude;
+  const script = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(url);
+  /* Google Biểu mẫu: lấy nơi nhận và mã ô từ đường liên kết được điền sẵn. */
+  const form = (() => {
+    const s = typeof HH7_BIEU_MAU === 'string' ? HH7_BIEU_MAU.trim() : '';
+    const m = s.match(/^https:\/\/docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/e\/([\w-]+)\/viewform\?(?:[^#]*&)?entry\.(\d+)=/);
+    return m && { url: `https://docs.google.com/forms/d/e/${m[1]}/formResponse`, field: `entry.${m[2]}` };
+  })();
+  /* Chỉ nhận hai loại địa chỉ trên. Trang claude.ai không cho gọi ra ngoài nên tắt. */
+  const on = (script || !!form) && !window.claude;
+  const reads = on && script; // chỉ Apps Script cho trang tự đọc số liệu về
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem('hh7.' + k)) ?? d; } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem('hh7.' + k, JSON.stringify(v)); } catch { /* đầy hoặc bị chặn */ } };
   let timer = 0, busy = false;
@@ -29,6 +37,16 @@ const Sync = (() => {
     set('gui', box);
     if (soon) later(5000);
   }
+  /* Biểu mẫu nhận mỗi em một “mã kết quả” (cùng dạng HH7J như khi học sinh tự gửi), chia nhỏ cho vừa một ô.
+     Trình duyệt không cho đọc câu trả lời của Google, nên chỉ biết là đã gửi đi được hay mất mạng. */
+  async function post(list, keepalive) {
+    for (const h of list) for (let i = 0; i < h.e.length; i += 40) {
+      const data = JSON.stringify({ v: 1, n: h.n, c: h.c, e: h.e.slice(i, i + 40) });
+      let bin = ''; for (const x of new TextEncoder().encode(data)) bin += String.fromCharCode(x);
+      try { await fetch(form.url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [form.field]: `HH7J.${btoa(bin)}.${Auth.fnv(data)}` }), keepalive }); }
+      catch { throw new Error('mang'); }
+    }
+  }
   async function flush(keepalive = false) {
     if (!on || (busy && !keepalive)) return;
     const box = get('gui', {}), keys = Object.keys(box).slice(0, 200);
@@ -41,7 +59,8 @@ const Sync = (() => {
     }
     busy = true;
     try {
-      await call({ act: 'ghi', l: [...by.values()] }, keepalive);
+      if (script) await call({ act: 'ghi', l: [...by.values()] }, keepalive);
+      else await post([...by.values()], keepalive);
       const now = get('gui', {});
       for (const [k, v] of sent) if (JSON.stringify(now[k]) === v) delete now[k];
       set('gui', now);
@@ -71,17 +90,20 @@ const Sync = (() => {
   }
 
   if (on) {
-    addEventListener('hh7:log', ev => queue(ev.detail.who, [ev.detail.e], !ev.detail.quiet));
+    /* Gửi vào biểu mẫu thì gom lại rồi mới gửi, để cột câu trả lời không quá dài. */
+    addEventListener('hh7:log', ev => queue(ev.detail.who, [ev.detail.e], script && !ev.detail.quiet));
     /* Lần đầu gửi cả nhật kí đã có trên máy, những lần sau chỉ gửi lượt đăng nhập mới. */
     addEventListener('hh7:login', ev => {
       const { who, all } = ev.detail, had = get('guiDu', {});
-      queue(who, had[who.id] ? all.slice(-1) : all, true); had[who.id] = 1; set('guiDu', had);
+      /* Biểu mẫu không báo đã nhận, nên cứ 7 ngày gửi lại cả nhật kí; nhập trùng không bị đếm hai lần. */
+      const du = !had[who.id] || (!script && Date.now() - had[who.id] > 7 * 864e5);
+      queue(who, du ? all : all.slice(-1), true); if (du) { had[who.id] = Date.now(); set('guiDu', had); }
     });
     addEventListener('pagehide', () => flush(true));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true); });
-    setInterval(() => flush(), 90000); // gửi thời gian học đang cộng dần
+    setInterval(() => flush(), script ? 90000 : 300000); // gửi phần đang chờ
     later(3000); // phần còn đọng từ lần trước
   }
 
-  return { on, pull, flush, code: () => get('may.ma', ''), setCode: v => set('may.ma', String(v).trim()), lastPull: () => get('may.luc', 0) };
+  return { on, reads, pull, flush, code: () => get('may.ma', ''), setCode: v => set('may.ma', String(v).trim()), lastPull: () => get('may.luc', 0) };
 })();
