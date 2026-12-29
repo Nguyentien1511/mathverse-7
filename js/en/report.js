@@ -185,7 +185,7 @@ const Report = (() => {
   function accounts(list, chosen) {
     const status = Sync.on ? 'Includes students who signed in on this device and on every device that reports to your Google Sheet.' : 'Currently includes students who signed in on this device and the result codes you have imported.';
     return `<section class="r-card-box" data-t="hs"><h2>All student accounts (${list.length})</h2><p class="r-lead">${status}</p>
-      <div class="btns">${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
+      <div class="btns">${list.length ? '<button type="button" class="main" data-act="list">Download student list</button>' : ''}${Sync.on && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['ID / Registered', 'Full name', 'Class', 'Lessons', 'Exercises', 'Visits', 'Test score', 'Practice', 'Stars', 'Profile'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> visits<small>7 days: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} attempts</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="View the full record of ${esc(u.name)}">View all</button></td></tr>`))
         : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or paste the result codes they send.</p>'}</section>
@@ -276,6 +276,10 @@ const Report = (() => {
     return [head, ...rows().map(({ u, s, p, week, first }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', p.ex, String(share(p.ex, exTotal())), p.lessons, week, date(first), ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
   }
   const safe = v => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // không cho Excel chạy như công thức
+  /* Danh sách học sinh đúng như bảng đang xem (theo lớp đã chọn và thứ tự sắp xếp). */
+  const roster = () => [['STT', 'Student ID', 'Registered on', 'Name', 'Class', 'Lessons opened', 'Exercises done', 'Exercise progress (%)', 'Visits', 'Visits in the last 7 days', 'Last visit', 'Tests taken', 'Average test score (out of 10)'],
+    ...rows().map(({ id, u, s, p, first, lastIn, week }, i) => [i + 1, maHS(id), new Date(first || u.created || Date.now()).toLocaleDateString('en-GB'), u.name, u.cls, p.lessons, p.ex, String(share(p.ex, exTotal())), s.logins, week, date(lastIn), s.tests.length, s.tests.length ? avg(s.tests) : ''])];
+  const toCsv = data => '\uFEFF' + data.map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const csv = () => '\uFEFF' + sheet().map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'hs';
   async function save(filename, data) {
@@ -325,6 +329,7 @@ const Report = (() => {
       else if (act === 'code') copy(await pack(me.id), 'Code copied. Paste it into a message to your teacher.');
       else if (act === 'file') say(await save(`results-${plain(me.name)}-${plain(me.cls)}.txt`, await pack(me.id)));
       else if (me.role !== 'gv') return;
+      else if (act === 'list') say(await save(`danh-sach-hoc-sinh${cls ? '-' + plain(cls) : ''}.csv`, toCsv(roster())));
       else if (act === 'sync' || act === 'resync') { const input = el.querySelector('#r-code'); if (input) { if (!input.value.trim()) return say('Please enter the read code.'); Sync.setCode(input.value); redraw(); } sync(act === 'resync'); }
       else if (act === 'forget') { Sync.setCode(''); redraw(); }
       else if (act === 'import') { const text = el.querySelector('#r-in').value; redraw(await receive(text)); }

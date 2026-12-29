@@ -8,7 +8,7 @@ BOOK.push({ name: "Chapter X. Some solids in real life", tap: 2, sections: [
   example: ["A box 5 cm long, 3 cm wide, 4 cm high. Find the lateral area, total area and V.", "S xung quanh = 2 · (5 + 3) · 4 = 64 cm².", "Total area = 64 + 2 · 5 · 3 = 94 cm².", "V = 5 · 3 · 4 = 60 cm³."],
   mistakes: ["Not converting to the same unit before calculating.", "For an open tank, or painting walls and ceiling: count only one base."],
   check: [["A cube of edge 3 cm: volume and total area?", "27 cm³ and 54 cm²."]],
-  sims: [["hinh-hop", { a: 5, b: 3, h: 4, mo: 0 }, "cuboid"], ["hinh-hop", { mo: 100 }, "net"]],
+  sims: [["hinh-hop", { a: 5, b: 3, h: 4, mo: 0 }, "cuboid"], ["hinh-hop", { mo: 100 }, "net"], ["hinh-lap-phuong", { a: 4, mo: 0 }, "cube"]],
   ex: [
     E("10.1", 90, "Figure 10.11: how many small cubes are there?", ["Count by columns: one column 3 high, two columns 2 high, two columns 1 high.", "Total: 3 + 2 · 2 + 2 · 1 = 9 cubes."], "cube 0,0,0 0,0,1 0,0,2 1,0,0 1,0,1 0,1,0 0,1,1 2,0,0 1,1,0", "Count column by column and don't forget hidden cubes."),
     E("10.2", 90, "Name the vertices, edges, diagonals and faces of the cuboid in Figure 10.12.", ["8 vertices: A, B, C, D, E, F, G, H.", "12 edges: AB, BC, CD, DA, EF, FG, GH, HE, AE, BF, CG, DH.", "4 diagonals: AG, BH, CE, DF.", "6 faces: ABCD, EFGH, ABFE, BCGF, CDHG, DAEH."], "A 70,10; B 35,40; C 155,40; D 190,10; E 70,80; F 35,110; G 155,110; H 190,80; s A B C D A; s B F G C; s D H G; d A E H; d E F"),

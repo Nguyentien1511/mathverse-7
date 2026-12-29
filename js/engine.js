@@ -17,7 +17,9 @@ const ICONS = {
   turn: '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19 3.5v4h-4"/>',
   flip: '<path d="M12 3v3m0 4v4m0 4v3M9 12H3m0 0 3.5-3.5M3 12l3.5 3.5M15 12h6m0 0-3.5-3.5M21 12l-3.5 3.5"/>',
   fold: '<path d="M5 4h14v9l-6 7H5zM19 13h-6v7"/>',
-  ruler: '<path d="M3 16 16 3l5 5L8 21zM7 12l2.5 2.5M10 9l2.5 2.5M13 6l2.5 2.5"/>'
+  ruler: '<path d="M3 16 16 3l5 5L8 21zM7 12l2.5 2.5M10 9l2.5 2.5M13 6l2.5 2.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>'
 };
 class Engine {
   constructor(canvas, labelBox) {
@@ -110,22 +112,25 @@ class Engine {
   dock(side, group) { this.docks[side].push(group); }
   renderDocks() {
     for (const [side, box] of Object.entries(this.dockEl)) {
-      const groups = this.docks[side], shape = groups.map(g => g.items.length).join();
+      const groups = this.docks[side], shape = groups.map(g => g.items.map(o => o.head ? 'h' : 'i').join('')).join();
       /* Chỉ dựng lại khi số nút đổi, để nút đang được giữ không bị thay mất. */
       if (box.dataset.shape !== shape) {
         box.dataset.shape = shape;
         box.replaceChildren(...groups.map((g, i) => {
           const wrap = document.createElement('div'); wrap.append(document.createElement('b'));
-          g.items.forEach((_, j) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.at = `${i}.${j}`; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span>'; wrap.append(b); });
+          g.items.forEach((o, j) => { if (o.head) wrap.append(document.createElement('em')); const b = document.createElement('button'); b.type = 'button'; b.dataset.at = `${i}.${j}`; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span>'; wrap.append(b); });
           return wrap;
         }));
       }
       groups.forEach((g, i) => {
         const wrap = box.children[i], head = wrap.firstChild;
-        head.hidden = !g.title; head.className = g.tone || '';
+        head.hidden = !g.title; head.className = g.tone || ''; wrap.classList.toggle('cols', !!g.cols);
         if (head.dataset.raw !== (g.title || '')) { head.dataset.raw = g.title || ''; M.set(head, g.title || ''); }
+        const buttons = wrap.querySelectorAll('button'), heads = wrap.querySelectorAll('em'); let k = 0;
         g.items.forEach((o, j) => {
-          const b = wrap.children[j + 1], text = b.lastChild;
+          const b = buttons[j], text = b.lastChild;
+          if (o.head) { const em = heads[k++]; if (em.dataset.raw !== o.head) { em.dataset.raw = o.head; M.set(em, o.head); } }
+          if (o.aria) b.setAttribute('aria-label', o.aria); else b.removeAttribute('aria-label');
           if (b.dataset.icon !== o.icon) { b.dataset.icon = o.icon; b.firstChild.innerHTML = ICONS[o.icon]; }
           if (text.dataset.raw !== o.label) { text.dataset.raw = o.label; M.set(text, o.label); }
           if (o.pressed === undefined) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', !!o.pressed);

@@ -86,7 +86,7 @@ const Speed = (() => {
   }
   const go = id => { if (location.hash !== '#' + id) { try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } open(id); };
   /* Tên hiển thị là tên bài đúng như sách; tên mô phỏng ghi nhỏ bên dưới. */
-  const chuong = n => NOIDUNG.chapters.find(c => c.n === n).title, nhan = l => `Lesson ${l.no}. ${l.ten}`, ten = id => SIMS.find(m => m.id === id).name, nhieu = l => LAB.filter(x => x.no === l.no).length > 1;
+  const chuong = n => NOIDUNG.chapters.find(c => c.n === n).title, nhan = l => `Lesson ${l.no}. ${l.ten}`, ten = id => SIMS.find(m => m.id === id).name, nhieu = l => LAB.filter(x => x.no === l.no && x.ten === l.ten).length > 1;
   $('topics').append(...MUC_LUC.flatMap(([c]) => [el('h2', { textContent: chuong(c) }), ...LAB.filter(l => l.c === c).map(l => { const a = el('a', { href: '#' + l.id }, el('span', { textContent: nhan(l) }), el('small', { textContent: ten(l.id) })); a.onclick = e => { e.preventDefault(); go(l.id); }; return a; })]));
   $('picksim').append(...MUC_LUC.map(([c]) => { const o = el('optgroup', { label: chuong(c) }); o.append(...LAB.filter(l => l.c === c).map(l => el('option', { value: l.id, textContent: nhieu(l) ? `${nhan(l)} – ${ten(l.id)}` : nhan(l) }))); return o; }));
   $('picksim').onchange = e => go(e.target.value);

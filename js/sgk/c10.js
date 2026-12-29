@@ -7,7 +7,7 @@ BOOK.push({ name: "Chương X. Một số hình khối trong thực tiễn", tap
   example: ["Hộp dài 5 cm, rộng 3 cm, cao 4 cm. Tính S xung quanh, S toàn phần, V.", "S xung quanh = 2 · (5 + 3) · 4 = 64 cm².", "S toàn phần = 64 + 2 · 5 · 3 = 94 cm².", "V = 5 · 3 · 4 = 60 cm³."],
   mistakes: ["Không đổi về cùng đơn vị trước khi tính.", "Bể không nắp hoặc phòng sơn tường và trần: chỉ tính một đáy."],
   check: [["Lập phương cạnh 3 cm: thể tích và diện tích toàn phần?", "27 cm³ và 54 cm²."]],
-  sims: [["hinh-hop", { a: 5, b: 3, h: 4, mo: 0 }, "hình hộp"], ["hinh-hop", { mo: 100 }, "khai triển"]],
+  sims: [["hinh-hop", { a: 5, b: 3, h: 4, mo: 0 }, "hình hộp"], ["hinh-hop", { mo: 100 }, "khai triển"], ["hinh-lap-phuong", { a: 4, mo: 0 }, "hình lập phương"]],
   ex: [
     E("10.1", 90, "Hình 10.11: có bao nhiêu hình lập phương nhỏ?", ["Đếm theo cột: một cột cao 3, hai cột cao 2, hai cột cao 1.", "Tổng: 3 + 2 · 2 + 2 · 1 = 9 hình lập phương."], "cube 0,0,0 0,0,1 0,0,2 1,0,0 1,0,1 0,1,0 0,1,1 2,0,0 1,1,0", "Đếm theo từng cột, đừng quên khối bị che."),
     E("10.2", 90, "Gọi tên các đỉnh, cạnh, đường chéo, mặt của hình hộp chữ nhật ở Hình 10.12.", ["8 đỉnh: A, B, C, D, E, F, G, H.", "12 cạnh: AB, BC, CD, DA, EF, FG, GH, HE, AE, BF, CG, DH.", "4 đường chéo: AG, BH, CE, DF.", "6 mặt: ABCD, EFGH, ABFE, BCGF, CDHG, DAEH."], "A 70,10; B 35,40; C 155,40; D 190,10; E 70,80; F 35,110; G 155,110; H 190,80; s A B C D A; s B F G C; s D H G; d A E H; d E F"),

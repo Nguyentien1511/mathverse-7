@@ -187,13 +187,16 @@ const MUC_LUC = [
   [7, [[24, 'Biểu thức đại số', ['bieu-thuc']], [25, 'Đa thức một biến', ['da-thuc']], [26, 'Phép cộng và phép trừ đa thức một biến', ['gach-dai-so']], [27, 'Phép nhân đa thức một biến', ['nhan-da-thuc']], [28, 'Phép chia đa thức một biến', ['chia-da-thuc']]]],
   [8, [[29, 'Làm quen với biến cố', ['xuc-xac']], [30, 'Làm quen với xác suất của biến cố', ['vong-quay']]]],
   [9, [[31, 'Quan hệ giữa góc và cạnh đối diện trong một tam giác', ['goc-canh']], [32, 'Quan hệ giữa đường vuông góc và đường xiên', ['duong-xien']], [33, 'Quan hệ giữa ba cạnh của một tam giác', ['bat-dang-thuc']], [34, 'Sự đồng quy của ba trung tuyến, ba đường phân giác trong một tam giác', ['dong-quy']], [35, 'Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác', ['dong-quy-cao']]]],
-  [10, [[36, 'Hình hộp chữ nhật và hình lập phương', ['hinh-hop']], [37, 'Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác', ['lang-tru-tam-giac', 'lang-tru-tu-giac']]]]
+  [10, [[36, 'Hình hộp chữ nhật', ['hinh-hop']], [36, 'Hình lập phương', ['hinh-lap-phuong']], [37, 'Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác', ['lang-tru-tam-giac', 'lang-tru-tu-giac']]]]
 ];
 /* Khi bài học đã nạp: gắn cho mỗi bài đúng mô phỏng của nó, giữ tham số đặt sẵn nếu bài đã khai báo. */
 addEventListener('DOMContentLoaded', () => {
   if (typeof BOOK === 'undefined') return;
   const doi = { 'tam-giac-bang-nhau': 'bang-nhau-2-3', 'dong-quy': 'dong-quy-cao' };
-  for (const [, ds] of MUC_LUC) for (const [no, , ids] of ds) {
+  /* Một bài có thể chiếm nhiều dòng trong mục lục (Bài 36 tách hai mô phỏng): gộp mã theo số bài. */
+  const theoBai = new Map();
+  for (const [, ds] of MUC_LUC) for (const [no, , ids] of ds) theoBai.set(no, [...(theoBai.get(no) || []), ...ids]);
+  for (const [no, ids] of theoBai) {
     const s = BOOK.flatMap(c => c.sections).find(x => x.goals && Art.lessonNo(x.id) === no); if (!s) continue;
     const co = (s.sims || []).map(([id, v, n]) => [ids.includes(id) ? id : doi[id], v, n]).filter(([id]) => ids.includes(id));
     for (const id of ids) if (!co.some(x => x[0] === id)) co.push([id, {}, SIMS.find(m => m.id === id).name]);

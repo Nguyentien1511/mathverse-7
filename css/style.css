@@ -135,3 +135,11 @@ body.show .head .where{font-size:18px}
 #toc .tap{margin:20px 10px 0;font-weight:800;font-size:14px;color:var(--blue)}
 #topics a small{display:block;font-weight:400;font-size:12px;opacity:.75}
 #page dl.tn dt{font-weight:700;margin-top:10px}#page dl.tn dt span{font-weight:400;color:var(--soft)}#page dl.tn dd{margin:2px 0 0;text-align:left;font-weight:400}#page dl.tn div{display:block}
+
+/* Tên kích thước và cặp nút giảm, tăng: đặt cạnh khung nên không che hình. */
+.dock>div.cols{display:grid;grid-template-columns:repeat(2,auto);justify-items:center;gap:2px 5px}
+.dock em{grid-column:1/-1;font-style:normal;font-weight:700;font-size:12px;line-height:1.25;white-space:nowrap}
+.dock>div.cols button{width:40px;min-height:32px;padding:3px}.dock>div.cols button span{display:none}
+body.show .dock em{font-size:16px}body.show .dock>div.cols button{width:54px;min-height:44px}
+#stage.tight .dock>div.cols{gap:1px 3px}#stage.tight .dock em{font-size:10.5px}#stage.tight .dock>div.cols button{width:34px;min-height:29px}
+@media(max-height:820px){body.show .dock em{font-size:13.5px}body.show .dock>div.cols button{width:46px;min-height:34px}}

@@ -32,7 +32,7 @@ function prism(D, s, pts, names, dims) {
   const bot = lid(false), top = lid(true);
   [bot, top].forEach(b => { D.face(b, 'yellow', see); b.forEach((v, i) => D.edge(v, b[(i + 1) % n], see)); });
   const c = bot.reduce((m, p) => m.add(p), V(0, 0, 0)).divideScalar(n);
-  if (t < 0.02) names.forEach((nm, i) => { const o = toward(bot[i], c, -0.45); D.label(o, nm, 'pt'); D.label(o.clone().setY(y0 + h + 0.35), nm + '′', 'pt'); });
+  if (t < 0.02) names.forEach((nm, i) => { const o = toward(bot[i], c, -0.45); D.label(o, nm, 'pt'); D.label(o.clone().setY(y0 + h + 0.35), nm + '′', 'pt'); D.grow(o.clone().setY(y0 - 0.45), o.clone().setY(y0 + h + 0.6)); });
   dims.forEach(([i, text]) => {
     const [p, r] = walls[i], A = W(...p, y0), B = W(...r, y0), o = mid(A, B);
     if (t < 0.02) { const k = o.clone().sub(c).setY(0).normalize().multiplyScalar(0.75); D.label(o.add(k), text, 'dim'); } else D.label(o.setY(y0 + h * 0.18), text, 'dim');
@@ -82,7 +82,6 @@ const glide = (s, set, key, to, step = 1, ms = 600, done) => {
   requestAnimationFrame(tick);
 };
 /** Chấm đỏ đổi một kích thước: kéo được d đơn vị thì giá trị thêm k·d. */
-const sizeKnob = (D, s, set, key, at, u, range, k = 1) => D.knob(at, u, () => { const v0 = s[key]; return d => set({ [key]: within(v0 + k * d, ...range) }); });
 /** Nắm tờ giấy để gấp qua đường gấp: on là điểm trên đường gấp, n chỉ về phía tờ giấy lúc chưa gấp, h là khoảng cách từ chỗ nắm đến đường gấp. */
 const foldGrab = (D, s, set, poly, on, n, h) => {
   const toggle = () => glide(s, set, 'gap', s.gap > 50 ? 0 : 100, 1, 900, () => D.ondrop?.(true)), settle = () => set({ gap: s.gap > 80 ? 100 : s.gap < 20 ? 0 : s.gap });
@@ -116,60 +115,63 @@ const lidDock = (D, s, set) => D.dock('right', { items: [{
 /** Nhóm nút ẩn, hiện số đo ở cạnh trái. list: [[khoá, nhãn]]. */
 const sizeDock = (D, s, set, list) => D.dock('left', { title: 'Số đo', items: list.map(([k, label]) => ({ icon: 'ruler', label, pressed: s[k], tap: () => set({ [k]: !s[k] }) })) });
 
+/** Nút giảm, tăng từng kích thước, đặt ở cạnh phải khung thay cho chấm kéo trên hình. list: [[khoá, nhãn, [nhỏ nhất, lớn nhất, bước]]]. */
+const stepDock = (D, s, set, list) => D.dock('right', { cols: true, items: list.flatMap(([k, label, [lo, hi, step]]) => [['minus', -1, 'Giảm '], ['plus', 1, 'Tăng ']].map(([icon, way, verb]) => ({ icon, label: '', head: way < 0 ? label : '', aria: verb + label, tap: () => set({ [k]: within(s[k] + way * step, lo, hi, step) }) }))) });
+
 const SIMS = [
   /* ================= HÌNH KHỐI ================= */
   {
-    id: 'hinh-hop', group: 'Hình khối trong thực tiễn', name: 'Hình hộp chữ nhật, lập phương', cam: [-0.55, 0.42], play: 'mo',
-    lead: 'Xếp khối đơn vị để hiểu công thức thể tích, trải hình để hiểu diện tích.',
-    keo: 'Nút hai bên: mở hộp, ẩn hiện chiều dài, rộng, cao; kéo chấm đỏ đổi kích thước; kéo khối 1 cm³ vào hộp.',
-    params: [P('a', 'Chiều dài a', 1, 8, 5), P('b', 'Chiều rộng b', 1, 8, 3), P('h', 'Chiều cao h', 1, 8, 4), PC('mo', 'Khai triển hình'),
-      PC('khoi', 'Xếp khối 1 cm³', 35, { if: s => s.mo < 2 }), PC('nuoc', 'Rót nước vào hình', 0, { if: s => s.mo < 2 && !s.khoi }), CHK('xuyen', 'Nhìn xuyên thấu', true), CHK('dd', 'Hiện chiều dài', true, { dock: true }), CHK('dr', 'Hiện chiều rộng', true, { dock: true }), CHK('dc', 'Hiện chiều cao', true, { dock: true }), TEMP('mx', 0, -20, 20), TEMP('mz', 0, -20, 20), TEMP('mn', 0, 0, 64)],
+    id: 'hinh-hop', group: 'Hình khối trong thực tiễn', name: 'Hình hộp chữ nhật', cam: [-0.55, 0.42], play: 'mo',
+    lead: 'Đổi chiều dài, chiều rộng, chiều cao rồi trải hình để hiểu diện tích và thể tích.',
+    keo: 'Nút hai bên: tăng giảm kích thước, mở hộp, ẩn hiện chiều dài, rộng, cao.',
+    params: [P('a', 'Chiều dài a', 1, 8, 5), P('b', 'Chiều rộng b', 1, 8, 3), P('h', 'Chiều cao h', 1, 8, 4), PC('mo', 'Khai triển hình'), PC('nuoc', 'Rót nước vào hình', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'Nhìn xuyên thấu', true), CHK('dd', 'Hiện chiều dài', true, { dock: true }), CHK('dr', 'Hiện chiều rộng', true, { dock: true }), CHK('dc', 'Hiện chiều cao', true, { dock: true })],
     draw(D, s, set) {
-      const { a, b, h } = s, show = s.khoi > 0 && s.mo < 2, V0 = a * b * h, k = show ? Math.max(1, Math.round(V0 * s.khoi / 100)) : 0;
+      const { a, b, h } = s;
       const dims = [s.dd && [0, 'dài a = ' + cm(a)], s.dr && [1, 'rộng b = ' + cm(b)]].filter(Boolean);
-      const { t, bot, top } = prism(D, { ...s, dac: show, nuoc: show ? 0 : s.nuoc, ten: true }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], dims);
+      const { t, bot, top } = prism(D, { ...s, ten: true }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], dims);
       sizeDock(D, s, set, [['dd', 'Dài'], ['dr', 'Rộng'], ['dc', 'Cao']]);
       /* Cạnh đang đo được tô đậm cùng màu cho dễ chỉ: dài đỏ, rộng xanh, cao vàng. */
       if (t < 0.02) [[s.dd, bot[0], bot[1], 'red'], [s.dr, bot[1], bot[2], 'teal'], [s.dc, bot[1], top[1], 'yellow']].forEach(([on, p, q, c]) => on && D.line(p, q, c, 0.1));
       lidDock(D, s, set);
-      if (t < 0.02) {
-        sizeKnob(D, s, set, 'h', top[1], Y(), [1, 8, 1]);
-        sizeKnob(D, s, set, 'a', bot[1], X(), [1, 8, 1], 2);
-        sizeKnob(D, s, set, 'b', bot[2], V(0, 0, -1), [1, 8, 1], 2);
-      }
-      /* Kho khối đặt trước hộp: nắm một khối, một hàng hay một lớp rồi thả vào hộp. */
-      if (s.mo < 2) {
-        const have = show ? Math.max(1, Math.round(V0 * s.khoi / 100)) : 0, z = b / 2 + 2.4;
-        [[1, -2.6, [[0, 0]]], [a, 0, [[-0.95, 0], [0, 0], [0.95, 0]]], [a * b, 2.9, [[-0.48, -0.48], [0.48, -0.48], [-0.48, 0.48], [0.48, 0.48]]]].forEach(([n, x, shape]) => {
-          shape.forEach(([u, v]) => D.cube(V(x + u, 0.5, z + v), 'teal'));
-          D.label(V(x, 0.2, z + 1.25), '+' + n, 'dim');
-          D.grab(V(x, 1.15, z), null, g0 => {
-            const up = h + 0.9, move = g => { const q = g.floor(up); if (q) set({ mx: q.x, mz: -q.y, mn: n }); };
-            move(g0);
-            return { move, tap: () => set({ mn: 0 }), drop: g => {
-              const box = [...bot, ...top].map(p => D.screen(p)), xs = box.map(p => p.x), ys = box.map(p => p.y);
-              const hit = g.x > Math.min(...xs) - 12 && g.x < Math.max(...xs) + 12 && g.y > Math.min(...ys) - 40 && g.y < Math.max(...ys) + 12;
-              set(hit ? { mn: 0, khoi: Math.min(V0, have + n) * 100 / V0 } : { mn: 0 });
-            } };
-          });
-        });
-        if (s.mn) for (let i = 0; i < s.mn; i++) D.cube(V(s.mx + (s.mn > 1 ? i % a - (a - 1) / 2 : 0), h + 0.9, s.mz + (s.mn > a ? Math.floor(i / a) - (b - 1) / 2 : 0)), 'yellow');
-      }
-      for (let i = 0; i < k; i++) { const l = Math.floor(i / (a * b)), r = i % (a * b); D.cube(fl(r % a - a / 2 + 0.5, Math.floor(r / a) - b / 2 + 0.5, l + 0.51), l % 2 ? 'yellow' : 'teal'); }
+      stepDock(D, s, set, [['a', 'Dài', [1, 8, 1]], ['b', 'Rộng', [1, 8, 1]], ['h', 'Cao', [1, 8, 1]]]);
       const cube = a === b && b === h;
-      return { rows: solidRows(2 * (a + b), a * b, h, { ...s, nuoc: show ? 0 : s.nuoc }), note: show ? `Đã xếp ${k} / ${V0} khối. Mỗi lớp có ${a} · ${b} = ${a * b} khối, cần ${h} lớp.` : cube ? `Ba kích thước bằng nhau: đây là hình lập phương cạnh ${cm(a)}.` : solidNote(s, 2 * (a + b)) };
+      return { rows: solidRows(2 * (a + b), a * b, h, s), note: cube ? `Ba kích thước bằng nhau: đây là hình lập phương cạnh ${cm(a)}.` : solidNote(s, 2 * (a + b)) };
     },
-    steps: ['Dự đoán: hộp 5 × 3 × 4 cm chứa được bao nhiêu khối 1 cm³?', 'Kéo “Xếp khối 1 cm³” và đếm số khối trong một lớp, rồi số lớp.', 'Khai triển hình, tìm hình chữ nhật tạo bởi bốn mặt bên và giải thích vì sao Sxq = 2(a + b)·h.'],
+    steps: ['Đếm số mặt, số đỉnh, số cạnh và số đường chéo của hình hộp chữ nhật.', 'Tăng chiều cao thêm 1 cm: thể tích tăng thêm bao nhiêu? Vì sao?', 'Khai triển hình, tìm hình chữ nhật tạo bởi bốn mặt bên và giải thích vì sao Sxq = 2(a + b)·h.'],
     ask: ['Vì sao thể tích bằng tích ba kích thước?', 'Tăng gấp đôi mọi kích thước thì thể tích tăng mấy lần?'],
     quiz: [
-      () => { const a = ri(3, 8), b = ri(2, 6), h = ri(2, 7); return { q: `Một bể cá hình hộp chữ nhật có dài ${a} dm, rộng ${b} dm, cao ${h} dm. Thể tích bể là bao nhiêu dm³?`, ans: a * b * h, unit: 'dm³', hint: 'V = dài · rộng · cao.', sol: `V = ${a} · ${b} · ${h} = ${a * b * h} dm³.`, set: { a, b, h, mo: 0, khoi: 100 } }; },
-      () => { const a = ri(3, 8), b = ri(2, 6), h = ri(2, 7); return { q: `Hộp quà dài ${a} cm, rộng ${b} cm, cao ${h} cm. Tính diện tích xung quanh (cm²).`, ans: 2 * (a + b) * h, unit: 'cm²', hint: 'Bốn mặt bên trải ra thành hình chữ nhật có một cạnh là chu vi đáy.', sol: `Sxq = 2 · (${a} + ${b}) · ${h} = ${2 * (a + b) * h} cm².`, set: { a, b, h, mo: 100, khoi: 0 } }; },
-      () => { const a = ri(2, 8); return { q: `Hình lập phương có diện tích một mặt là ${a * a} cm². Thể tích của nó là bao nhiêu cm³?`, ans: a ** 3, unit: 'cm³', hint: 'Tìm cạnh trước: số nào nhân với chính nó ra diện tích một mặt?', sol: `Cạnh bằng ${a} cm nên V = ${a}³ = ${a ** 3} cm³.`, set: { a, b: a, h: a, mo: 0, khoi: 100 } }; }]
+      () => { const a = ri(3, 8), b = ri(2, 6), h = ri(2, 7); return { q: `Một bể cá hình hộp chữ nhật có dài ${a} dm, rộng ${b} dm, cao ${h} dm. Thể tích bể là bao nhiêu dm³?`, ans: a * b * h, unit: 'dm³', hint: 'V = dài · rộng · cao.', sol: `V = ${a} · ${b} · ${h} = ${a * b * h} dm³.`, set: { a, b, h, mo: 0, nuoc: 100 } }; },
+      () => { const a = ri(3, 8), b = ri(2, 6), h = ri(2, 7); return { q: `Hộp quà dài ${a} cm, rộng ${b} cm, cao ${h} cm. Tính diện tích xung quanh (cm²).`, ans: 2 * (a + b) * h, unit: 'cm²', hint: 'Bốn mặt bên trải ra thành hình chữ nhật có một cạnh là chu vi đáy.', sol: `Sxq = 2 · (${a} + ${b}) · ${h} = ${2 * (a + b) * h} cm².`, set: { a, b, h, mo: 100 } }; },
+      () => mcq('Hình hộp chữ nhật có bao nhiêu cạnh?', ['12 cạnh', '8 cạnh', '6 cạnh', '10 cạnh'], '4 cạnh ở mỗi đáy và 4 cạnh bên: 4 + 4 + 4 = 12.', 'Đếm cạnh của từng đáy, rồi đếm cạnh bên.', { mo: 0, nuoc: 0 })]
+  },
+  {
+    id: 'hinh-lap-phuong', group: 'Hình khối trong thực tiễn', name: 'Hình lập phương', cam: [-0.55, 0.42], play: 'mo',
+    lead: 'Sáu mặt là sáu hình vuông bằng nhau, mọi cạnh dài như nhau.',
+    keo: 'Nút hai bên: tăng giảm cạnh, mở hộp, ẩn hiện số đo cạnh.',
+    params: [P('a', 'Cạnh a', 1, 8, 4), PC('mo', 'Khai triển hình'), PC('nuoc', 'Rót nước vào hình', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'Nhìn xuyên thấu', true), CHK('dd', 'Hiện số đo cạnh', true, { dock: true })],
+    draw(D, s, set) {
+      const a = s.a;
+      const { t, bot, top } = prism(D, { ...s, h: a, dc: false }, [[0, 0], [a, 0], [a, a], [0, a]], ['A', 'B', 'C', 'D'], s.dd ? [[0, 'cạnh a = ' + cm(a)]] : []);
+      sizeDock(D, s, set, [['dd', 'Cạnh']]);
+      /* Ba cạnh chung một đỉnh tô cùng một màu: dài, rộng, cao bằng nhau. */
+      if (t < 0.02 && s.dd) [[bot[0], bot[1]], [bot[1], bot[2]], [bot[1], top[1]]].forEach(([p, q]) => D.line(p, q, 'red', 0.1));
+      lidDock(D, s, set);
+      stepDock(D, s, set, [['a', 'Cạnh', [1, 8, 1]]]);
+      return { rows: [['Diện tích một mặt', `a² = ${cm2(a * a)}`], ['Diện tích xung quanh', `4 · a² = 4 · ${n1(a * a)} = ${cm2(4 * a * a)}`, 'red'], ['Diện tích toàn phần', `6 · a² = 6 · ${n1(a * a)} = ${cm2(6 * a * a)}`],
+        ['Thể tích', `a³ = ${n1(a)} · ${n1(a)} · ${n1(a)} = ${cm3(a * a * a)}`, 'yellow'], ...(s.nuoc > 0 && s.mo < 2 ? [['Nước đã rót', cm3(a * a * a * s.nuoc / 100), 'teal']] : [])],
+        note: s.mo > 98 ? `Hình khai triển gồm 6 hình vuông bằng nhau cạnh ${cm(a)}.` : s.nuoc > 0 && s.mo < 2 ? `Mực nước cao ${cm(a * s.nuoc / 100)}. Thể tích nước bằng diện tích đáy nhân với mực nước.` : 'Chạm nút Mở bên phải để trải các mặt ra mặt phẳng.' };
+    },
+    steps: ['Đếm số mặt, số đỉnh, số cạnh của hình lập phương.', 'Khai triển hình, chỉ ra sáu hình vuông và giải thích vì sao Stp = 6a².', 'Tăng cạnh lên gấp đôi: thể tích tăng mấy lần?'],
+    ask: ['Hình lập phương có phải là hình hộp chữ nhật không?', 'Cạnh tăng gấp đôi thì diện tích toàn phần tăng mấy lần?'],
+    quiz: [
+      () => { const a = ri(2, 8); return { q: `Hình lập phương cạnh ${a} cm. Tính thể tích (cm³).`, ans: a ** 3, unit: 'cm³', hint: 'V = a · a · a.', sol: `V = ${a}³ = ${a ** 3} cm³.`, set: { a, mo: 0, nuoc: 100 } }; },
+      () => { const a = ri(2, 8); return { q: `Hình lập phương cạnh ${a} cm. Tính diện tích toàn phần (cm²).`, ans: 6 * a * a, unit: 'cm²', hint: 'Sáu mặt là sáu hình vuông bằng nhau.', sol: `Stp = 6 · ${a}² = ${6 * a * a} cm².`, set: { a, mo: 100 } }; },
+      () => { const a = ri(2, 8); return { q: `Hình lập phương có diện tích một mặt là ${a * a} cm². Thể tích của nó là bao nhiêu cm³?`, ans: a ** 3, unit: 'cm³', hint: 'Tìm cạnh trước: số nào nhân với chính nó ra diện tích một mặt?', sol: `Cạnh bằng ${a} cm nên V = ${a}³ = ${a ** 3} cm³.`, set: { a, mo: 0 } }; }]
   },
   {
     id: 'lang-tru-tam-giac', group: 'Hình khối trong thực tiễn', name: 'Lăng trụ đứng tam giác', cam: [-0.5, 0.45], play: 'mo',
     lead: 'Lều trại, hộp bánh, miếng phô mai: hai đáy là tam giác bằng nhau, mặt bên là hình chữ nhật.',
-    keo: 'Nút hai bên: mở hộp, ẩn hiện số đo; kéo chấm đỏ đổi kích thước.',
+    keo: 'Nút hai bên: tăng giảm kích thước, mở hộp, ẩn hiện số đo.',
     params: [SEL('day', 'Dạng đáy', { vuong: 'Tam giác vuông', can: 'Tam giác cân', deu: 'Tam giác đều' }, 'vuong'),
       P('a', 'Cạnh đáy AB', 2, 8, 4, 0.5), P('b', 'Chiều cao của đáy ứng với AB', 2, 8, 3, 0.5, 'cm', { if: s => s.day !== 'deu' }), ...solidParams([])],
     draw(D, s, set) {
@@ -177,11 +179,7 @@ const SIMS = [
       const { t, bot, top } = prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], s.dd ? [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]] : []);
       sizeDock(D, s, set, [['dd', 'Đáy'], ['dc', 'Cao']]);
       lidDock(D, s, set);
-      if (t < 0.02) {
-        sizeKnob(D, s, set, 'h', top[0], Y(), [2, 9, 1]);
-        sizeKnob(D, s, set, 'a', bot[1], X(), [2, 8, 0.5], 2);
-        if (s.day !== 'deu') sizeKnob(D, s, set, 'b', top[2], V(0, 0, -1), [2, 8, 0.5], 2);
-      }
+      stepDock(D, s, set, [['a', 'Đáy', [2, 8, 0.5]], ...(s.day !== 'deu' ? [['b', 'Cao đáy', [2, 8, 0.5]]] : []), ['h', 'Cao', [2, 9, 1]]]);
       return { rows: solidRows(C, S, h, s), note: solidNote(s, C) };
     },
     steps: ['Hỏi: hình có mấy mặt, mấy cạnh, mấy đỉnh? Xoay hình để đếm.', 'Khai triển hết cỡ, chỉ ra hai đáy (vàng) và ba mặt bên (đỏ).', 'Đổi dạng đáy, giữ nguyên chiều cao: đại lượng nào thay đổi, công thức nào vẫn đúng?'],
@@ -194,7 +192,7 @@ const SIMS = [
   {
     id: 'lang-tru-tu-giac', group: 'Hình khối trong thực tiễn', name: 'Lăng trụ đứng tứ giác', cam: [-0.5, 0.45], play: 'mo',
     lead: 'Đổi đáy thành hình thang, bình hành hoặc thoi để thấy công thức không đổi.',
-    keo: 'Nút hai bên: mở hộp, ẩn hiện số đo; kéo chấm đỏ đổi kích thước.',
+    keo: 'Nút hai bên: tăng giảm kích thước, mở hộp, ẩn hiện số đo.',
     params: [SEL('day', 'Dạng đáy', { thang: 'Hình thang cân', binhhanh: 'Hình bình hành', thoi: 'Hình thoi' }, 'thang'),
       P('a', 'Đáy lớn / cạnh đáy / đường chéo 1', 4, 9, 7, 0.5), P('b', 'Đáy nhỏ / đường chéo 2', 2, 7, 4, 0.5, 'cm', { if: s => s.day !== 'binhhanh' }),
       P('hd', 'Chiều cao của đáy', 2, 6, 3, 0.5, 'cm', { if: s => s.day !== 'thoi' }), ...solidParams([])],
@@ -206,17 +204,7 @@ const SIMS = [
       const { t, bot, top } = prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.dd && (s.mo > 2 || i < 2 || s.day === 'thang')));
       sizeDock(D, s, set, [['dd', 'Đáy'], ['dc', 'Cao']]);
       lidDock(D, s, set);
-      if (t < 0.02) {
-        sizeKnob(D, s, set, 'h', top[0], Y(), [2, 9, 1]);
-        if (s.day === 'thoi') {
-          sizeKnob(D, s, set, 'a', bot[1], bot[1].clone().sub(bot[3]), [4, 9, 0.5], 2);
-          sizeKnob(D, s, set, 'b', bot[2], bot[2].clone().sub(bot[0]), [2, 7, 0.5], 2);
-        } else {
-          sizeKnob(D, s, set, 'a', bot[1], X(), [4, 9, 0.5], 2);
-          if (s.day === 'thang') sizeKnob(D, s, set, 'b', bot[2], X(), [2, 7, 0.5], 2);
-          sizeKnob(D, s, set, 'hd', mid(top[2], top[3]), V(0, 0, -1), [2, 6, 0.5], 2);
-        }
-      }
+      stepDock(D, s, set, [['a', s.day === 'thoi' ? 'Chéo 1' : 'Đáy', [4, 9, 0.5]], ...(s.day !== 'binhhanh' ? [['b', s.day === 'thoi' ? 'Chéo 2' : 'Đáy nhỏ', [2, 7, 0.5]]] : []), ...(s.day !== 'thoi' ? [['hd', 'Cao đáy', [2, 6, 0.5]]] : []), ['h', 'Cao', [2, 9, 1]]]);
       return { rows: solidRows(C, S, h, s), note: solidNote(s, C) };
     },
     steps: ['Quan sát: hình hộp chữ nhật có phải lăng trụ đứng tứ giác không?', 'Đổi dạng đáy và ghi lại chu vi, diện tích đáy, thể tích vào bảng.', 'Phát biểu công thức chung cho mọi lăng trụ đứng.'],
