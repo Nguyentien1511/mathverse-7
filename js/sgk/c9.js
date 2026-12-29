@@ -1,0 +1,103 @@
+BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam giác", tap: 2, sections: [
+{ id: "c9-b31", title: "Bài 31. Quan hệ giữa góc và cạnh đối diện trong một tam giác",
+  goals: ["So sánh được các góc khi biết độ dài các cạnh và ngược lại.", "Tìm được cạnh lớn nhất của tam giác vuông, tam giác tù."],
+  know: ["Trong một tam giác, góc đối diện với cạnh lớn hơn là góc lớn hơn.", "Ngược lại, cạnh đối diện với góc lớn hơn là cạnh lớn hơn.", "Trong tam giác tù, cạnh đối diện góc tù là cạnh lớn nhất; trong tam giác vuông, cạnh huyền là cạnh lớn nhất."],
+  fig: "A 20,110; B 170,110; C 55,20; s A B C A; txt 108,54 lớn nhất; a C A B; aa A C B",
+  steps: [["Vẽ tam giác có ba cạnh khác nhau, đo ba góc. Góc lớn nhất đối diện cạnh nào?", "Cạnh dài nhất."], ["Trong mô hình 3D, kéo một đỉnh cho góc A lớn dần. Cạnh đối diện A thay đổi ra sao?", "Dài dần so với hai cạnh còn lại."], ["Muốn so sánh AB và AC, em cần so sánh hai góc nào?", "^C (đối diện AB) và ^B (đối diện AC)."]],
+  example: ["ΔABC có ^A = 50°, ^B = 60°. Sắp xếp ba cạnh từ ngắn đến dài.", "^C = 70°, nên ^A < ^B < ^C.", "Cạnh đối diện tương ứng: BC < CA < AB."],
+  mistakes: ["So sánh nhầm góc với cạnh kề thay vì cạnh đối diện.", "Áp dụng cho hai cạnh của hai tam giác khác nhau."],
+  check: [["ΔMNP có MN = 4, NP = 6, PM = 5. Góc lớn nhất?", "^M (đối diện NP)."]],
+  sims: [["tong-ba-goc", { dang: "tu" }, "góc và cạnh"]],
+  ex: [
+    E("9.1", 62, "ΔABC có ^A = 105°, ^B = 35°. a) Đây là tam giác gì? b) Cạnh nào lớn nhất?", ["a) ^A tù nên ΔABC là tam giác tù.", "b) Cạnh đối diện góc tù là BC, đó là cạnh lớn nhất."]),
+    E("9.2", 62, "Hình 9.6: CB = CD, D nằm giữa A và C. Kết luận nào đúng: a) ^A = ^B; b) ^A > ^B; c) ^A < ^B?", ["CA > CD = CB.", "^B đối diện CA, ^A đối diện CB nên ^B > ^A. Kết luận c) đúng."], "A 20,120; B 125,120; C 100,10 n; D 33.7,101.3 nw; s A B C A; p D; t C D 2; t C B 2"),
+    E("9.3", 62, "Tam giác cân có một góc 96°. Cạnh lớn nhất là cạnh bên hay cạnh đáy?", ["Góc 96° không thể là góc ở đáy (hai góc đáy sẽ có tổng 192°), nên nó là góc ở đỉnh.", "Cạnh đối diện góc tù là cạnh đáy, vậy cạnh đáy lớn nhất."]),
+    E("9.4", 62, "Mai, Việt, Hà đi đến trường D theo AD, BD, CD. A, B, C thẳng hàng, B nằm giữa, ^ACD tù. Ai đi xa nhất, gần nhất?", ["Trong ΔBCD, ^BCD tù nên BD > CD.", "^ABD là góc ngoài của ΔBCD nên ^ABD > ^BCD, cũng là góc tù. Trong ΔABD suy ra AD > BD.", "AD > BD > CD: Mai đi xa nhất, Hà đi gần nhất."], "A 10,120 s; B 80,120 s; C 140,120 s; D 190,20 ne; s A C; s A D; s B D; s C D"),
+    E("9.5", 62, "ΔABC có ^A tù, AC = 500 m. Đặt loa tại một điểm giữa A và B; bán kính nghe rõ 500 m. Tại C có nghe rõ không?", ["Gọi D là vị trí loa. ΔADC có ^A tù nên CD là cạnh lớn nhất: CD > AC = 500 m.", "Vậy tại C không nghe rõ."], "A 80,90 s; B 10,90; C 140,15; D 45,90 s; s A B C A; s D C; p D; a C A B")
+  ] },
+{ id: "c9-b32", title: "Bài 32. Quan hệ giữa đường vuông góc và đường xiên",
+  goals: ["Nhận biết đường vuông góc, đường xiên, hình chiếu.", "Dùng “đường vuông góc ngắn hơn mọi đường xiên” để so sánh và tìm khoảng cách."],
+  know: ["Từ A ngoài đường thẳng d, kẻ AH ⊥ d (H ∈ d): AH là đường vuông góc; AM với M ∈ d, M ≠ H là đường xiên.", "Đường vuông góc ngắn hơn mọi đường xiên.", "Độ dài AH là khoảng cách từ A đến d."],
+  fig: "A 70,10; H 70,100 s; M 150,100 s; _1 10,100; _2 190,100; s _1 _2; s A H; s A M; r A H M; txt 186,90 d",
+  steps: [["Đo khoảng cách từ một điểm trên bảng đến mép bàn bằng nhiều đoạn khác nhau. Đoạn nào ngắn nhất?", "Đoạn vuông góc."], ["Trong tam giác AHM vuông tại H, vì sao AM > AH?", "AM là cạnh huyền, đối diện góc lớn nhất (90°)."], ["Khoảng cách từ đỉnh A đến đường thẳng BC trong tam giác ABC gọi là gì?", "Độ dài đường cao kẻ từ A."]],
+  example: ["ΔABC vuông tại A. So sánh khoảng cách từ B đến AC với BC.", "BA ⊥ AC nên khoảng cách từ B đến AC là BA.", "BC là đường xiên nên BA < BC."],
+  mistakes: ["Lấy đoạn xiên làm khoảng cách.", "Quên rằng chân đường vuông góc có thể nằm ngoài đoạn thẳng (tam giác tù)."],
+  check: [["M thay đổi trên d. AM nhỏ nhất khi nào?", "Khi M trùng H."]],
+  sims: [["duong-xien", {}, "đường xiên"]],
+  ex: [
+    E("9.6", 65, "Chiều cao của tam giác ứng với một cạnh có phải là khoảng cách từ đỉnh đối diện đến đường thẳng chứa cạnh đó không?", ["Đúng. Đường cao là đoạn vuông góc kẻ từ đỉnh đến đường thẳng chứa cạnh đối diện, độ dài của nó chính là khoảng cách đó."]),
+    E("9.7", 65, "Hình vuông ABCD. a) Đỉnh nào cách đều A và C? b) Đỉnh nào cách đều hai đường thẳng AB và AD?", ["a) B và D, vì BA = BC, DA = DC.", "b) C, vì khoảng cách từ C đến AB là CB, đến AD là CD, mà CB = CD. (Điểm A nằm trên cả hai đường nên khoảng cách đều bằng 0.)"], "A 10,10; B 110,10; C 110,110; D 10,110; s A B C D A"),
+    E("9.8", 65, "ΔABC cân tại A, M nằm giữa B và C (Hình 9.12). a) M ở đâu thì AM nhỏ nhất? b) Chứng minh AM < AB.", ["Kẻ AH ⊥ BC; vì tam giác cân nên H là trung điểm BC.", "a) AM ≥ AH, nên AM nhỏ nhất khi M là trung điểm BC.", "b) Nếu M trùng H thì AM = AH < AB. Nếu M nằm giữa H và B thì ^AMH nhọn, ^AMB tù, nên AB > AM. Trường hợp M nằm giữa H và C: AM < AC = AB."], "A 80,10; B 15,115; C 145,115; M 55,115 s; s A B C A; s A M; t A B 2; t A C 2"),
+    E("9.9", 65, "ΔABC vuông tại A; M ∈ AB, N ∈ AC (không trùng đỉnh). Chứng minh MN < BC.", ["^NMB là góc ngoài của ΔAMN vuông tại A nên tù. Trong ΔNMB: NB > MN.", "^BNC là góc ngoài của ΔABN vuông tại A nên tù. Trong ΔBNC: BC > NB.", "Vậy MN < NB < BC."], "A 10,130 sw; B 140,130 se; C 10,10 nw; M 75,130 s; N 10,55 w; s A B C A; s M N; d N B; r N A B", "So sánh MN với NB, rồi NB với BC.")
+  ] },
+{ id: "c9-b33", title: "Bài 33. Quan hệ giữa ba cạnh của một tam giác",
+  goals: ["Dùng bất đẳng thức tam giác để biết ba độ dài có tạo thành tam giác không.", "Ước lượng độ dài cạnh còn lại.", "Vận dụng vào bài toán đường đi ngắn nhất."],
+  know: ["Trong một tam giác, mỗi cạnh nhỏ hơn tổng hai cạnh kia.", "Mỗi cạnh lớn hơn hiệu hai cạnh kia: |b − c| < a < b + c.", "Kiểm tra nhanh: chỉ cần so cạnh dài nhất với tổng hai cạnh còn lại."],
+  fig: "A 75,10; B 10,95; C 170,95; s A B C A; txt 34,48 c; txt 130,48 b; txt 90,107 a",
+  steps: [["Lấy ba que dài 3, 4, 8 cm ghép thành tam giác. Được không?", "Không, vì 3 + 4 < 8: hai que ngắn không chạm nhau."], ["Vẽ bằng compa tam giác cạnh 4, 5, 6 cm. Hai cung tròn có cắt nhau không?", "Có, vì 6 < 4 + 5."], ["Biết hai cạnh 5 và 9, cạnh thứ ba nằm trong khoảng nào?", "Lớn hơn 4 và nhỏ hơn 14."]],
+  example: ["Tam giác cân có hai cạnh 3 cm và 7 cm. Tính chu vi.", "Cạnh thứ ba là 3 hoặc 7.", "Bộ 3, 3, 7 không được vì 3 + 3 < 7. Vậy ba cạnh 7, 7, 3, chu vi 17 cm."],
+  mistakes: ["Chấp nhận trường hợp a = b + c. Khi đó ba điểm thẳng hàng.", "Quên loại trường hợp không thỏa mãn của tam giác cân."],
+  check: [["5, 6, 11 cm có là ba cạnh tam giác không?", "Không, vì 5 + 6 = 11."]],
+  sims: [["bat-dang-thuc", {}, "bất đẳng thức tam giác"]],
+  ex: [
+    E("9.10", 69, "Bộ ba nào là độ dài ba cạnh của một tam giác? a) 2, 3, 5 cm; b) 3, 4, 6 cm; c) 2, 4, 5 cm. Vẽ tam giác đó.", ["a) Không, vì 2 + 3 = 5.", "b) Được, vì 3 + 4 > 6.", "c) Được, vì 2 + 4 > 5.", "Cách vẽ b, c: vẽ cạnh dài nhất, rồi vẽ hai cung tròn bán kính bằng hai cạnh còn lại từ hai đầu đoạn; giao điểm là đỉnh thứ ba."]),
+    E("9.11", 69, "a) AB = 1 cm, BC = 7 cm; CA là số nguyên (cm), tìm CA. b) AB = 2 cm, BC = 6 cm, BC là cạnh lớn nhất; CA là số nguyên, tìm CA.", ["a) 7 − 1 < CA < 7 + 1 nên CA = 7 cm.", "b) CA > 6 − 2 = 4 và CA < 6, nên CA = 5 cm. (Nếu cho phép CA bằng cạnh lớn nhất thì thêm CA = 6 cm.)"]),
+    E("9.12", 69, "M nằm trong ΔABC, AM cắt BC tại N (Hình 9.18). a) Chứng minh MA + MB < NA + NB. b) Chứng minh NA + NB < CA + CB. c) Suy ra MA + MB < CA + CB.", ["a) Trong ΔMNB: MB < MN + NB. Cộng MA: MA + MB < MA + MN + NB = NA + NB.", "b) Trong ΔCAN: NA < CA + CN. Cộng NB: NA + NB < CA + CN + NB = CA + CB.", "c) Từ a) và b): MA + MB < CA + CB."], "A 15,120; B 160,120; C 50,10; N 110,70 ne; M 70.4,90.8 n; s A B C A; s A N; s M B"),
+    E("9.13", 69, "D nằm giữa B và C. Chứng minh AD nhỏ hơn nửa chu vi ΔABC.", ["ΔABD: AD < AB + BD. ΔACD: AD < AC + CD.", "Cộng lại: 2AD < AB + AC + BD + CD = AB + AC + BC.", "Vậy AD < (AB + AC + BC) : 2."], "A 55,10; B 10,100; C 160,100; D 95,100 s; s A B C A; s A D")
+  ] },
+{ id: "c9-lt1", title: "Luyện tập chung", ex: [
+    E("9.14", 71, "Hình vuông ABCD, M trên cạnh BC hoặc CD (Hình 9.21). Giải thích vì sao AM ≥ cạnh hình vuông.", ["Nếu M ∈ BC: AB ⊥ BC nên AB là đường vuông góc, AM là đường xiên: AM ≥ AB (bằng khi M trùng B).", "Nếu M ∈ CD: AD ⊥ CD nên AM ≥ AD (bằng khi M trùng D)."], "A 10,10; B 10,120; C 120,120; D 120,10; M 58,120 s; s A B C D A; s A M"),
+    E("9.15", 71, "Có tam giác với ba cạnh 2,5 cm; 3,4 cm; 6 cm không?", ["Không, vì 2,5 + 3,4 = 5,9 < 6."]),
+    E("9.16", 71, "Tính chu vi tam giác cân có hai cạnh 2 cm và 5 cm.", ["Bộ 2, 2, 5 không được vì 2 + 2 < 5.", "Ba cạnh là 5, 5, 2 nên chu vi 12 cm."]),
+    E("9.17", 71, "Hai cạnh 7 cm và 2 cm, cạnh thứ ba là số tự nhiên lẻ (cm). Tìm nó.", ["5 < c < 9, c lẻ nên c = 7 cm."]),
+    E("9.18", 71, "Tam giác có hai cạnh a, b. Giải thích vì sao chu vi lớn hơn 2a và nhỏ hơn 2(a + b).", ["Gọi cạnh thứ ba là c. c < a + b nên a + b + c < 2(a + b).", "a < b + c nên a + b + c > 2a."]),
+    E("9.19", 71, "Hai khu vườn A, B cùng phía kênh d. Tìm điểm C trên bờ kênh để tổng CA + CB nhỏ nhất (Hình 9.22: B′ sao cho d là trung trực của BB′).", ["Lấy B′ sao cho d là đường trung trực của BB′, khi đó CB = CB′ với mọi C ∈ d.", "CA + CB = CA + CB′ ≥ AB′.", "Dấu bằng khi C nằm trên đoạn AB′. Vậy C là giao điểm của AB′ với d."], "A 40,120 sw; B 170,125 se; B′ 170,15 ne; C 101.9,70 nw; _1 10,70; _2 225,70; s _1 _2; s A C B; s C B′; d B B′; txt 222,60 d")
+  ] },
+{ id: "c9-b34", title: "Bài 34. Sự đồng quy của ba trung tuyến, ba đường phân giác trong một tam giác",
+  goals: ["Vẽ được trung tuyến, phân giác của tam giác.", "Dùng tính chất trọng tâm: AG = 2/3 AM.", "Dùng tính chất giao điểm ba đường phân giác."],
+  know: ["Trung tuyến nối đỉnh với trung điểm cạnh đối diện.", "Ba đường trung tuyến đồng quy tại trọng tâm G; G cách mỗi đỉnh bằng 2/3 độ dài trung tuyến từ đỉnh đó.", "Ba đường phân giác đồng quy tại một điểm cách đều ba cạnh."],
+  fig: "A 80,10; B 10,110; C 170,110; M 90,110 s; N 125,60 ne; P 45,60 nw; G 86.7,76.7 ne; s A B C A; s A M; s B N; s C P; p G",
+  steps: [["Cắt tam giác bìa, gấp để tìm trung điểm ba cạnh, nối với đỉnh đối diện. Ba đường thế nào?", "Cùng đi qua một điểm."], ["Đo AG và GM.", "AG gấp đôi GM."], ["Gấp ba góc để được ba đường phân giác. Đo khoảng cách từ giao điểm đến ba cạnh.", "Ba khoảng cách bằng nhau."]],
+  example: ["AM là trung tuyến dài 9 cm, G là trọng tâm. Tính AG, GM.", "AG = 2/3 · 9 = 6 cm.", "GM = 9 − 6 = 3 cm."],
+  mistakes: ["Viết GM = 2/3 AM. Đúng là GM = 1/3 AM.", "Nhầm giao điểm ba phân giác cách đều ba đỉnh; nó cách đều ba cạnh."],
+  check: [["G là trọng tâm, BG = 8 cm. Trung tuyến BN dài bao nhiêu?", "12 cm."]],
+  sims: [["dong-quy", { loai: "tt" }, "trung tuyến"], ["dong-quy", { loai: "pg" }, "phân giác"]],
+  ex: [
+    E("9.20", 76, "ΔABC có trung tuyến BN, CP, trọng tâm G. Điền số: BG = ? BN, CG = ? CP; BG = ? GN, CG = ? GP.", ["BG = 2/3 BN; CG = 2/3 CP.", "BG = 2 GN; CG = 2 GP."], "A 80,10; B 10,110; C 170,110; N 125,60 ne; P 45,60 nw; G 86.7,76.7 n; s A B C A; s B N; s C P; p G"),
+    E("9.21", 76, "Chứng minh: a) tam giác cân có hai trung tuyến ứng với hai cạnh bên bằng nhau; b) tam giác có hai trung tuyến bằng nhau thì cân.", ["a) ΔABC cân tại A, trung tuyến BM, CN. AM = AN (nửa hai cạnh bằng nhau), AB = AC, góc A chung nên ΔABM = ΔACN (c.g.c), BM = CN.", "b) Cho BM = CN, G là trọng tâm: GB = 2/3 BM = 2/3 CN = GC, GN = GM.", "ΔBGN = ΔCGM (c.g.c, góc đối đỉnh) nên BN = CM, suy ra AB = AC."], "A 80,10; B 20,120; C 140,120; M 110,65 ne; N 50,65 nw; G 80,83.3 n; s A B C A; s B M; s C N"),
+    E("9.22", 76, "Trung tuyến BM, CN cắt nhau tại G, ^GBC > ^GCB. So sánh BM và CN.", ["Trong ΔGBC: ^GBC > ^GCB nên GC > GB.", "GC = 2/3 CN, GB = 2/3 BM nên CN > BM."]),
+    E("9.23", 76, "I là giao điểm ba đường phân giác của ΔABC, ^BAC = 120°. Tính ^BIC.", ["^B + ^C = 180° − 120° = 60°.", "^IBC + ^ICB = 60° : 2 = 30°.", "^BIC = 180° − 30° = 150°."]),
+    E("9.24", 76, "BE, CF là đường phân giác của ΔABC cân tại A. Chứng minh BE = CF.", ["^ABE = ^B : 2 = ^C : 2 = ^ACF.", "AB = AC, góc A chung nên ΔABE = ΔACF (g.c.g), suy ra BE = CF."], "A 80,10; B 20,120; C 140,120; E 111,67 ne; F 49,67 nw; s A B C A; s B E; s C F"),
+    E("9.25", 76, "Phân giác góc B và C cắt nhau tại D; DP ⊥ BC, DQ ⊥ CA, DR ⊥ AB. a) Vì sao DP = DR? b) Vì sao DP = DQ? c) Vì sao D thuộc phân giác góc A?", ["a) ΔBDP = ΔBDR (cạnh huyền – góc nhọn) nên DP = DR.", "b) ΔCDP = ΔCDQ (cạnh huyền – góc nhọn) nên DP = DQ.", "c) DR = DQ, ΔADR = ΔADQ (cạnh huyền – cạnh góc vuông) nên ^DAR = ^DAQ: D nằm trên tia phân giác góc A."])
+  ] },
+{ id: "c9-b35", title: "Bài 35. Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác",
+  goals: ["Vẽ được ba đường trung trực, ba đường cao.", "Biết giao điểm ba trung trực cách đều ba đỉnh.", "Biết trực tâm nằm ở đâu với tam giác nhọn, vuông, tù."],
+  know: ["Ba đường trung trực đồng quy tại điểm cách đều ba đỉnh (tâm đường tròn đi qua ba đỉnh).", "Ba đường cao đồng quy tại trực tâm H.", "Tam giác nhọn: H nằm trong. Tam giác vuông: H là đỉnh góc vuông. Tam giác tù: H nằm ngoài.", "Trong tam giác đều, trọng tâm, trực tâm, giao điểm phân giác và giao điểm trung trực trùng nhau."],
+  fig: "A 70,10; B 10,110; C 160,110; H 70,56 ne; D 70,110 s; s A B C A; s A D; d B H; d C H; r A D C",
+  steps: [["Vẽ trung trực hai cạnh, gọi O là giao điểm. Vì sao O cũng thuộc trung trực cạnh còn lại?", "OA = OB và OB = OC nên OA = OC."], ["Kéo đỉnh trong mô hình cho góc A tù. Trực tâm đi đâu?", "Ra ngoài tam giác."], ["Tam giác vuông tại A: hai đường cao nào đi qua A?", "Hai cạnh góc vuông chính là hai đường cao, nên H trùng A."]],
+  example: ["ΔABC vuông tại A, M là trung điểm BC. Điểm nào cách đều ba đỉnh?", "Kẻ trung trực của AB, nó đi qua M.", "Tương tự với AC, nên MA = MB = MC: M cách đều ba đỉnh."],
+  mistakes: ["Nhầm đường cao với trung trực: đường cao đi qua đỉnh, trung trực không nhất thiết.", "Vẽ đường cao của tam giác tù mà không kéo dài cạnh."],
+  check: [["Trực tâm của tam giác vuông ở đâu?", "Ở đỉnh góc vuông."]],
+  sims: [["dong-quy", { loai: "tr" }, "trung trực"], ["dong-quy", { loai: "dc", dang: "tu" }, "đường cao"]],
+  ex: [
+    E("9.26", 81, "H là trực tâm của ΔABC không vuông. Tìm trực tâm các tam giác HBC, HCA, HAB.", ["Trong ΔHBC: BA ⊥ HC và CA ⊥ HB nên A là trực tâm.", "Tương tự: trực tâm ΔHCA là B, trực tâm ΔHAB là C."], "A 70,10; B 10,110; C 160,110; H 70,56 e; s A B C A; d H A; d H B; d H C"),
+    E("9.27", 81, "ΔABC có ^A = 100°, trực tâm H. Tính ^BHC.", ["Vì góc A tù, H nằm ngoài tam giác. Gọi E, F là chân đường cao từ B, C (nằm trên tia đối của AC, AB).", "ΔABE vuông tại E có ^BAE = 80° nên ^ABE = 10°.", "ΔBFH vuông tại F nên ^BHF = 90° − 10° = 80°. Vậy ^BHC = 80°."]),
+    E("9.28", 81, "O cách đều ba đỉnh của ΔABC và nằm trên một cạnh. Chứng minh ΔABC vuông.", ["Giả sử O ∈ BC: OA = OB = OC.", "Các tam giác OAB, OAC cân tại O nên ^OAB = ^B, ^OAC = ^C.", "^A = ^B + ^C mà ^A + ^B + ^C = 180° nên ^A = 90°."], "A 45,34; B 10,100; C 170,100; O 90,100 s; s A B C A; s A O; t O B 1; t O C 1; t O A 1"),
+    E("9.29", 81, "a) Một chi tiết máy đường viền tròn bị gãy (Hình 9.46). Làm thế nào xác định bán kính? b) Tìm trên bản đồ điểm M cách đều ba khu dân cư A, B, C không thẳng hàng.", ["a) Lấy ba điểm A, B, C trên phần viền tròn còn lại. Vẽ trung trực của AB và BC, giao điểm O là tâm. Bán kính là OA.", "b) M là giao điểm các đường trung trực của ΔABC (chỉ cần hai đường)."], "circ 90,90 70; A 29.4,55 w; B 90,20 n; C 150.6,55 e; O 90,90 s; s A B C; d O A; d O B; d O C; p O A B C"),
+    E("9.30", 81, "Hai đường thẳng b, c không vuông góc cắt nhau tại A; H không thuộc b, c (Hình 9.47). Tìm B ∈ b, C ∈ c để H là trực tâm ΔABC.", ["Qua H kẻ đường vuông góc với b, cắt c tại C.", "Qua H kẻ đường vuông góc với c, cắt b tại B.", "Khi đó CH ⊥ AB, BH ⊥ AC nên H là trực tâm ΔABC."], "A 10,70 w; B 177.8,21.4 n; C 183.1,124.7 s; H 165,62 w; _1 215,11; _2 215,135; s A _1; s A _2; d H B; d H C; s B C; p H; txt 217,3 b; txt 219,143 c")
+  ] },
+{ id: "c9-lt2", title: "Luyện tập chung", ex: [
+    E("9.31", 83, "Chứng minh: tam giác có trung tuyến và đường cao từ cùng một đỉnh trùng nhau là tam giác cân.", ["AM vừa là trung tuyến vừa là đường cao: MB = MC, AM ⊥ BC.", "ΔAMB = ΔAMC (hai cạnh góc vuông) nên AB = AC."], "A 70,10; B 15,100; C 125,100; M 70,100 s; s A B C A; s A M; r A M C; t B M 1; t M C 1"),
+    E("9.32", 83, "A, B, C thẳng hàng; d ⊥ AB tại A; M ∈ d (M ≠ A). Đường thẳng qua B vuông góc với CM cắt d tại N. Chứng minh BM ⊥ CN.", ["Xét ΔMNC: CA ⊥ MN nên CA là đường cao; NB ⊥ CM nên NB là đường cao.", "Hai đường cao cắt nhau tại B, vậy B là trực tâm của ΔMNC.", "Do đó MB là đường cao thứ ba: BM ⊥ CN."], "A 60,100 sw; B 100,100 s; C 180,100 se; M 60,20 w; N 60,160 w; _d 60,0; _e 60,172; s _d _e; s A C; s C M; s N B; d C N; d M B; txt 70,4 d"),
+    E("9.33", 83, "Cần đục lỗ ở tâm một mảnh tôn hình tròn. Xác định tâm thế nào?", ["Đánh dấu ba điểm A, B, C trên mép.", "Vẽ trung trực của AB và BC; giao điểm của chúng là tâm."], "circ 80,80 65; A 23.7,47.5 w; B 80,15 n; C 136.3,112.5 e; O 80,80 s; s A B C; p A B C O"),
+    E("9.34", 83, "At là phân giác góc tạo bởi tia AB và tia đối của tia AC. Chứng minh: nếu At ∥ BC thì ΔABC cân tại A.", ["Gọi Ax là tia đối của tia AC.", "At ∥ BC nên ^xAt = ^C (đồng vị) và ^tAB = ^B (so le trong).", "^xAt = ^tAB nên ^B = ^C, ΔABC cân tại A."], "A 70,40 e; B 20,110; C 120,110; x 40,-2 n; t 0,40 w; s A B C A; s A x; s A t; a x A t; a t A B"),
+    E("9.35", 83, "G là trọng tâm ΔABC, M là trung điểm BC. a) Chứng minh S(GBC) = 1/3 S(ABC). b) Chứng minh S(GCA) = S(GAB) = 1/3 S(ABC).", ["a) GM = 1/3 AM nên S(GBM) = 1/3 S(ABM) (chung đỉnh B, đáy nằm trên AM). Tương tự S(GCM) = 1/3 S(ACM). Cộng lại: S(GBC) = 1/3 S(ABC).", "b) Làm tương tự với hai trung tuyến còn lại.", "Ba phần bằng nhau nên tấm bìa tam giác thăng bằng tại trọng tâm."], "A 70,10; B 10,110; C 170,110; M 90,110 s; G 83.3,76.7 ne; s A B C A; s A M; s B G C; p G")
+  ] },
+{ id: "c9-cc", title: "Bài tập cuối chương IX", ex: [
+    E("9.36", 84, "ΔABC có ^BAC tù; D giữa A và B, E giữa A và C (Hình 9.51). Chứng minh DE < BC.", ["^BDE là góc ngoài của ΔADE nên lớn hơn góc A, là góc tù. Trong ΔBDE: DE < BE.", "^BEC là góc ngoài của ΔABE nên tù. Trong ΔBEC: BE < BC.", "Vậy DE < BC."], "A 80,10 n; B 10,90; C 185,90; D 33,64 w; E 122,42 ne; s A B C A; s D E"),
+    E("9.37", 84, "ΔABC (AB > AC). Trên đường thẳng BC lấy D, E sao cho B giữa D và C, C giữa B và E, BD = BA, CE = CA (Hình 9.52). a) So sánh ^ADE và ^AED. b) So sánh AD và AE.", ["a) ΔABD cân tại B nên ^ADB = ^ABC : 2. ΔACE cân tại C nên ^AEC = ^ACB : 2.", "AB > AC nên ^ACB > ^ABC, suy ra ^AED > ^ADE.", "b) Trong ΔADE, cạnh đối diện góc lớn hơn thì lớn hơn: AD > AE."], "A 140,20 n; B 80,90 s; C 170,90 s; D -12.2,90 s; E 246.2,90 s; s D E; s D A E; s B A C"),
+    E("9.38", 84, "AI là đường cao, AM là trung tuyến từ A của ΔABC. Chứng minh a) AI < (AB + AC) : 2; b) AM < (AB + AC) : 2.", ["a) AI ≤ AB, AI ≤ AC (đường vuông góc), không thể cùng bằng. Vậy 2AI < AB + AC.", "b) Lấy D trên tia đối của tia MA với MD = MA. ΔAMB = ΔDMC (c.g.c) nên CD = AB.", "ΔACD: AD < AC + CD, tức 2AM < AC + AB."], "A 50,15; B 10,90; C 160,90; I 50,90 s; M 85,90 se; D 120,165 s; s A B C A; s A I; s A M; d M D; d C D"),
+    E("9.39", 84, "AD là phân giác của ΔABC, D ∈ BC, BD = 2DC. E trên đường thẳng AC sao cho C là trung điểm AE (Hình 9.53). Chứng minh ΔABE cân tại A.", ["BC là trung tuyến của ΔABE, BD = 2/3 BC nên D là trọng tâm ΔABE.", "Do đó đường thẳng AD là trung tuyến của ΔABE, đồng thời là phân giác góc A.", "Tam giác có trung tuyến đồng thời là phân giác thì cân (bài 4.25), nên ΔABE cân tại A."], "A 110,10 n; B 10,110; E 210,110; C 160,60 ne; D 110,76.7 s; s A B E A; s B C; s A D; t A C 1; t C E 1; a B A D; a D A C"),
+    E("9.40", 84, "Dây thép 1,2 m, đánh dấu hai điểm để uốn thành tam giác cân có một cạnh 30 cm (Hình 9.54). Mô tả các cách đánh dấu.", ["Nếu 30 cm là cạnh bên: ba cạnh 30, 30, 60. Không được vì 30 + 30 = 60.", "Vậy 30 cm là cạnh đáy, hai cạnh bên mỗi cạnh (120 − 30) : 2 = 45 cm.", "Gọi dây là AD, đánh dấu B, C sao cho (AB, BC, CD) là (45, 30, 45), (30, 45, 45) hoặc (45, 45, 30) cm."], "A 10,20 n; B 77.5,20 n; C 122.5,20 n; D 190,20 n; s A D; p B C; txt 44,34 45; txt 100,34 30; txt 156,34 45")
+  ] }
+] });

@@ -1,0 +1,281 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/auth.js – đừng sửa trực tiếp. */
+/* Tài khoản, phân quyền giáo viên – học sinh và nhật kí học tập.
+   Dữ liệu nằm trong trình duyệt của máy này; chỉ gửi đi khi giáo viên bật gom kết quả (dong-bo.js).
+   Đây là phân quyền giao diện cho lớp học, không phải bảo mật chống can thiệp. */
+const Auth = (() => {
+  const P = 'hh7.', SES = 'hh7.session', IDLE = 30 * 60000, LIMIT = 8000;
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(P + k)) ?? d; } catch { return d; } };
+  const set = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch { return false; } };
+  const del = k => { try { localStorage.removeItem(P + k); } catch { /* trình duyệt chặn */ } };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  const clean = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  const cleanClass = s => clean(s).replace(/\s/g, '').toLocaleUpperCase('vi');
+  const idOf = (name, cls) => `${clean(name).toLocaleLowerCase('vi')}|${cleanClass(cls).toLocaleLowerCase('vi')}`;
+  const validName = n => n.length >= 2 && n.length <= 50 && !/[|<>]/.test(n);
+  const validClass = c => c.length >= 1 && c.length <= 10 && !/[|<>]/.test(c);
+
+  const accounts = () => { const a = get('acc', {}); return { teacher: a.teacher || null, users: a.users || {} }; };
+  const saveAccounts = a => set('acc', a);
+
+  /* ---- Mật khẩu và mã PIN: chỉ lưu dạng băm ---- */
+  const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+  const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  async function digest(method, salt, pw) {
+    const text = `${salt}:${pw}`;
+    if (method === 's' && globalThis.crypto?.subtle) return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))));
+    return fnv(text) + fnv(text + salt);
+  }
+  async function seal(pw) {
+    const salt = hex(crypto.getRandomValues(new Uint8Array(8))), m = globalThis.crypto?.subtle ? 's' : 'f';
+    return { m, salt, hash: await digest(m, salt, pw) };
+  }
+  const opens = async (sealed, pw) => !!sealed && await digest(sealed.m, sealed.salt, pw) === sealed.hash;
+  let fails = 0, lockedUntil = 0;
+  const wait = () => lockedUntil > Date.now() ? `Too many wrong attempts. Wait ${Math.ceil((lockedUntil - Date.now()) / 1000)} seconds and try again.` : '';
+  const wrong = msg => { if (++fails >= 5) { fails = 0; lockedUntil = Date.now() + 30000; return wait(); } return msg; };
+
+  /* ---- Phiên đăng nhập: giữ trong thẻ trình duyệt, đóng thẻ là hết ---- */
+  let me = null;
+  try { me = JSON.parse(sessionStorage.getItem(SES)); } catch { /* trình duyệt chặn */ }
+  if (me && (Date.now() - me.input > IDLE || (me.role === 'hs' && !accounts().users[me.id]))) me = null;
+  if (me) me.tick = Date.now();
+  const keepSession = () => { try { if (me) sessionStorage.setItem(SES, JSON.stringify(me)); else sessionStorage.removeItem(SES); } catch { /* trình duyệt chặn */ } };
+  const emit = msg => dispatchEvent(new CustomEvent('hh7:user', { detail: { msg } }));
+
+  /* ---- Nhật kí của học sinh: [thời điểm, loại, đối tượng, giá trị] ---- */
+  const events = id => get('ev.' + id, []);
+  const saveEvents = (id, list) => set('ev.' + id, list.slice(-LIMIT));
+  const hoSo = () => ({ id: me.id, name: me.name, cls: me.cls });
+  const tell = (name, detail) => dispatchEvent(new CustomEvent(name, { detail }));
+  function log(type, a, b) {
+    if (me?.role !== 'hs') return;
+    const list = events(me.id);
+    list.push(b === undefined ? [Date.now(), type, a] : [Date.now(), type, a, b]);
+    saveEvents(me.id, list);
+    tell('hh7:log', { who: hoSo(), e: list[list.length - 1] });
+  }
+  /* Thời gian học: chỉ tính lúc trang đang hiện và có thao tác trong 3 phút gần nhất. */
+  function count() {
+    const now = Date.now();
+    if (me.seen !== false && now - me.input < 180000) me.sec += Math.min(now - me.tick, 15000) / 1000;
+    me.tick = now; me.seen = document.visibilityState === 'visible';
+    if (me.role === 'hs') {
+      const list = events(me.id), ev = [...list].reverse().find(e => e[1] === 'in' && e[0] === me.start);
+      if (ev && ev[3] !== Math.round(me.sec)) { ev[3] = Math.round(me.sec); saveEvents(me.id, list); tell('hh7:log', { who: hoSo(), e: ev, quiet: true }); }
+    }
+    keepSession();
+  }
+  function begin(who) {
+    if (me) count();
+    const now = Date.now();
+    me = { ...who, start: now, sec: 0, tick: now, input: now, seen: true };
+    if (me.role === 'hs') { const list = events(me.id); list.push([now, 'in', '', 0]); saveEvents(me.id, list); tell('hh7:login', { who: hoSo(), all: list }); }
+    keepSession(); emit();
+  }
+  /* ---- Ghi nhớ đăng nhập (máy riêng của em): còn đến khi em bấm Đăng xuất ---- */
+  const remembered = () => { const r = get('nho', null), u = r && accounts().users[r.id]; return u?.pin ? { role: 'hs', id: r.id, name: u.name, cls: u.cls, keep: true } : null; };
+  /* Quay lại sau hơn 30 phút là một lượt truy cập mới; không vẽ lại trang đang làm dở. */
+  function visit() {
+    const now = Date.now();
+    Object.assign(me, { start: now, sec: 0, tick: now, input: now, seen: true });
+    const list = events(me.id); list.push([now, 'in', '', 0]); saveEvents(me.id, list); tell('hh7:login', { who: hoSo(), all: list });
+    keepSession();
+  }
+  /* Mở lại trang trên máy đã ghi nhớ: mở thêm thẻ hay tải lại trong 30 phút không đếm thành lượt mới. */
+  function resume(who) {
+    const last = [...events(who.id)].reverse().find(e => e[1] === 'in'), now = Date.now();
+    if (!last || now - (last[0] + (last[3] || 0) * 1000) > IDLE) return begin(who);
+    me = { ...who, start: last[0], sec: last[3] || 0, tick: now, input: now, seen: true };
+    keepSession(); emit();
+  }
+  function logout(msg) {
+    if (!me) return;
+    count(); me = null; keepSession(); emit(msg);
+  }
+  const tick = () => { if (!me) return; if (Date.now() - me.input > IDLE && !me.keep) logout('Signed out automatically after a period of inactivity.'); else count(); };
+  setInterval(tick, 10000);
+  for (const t of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(t, () => { if (!me) return; if (me.keep && Date.now() - me.input > IDLE) visit(); else me.input = Date.now(); }, { capture: true, passive: true });
+  addEventListener('pagehide', tick); document.addEventListener('visibilitychange', tick);
+
+  /* ---- Đăng nhập ---- */
+  async function loginStudent(name, cls, pin, create = false, keep = false) {
+    name = clean(name); cls = cleanClass(cls);
+    if (!validName(name)) return 'Please enter your full name.';
+    if (!validClass(cls)) return 'Please enter your class, e.g. 7A.';
+    if (!/^\d{4}$/.test(pin)) return 'The PIN is exactly 4 digits.';
+    if (wait()) return wait();
+    const a = accounts(), id = idOf(name, cls), u = a.users[id];
+    if (u?.pin) { if (!await opens(u.pin, pin)) return wrong('Wrong PIN. If you forgot it, ask your teacher to reset it.'); }
+    else {
+      if (!create && !u) return 'new';
+      a.users[id] = { name: u?.name || name, cls: u?.cls || cls, pin: await seal(pin), created: u?.created || Date.now() };
+      if (!saveAccounts(a)) return 'The browser is blocking storage, so you cannot sign in.';
+    }
+    if (keep) set('nho', { id }); else del('nho');
+    fails = 0; begin({ role: 'hs', id, name: a.users[id].name, cls: a.users[id].cls, keep });
+    return '';
+  }
+  /* Đăng ký: tên chưa có mã PIN (mới, hoặc có sẵn trong danh sách lớp) thì tạo tài khoản rồi vào học luôn. */
+  async function registerStudent(name, cls, pin, again, keep) {
+    const n = clean(name), c = cleanClass(cls);
+    if (validName(n) && validClass(c) && accounts().users[idOf(n, c)]?.pin) return 'This name is already registered in this class. Choose “Sign in”.';
+    if (/^\d{4}$/.test(pin) && pin !== again) return 'The two PINs do not match.';
+    const msg = await loginStudent(name, cls, pin, true, keep);
+    if (!msg) emit('You are registered. Enjoy your learning!');
+    return msg;
+  }
+  async function loginTeacher(pw) {
+    if (wait()) return wait();
+    if (!await opens(accounts().teacher, pw)) return wrong('Wrong password.');
+    fails = 0; del('nho'); begin({ role: 'gv' }); return '';
+  }
+  /* Tạo mật khẩu lần đầu, hoặc đổi khi giáo viên đang đăng nhập. */
+  async function setTeacher(pw, again) {
+    const a = accounts();
+    if (a.teacher && me?.role !== 'gv') return 'Sign in as a teacher to change the password.';
+    if (pw.length < 6) return 'The password needs at least 6 characters.';
+    if (pw !== again) return 'The two entries do not match.';
+    a.teacher = await seal(pw);
+    if (!saveAccounts(a)) return 'The browser is blocking storage, so the password was not created.';
+    if (me?.role !== 'gv') begin({ role: 'gv' });
+    return '';
+  }
+
+  /* ---- Quản lí của giáo viên ---- */
+  const wipeKeys = start => { try { Object.keys(localStorage).filter(k => k.startsWith(P + start)).forEach(k => localStorage.removeItem(k)); } catch { /* trình duyệt chặn */ } };
+  function removeStudent(id) {
+    if (me?.role !== 'gv') return;
+    const a = accounts(); delete a.users[id]; saveAccounts(a); del('ev.' + id); wipeKeys(`u.${id}.`);
+  }
+  function resetPin(id) {
+    if (me?.role !== 'gv') return;
+    const a = accounts(); if (a.users[id]) { delete a.users[id].pin; saveAccounts(a); }
+  }
+  const wipeStudents = () => { const a = accounts(); a.users = {}; saveAccounts(a); wipeKeys('ev.'); wipeKeys('u.'); del('nho'); };
+  function wipe() { if (me?.role === 'gv') wipeStudents(); }
+  /* Quên mật khẩu: chỉ đặt lại được khi xoá luôn dữ liệu học sinh trên máy. */
+  function forgetTeacher() { wipeStudents(); const a = accounts(); a.teacher = null; saveAccounts(a); logout(); }
+  /* Danh sách lớp thầy cô đưa lên: tạo sẵn tài khoản chưa có mã PIN; em nào đã có thì giữ nguyên. */
+  function importRoster(list) {
+    if (me?.role !== 'gv') return null;
+    const a = accounts();
+    let added = 0, had = 0, bad = 0;
+    for (const [rawName, rawCls] of list) {
+      const name = clean(rawName), cls = cleanClass(rawCls), id = idOf(name, cls);
+      if (!validName(name) || !validClass(cls)) bad++;
+      else if (a.users[id]) had++;
+      else { a.users[id] = { name, cls, created: Date.now() }; added++; }
+    }
+    return saveAccounts(a) ? { added, had, bad } : null;
+  }
+  /* Gộp kết quả học sinh gửi từ máy khác (dữ liệu đã kiểm tra ở report.js). */
+  function merge(name, cls, list) {
+    if (me?.role !== 'gv') return null;
+    name = clean(name); cls = cleanClass(cls);
+    if (!validName(name) || !validClass(cls)) return null;
+    const a = accounts(), id = idOf(name, cls);
+    if (!a.users[id]) { a.users[id] = { name, cls, created: Date.now() }; saveAccounts(a); }
+    const seen = new Map(events(id).map(e => [`${e[0]}|${e[1]}|${e[2]}`, e]));
+    for (const e of list) {
+      const k = `${e[0]}|${e[1]}|${e[2]}`, old = seen.get(k);
+      if (!old || (e[1] === 'in' && (e[3] || 0) > (old[3] || 0))) seen.set(k, e);
+    }
+    saveEvents(id, [...seen.values()].sort((x, y) => x[0] - y[0]));
+    return { id, name, cls };
+  }
+
+  /* ---- Hộp đăng nhập ---- */
+  let role = 'hs', mode = 'in'; // mode: 'in' đăng nhập, 'up' đăng ký
+  const field = (id, label, attrs) => `<label for="${id}">${label}</label><input id="${id}" ${attrs}>`;
+  function draw() {
+    const d = document.getElementById('login'), a = accounts();
+    const head = t => `<header><h2>${t}</h2><button type="button" data-x aria-label="Close">×</button></header>`;
+    if (me) {
+      d.innerHTML = `${head('Account')}<p class="who"><b>${me.role === 'gv' ? 'Teacher' : esc(me.name)}</b>${me.role === 'gv' ? '' : ` · Class ${esc(me.cls)}`}</p>
+        <div class="btns"><button type="button" class="main" data-go="tk">${me.role === 'gv' ? 'View statistics' : 'View my results'}</button><button type="button" data-out>Sign out</button></div>`;
+      return;
+    }
+    const tabs = `<div class="roles" role="group" aria-label="Role"><button type="button" data-role="hs" aria-pressed="${role === 'hs'}">Student</button><button type="button" data-role="gv" aria-pressed="${role === 'gv'}">Teacher</button></div>`;
+    const modes = role === 'hs' ? `<div class="roles modes-in" role="group" aria-label="Sign in or register"><button type="button" data-mode="in" aria-pressed="${mode === 'in'}">Sign in</button><button type="button" data-mode="up" aria-pressed="${mode === 'up'}">Register</button></div>` : '';
+    const pin = (id, label, auto) => field(id, label, `type="password" inputmode="numeric" autocomplete="${auto}" maxlength="4"`);
+    const title = role === 'gv' ? (a.teacher ? 'Sign in' : 'Teacher registration') : mode === 'up' ? 'Register' : 'Sign in';
+    const body = role === 'hs'
+      ? `${field('lg-name', 'Full name', 'autocomplete="off" maxlength="50"')}${field('lg-class', 'Class', 'autocomplete="off" maxlength="10" placeholder="7A"')}${pin('lg-pin', '4-digit PIN', 'off')}${mode === 'up' ? pin('lg-pin2', 'Repeat the PIN', 'off') : ''}
+         <label class="lg-keep"><input type="checkbox" id="lg-keep"${a.teacher ? '' : ' checked'}> Keep me signed in on this device</label><p class="small">Untick this on a device you share with others.</p>
+         <p class="small">${mode === 'up' ? 'Choose your own PIN and remember it for next time.' : 'No account yet? Choose “Register” above.'}</p>${Sync.on ? '<p class="small">Your name, class and study activity (sign-ins, work, scores) are sent to your teacher.</p>' : ''}`
+      : a.teacher
+        ? `${field('lg-pw', 'Teacher password', 'type="password" autocomplete="current-password"')}<details><summary>Forgot the password</summary><p class="small">Resetting the password deletes all student accounts and results on this device. To go ahead, type XOA in the box below.</p><input id="lg-xoa" autocomplete="off" aria-label="Type XOA to confirm"><button type="button" data-forget>Delete everything and reset</button></details>`
+        : `<p class="small">This device has no teacher password yet. Teachers should create one before students use it.</p>${field('lg-pw', 'New password (at least 6 characters)', 'type="password" autocomplete="new-password"')}${field('lg-pw2', 'Repeat password', 'type="password" autocomplete="new-password"')}`;
+    d.innerHTML = `${head(title)}${tabs}${modes}${body}<p class="err" role="alert"></p>
+      <div class="btns"><button type="button" class="main" data-ok>${role === 'gv' ? (a.teacher ? 'Sign in' : 'Create password') : mode === 'up' ? 'Register' : 'Sign in'}</button><button type="button" data-x>Study without signing in</button></div>`;
+  }
+  function open(as, how) {
+    let d = document.getElementById('login');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'login'; d.setAttribute('aria-label', 'Sign in'); document.body.append(d);
+      const val = id => d.querySelector('#' + id)?.value ?? '';
+      d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); d.querySelector('.main').click(); } });
+      d.addEventListener('click', async e => {
+        const t = e.target.closest('button'); if (!t) return;
+        if (t.dataset.x !== undefined) d.close();
+        else if (t.dataset.role) { role = t.dataset.role; draw(); d.querySelector('input')?.focus(); }
+        else if (t.dataset.mode) {
+          /* Đổi giữa đăng nhập và đăng ký vẫn giữ những gì em vừa gõ. */
+          const ids = ['lg-name', 'lg-class', 'lg-pin'], kept = ids.map(val), tich = d.querySelector('#lg-keep')?.checked;
+          mode = t.dataset.mode; draw(); ids.forEach((id, i) => { const f = d.querySelector('#' + id); if (f) f.value = kept[i]; });
+          if (tich !== undefined) d.querySelector('#lg-keep').checked = tich;
+          (d.querySelector(mode === 'up' && kept.every(Boolean) ? '#lg-pin2' : 'input'))?.focus();
+        }
+        else if (t.dataset.out !== undefined) { d.close(); const hs = me?.role === 'hs'; if (hs) del('nho'); role = 'hs'; logout(hs ? 'Signed out. Your results have been saved.' : undefined); }
+        else if (t.dataset.go) { d.close(); location.hash = 'tk'; }
+        else if (t.dataset.forget !== undefined) { if (/^x[oó]a$/i.test(val('lg-xoa').trim())) { forgetTeacher(); draw(); } else d.querySelector('.err').textContent = 'Nothing was deleted. Type XOA in the box above and press again.'; }
+        else if (t.dataset.ok !== undefined) {
+          t.disabled = true;
+          const keep = !!d.querySelector('#lg-keep')?.checked;
+          const msg = role === 'gv' ? (accounts().teacher ? await loginTeacher(val('lg-pw')) : await setTeacher(val('lg-pw'), val('lg-pw2')))
+            : mode === 'up' ? await registerStudent(val('lg-name'), val('lg-class'), val('lg-pin'), val('lg-pin2'), keep)
+            : await loginStudent(val('lg-name'), val('lg-class'), val('lg-pin'), false, keep);
+          t.disabled = false;
+          if (msg === 'new') d.querySelector('.err').textContent = 'This device has no account with that name in that class. Check the name and class; if you have not registered yet, choose “Register” above.';
+          else if (msg) d.querySelector('.err').textContent = msg;
+          else d.close();
+        }
+      });
+    }
+    if (as) role = as;
+    mode = how || 'in';
+    draw();
+    if (!d.open) d.showModal();
+  }
+
+  /* ---- Nút tài khoản trên thanh đầu trang ---- */
+  function header(msg) {
+    const b = document.getElementById('account'), tk = document.querySelector('#modes [data-m=tk]');
+    b.textContent = !me ? 'Sign in' : me.role === 'gv' ? 'Teacher' : me.name.split(' ').slice(-2).join(' ');
+    b.title = !me ? 'Sign in as student or teacher' : me.role === 'gv' ? 'Signed in as teacher' : `${me.name}, class ${me.cls}`;
+    b.classList.toggle('on', !!me);
+    document.getElementById('register').hidden = !!me;
+    tk.hidden = !me; tk.querySelector('span').textContent = me?.role === 'gv' ? 'Statistics' : 'Results';
+    if (msg) { const n = document.getElementById('toast'); n.textContent = msg; n.hidden = false; setTimeout(() => n.hidden = true, 6000); }
+  }
+  addEventListener('hh7:user', e => header(e.detail?.msg));
+  addEventListener('DOMContentLoaded', () => {
+    header();
+    document.getElementById('account').onclick = () => open();
+    document.getElementById('register').onclick = () => open('hs', 'up');
+    if (!me) { const r = remembered(); if (r) resume(r); }
+    /* Máy đã có giáo viên (máy dùng cho lớp): mời đăng nhập một lần khi mở trang. */
+    let asked = false;
+    try { asked = sessionStorage.getItem('hh7.asked'); sessionStorage.setItem('hh7.asked', '1'); } catch { asked = true; }
+    /* Trang đã bật gom kết quả: máy riêng của học sinh cũng được mời đăng nhập. */
+    if (!me && !asked && (accounts().teacher || Sync.on)) open('hs');
+  });
+
+  return {
+    user: () => me, isTeacher: () => me?.role === 'gv',
+    /* Tiến độ, điểm và kỉ lục tách riêng theo từng người; khách dùng khoá cũ. */
+    key: k => me?.role === 'hs' ? `u.${me.id}.${k}` : me?.role === 'gv' ? `gv.${k}` : k,
+    users: () => accounts().users, events, log, open, logout, setTeacher, removeStudent, resetPin, wipe, merge, importRoster, fnv, esc
+  };
+})();

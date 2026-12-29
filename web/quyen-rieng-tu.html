@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quyền riêng tư và dùng AI an toàn – MATHVERSE 7</title>
+<style>
+  :root{color-scheme:light dark}
+  body{margin:0 auto;max-width:720px;padding:20px 16px 48px;font:16px/1.65 system-ui,sans-serif}
+  h2{margin-top:28px;font-size:19px}
+</style>
+</head>
+<body>
+<p><button type="button" id="switch">English</button></p>
+<main lang="vi">
+<h1>Quyền riêng tư và dùng AI an toàn</h1>
+
+<h2>Em đang trò chuyện với AI</h2>
+<p>Trợ lí trên trang này là chương trình trí tuệ nhân tạo (mô hình Claude của công ty Anthropic), <strong>không phải người thật</strong>. AI có thể trả lời sai.</p>
+
+<h2>Dùng AI an toàn</h2>
+<ul>
+  <li>Không gửi họ tên, địa chỉ, số điện thoại, ảnh, mật khẩu của em hay của người khác.</li>
+  <li>Đối chiếu câu trả lời với sách, với số đo trên mô hình, hoặc hỏi lại thầy cô.</li>
+  <li>Thấy câu trả lời lạ hoặc khiến em khó chịu: bấm <em>Báo cáo câu trả lời vừa rồi</em> và nói với thầy cô, bố mẹ.</li>
+  <li>Nếu em đang gặp nguy hiểm hay cần giúp đỡ, gọi Tổng đài Quốc gia Bảo vệ trẻ em <strong>111</strong>, hoặc 113, 115.</li>
+</ul>
+
+<h2>Dữ liệu được dùng thế nào</h2>
+<ul>
+  <li><strong>Câu hỏi và câu trả lời</strong> được gửi tới Anthropic để tạo câu trả lời, và được lưu trên máy chủ của trang (Netlify) để thầy cô giám sát. Nhật kí giữ tối đa 30 ngày, chỉ người có mã giáo viên xem được. Trang không hỏi tên khi em trò chuyện với AI.</li>
+  <li><strong>Mã lớp</strong> chỉ giữ trong phiên trình duyệt đang mở.</li>
+  <li><strong>Tiến độ, điểm, đăng nhập học sinh</strong> lưu trên máy em đang dùng. Nếu thầy cô đã bật gom kết quả, họ tên, lớp và việc học (đăng nhập, bài làm, điểm) còn được gửi về Google Trang tính hoặc Google Biểu mẫu của thầy cô, chỉ thầy cô đọc được. Nếu chưa bật thì không gửi đi đâu, trừ khi em tự gửi mã kết quả cho thầy cô.</li>
+</ul>
+
+<h2>Dành cho phụ huynh và nhà trường</h2>
+<p>Người phụ trách trang: thầy Tiền. Học sinh chỉ dùng được trợ lí AI khi được thầy cô cho mã lớp. Phụ huynh muốn xem, xoá dữ liệu của con hoặc không cho con dùng trợ lí AI, xin liên hệ thầy cô tại trường.</p>
+</main>
+<main lang="en" hidden>
+<h1>Privacy and safe use of AI</h1>
+
+<h2>You are talking to an AI</h2>
+<p>The tutor on this site is an artificial intelligence program (the Claude model by Anthropic), <strong>not a real person</strong>. AI can give wrong answers.</p>
+
+<h2>Using AI safely</h2>
+<ul>
+  <li>Do not send your own or anyone else's name, address, phone number, photo or password.</li>
+  <li>Check answers against your textbook and the measurements on the model, or ask your teacher.</li>
+  <li>If an answer is strange or upsets you, press <em>Report the last answer</em> and tell your teacher or parents.</li>
+  <li>If you are in danger or need help, call the Vietnam National Child Protection Hotline <strong>111</strong>, or 113, 115.</li>
+</ul>
+
+<h2>How data is used</h2>
+<ul>
+  <li><strong>Questions and answers</strong> are sent to Anthropic to produce the reply, and stored on the site's server (Netlify) so teachers can supervise. The log is kept for up to 30 days and only people with the teacher code can read it. The site does not ask for your name when you chat with the AI.</li>
+  <li>The <strong>class code</strong> is kept only while the browser session is open.</li>
+  <li><strong>Progress, scores and student sign-ins</strong> are stored on the device you are using and are not sent anywhere, unless you send a result code to your teacher.</li>
+</ul>
+
+<h2>For parents and schools</h2>
+<p>Person in charge: Mr. Tiền. Students can use the AI tutor only with a class code from their teacher. Parents who want to see or delete their child's data, or do not want their child to use the AI tutor, should contact the teachers at school.</p>
+</main>
+<script>
+(() => {
+  let lang = new URLSearchParams(location.search).get('lang');
+  try { lang = lang || localStorage.getItem('hh7.lang'); } catch { /* trình duyệt chặn */ }
+  const show = v => {
+    for (const s of document.querySelectorAll('main')) s.hidden = s.lang !== v;
+    document.documentElement.lang = v;
+    document.title = document.querySelector(`main[lang="${v}"] h1`).textContent + ' – MATHVERSE 7';
+    document.getElementById('switch').textContent = v === 'en' ? 'Tiếng Việt' : 'English';
+  };
+  show(lang === 'en' ? 'en' : 'vi');
+  document.getElementById('switch').onclick = () => show(document.documentElement.lang === 'en' ? 'vi' : 'en');
+})();
+</script>
+</body>
+</html>

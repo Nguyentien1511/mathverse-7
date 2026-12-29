@@ -1,0 +1,19 @@
+{
+"file": "web/web-ai.js",
+"map": {
+"<form method=\"dialog\"><h2>Mã dùng trợ lí AI</h2><p>": "<form method=\"dialog\"><h2>AI tutor access code</h2><p>",
+"Mã chưa đúng. Em nhập lại.": "Wrong code. Please enter it again.",
+"Nhập mã lớp thầy cô đã cho.": "Enter the class code your teacher gave you.",
+"</p>\n        <input type=\"password\" autocomplete=\"off\" aria-label=\"Mã lớp\" required maxlength=\"60\">\n        <p class=\"small\">Em đang trò chuyện với AI, không phải người thật. Đừng gửi tên, địa chỉ, số điện thoại. Thầy cô xem được câu hỏi và câu trả lời. <a href=\"quyen-rieng-tu.html\" target=\"_blank\" rel=\"noopener\">Quyền riêng tư</a></p>\n        <div class=\"btns\"><button value=\"ok\" type=\"submit\">Vào</button><button value=\"no\" formnovalidate>Để sau</button></div></form>": "</p>\n        <input type=\"password\" autocomplete=\"off\" aria-label=\"Class code\" required maxlength=\"60\">\n        <p class=\"small\">You are talking to an AI, not a real person. Do not send your name, address or phone number. Teachers can see questions and answers. <a href=\"quyen-rieng-tu.html\" target=\"_blank\" rel=\"noopener\">Privacy</a></p>\n        <div class=\"btns\"><button value=\"ok\" type=\"submit\">Enter</button><button value=\"no\" formnovalidate>Later</button></div></form>",
+"Không thực hiện được: ": "Could not do that: ",
+"Thầy chưa trả lời được câu này, em hỏi lại cách khác nhé.": "I could not answer this one; please ask another way.",
+"Báo cáo câu trả lời vừa rồi": "Report the last answer",
+"Em đang trò chuyện với <b>AI (Claude)</b>, không phải người thật; AI có thể sai. Đừng gửi thông tin cá nhân. Thầy cô xem được nhật kí hỏi đáp. <a href=\"quyen-rieng-tu.html\" target=\"_blank\" rel=\"noopener\">Quyền riêng tư</a> · <a href=\"nhat-ki.html\" target=\"_blank\" rel=\"noopener\">Nhật kí cho giáo viên</a>": "You are talking to an <b>AI (Claude)</b>, not a real person; AI can be wrong. Do not send personal information. Teachers can read the question log. <a href=\"quyen-rieng-tu.html\" target=\"_blank\" rel=\"noopener\">Privacy</a> · <a href=\"nhat-ki.html\" target=\"_blank\" rel=\"noopener\">Teacher log</a>",
+"Đã gửi báo cáo cho thầy cô": "Report sent to your teacher",
+"Chưa gửi được, bấm lại": "Could not send, press again",
+"Em cần mã lớp để hỏi trợ lí AI. Bấm Gửi lại khi đã có mã.": "You need a class code to ask the AI tutor. Press Send again when you have it.",
+"Trợ lí AI chưa được cấu hình đúng. Em báo thầy cô nhé.": "The AI tutor is not set up correctly. Please tell your teacher.",
+"Trợ lí AI đã hết lượt của hôm nay.": "The AI tutor has used up today's questions.",
+"Cuộc trò chuyện dài quá. Bấm Xoá hội thoại rồi hỏi lại.": "The conversation is too long. Press Clear and ask again."
+}
+}

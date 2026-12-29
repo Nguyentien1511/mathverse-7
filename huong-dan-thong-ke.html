@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gom kết quả học sinh về Google Trang tính – MATHVERSE 7</title>
+<style>
+  body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px 16px 60px;color:#14213d;background:#fff}
+  h1{font-size:24px;line-height:1.3}h2{font-size:19px;margin-top:28px}li{margin-bottom:8px}
+  textarea{width:100%;box-sizing:border-box;font:13px/1.45 ui-monospace,monospace;border:1.5px solid #cdd8ee;border-radius:8px;padding:10px;white-space:pre}
+  button{font:inherit;font-weight:700;background:#155dfc;color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+  code{background:#eef3ff;border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<div data-l="vi">
+<p><a href="./#tk">← Về trang Thống kê</a></p>
+<h1>Gom kết quả học sinh về một nơi</h1>
+<p>Dành cho thầy cô, làm một lần. Sau đó học sinh đăng nhập ở máy nào, lượt đăng nhập và bài làm cũng được gửi về trang tính của thầy cô.</p>
+
+<h2>Cách 1 (dễ nhất): Google Biểu mẫu</h2>
+<p>Không cần mã, không cần triển khai. Làm một lần trên máy tính, bằng Gmail cá nhân.</p>
+<ol>
+  <li>Mở <a href="https://forms.new" target="_blank" rel="noopener">forms.new</a>, đặt tên <b>Kết quả MATHVERSE 7</b>.</li>
+  <li>Ở câu hỏi đầu tiên, gõ <b>Kết quả</b> và đổi loại câu hỏi thành <b>Đoạn</b>. Chỉ để đúng một câu hỏi này, không bật “Bắt buộc”.</li>
+  <li>Bấm <b>Xuất bản</b> (nếu có). Người trả lời: <b>bất kỳ ai có đường liên kết</b>. Không thu thập địa chỉ email, không giới hạn 1 câu trả lời.</li>
+  <li>Bấm <b>⋮</b> → <b>Nhận đường liên kết được điền sẵn</b>. Gõ <b>thu</b> vào ô trả lời, bấm <b>Nhận đường liên kết</b> rồi <b>Sao chép đường liên kết</b>.</li>
+  <li>Gửi đường liên kết đó cho người làm trang.</li>
+</ol>
+<p>Khi trang đã gắn đường liên kết, muốn xem số liệu: mở biểu mẫu → <b>Câu trả lời</b> → <b>Liên kết với Trang tính</b>, bấm chữ <b>B</b> ở đầu cột, nhấn Ctrl+C, rồi dán vào trang <b>Thống kê</b> → <b>Xuất &amp; quản lí</b> → <b>Nhập mã</b>. Dán lại nhiều lần không bị đếm trùng.</p>
+
+<h2>Cách 2: Apps Script (số liệu tự về, khó cài hơn)</h2>
+<ol>
+  <li>Mở <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> bằng Gmail cá nhân (tài khoản của trường có thể không cho chia sẻ), tạo bảng tính trống, đặt tên “Kết quả MATHVERSE 7”.</li>
+  <li>Chọn <b>Tiện ích mở rộng → Apps Script</b>.</li>
+  <li>Trên trang này, kéo xuống ô <b>Mã giáo viên</b>, tự đặt một mã ít nhất 8 kí tự rồi bấm <b>Sao chép mã</b> (mã đã được điền sẵn).</li>
+  <li>Về Apps Script: xoá hết mã có sẵn, dán vào, bấm <b>Lưu</b>.</li>
+  <li>Bấm <b>Triển khai → Tuỳ chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>.<br>Thực thi dưới dạng: <b>Tôi</b>. Người có quyền truy cập: <b>Bất kỳ ai</b>. Bấm <b>Triển khai</b>.</li>
+  <li>Cấp quyền khi được hỏi. Google có thể báo “chưa xác minh ứng dụng” vì đây là mã thầy cô tự dán: nếu mã đúng là mã ở trang này, chọn <b>Nâng cao</b> rồi tiếp tục.</li>
+  <li>Sao chép <b>URL ứng dụng web</b> (kết thúc bằng <code>/exec</code>) dán vào ô <b>Kiểm tra địa chỉ</b> bên dưới để thử, rồi gửi địa chỉ đó cho người làm trang để gắn vào. <b>Không gửi mã giáo viên cho ai.</b></li>
+  <li>Khi trang đã gắn địa chỉ: thầy cô đăng nhập <b>Giáo viên</b>, mở <b>Thống kê</b>, nhập mã giáo viên ở ô <b>Mã đọc số liệu</b>.</li>
+</ol>
+
+</div>
+<div data-l="en" lang="en" hidden>
+<p><a href="./#tk">← Back to Statistics</a></p>
+<h1>Collect students' results in one place</h1>
+<p>For teachers, a one-time step. After that, sign-ins and work are sent to your sheet from whichever device a student uses.</p>
+
+<h2>Option 1 (easiest): a Google Form</h2>
+<p>No code and no deployment. Do it once on a computer, with a personal Gmail account.</p>
+<ol>
+  <li>Open <a href="https://forms.new" target="_blank" rel="noopener">forms.new</a> and name it <b>MATHVERSE 7 results</b>.</li>
+  <li>In the first question type <b>Result</b> and change the question type to <b>Paragraph</b>. Keep just this one question, not “Required”.</li>
+  <li>Press <b>Publish</b> (if shown). Responders: <b>anyone with the link</b>. Do not collect email addresses and do not limit to 1 response.</li>
+  <li>Press <b>⋮</b> → <b>Get pre-filled link</b>. Type <b>test</b> in the answer box, press <b>Get link</b>, then <b>Copy link</b>.</li>
+  <li>Send that link to whoever maintains the site.</li>
+</ol>
+<p>Once the link is added, to see the data: open the form → <b>Responses</b> → <b>Link to Sheets</b>, click the letter <b>B</b> at the top of the column, press Ctrl+C, then paste into <b>Statistics</b> → <b>Export &amp; manage</b> → <b>Import codes</b>. Pasting again never counts anything twice.</p>
+
+<h2>Option 2: Apps Script (data arrives by itself, harder to set up)</h2>
+<ol>
+  <li>Open <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> with a personal Gmail account (school accounts may not allow sharing), create a blank spreadsheet and name it “MATHVERSE 7 results”.</li>
+  <li>Choose <b>Extensions → Apps Script</b>.</li>
+  <li>On this page, scroll to the <b>Teacher code</b> box, choose a code of at least 8 characters and press <b>Copy the code</b> (your code is filled in for you).</li>
+  <li>Back in Apps Script: delete the existing code, paste, and press <b>Save</b>.</li>
+  <li>Press <b>Deploy → New deployment</b> and choose the type <b>Web app</b>.<br>Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Press <b>Deploy</b>.</li>
+  <li>Grant access when asked. Google may warn that the app is “unverified” because you pasted the code yourself: if the code is the one on this page, choose <b>Advanced</b> and continue.</li>
+  <li>Copy the <b>Web app URL</b> (it ends with <code>/exec</code>) paste it into the <b>Check the address</b> box below to test it, then send it to whoever maintains the site. <b>Never send your teacher code to anyone.</b></li>
+  <li>Once the address is added: sign in as <b>Teacher</b>, open <b>Statistics</b> and enter your teacher code in the box for reading the data.</li>
+</ol>
+
+</div>
+<h2 data-l="vi">Mã Apps Script</h2><h2 data-l="en" lang="en" hidden>Apps Script code</h2>
+<p><label for="ma"><b><span data-l="vi">Mã giáo viên</span><span data-l="en" lang="en" hidden>Teacher code</span></b></label><br><input id="ma" type="text" maxlength="40" autocomplete="off" spellcheck="false" style="width:min(320px,100%);min-height:44px;box-sizing:border-box;font:inherit;padding:6px 10px;border:1.5px solid #cdd8ee;border-radius:8px"></p>
+<p><button type="button" id="copy"><span data-l="vi">Sao chép mã</span><span data-l="en" lang="en" hidden>Copy the code</span></button> <span id="done" role="status"></span></p>
+<textarea id="code" rows="22" readonly spellcheck="false" aria-label="Mã Apps Script">/** MATHVERSE 7 – gom kết quả học tập vào Google Trang tính này. */
+
+// Đổi thành mã riêng của thầy cô (ít nhất 8 kí tự). Không gửi mã này cho ai.
+const MA_GIAO_VIEN = 'DOI-MA-NAY';
+
+const TEN_TRANG = 'NhatKi';
+const VIEC = { in: 'Đăng nhập', q: 'Luyện tập', d: 'Đánh dấu làm được', s: 'Mở lời giải', g: 'Trò chơi', l: 'Mở bài học', t: 'Kiểm tra' };
+const COT = ['Nhận lúc', 'Lúc làm', 'Họ tên', 'Lớp', 'Việc', 'Nội dung', 'Giá trị', 'Mốc'];
+
+function doGet() { return traLoi_({ ok: true, ten: 'MATHVERSE 7' }); }
+
+function doPost(e) {
+  try {
+    if (e.postData.contents.length > 100000) return traLoi_({ ok: false, loi: 'qua-lon' });
+    const d = JSON.parse(e.postData.contents);
+    if (d.act === 'ghi') return ghi_(d);
+    if (d.act === 'doc') return doc_(d);
+    return traLoi_({ ok: false, loi: 'khong-ro' });
+  } catch (loi) {
+    console.error(loi);
+    return traLoi_({ ok: false, loi: 'hong' });
+  }
+}
+
+// Máy học sinh gửi lên: ghi mỗi việc thành một dòng.
+function ghi_(d) {
+  const luc = new Date(), hang = [];
+  (Array.isArray(d.l) ? d.l : []).slice(0, 50).forEach(function (h) {
+    const ten = chu_(h && h.n, 50), lop = chu_(h && h.c, 10);
+    if (!ten || !lop || !Array.isArray(h.e)) return;
+    h.e.slice(0, 200).forEach(function (x) {
+      if (!Array.isArray(x)) return;
+      const moc = Number(x[0]);
+      if (!(moc > 0 && moc < luc.getTime() + 864e5) || !VIEC.hasOwnProperty(x[1])) return;
+      hang.push([luc, new Date(moc), ten, lop, VIEC[x[1]], chu_(x[2], 80), x[3] === undefined || x[3] === null ? '' : Number(x[3]), moc]);
+    });
+  });
+  if (hang.length) {
+    const khoa = LockService.getScriptLock();
+    khoa.waitLock(20000);
+    try {
+      const trang = trang_(), cuoi = trang.getLastRow();
+      if (cuoi > 200000) return traLoi_({ ok: false, loi: 'day' });
+      const thieu = cuoi + hang.length - trang.getMaxRows();
+      if (thieu > 0) trang.insertRowsAfter(trang.getMaxRows(), thieu + 500);
+      const o = trang.getRange(cuoi + 1, 1, hang.length, COT.length);
+      o.setNumberFormats(hang.map(function () { return ['dd/MM/yyyy HH:mm', 'dd/MM/yyyy HH:mm', '@', '@', '@', '@', '0', '0']; }));
+      o.setValues(hang);
+    } finally { khoa.releaseLock(); }
+  }
+  return traLoi_({ ok: true, n: hang.length });
+}
+
+// Máy giáo viên đọc về: cần đúng mã giáo viên.
+function doc_(d) {
+  if (MA_GIAO_VIEN === 'DOI-MA-NAY' || MA_GIAO_VIEN.length < 8) return traLoi_({ ok: false, loi: 'chua-dat-ma' });
+  const nho = CacheService.getScriptCache(), sai = Number(nho.get('sai') || 0);
+  if (sai >= 20) return traLoi_({ ok: false, loi: 'khoa' });
+  if (d.ma !== MA_GIAO_VIEN) { nho.put('sai', String(sai + 1), 600); return traLoi_({ ok: false, loi: 'sai-ma' }); }
+  const trang = trang_(), cuoi = trang.getLastRow(), tu = Math.max(2, Math.floor(Number(d.tu) || 2));
+  if (tu > cuoi + 1) return traLoi_({ ok: true, lai: true });
+  const n = Math.min(3000, cuoi - tu + 1);
+  const viec = {};
+  Object.keys(VIEC).forEach(function (k) { viec[VIEC[k]] = k; });
+  const r = n > 0 ? trang.getRange(tu, 3, n, 6).getValues().map(function (x) {
+    return [x[0], x[1], Number(x[5]), viec[x[2]] || '', x[3], x[4]];
+  }) : [];
+  return traLoi_({ ok: true, r: r, tiep: tu + Math.max(n, 0), con: tu + n <= cuoi });
+}
+
+function trang_() {
+  const so = SpreadsheetApp.getActiveSpreadsheet();
+  let trang = so.getSheetByName(TEN_TRANG);
+  if (!trang) {
+    trang = so.insertSheet(TEN_TRANG);
+    trang.getRange(1, 1, 1, COT.length).setValues([COT]).setFontWeight('bold');
+    trang.setFrozenRows(1);
+  }
+  return trang;
+}
+
+// Chữ do người dùng gõ không được thành công thức trong trang tính.
+function chu_(v, n) {
+  const s = String(v === undefined || v === null ? '' : v).slice(0, n);
+  return /^[=+\-@]/.test(s) ? ' ' + s : s;
+}
+
+function traLoi_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+</textarea>
+
+<h2><span data-l="vi">Kiểm tra địa chỉ</span><span data-l="en" lang="en" hidden>Check the address</span></h2>
+<p><input id="exec" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;min-height:44px;box-sizing:border-box;font:inherit;padding:6px 10px;border:1.5px solid #cdd8ee;border-radius:8px"></p>
+<p><button type="button" id="test"><span data-l="vi">Kiểm tra</span><span data-l="en" lang="en" hidden>Check</span></button> <span id="result" role="status"></span></p>
+<div data-l="vi">
+<h2>Cần biết</h2>
+<ul>
+  <li>Trang tính lưu họ tên, lớp và việc học của học sinh trong tài khoản Google của thầy cô. Hãy báo cho phụ huynh, nhà trường và đừng chia sẻ trang tính cho người ngoài.</li>
+  <li>Muốn xoá dữ liệu của một em, xoá các dòng của em đó trong trang tính và xoá em đó ở trang Thống kê.</li>
+  <li>Ai biết địa chỉ nhận cũng gửi được dữ liệu (kể cả dữ liệu giả); chỉ người có mã giáo viên đọc được. Không dùng làm điểm chính thức.</li>
+  <li>Sửa mã sau này: <b>Triển khai → Quản lý các bản triển khai → Chỉnh sửa → Phiên bản mới</b> để giữ nguyên địa chỉ.</li>
+</ul>
+</div>
+<div data-l="en" lang="en" hidden>
+<h2>Good to know</h2>
+<ul>
+  <li>The sheet stores students' names, classes and study activity in your Google account. Tell parents and the school, and do not share the sheet with outsiders.</li>
+  <li>To delete one student's data, delete that student's rows in the sheet and remove the student on the Statistics page.</li>
+  <li>Anyone who knows the receiving address can send data to it (including fake data); only someone with the teacher code can read it. Do not use it for official marks.</li>
+  <li>To change the code later: <b>Deploy → Manage deployments → Edit → New version</b>, which keeps the same address.</li>
+  <li>The code is the same for both languages; the column headings in the sheet are in Vietnamese.</li>
+</ul>
+</div>
+<script>
+/* Tiếng Anh khi trang chính đang để EN, hoặc địa chỉ có ?lang=en. */
+let lang = new URLSearchParams(location.search).get('lang');
+try { lang = lang || localStorage.getItem('hh7.lang'); } catch { /* trình duyệt chặn */ }
+if (lang === 'en') {
+  document.querySelectorAll('[data-l]').forEach(e => { e.hidden = e.dataset.l !== 'en'; });
+  document.documentElement.lang = 'en'; document.title = 'Collect students\u2019 results in a Google Sheet – MATHVERSE 7';
+}
+const box = document.getElementById('code'), GOC = box.value, DONG = "const MA_GIAO_VIEN = 'DOI-MA-NAY';", en = lang === 'en';
+const maHopLe = m => /^[^'\\\n]{8,40}$/.test(m);
+/* Mã thầy cô gõ được điền thẳng vào đoạn mã, khỏi phải sửa tay trong Apps Script. */
+document.getElementById('ma').oninput = e => { const m = e.target.value.trim(); box.value = maHopLe(m) ? GOC.replace(DONG, () => `const MA_GIAO_VIEN = '${m}';`) : GOC; };
+document.getElementById('test').onclick = async () => {
+  const url = document.getElementById('exec').value.trim(), out = document.getElementById('result'), say = (t, ok) => { out.textContent = t; out.style.color = ok ? '#0a7d46' : '#c0262d'; };
+  if (!/^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(url)) return say(en ? 'This is not a web app address. It must start with https://script.google.com and end with /exec.' : 'Chưa phải địa chỉ ứng dụng web. Địa chỉ bắt đầu bằng https://script.google.com và kết thúc bằng /exec.', false);
+  say(en ? 'Checking…' : 'Đang kiểm tra…', true);
+  try {
+    const a = await (await fetch(url)).json();
+    if (!a.ok) throw new Error('sai');
+    say(en ? '✔ It works. Send this address to whoever maintains the site.' : '✔ Địa chỉ đúng. Gửi địa chỉ này cho người làm trang.', true);
+  } catch {
+    say(en ? '✖ No answer yet. In Deploy, set “Who has access” to “Anyone”, deploy again and copy the new address.' : '✖ Chưa được. Khi triển khai, chọn “Người có quyền truy cập: Bất kỳ ai”, triển khai lại rồi chép địa chỉ mới.', false);
+  }
+};
+document.getElementById('copy').onclick = async () => {
+  const say = t => { document.getElementById('done').textContent = t; };
+  if (!maHopLe(document.getElementById('ma').value.trim())) { document.getElementById('ma').focus(); return say(en ? 'Type your teacher code first (at least 8 characters, no quote marks).' : 'Hãy nhập mã giáo viên trước (ít nhất 8 kí tự, không có dấu nháy).'); }
+  try { await navigator.clipboard.writeText(box.value); say(lang === 'en' ? 'Copied.' : 'Đã sao chép.'); }
+  catch { box.select(); say(lang === 'en' ? 'Press Ctrl+C to copy.' : 'Hãy bấm Ctrl+C để sao chép.'); }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+"file": "js/games.js",
+"map": {
+"Hình của trò chơi": "Game figure",
+" trên 3 sao\">": " out of 3 stars\">",
+"Đấu trường kiến thức": "Knowledge arena",
+"Đường đua và phiêu lưu": "Races and adventures",
+"Luyện kĩ năng": "Skill practice",
+"Chưa chơi": "Not played",
+" Kỉ lục ": " Best ",
+"<div class=\"g-wrap g-hub\"><header class=\"g-banner\"><p class=\"g-kicker\">Đấu trường trò chơi Toán 7 – Hình học</p><h1>Trò chơi hình học</h1>\n      <p class=\"g-lead\">": "<div class=\"g-wrap g-hub\"><header class=\"g-banner\"><p class=\"g-kicker\">Grade 7 math games – Geometry</p><h1>Geometry games</h1>\n      <p class=\"g-lead\">",
+" trò chơi theo chương III, IV, IX, X. Mỗi trò tối đa 100 điểm và 3 sao. Em đã có <strong>": " games for chapters III, IV, IX, X. Each is worth up to 100 points and 3 stars. You have <strong>",
+"</strong> sao.": "</strong> stars.",
+" <button type=\"button\" class=\"g-login\">Đăng nhập</button> để thầy cô thấy kết quả.": " <button type=\"button\" class=\"g-login\">Sign in</button> so your teacher can see your results.",
+"\"><p class=\"g-top\"><a href=\"#game\">‹ Tất cả trò chơi</a></p>\n      <header class=\"g-bar\"><h1>": "\"><p class=\"g-top\"><a href=\"#game\">‹ All games</a></p>\n      <header class=\"g-bar\"><h1>",
+"<details class=\"g-how\" open><summary>Luật chơi</summary>": "<details class=\"g-how\" open><summary>How to play</summary>",
+"<small>/100 điểm</small></p>\n          <p>": "<small>/100 points</small></p>\n          <p>",
+"Kỉ lục mới của em!": "A new personal best!",
+"Kỉ lục của em: ": "Your best: ",
+" điểm.": " points.",
+"Chơi lại": "Play again",
+"Chọn trò khác": "Choose another game",
+"Xem lại bài học": "Back to the lesson",
+"‹ Tất cả trò chơi": "‹ All games",
+"Trò chơi": "Game",
+"Vào chơi": "Play"
+}
+}

@@ -1,0 +1,262 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/hoat-dong.js – đừng sửa trực tiếp. */
+/* Các mục HĐ, Câu hỏi, Thực hành trong bài học.
+   Tham số thứ hai của add là thứ tự mọi mục trong bài như trong sách (gồm cả mục ở trong-bai.js). */
+{
+  const add = (id, order, ...items) => {
+    const s = BOOK.flatMap(c => c.sections).find(s => s.id === id), pool = [...(s.inner || []), ...items];
+    s.inner = order.split(', ').map(name => {
+      const i = pool.findIndex(x => x.n === name);
+      if (i < 0) throw new Error(`${id}: missing item ${name}`);
+      return pool.splice(i, 1)[0];
+    });
+    if (pool.length) throw new Error(`${id}: order not set for ${pool.map(x => x.n)}`);
+  };
+  /* Hình dùng lại cho nhiều mục. */
+  const lawn = '_o 80,80; _e 150,80; _w 10,80; _n 80,10; _s 80,150; _ne 135,25; _nw 25,25; _se 135,135; _sw 25,135; _1 30,30; _2 130,30; _3 130,130; _4 30,130; s _1 _2 _3 _4 _1; s _w _e; s _n _s; s _nw _se; s _sw _ne';
+  const two = 'a 230,40 e; _a 10,40; b 230,110 e; _b 10,110; c 92.5,9.7 nw; _c 167.9,140.3; A 110,40 n; B 150.4,110 s; s _a a; s _b b; s c _c; a a A B; a _b B A; txt 129,51 1; txt 100,58 2; txt 91,29 3; txt 123,17 4; txt 169,121 1; txt 138,131 2; txt 131,99 3; txt 161,93 4';
+  const sss = 'B 10,120 sw; C 130,120 se; A 85,53.9 n; s A B C A; txt 30,82 5 cm; txt 128,82 4 cm; txt 70,134 6 cm';
+  const bamboo = 'B 10,80 sw; C 135,80 se; A 42.5,42 n; s A B C A; txt 2,56 10 cm; txt 112,54 20 cm; txt 72,94 25 cm';
+  const net = '_1 0,40; _2 40,40; _3 110,40; _4 150,40; _5 220,40; _6 0,90; _7 40,90; _8 110,90; _9 150,90; _0 220,90; _t 40,0; _u 110,0; _v 40,130; _w 110,130; s _1 _5 _0 _6 _1; s _2 _7; s _3 _8; s _4 _9; s _2 _t _u _3; s _7 _v _w _8; txt 20,65 (1); txt 75,65 (2); txt 130,65 (3); txt 185,65 (4); txt 75,20 (5); txt 75,110 (6); txt 20,103 b; txt 130,103 b; txt 185,103 a; txt 75,143 a; txt 232,65 c';
+  const prismNet = '_0 0,35; _1 70,35; _2 125,35; _3 160,35; _4 0,95; _5 70,95; _6 125,95; _7 160,95; _t 22.1,7.9; _u 22.1,122.1; s _0 _3 _7 _4 _0; s _1 _5; s _2 _6; s _0 _t _1; s _4 _u _5; txt 35,65 (1); txt 97,65 (2); txt 142,65 (3); txt 40,86 a; txt 97,106 b; txt 142,106 c; txt 3,17 c; txt 54,17 b; txt 170,65 h';
+
+  add('c3-b8', 'HĐ1, HĐ2, Câu hỏi, Luyện tập 1, HĐ3, HĐ4, Câu hỏi, Luyện tập 2, HĐ5, Luyện tập 3, Thực hành, Vận dụng',
+    E('HĐ1', 41, 'Look at the two marked angles (paths on a lawn). What do you notice about their vertices and sides?',
+      ['The two angles share a vertex and one side.', 'The other two sides are opposite rays. These are adjacent supplementary angles.'],
+      `${lawn}; a _e _o _ne; aa _ne _o _w`),
+    E('HĐ2', 41, 'Figure 3.1: Ox and Oy are opposite rays; draw another ray Oz. a) What about the vertex and sides of ^xOz and ^zOy? b) Measure and add the two angles.',
+      ['a) The angles share vertex O and side Oz; Ox and Oy are opposite rays.', 'b) Each measure depends on your drawing, but the sum is always 180°.'],
+      'x 10,90 w; y 190,90 e; O 100,90 s; z 150,48 ne; s x y; s O z; a y O z; aa z O x'),
+    E('Câu hỏi', 41, 'In figures a, b, c, where are the two marked angles adjacent supplementary?',
+      ['Figures a) and c): the angles share a side and the other sides are opposite rays, so they are adjacent supplementary.', 'Figure b): the other two sides are not opposite rays, so they are not.'],
+      '_o 40,70; _a 85,25; _b 10,100; _c 22,15; s _b _a; s _o _c; a _a _o _c 1; aa _c _o _b 2; _p 150,80; _d 205,80; _e 170,15; _f 115,25; s _p _d; s _p _e; s _p _f; a _d _p _e 1; aa _e _p _f 2; _m 265,40; _g 225,40; _h 315,40; _i 245,95; s _g _h; s _m _i; a _g _m _i 1; aa _i _m _h 2; txt 49,80 O; txt 150,93 O; txt 265,28 M; txt 50,115 a); txt 160,115 b); txt 270,115 c)',
+      'Check whether the two non-common sides form a straight line.'),
+    E('HĐ3', 42, 'Look at the two marked angles on opposite sides of the intersection. What about their vertices and sides?',
+      ['The two angles share a vertex.', 'Each side of one is the opposite ray of a side of the other. These are vertical angles.'],
+      `${lawn}; a _e _o _ne; a _w _o _sw`),
+    E('HĐ4', 42, 'Lines xx′ and yy′ meet at O (Figure 3.5). a) Predict whether ^xOy and ^x′Oy′ are equal. b) Measure and compare.',
+      ['a) Prediction: ^xOy = ^x′Oy′.', 'b) Measured with a protractor, the two are equal.', 'Why: both are supplementary to ^xOy′, so each equals 180° − ^xOy′.'],
+      'O 100,70 s; x 170,42 ne; x′ 30,98 sw; y′ 30,42 nw; y 170,98 se; s x x′; s y y′; a x O y 1; a y′ O x′ 2'),
+    E('Câu hỏi', 42, 'Figure 3.6: in which figure are the two marked angles vertical?',
+      ['Figure a) no: a side of one is not the opposite ray of a side of the other (the slanted rays are not in line).', 'Figure b) shows vertical angles: each side of one is the opposite ray of a side of the other.'],
+      '_m 60,30; _a 5,30; _b 115,30; _c 20,75; _d 98,72; s _a _b; s _m _c; s _m _d; a _a _m _c 1; a _d _m _b 2; _n 205,50; _e 145,50; _f 265,50; _g 155,85; _h 255,15; s _e _f; s _g _h; a _e _n _g 1; a _f _n _h 2; txt 60,18 M; txt 200,38 N; txt 60,100 a); txt 205,100 b)'),
+    E('HĐ5', 43, 'Cut a paper angle xOy and fold so the sides coincide. The crease is ray Oz. a) Where is Oz? b) Compare ^xOz and ^zOy.',
+      ['a) Ray Oz lies between rays Ox and Oy.', 'b) The two parts coincide, so ^xOz = ^zOy. Thus Oz bisects ^xOy.'],
+      'O 10,70 w; x 130,15 ne; y 130,125 se; z 145,70 e; s x O y; d O z; a x O z •; a z O y •'),
+    E('Thực hành', 44, 'Use a protractor to draw the bisector Oz of ^xOy = 68°.',
+      ['Draw ^xOy = 68°.', 'Calculate: ^xOz = 68° : 2 = 34°.', 'Put the protractor centre at O, 0° on Ox, and mark a point at 34° (inside the angle).', 'Draw ray Oz through the marked point.'],
+      'O 20,120 sw; x 170,120 e; y 65,8.7 n; z 136,41.7 ne; s y O x; s O z; a x O z 34°; a z O y 34°'));
+
+  add('c3-b9', 'Câu hỏi, HĐ1, HĐ2, Luyện tập 1, Luyện tập 2, Thực hành 1, Thực hành 2',
+    E('Câu hỏi', 46, 'Figure 3.17: line mn meets xy at P and uv at Q. Name: a) two pairs of alternate interior angles; b) four pairs of corresponding angles.',
+      ['a) ^xPQ and ^PQv; ^yPQ and ^PQu.', 'b) ^mPx and ^PQu; ^mPy and ^PQv; ^xPQ and ^uQn; ^yPQ and ^vQn.'],
+      'x 10,20 w; y 190,55 e; u 10,120 w; v 180,105 e; m 110,5 ne; n 65,140 sw; P 99.2,37.3 nw; Q 73.5,114.4 nw; s x y; s u v; s m n'),
+    E('HĐ1', 47, 'Figure 3.18: alternate interior angles ^A₁ = ^B₃ = 60°. Find and compare the other two, ^A₂ and ^B₄.',
+      ['^A₂ is supplementary to ^A₁, so ^A₂ = 180° − 60° = 120°.', '^B₄ is supplementary to ^B₃, so ^B₄ = 180° − 60° = 120°.', 'So ^A₂ = ^B₄.'], two),
+    E('HĐ2', 47, 'Still in Figure 3.18 with ^A₁ = ^B₃ = 60°: pick a corresponding pair, find and compare them.',
+      ['Take ^A₄ and ^B₄.', '^A₄ is supplementary to ^A₁, so ^A₄ = 120°; ^B₄ to ^B₃, so ^B₄ = 120°.', 'So ^A₄ = ^B₄. The other corresponding pairs are equal too.'], two),
+    E('Thực hành 1', 48, 'Draw line b through A parallel to a, using the 60° angle of a set square. Why does this give a ∥ b?',
+      ['The two 60° angles (of a and of b with line AB) are corresponding and equal.', 'By the test for parallel lines, a ∥ b.'],
+      '_a 10,100; a 200,100 e; _b 20,39.4; b 200,39.4 e; B 60,100 s; A 95,39.4 nw; _c 114,6.5; s _a a; s _b b; s B _c; a a B A 60°; a b A _c 60°'),
+    E('Thực hành 2', 49, 'Use the right angle (or the 30° angle) of a set square to draw the line through A parallel to a.',
+      ['Put one leg of the set square along a with the other leg through A; draw line AH (H on a).', 'Put the right angle at A with one leg on AH, and draw line b along the other leg.', 'a and b are both perpendicular to AH, so a ∥ b. With the 30° angle, do as in Task 1: the corresponding angles are both 30°.'],
+      '_a 10,90; a 190,90 e; _b 10,30; b 190,30 e; A 80,30 nw; H 80,90 sw; s _a a; s _b b; d A H; r A H a; r H A b'));
+
+  add('c3-b10', 'HĐ1, Luyện tập 1, HĐ2, Luyện tập 2',
+    E('HĐ1', 51, 'Point M is not on line a. Draw b (pencil) then c (colour pen), both through M and parallel to a. What about b and c?',
+      ['However they are drawn, b and c coincide.', 'Remark: through M there is only one line parallel to a. That is Euclid\'s postulate.'],
+      '_a 10,90; a 200,90 e; M 80,30 n; p M; _b 10,30; b 200,30 e; s _a a; d _b b'),
+    E('HĐ2', 52, 'Draw a ∥ b and line c cutting a at A, b at B (Figure 3.34). Measure: a) a pair of alternate interior angles; b) a pair of corresponding angles. Conclude.',
+      ['a) The alternate interior angles measure the same.', 'b) The corresponding angles measure the same.', 'Remark: a line cutting two parallel lines makes equal alternate interior and equal corresponding angles.'],
+      '_a 10,100; a 200,100 e; _b 10,30; b 200,30 e; _c 46.9,131.5; c 157,-1.5 ne; A 73,100 se; B 131,30 nw; s _a a; s _b b; s _c c; a a A B; a _b B A'));
+
+  add('c4-b12', 'HĐ1, HĐ2, Câu hỏi, Luyện tập, Vận dụng',
+    E('HĐ1', 60, 'Draw any triangle MNP, measure the three angles and add. Compare with classmates.',
+      ['Everyone\'s angles differ, but the sum is about 180° (slightly off due to measuring error).', 'Remark: the angles of a triangle add up to 180°.'],
+      'M 60,10 n; N 20,110 sw; P 170,110 se; s M N P M; a N M P; a M N P; a M P N'),
+    E('HĐ2', 61, 'Cut out a paper triangle with angles x, y, z. Cut off y, z and join them to angle x (Figure 4.2). Predict x + y + z.',
+      ['The three angles together make a straight angle.', 'Prediction: x + y + z = 180°.', 'The figure suggests a proof: through the vertex of angle x draw a parallel to the opposite side; the alternate interior angles equal y and z.'],
+      'A 120,30 n; B 20,110 sw; C 180,110 se; _d 20,30; _e 210,30; s A B C A; d _d _e; a B A C x; a C B A y; a A C B z; a _d A B y; a C A _e z'),
+    E('Câu hỏi', 61, 'Opening problem (Figure 4.1): what do the three angles at the common vertex B of three triangles add to? Are A, B, C collinear?',
+      ['The three angles at B equal the three angles of one triangle, so they add to 180°.', 'So ^ABC = 180°, hence A, B, C are collinear.'],
+      'A 20,80 sw; B 80,80 s; C 140,80 s; _d 50,20; _e 110,20; _f 170,20; s A C; s _d _f; s A _d B _e C _f; a A B _d 1; a _d B _e 2; a _e B C 3'));
+
+  add('c4-b13', 'HĐ1, Câu hỏi, Luyện tập 1, HĐ2, HĐ3, Câu hỏi, Luyện tập 2, Vận dụng',
+    E('HĐ1', 63, 'Fold a sheet and cut two coinciding triangles (Figure 4.9). Are corresponding sides and angles equal?',
+      ['The triangles coincide, so corresponding sides are equal.', 'Corresponding angles are equal too. Such triangles are called congruent.'],
+      'A 10,90 sw; B 40,10 n; C 110,90 se; A′ 150,90 sw; B′ 180,10 n; C′ 250,90 se; s A B C A; s A′ B′ C′ A′'),
+    E('Câu hỏi', 64, 'The two triangles in Figure 4.11 are congruent. Name corresponding sides and angles and write the congruence.',
+      ['Sides: DE = GH, EF = HK, FD = KG.', 'Angles: ^D = ^G, ^E = ^H, ^F = ^K.', 'Notation: ΔDEF = ΔGHK.'],
+      'D 10,120 sw; E 110,120 s; F 145,10 n; G 330,120 se; H 230,120 s; K 195,10 n; s D E F D; s G H K G; t D F 1; t K G 1; t D E 2; t G H 2; t E F 3; t H K 3',
+      'Match sides with the same number of tick marks.'),
+    E('HĐ2', 65, 'Draw ΔABC with AB = 5 cm, AC = 4 cm, BC = 6 cm using ruler and compass (Figure 4.14).',
+      ['Draw segment BC = 6 cm.', 'Draw an arc centre B radius 5 cm and an arc centre C radius 4 cm; they meet at A.', 'Join AB, AC.'], sss),
+    E('HĐ3', 66, 'Draw ΔA′B′C′ with A′B′ = 5 cm, A′C′ = 4 cm, B′C′ = 6 cm. Measure angles: are the two triangles congruent?',
+      ['Draw as in Activity 2.', 'Measurements give ^A = ^A′, ^B = ^B′, ^C = ^C′.', 'Three corresponding sides and angles are equal, so ΔABC = ΔA′B′C′.'],
+      'B′ 10,120 sw; C′ 130,120 se; A′ 85,53.9 n; s A′ B′ C′ A′; txt 30,82 5 cm; txt 128,82 4 cm; txt 70,134 6 cm'),
+    E('Câu hỏi', 66, 'In Figure 4.15, which pairs of triangles are congruent?',
+      ['ΔABC and ΔMNP have AB = MN, BC = NP, CA = PM, so ΔABC = ΔMNP (SSS).', 'ΔDEF and ΔGHK have DE = GH, EF = HK, FD = KG, so ΔDEF = ΔGHK (SSS).'],
+      'A 11,35 w; B 65,106 s; C 83,16 n; D 95,94 w; E 170,100 s; F 160,34 n; M 70,188 e; N 9,124 nw; P 0,216 sw; G 170,202 se; H 95,208 sw; K 105,142 n; s A B C A; s D E F D; s M N P M; s G H K G; t A B 1; t M N 1; t D F 1; t G K 1; t C A 2; t P M 2; t D E 2; t G H 2; t B C 3; t N P 3; txt 165,67 o; txt 100,175 o',
+      'Match the three pairs of sides with the same marks.'));
+
+  add('c4-b14', 'HĐ1, HĐ2, Câu hỏi, Luyện tập 1, Vận dụng, HĐ3, HĐ4, Câu hỏi, Luyện tập 2, Thử thách nhỏ',
+    E('HĐ1', 70, 'Draw ^xAy = 60°, take B on Ax, C on Ay with AB = 4 cm, AC = 3 cm (Figure 4.27). Measure BC.',
+      ['Draw the angle with a protractor, mark the two lengths with a ruler, then join BC.', 'BC measures about 3.6 cm.'],
+      'A 10,100 sw; x 140,100 e; y 57.5,17.7 n; B 110,100 s; C 47.5,35 nw; s A x; s A y; s B C; a B A C 60°; txt 60,113 4 cm; txt 12,62 3 cm'),
+    E('HĐ2', 70, 'Draw ΔA′B′C′ with ^A′ = 60°, A′B′ = 4 cm, A′C′ = 3 cm (Figure 4.28). Compare with ΔABC and with classmates\'.',
+      ['B′C′ = BC measures about 3.6 cm.', 'Three sides are equal, so ΔABC = ΔA′B′C′ (SSS).', 'Your classmates\' triangles match yours too: two sides and the included angle determine a triangle.'],
+      'A′ 10,100 sw; B′ 110,100 se; C′ 47.5,35 n; s A′ B′ C′ A′; a B′ A′ C′ 60°; txt 60,113 4 cm; txt 12,62 3 cm'),
+    E('Câu hỏi', 71, 'In Figure 4.29, which two triangles are congruent?',
+      ['ΔABC and ΔMNP have AB = MN, ^A = ^M, AC = MP (included angle), so ΔABC = ΔMNP (SAS).', 'In ΔDEF and ΔGHK the marked angle is not between the marked sides, so SAS cannot be used.'],
+      'A 22,70 sw; B 80,23 n; C 118,70 se; D 231,69 se; E 223,43 ne; F 154.4,10.4 nw; M 12,155 sw; N 88,155 se; P 88,93 n; G 268,155 se; H 208,107 n; K 124,155 sw; s A B C A; s D E F D; s M N P M; s G H K G; t A B 1; t A C 2; t F E 1; t F D 2; t M N 1; t M P 2; t H G 1; t H K 2; a C A B; a F D E; a N M P; a H G K',
+      'Is the marked angle between the two marked sides?'),
+    E('HĐ3', 72, 'Draw BC = 3 cm and rays Bx, Cy with ^xBC = 80°, ^yCB = 40°, meeting at A (Figure 4.33). Measure AB, AC.',
+      ['Draw segment BC, then the two rays with a protractor.', 'AB measures about 2.2 cm and AC about 3.4 cm.'],
+      'B 10,100 sw; C 100,100 se; A 21.6,34.2 e; x 25.6,11.4 n; y 4.2,19.6 nw; s B x; s C y; s B C; a C B A 80°; a A C B 40°; txt 55,113 3 cm'),
+    E('HĐ4', 72, 'Draw ΔA′B′C′ with B′C′ = 3 cm, ^B′ = 80°, ^C′ = 40° (Figure 4.34). Are the two congruent?',
+      ['A′B′ = AB ≈ 2.2 cm, A′C′ = AC ≈ 3.4 cm, B′C′ = BC = 3 cm.', 'So ΔABC = ΔA′B′C′ (SSS).'],
+      'B′ 10,100 sw; C′ 100,100 se; A′ 21.6,34.2 n; s A′ B′ C′ A′; a C′ B′ A′ 80°; a A′ C′ B′ 40°; txt 55,113 3 cm'),
+    E('Câu hỏi', 72, 'In Figure 4.35, which two triangles are congruent?',
+      ['ΔABC and ΔMNP have BC = NP, ^B = ^N = 50°, ^C = ^P = 70° (the angles on that side), so ΔABC = ΔMNP (ASA).', 'The marked side is opposite the 60° angle in ΔABC, ΔMNP; opposite 50° in ΔGHK; opposite 70° in ΔDEF. So only ΔABC = ΔMNP.'],
+      'B 10,120 sw; C 110,120 se; A 79.7,36.9 n; G 150,120 sw; K 250,120 se; H 211.4,13.7 n; P 10,228 sw; N 110,228 se; M 40.2,144.9 n; E 150,228 sw; D 250,228 se; F 209.3,157.4 n; s A B C A; s G H K G; s M N P M; s D E F D; t B C 1; t G K 1; t P N 1; t E D 1; a C B A 50°; a A C B 70°; a G H K 50°; a H K G 70°; a M P N 70°; a P N M 50°; a D E F 50°; a E F D 70°',
+      'ASA needs both angles to be on the known side.'));
+
+  add('c4-b15', 'HĐ1, HĐ2, Luyện tập 1, HĐ3, Câu hỏi, Luyện tập 2, HĐ4, HĐ5, Câu hỏi, Luyện tập 3, Thử thách nhỏ',
+    E('HĐ1', 75, 'ΔABC right-angled at A and ΔA′B′C′ right-angled at A′ have AB = A′B′, AC = A′C′ (Figure 4.45). Why are they congruent?',
+      ['AB = A′B′, ^A = ^A′ = 90°, AC = A′C′.', 'So ΔABC = ΔA′B′C′ (SAS).'],
+      'A 10,100 sw; B 10,10 n; C 100,100 se; A′ 140,100 sw; B′ 140,10 n; C′ 230,100 se; s A B C A; s A′ B′ C′ A′; r B A C; r B′ A′ C′; t A B 1; t A′ B′ 1; t A C 2; t A′ C′ 2'),
+    E('HĐ2', 76, 'Two triangles right-angled at A, A′ have AB = A′B′, ^B = ^B′ (Figure 4.46). Why are they congruent?',
+      ['^A = ^A′ = 90°, AB = A′B′, ^B = ^B′ (the two angles on side AB).', 'So ΔABC = ΔA′B′C′ (ASA).'],
+      'A 10,100 sw; B 10,10 n; C 100,100 se; A′ 140,100 sw; B′ 140,10 n; C′ 230,100 se; s A B C A; s A′ B′ C′ A′; r B A C; r B′ A′ C′; t A B 1; t A′ B′ 1; a A B C; a A′ B′ C′'),
+    E('HĐ3', 76, 'Figure 4.47: two ramps BC = B′C′ have slopes ^B = ^B′; AC, A′C′ are the heights. a) Why is ΔABC = ΔA′B′C′ (right-angled at A, A′)? b) Compare the heights.',
+      ['a) ^C = 90° − ^B and ^C′ = 90° − ^B′, so ^C = ^C′.', 'BC = B′C′, ^B = ^B′, ^C = ^C′, so ΔABC = ΔA′B′C′ (ASA).', 'b) AC = A′C′: the ramps are equally high.'],
+      'B 10,90 sw; A 110,90 s; C 110,40 n; B′ 170,90 sw; A′ 270,90 s; C′ 270,40 n; s B A C B; s B′ A′ C′ B′; r B A C; r B′ A′ C′; t B C 1; t B′ C′ 1; a A B C; a A′ B′ C′', 'Find angle C from angle B.'),
+    E('Câu hỏi', 77, 'In Figure 4.48, find the pairs of congruent right triangles and explain.',
+      ['ΔABC = ΔXYZ: AC = XZ, ^C = ^Z (leg – adjacent acute angle).', 'ΔDEF = ΔGHK: hypotenuses EF = HK, ^F = ^K (hypotenuse – acute angle).', 'ΔMNP = ΔRTS: MN = RT, MP = RS (two legs).'],
+      'A 14,39 w; B 29,97 s; C 95.1,18 ne; D 178,56 e; E 155,10 n; F 100.4,94.8 sw; M 247,97 se; N 247,15 n; P 207,97 sw; G 14,211 sw; H 66,211 se; K 14,123.5 n; R 110,125 nw; S 152,126 ne; T 110,207 s; X 182,151 w; Y 202,208 s; Z 262,125 ne; s A B C A; s D E F D; s M N P M; s G H K G; s R S T R; s X Y Z X; r B A C; r E D F; r N M P; r K G H; r S R T; r Y X Z; t A C 1; t X Z 1; t E F 2; t K H 2; t M N 3; t R T 3; txt 227,97 ×; txt 131,125.5 ×; a A C B; a X Z Y; a D F E; a G K H'),
+    E('HĐ4', 78, 'Draw ΔABC right-angled at A with AB = 3 cm, BC = 5 cm (Figure 4.51).',
+      ['Draw segment AB = 3 cm.', 'Draw ray Ax perpendicular to AB.', 'Draw an arc centre B radius 5 cm cutting ray Ax at C. Join BC.'],
+      'A 20,130 sw; B 95,130 se; C 20,30 nw; x 20,8 n; s A B C; s A x; r B A C; txt 57,143 3 cm; txt 74,74 5 cm'),
+    E('HĐ5', 78, 'Draw ΔA′B′C′ right-angled at A′ with A′B′ = 3 cm, B′C′ = 5 cm. a) Compare AC and A′C′. b) Are the triangles congruent?',
+      ['a) AC = A′C′ = 4 cm by measurement.', 'b) AB = A′B′, ^A = ^A′ = 90°, AC = A′C′, so ΔABC = ΔA′B′C′ (SAS).', 'Remark: two right triangles with equal hypotenuse and one equal leg are congruent.'],
+      'A′ 20,130 sw; B′ 95,130 se; C′ 20,30 n; s A′ B′ C′ A′; r B′ A′ C′; txt 57,143 3 cm; txt 74,74 5 cm'),
+    E('Câu hỏi', 78, 'In Figure 4.52, name the pairs of congruent right triangles.',
+      ['ΔABC = ΔGHK: leg AB = GH, hypotenuse BC = HK (hypotenuse – leg).', 'ΔDEF = ΔMNP: leg DF = MP, hypotenuse EF = NP (hypotenuse – leg).'],
+      'A 55,16 nw; B 43,83 sw; C 152,30 e; D 185,17 n; E 159,82 sw; F 295,58 e; K 47,111 n; G 115,183 s; H 165,134 e; M 264,112 n; N 308,168 se; P 171,185 sw; s A B C A; s D E F D; s G H K G; s M N P M; r B A C; r E D F; r K G H; r N M P; t A B 1; t G H 1; t B C 2; t H K 2; t D F 3; t M P 3; txt 227,70 ×; txt 239.5,176.5 ×'));
+
+  add('c4-b16', 'Câu hỏi, HĐ1, HĐ2, Luyện tập 1, Thử thách nhỏ, HĐ3, Câu hỏi, HĐ4, Luyện tập 2, Thực hành',
+    E('Câu hỏi', 80, 'Figure 4.59: AB = AC = AD = 3 cm, BC = 2 cm, CD = 4 cm. Name the isosceles triangles with their legs, base, apex angle and base angles.',
+      ['ΔABC is isosceles at A: legs AB, AC; base BC; apex angle ^BAC; base angles ^ABC, ^ACB.', 'ΔACD is isosceles at A: legs AC, AD; base CD; apex angle ^CAD; base angles ^ACD, ^ADC.', 'ΔABD is isosceles at A: legs AB, AD; base BD; apex angle ^BAD; base angles ^ABD, ^ADB.'],
+      'A 120,10 n; B 38.4,111.2 w; C 120,140 s; D 249.2,24.5 e; s A B C D A; s A C; s B D; txt 62,55 3 cm; txt 141,55 3 cm; txt 188,4 3 cm; txt 68,142 2 cm; txt 203,95 4 cm',
+      'Find the triangles with two sides of length 3 cm.'),
+    E('HĐ1', 81, 'ΔABC is isosceles at A, D the midpoint of BC (Figure 4.60). a) Prove ΔABD = ΔACD (SSS). b) Are ^B and ^C equal?',
+      ['a) AB = AC, BD = CD, AD common, so ΔABD = ΔACD (SSS).', 'b) Hence ^B = ^C: the base angles of an isosceles triangle are equal.'],
+      'A 70,10 n; B 15,110 sw; C 125,110 se; D 70,110 s; s A B C A; s A D; t A B 1; t A C 1; t B D 2; t D C 2'),
+    E('HĐ2', 81, 'ΔMNP has ^M = ^N, PK bisects angle P (K ∈ MN). a) Compare ^MKP and ^NKP. b) Prove ΔMPK = ΔNPK. c) Is ΔMNP isosceles at P?',
+      ['a) Triangles MPK, NPK have two pairs of equal angles (^M = ^N, ^MPK = ^NPK), so the third angles ^MKP = ^NKP.', 'b) ^MPK = ^NPK, PK common, ^MKP = ^NKP, so ΔMPK = ΔNPK (ASA).', 'c) Hence PM = PN: ΔMNP is isosceles at P.'],
+      'M 10,110 sw; N 190,110 se; P 100,35 n; K 100,110 s; s M N P M; s P K; a N M P; a P N M; a M P K •; a K P N •'),
+    E('HĐ3', 81, 'Mark points A, B on two edges of a sheet, fold A onto B and unfold to get crease d cutting AB at O (Figure 4.63). a) Is O the midpoint of AB? b) Is d perpendicular to AB?',
+      ['a) OA = OB by measurement, so O is the midpoint of AB.', 'b) The angle between d and AB measures 90°. So d is the perpendicular bisector of AB.'],
+      '_1 0,0; _2 100,0; _3 100,140; _4 0,140; A 0,85 w; B 100,60 e; O 50,72.5 se; _d 31.8,0; _e 68.2,145; s _1 _2 _3 _4 _1; s A B; s _d _e; r A O _d; t A O 1; t O B 1; txt 46,14 d'),
+    E('Câu hỏi', 82, 'Figure 4.64: Lan draws perpendicular bisectors. Which drawing is correct?',
+      ['a) Correct: the line is perpendicular to AB at its midpoint.', 'b) Wrong: it passes through the midpoint of CD but is not perpendicular.', 'c) Wrong: perpendicular to EF but not through the midpoint.'],
+      'A 10,60 w; B 110,60 e; _a 60,10; _b 60,120; _h 60,60; s A B; s _a _b; r _a _h B; t A _h 1; t _h B 1; C 155,60 w; D 255,60 e; _c 223,5; _d 187,115; _k 205,60; s C D; s _c _d; t C _k 2; t _k D 2; E 300,60 w; F 400,60 e; _e 332,10; _f 332,120; _m 332,60; s E F; s _e _f; r _e _m F; txt 60,138 a); txt 205,138 b); txt 350,138 c)',
+      'A perpendicular bisector needs both conditions.'),
+    E('HĐ4', 82, 'On the sheet from Activity 3, take any M on d. Check whether AM equals BM (Figure 4.65).',
+      ['AM = BM by measurement, wherever M is on d.', 'Why: ΔMOA = ΔMOB (two legs), so MA = MB.'],
+      '_1 0,0; _2 100,0; _3 100,140; _4 0,140; A 0,85 w; B 100,60 e; O 50,72.5 se; _d 31.8,0; _e 68.2,145; M 38.3,26 ne; s _1 _2 _3 _4 _1; s A B M A; s _d _e; r A O M; t A O 1; t O B 1; txt 76,132 d'),
+    E('Thực hành', 83, 'Construct the perpendicular bisector of AB with ruler and compass (Figure 4.68).',
+      ['Draw segment AB.', 'Draw arcs centred A and B with the same radius (greater than AB : 2); they meet at M, N.', 'Draw line MN: it is the perpendicular bisector of AB.', 'Since MA = MB and NA = NB, both M and N lie on the perpendicular bisector of AB.'],
+      'A 20,80 w; B 140,80 e; N 80,27.1 ne; M 80,132.9 se; _d 80,2; _e 80,158; circ 20,80 80; circ 140,80 80; s A B; s _d _e'));
+
+  add('c9-b31', 'HĐ1, HĐ2, Luyện tập 1, HĐ3, HĐ4, Luyện tập 2, Tranh luận, Vận dụng',
+    E('HĐ1', 60, 'Set square ABC has ^A = 90°, ^B = 60°, ^C = 30° (Figure 9.2a). Order the sides and angles from smallest to largest. Which sides are opposite the largest and smallest angles?',
+      ['Sides: AB < AC < BC. Angles: ^C < ^B < ^A.', 'The largest angle ^A is opposite the longest side BC; the smallest ^C is opposite the shortest side AB.'],
+      'A 10,130 sw; B 80,130 se; C 10,8.8 n; s A B C A; r B A C; a A B C 60°; a B C A 30°'),
+    E('HĐ2', 60, 'Draw ΔABC with AB = 3 cm, AC = 5 cm. Predict which of angles B and C is larger.',
+      ['The side opposite ^B is AC = 5 cm, opposite ^C is AB = 3 cm.', 'Predict ^B > ^C. Measure to check.'],
+      'B 10,110 sw; C 130,110 se; A 43.3,60 n; s A B C A; txt 10,80 3 cm; txt 104,78 5 cm'),
+    E('HĐ3', 61, 'ΔABC has ^B = 80°, ^C = 45° (Figure 9.4a). Predict which of AC and AB is longer.',
+      ['AC is opposite ^B = 80°, AB opposite ^C = 45°.', 'Predict AC > AB.'],
+      'B 10,120 sw; C 130,120 se; A 28,18 n; s A B C A; a C B A 80°; a A C B 45°'),
+    E('HĐ4', 61, 'Measure AC and AB in Figure 9.4a to check the prediction of Activity 3.',
+      ['On the textbook figure AC > AB (exact values depend on the figure size).', 'The prediction is right: the side opposite the larger angle is longer.'],
+      'B 10,120 sw; C 130,120 se; A 28,18 n; s A B C A; a C B A 80°; a A C B 45°'));
+
+  add('c9-b32', 'HĐ, Luyện tập, Vận dụng, Thử thách nhỏ',
+    E('HĐ', 64, 'Point A is not on line d. a) Draw the perpendicular AH and an oblique segment AM. b) Explain why AH < AM.',
+      ['a) Draw AH ⊥ d at H; take M on d other than H and join AM.', 'b) ΔAHM is right-angled at H, so ^H = 90° is the largest angle.', 'The opposite side AM is the longest, so AH < AM.'],
+      'A 50,10 n; H 50,100 s; M 120,100 s; _d 10,100; d 170,100 e; s _d d; s A H; s A M; r A H M'));
+
+  add('c9-b33', 'HĐ1, HĐ2, Tranh luận, Luyện tập, Vận dụng',
+    E('HĐ1', 66, 'First set of bamboo sticks: 10 cm, 20 cm, 25 cm; second: 5 cm, 15 cm, 25 cm. Which set makes a triangle?',
+      ['The first does (25 < 10 + 20).', 'The second does not: 5 + 15 = 20 < 25, the short sticks cannot meet.'], bamboo,
+      'Compare the longest stick with the sum of the other two.'),
+    E('HĐ2', 66, 'For the set that works, compare each stick with the sum of the other two.',
+      ['10 < 20 + 25; 20 < 10 + 25; 25 < 10 + 20.', 'Remark: each side of a triangle is shorter than the sum of the other two.'], bamboo));
+
+  add('c9-b34', 'Câu hỏi, HĐ1, HĐ2, Luyện tập 1, Tranh luận, Vận dụng 1, Câu hỏi, HĐ3, Luyện tập 2, Vận dụng 2',
+    E('Câu hỏi', 72, 'How many medians does a triangle have?',
+      ['Three medians: each joins a vertex to the midpoint of the opposite side.']),
+    E('HĐ1', 72, 'Fold a paper triangle to make its three medians (Figure 9.28). Do the creases pass through one point?',
+      ['Fold to mark each midpoint, then crease from the midpoint to the opposite vertex.', 'The three creases pass through one point.'],
+      'A 70,10 n; B 10,110 sw; C 170,110 se; M 90,110 s; N 120,60 ne; P 40,60 nw; s A B C A; d A M; d B N; d C P'),
+    E('HĐ2', 73, 'On a 10 × 10 grid draw ΔABC with medians BN, CP meeting at G; ray AG meets BC at M (Figure 9.29). Is AM a median? Find GA : MA, GB : NB, GC : PC.',
+      ['Counting squares shows BM = MC, so AM is a median.', 'GA : MA = 6 : 9 = 2/3.', 'GB : NB = 2/3 and GC : PC = 2/3.'],
+      'grid 0,0 10 10 16; A 80,0 n; B 16,160 sw; C 144,128 e; M 80,144 s; N 112,64 ne; P 48,80 nw; G 80,96 se; s A B C A; s A M; s B N; s C P', 'Count squares vertically or horizontally.'),
+    E('Câu hỏi', 74, 'How many angle bisectors does a triangle have?',
+      ['Three bisectors, one for each angle.']),
+    E('HĐ3', 74, 'Fold a paper triangle to make its three bisectors (Figure 9.33). Do the creases pass through one point?',
+      ['At each vertex fold so the two sides of the angle coincide.', 'The three creases pass through one point.'],
+      'A 80,10 n; B 10,130 sw; C 200,130 se; M 95.5,130 s; N 130.7,60.7 ne; P 47,66.6 nw; s A B C A; d A M; d B N; d C P'));
+
+  add('c9-b35', 'Câu hỏi, HĐ1, HĐ2, Luyện tập 1, Vận dụng 1, Thử thách nhỏ, Câu hỏi, HĐ3, Luyện tập 2',
+    E('Câu hỏi', 77, 'How many perpendicular bisectors does a triangle have?',
+      ['Three, one for each side.']),
+    E('HĐ1', 78, 'Draw ΔABC (not obtuse) and the three perpendicular bisectors. Do they pass through one point?',
+      ['The three perpendicular bisectors pass through one point.'],
+      'A 70,10 n; B 10,110 sw; C 170,110 se; O 90,90 se; _a 90,130; _b 150,30; _c 10,42; s A B C A; d O _a; d O _b; d O _c; _m 90,110; _n 120,60; _p 40,60; r B _m O; r O _n C; r O _p A'),
+    E('HĐ2', 78, 'O is where the perpendicular bisectors of BC and CA meet (Figure 9.38). a) Why OB = OC, OC = OA? b) Is O on the perpendicular bisector of AB?',
+      ['a) O is on the bisector of BC so OB = OC; on that of CA so OC = OA.', 'b) Hence OA = OB, so O is on the perpendicular bisector of AB. So the three are concurrent.'],
+      'A 70,10 n; B 10,110 sw; C 170,110 se; O 90,90 w; _m 90,110; _n 120,60; s A B C A; s O A; s O B; s O C; s O _m; s O _n; r B _m O; r O _n C; t B _m 1; t _m C 1; t C _n 2; t _n A 2'),
+    E('Câu hỏi', 79, 'How many altitudes does a triangle have?',
+      ['Three: each from a vertex, perpendicular to the line containing the opposite side.']),
+    E('HĐ3', 79, 'Draw ΔABC and the three altitudes. Do they pass through one point?',
+      ['The three altitudes pass through one point (the orthocentre).'],
+      'A 70,10 n; B 10,110 sw; C 170,110 se; D 70,110 s; E 90,30 ne; F 52.4,39.4 nw; H 70,50 e; s A B C A; s A D; s B E; s C F; r A D C; r B E A; r C F A'));
+
+  add('c10-b36', 'HĐ1, HĐ2, HĐ3, Thực hành, Vận dụng 1, HĐ4, HĐ5, Luyện tập 1, Luyện tập 2, Vận dụng 2',
+    E('HĐ1', 86, 'Look at the pictures: gift box, Rubik\'s cube, pitched-roof house. Which are cuboids or cubes? Find more examples.',
+      ['Gift box: cuboid. Rubik\'s cube: cube.', 'A pitched-roof house is neither.', 'More examples: milk carton, fridge (cuboids); a die (cube).']),
+    E('HĐ2', 86, 'Figure 10.1: cuboid ABCD.A′B′C′D′. a) Name and count vertices, edges, diagonals. b) Name the bases and lateral faces.',
+      ['a) 8 vertices: A, B, C, D, A′, B′, C′, D′.', '12 edges: AB, BC, CD, DA, A′B′, B′C′, C′D′, D′A′, AA′, BB′, CC′, DD′.', '4 diagonals: AC′, BD′, CA′, DB′.', 'b) Two bases: ABCD, A′B′C′D′. Four lateral faces: ABB′A′, BCC′B′, CDD′C′, DAA′D′.'],
+      'A 50,60 ne; B 10,90 sw; C 130,90 se; D 170,60 e; A′ 50,0 n; B′ 10,30 w; C′ 130,30 nw; D′ 170,0 ne; s B C D D′ A′ B′ B; s B′ C′ D′; s C C′; d A B; d A D; d A A′; d A′ C'),
+    E('HĐ3', 86, 'Figure 10.2: name the vertices, edges, diagonals, bases and lateral faces of cube MNPQ.ABCD.',
+      ['Vertices: M, N, P, Q, A, B, C, D.', 'Edges: MN, NP, PQ, QM, AB, BC, CD, DA, MA, NB, PC, QD.', 'Diagonals: MC, ND, PA, QB.', 'Bases: MNPQ, ABCD. Lateral faces: MNBA, NPCB, PQDC, QMAD.'],
+      'A 45,75 ne; B 10,100 sw; C 90,100 se; D 125,75 e; M 45,-5 n; N 10,20 w; P 90,20 nw; Q 125,-5 ne; s B C D Q M N B; s N P Q; s C P; d A B; d A D; d A M'),
+    E('Thực hành', 87, 'Cut and fold a cardboard cuboid 5 cm long, 4 cm wide, 3 cm high (Figures 10.3, 10.4).',
+      ['Draw a net of 6 rectangles: two 5 × 4, two 5 × 3, two 4 × 3 (cm).', 'Cut along the outline (leave glue tabs).', 'Fold along the dashed lines and glue (Figure 10.5).'],
+      '_a 45,0; _b 120,0; _c 120,105; _d 165,105; _e 165,165; _f 120,165; _g 120,210; _h 45,210; _i 45,165; _j 0,165; _k 0,105; _l 45,105; _m 45,60; _n 120,60; s _a _b _c _d _e _f _g _h _i _j _k _l _a; d _m _n; d _l _c; d _i _f; d _l _i; d _c _f; txt 82,222 5 cm; txt 82,32 4 cm; txt 82,84 3 cm; txt 22,178 3 cm; txt 142,178 3 cm'),
+    E('HĐ4', 87, 'Figure 10.6: a cuboid a by b by c and its net. Match each rectangle with a face; which are lateral faces and which bases?',
+      ['Lateral faces: (1) is ABB′A′, (2) BCC′B′, (3) CDD′C′, (4) DAA′D′.', 'Bases: (5) is A′B′C′D′, (6) is ABCD.'],
+      ['A 50,60 ne; B 10,90 sw; C 130,90 se; D 170,60 e; A′ 50,0 n; B′ 10,30 w; C′ 130,30 nw; D′ 170,0 ne; s B C D D′ A′ B′ B; s B′ C′ D′; s C C′; d A B; d A D; d A A′; txt 70,102 a; txt 160,84 b; txt 180,30 c', net],
+      'Compare the two sides of each rectangle with a, b, c.'),
+    E('HĐ5', 87, 'Add the areas of rectangles (1), (2), (3), (4). Compare with base perimeter times height.',
+      ['Sum: bc + ac + bc + ac = 2(a + b) · c.', 'The base perimeter is 2(a + b); times height c gives 2(a + b) · c.', 'The two results are equal: Sxq = base perimeter × height.'], net));
+
+  add('c10-b37', 'HĐ1, HĐ2, Thực hành, HĐ3, HĐ4, Luyện tập 1, Vận dụng, Luyện tập 2, Thử thách nhỏ',
+    E('HĐ1', 94, 'Look at the objects (chocolate bar, roof, solids in the figure). What do they have in common?',
+      ['All lateral faces are rectangles.', 'The lateral edges are parallel and equal.', 'The two bases are parallel congruent polygons. These are right prisms.'],
+      '_a 0,80; _b 50,80; _c 25,37; _d 80,50; _e 130,50; _f 105,7; s _a _b _c _a; s _c _f _e _b; d _a _d; d _d _e; d _d _f; _g 160,80; _h 220,80; _i 205,46; _j 175,46; _k 220,55; _l 280,55; _m 265,21; _n 235,21; s _g _h _i _j _g; s _j _n _m _i; s _m _l _h; d _g _k; d _k _l; d _k _n'),
+    E('HĐ2', 95, 'Figure 10.20: name the elements of right triangular prism MNP.M′N′P′ and comment.',
+      ['The bases MNP, M′N′P′ are congruent parallel triangles.', 'The three lateral faces MNN′M′, NPP′N′, PMM′P′ are rectangles.', 'The three lateral edges MM′, NN′, PP′ are parallel and equal.', 'It has 6 vertices and 9 edges.'],
+      'M 35,110 s; N 10,85 w; P 100,85 e; M′ 35,30 sw; N′ 10,5 nw; P′ 100,5 ne; s N M P; s N′ M′ P′ N′; s N N′; s M M′; s P P′; d N P'),
+    E('Thực hành', 95, 'Cut and fold card into a right triangular prism: base sides 6 cm, 8 cm, 10 cm, height 12 cm (Figures 10.22, 10.23).',
+      ['Draw three adjacent rectangles of height 12 cm and widths 10 cm, 8 cm, 6 cm.', 'Draw two triangles with sides 6, 8, 10 cm at both ends of the 10 cm rectangle (use a compass).', 'Cut the outline (leave glue tabs), fold the inner lines and glue.'],
+      '_0 0,60; _1 100,60; _2 180,60; _3 240,60; _4 0,180; _5 100,180; _6 180,180; _7 240,180; _t 36,12; _u 36,228; s _0 _3 _7 _4 _0; s _1 _5; s _2 _6; s _0 _t _1; s _4 _u _5; txt 50,73 10 cm; txt 140,73 8 cm; txt 210,73 6 cm; txt -20,120 12 cm; txt 0,30 6 cm; txt 86,28 8 cm'),
+    E('HĐ3', 96, 'Figure 10.24: right triangular prism ABC.A′B′C′ with AC = a, BC = b, AB = c, height h. Which face is each rectangle (1), (2), (3) of the net?',
+      ['(1) width a: face ACC′A′.', '(2) width b: face BCC′B′.', '(3) width c: face ABB′A′.'],
+      ['A 10,95 w; B 35,115 s; C 100,90 e; A′ 10,25 nw; B′ 35,45 se; C′ 100,20 ne; s A B C; s A′ B′ C′ A′; s A A′; s B B′; s C C′; d A C; txt 62,86 a; txt 73,113 b; txt 14,113 c; txt 110,55 h', prismNet],
+      'Match by the base edge length.'),
+    E('HĐ4', 96, 'Add the areas of rectangles (1), (2), (3) and compare with base perimeter times height.',
+      ['Sum: ah + bh + ch = (a + b + c) · h.', 'The base perimeter is a + b + c; times height h gives the same result.', 'So Sxq = base perimeter × height.'], prismNet));
+}

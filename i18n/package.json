@@ -1,0 +1,7 @@
+{
+  "name": "mathverse7-i18n",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "acorn": "^8.14.0" }
+}
