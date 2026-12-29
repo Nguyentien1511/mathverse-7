@@ -1,3 +1,4 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/c2.js – đừng sửa trực tiếp. */
 /* Chương II. Số thực – Toán 7, Kết nối tri thức. Đề tóm tắt theo SGK; lời giải do trang biên soạn. */
 BOOK.push({
  "name": "Chapter II. Real numbers",
@@ -5,85 +6,85 @@ BOOK.push({
  "sections": [
   {
    "id": "c2-b5",
-   "title": "Bài 5. Làm quen với số thập phân vô hạn tuần hoàn",
+   "title": "Lesson 5. Recurring decimals",
    "goals": [
-    "Nhận biết số thập phân hữu hạn và số thập phân vô hạn tuần hoàn, chu kì.",
-    "Viết gọn số thập phân vô hạn tuần hoàn.",
-    "Làm tròn số thập phân đến một hàng hoặc với độ chính xác cho trước."
+    "Recognise terminating decimals, recurring decimals and their periods.",
+    "Write recurring decimals in short form.",
+    "Round decimals to a given place or with a given accuracy."
    ],
    "know": [
-    "Phép chia tử cho mẫu có thể dừng lại (số thập phân hữu hạn) hoặc lặp mãi một nhóm chữ số (số thập phân vô hạn tuần hoàn).",
-    "Nhóm chữ số lặp lại gọi là chu kì, viết trong ngoặc: $\\frac{2}{11} = 0{,}(18)$.",
-    "Mỗi số hữu tỉ viết được dưới dạng số thập phân hữu hạn hoặc vô hạn tuần hoàn.",
-    "Làm tròn đến một hàng: chữ số ngay sau hàng đó nhỏ hơn 5 thì giữ nguyên, từ 5 trở lên thì cộng thêm 1. Độ chính xác 0,05 ứng với làm tròn đến hàng phần mười, 0,005 ứng với hàng phần trăm."
+    "Dividing the numerator by the denominator either stops (a terminating decimal) or repeats a group of digits forever (a recurring decimal).",
+    "The repeating group of digits is called the period and is written in brackets: $\\frac{2}{11} = 0.(18)$.",
+    "Every rational number can be written as a terminating or a recurring decimal.",
+    "Rounding to a place: if the next digit is less than 5, keep the digit; if it is 5 or more, add 1. Accuracy 0.05 means rounding to tenths, 0.005 to hundredths."
    ],
    "steps": [
     [
-     "Chia $1$ cho $9$. Em thấy gì?",
-     "$0{,}111\\ldots = 0{,}(1)$: chữ số 1 lặp mãi."
+     "Divide $1$ by $9$. What do you notice?",
+     "$0.111\\ldots = 0.(1)$: the digit 1 repeats forever."
     ],
     [
-     "Viết gọn $0{,}2373737\\ldots$",
-     "$0{,}2(37)$, chu kì là 37."
+     "Write $0.2373737\\ldots$ in short form.",
+     "$0.2(37)$, with period 37."
     ],
     [
-     "Làm tròn $2{,}4(6)$ đến hàng phần trăm.",
-     "$2{,}4666\\ldots \\approx 2{,}47$."
+     "Round $2.4(6)$ to hundredths.",
+     "$2.4666\\ldots \\approx 2.47$."
     ]
    ],
    "example": [
-    "Làm tròn $7{,}3(25)$ với độ chính xác 0,005.",
-    "$7{,}3(25) = 7{,}32525\\ldots$",
-    "Độ chính xác 0,005 nên làm tròn đến hàng phần trăm: $7{,}33$."
+    "Round $7.3(25)$ with accuracy 0.005.",
+    "$7.3(25) = 7.32525\\ldots$",
+    "Accuracy 0.005 means rounding to hundredths: $7.33$."
    ],
    "mistakes": [
-    "Cho rằng mọi số thập phân vô hạn đều tuần hoàn.",
-    "Đặt ngoặc sai chu kì, ví dụ viết $0{,}1666\\ldots$ thành $0{,}(16)$.",
-    "Làm tròn hai lần liên tiếp."
+    "Thinking that every infinite decimal is recurring.",
+    "Putting the brackets around the wrong period, for example writing $0.1666\\ldots$ as $0.(16)$.",
+    "Rounding twice in a row."
    ],
    "check": [
     [
-     "$\\frac{3}{8}$ viết thành số thập phân nào?",
-     "$0{,}375$ (hữu hạn)."
+     "What decimal is $\\frac{3}{8}$?",
+     "$0.375$ (terminating)."
     ],
     [
-     "$\\frac{1}{3}$ có chu kì là gì?",
-     "Chu kì 3: $0{,}(3)$."
+     "What is the period of $\\frac{1}{3}$?",
+     "Period 3: $0.(3)$."
     ]
    ],
    "inner": [
     {
      "n": "Câu hỏi",
      "p": 27,
-     "q": "Kết quả của phép chia 1 cho 9 là số thập phân hữu hạn hay vô hạn tuần hoàn?",
+     "q": "Is the result of 1 divided by 9 a terminating or a recurring decimal?",
      "a": [
-      "Phép chia không dừng, chữ số 1 lặp mãi: $1 : 9 = 0{,}(1)$, là số thập phân vô hạn tuần hoàn."
+      "The division never stops and the digit 1 repeats: $1 : 9 = 0.(1)$, a recurring decimal."
      ]
     },
     {
      "n": "Luyện tập 1",
      "p": 27,
-     "q": "Viết $\\frac{1}{4}$ và $-\\frac{2}{11}$ dưới dạng số thập phân, cho biết loại số; nếu tuần hoàn thì chỉ ra chu kì và viết gọn.",
+     "q": "Write $\\frac{1}{4}$ and $-\\frac{2}{11}$ as decimals and say what type each is; if recurring, give the period and write it in short form.",
      "a": [
-      "$\\frac{1}{4} = 0{,}25$: số thập phân hữu hạn.",
-      "$-\\frac{2}{11} = -0{,}1818\\ldots = -0{,}(18)$: vô hạn tuần hoàn, chu kì 18."
+      "$\\frac{1}{4} = 0.25$: a terminating decimal.",
+      "$-\\frac{2}{11} = -0.1818\\ldots = -0.(18)$: recurring, with period 18."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 28,
-     "q": "Làm tròn số $3{,}14159$ với độ chính xác $0{,}005$.",
+     "q": "Round $3.14159$ with accuracy $0.005$.",
      "a": [
-      "Làm tròn đến hàng phần trăm: $3{,}14159 \\approx 3{,}14$."
+      "Round to hundredths: $3.14159 \\approx 3.14$."
      ]
     },
     {
      "n": "Vận dụng",
      "p": 28,
-     "q": "Ước lượng $31{,}(81) \\cdot  4{,}9$ bằng cách làm tròn hai thừa số đến hàng đơn vị.",
+     "q": "Estimate $31.(81) \\cdot  4.9$ by rounding both factors to whole numbers.",
      "a": [
-      "$31{,}(81) \\approx 32$ và $4{,}9 \\approx 5$.",
-      "Tích xấp xỉ $32 \\cdot  5 = 160$."
+      "$31.(81) \\approx 32$ and $4.9 \\approx 5$.",
+      "The product is approximately $32 \\cdot  5 = 160$."
      ]
     }
    ],
@@ -91,109 +92,109 @@ BOOK.push({
     {
      "n": "2.1",
      "p": 28,
-     "q": "Trong các số $0{,}1$; $-1{,}(23)$; $11{,}2(3)$; $-6{,}725$, số nào là số thập phân hữu hạn, số nào vô hạn tuần hoàn?",
+     "q": "Among $0.1$; $-1.(23)$; $11.2(3)$; $-6.725$, which are terminating decimals and which are recurring?",
      "a": [
-      "Hữu hạn: $0{,}1$; $-6{,}725$.",
-      "Vô hạn tuần hoàn: $-1{,}(23)$; $11{,}2(3)$."
+      "Terminating: $0.1$; $-6.725$.",
+      "Recurring: $-1.(23)$; $11.2(3)$."
      ]
     },
     {
      "n": "2.2",
      "p": 28,
-     "q": "Viết gọn số $0{,}010101\\ldots$ bằng chu kì.",
+     "q": "Write $0.010101\\ldots$ in short form using its period.",
      "a": [
-      "Chu kì là 01: $0{,}(01)$."
+      "The period is 01: $0.(01)$."
      ]
     },
     {
      "n": "2.3",
      "p": 28,
-     "q": "Tìm chữ số thập phân thứ năm của $3{,}2(31)$ rồi làm tròn số đó đến chữ số thập phân thứ năm.",
+     "q": "Find the fifth decimal digit of $3.2(31)$, then round the number to the fifth decimal place.",
      "a": [
-      "$3{,}2(31) = 3{,}2313131\\ldots$ Chữ số thập phân thứ năm là 1.",
-      "Chữ số tiếp theo là 3 (< 5) nên làm tròn được $3{,}23131$."
+      "$3.2(31) = 3.2313131\\ldots$ The fifth decimal digit is 1.",
+      "The next digit is 3 (< 5), so the rounded value is $3.23131$."
      ]
     },
     {
      "n": "2.4",
      "p": 28,
-     "q": "Số $0{,}1010010001000010\\ldots$ (viết liên tiếp 10, 100, 1000, … sau dấu phẩy) có phải số thập phân vô hạn tuần hoàn không?",
+     "q": "Is $0.1010010001000010\\ldots$ (writing 10, 100, 1000, … one after another after the decimal point) a recurring decimal?",
      "a": [
-      "Không. Số chữ số 0 giữa hai chữ số 1 tăng dần nên không có nhóm chữ số nào lặp lại mãi."
+      "No. The number of 0s between two 1s keeps growing, so no group of digits repeats forever."
      ]
     },
     {
      "n": "2.5",
      "p": 28,
-     "q": "Làm tròn số $3{,}14159\\ldots$: a) đến chữ số thập phân thứ ba; b) với độ chính xác $0{,}005$.",
+     "q": "Round $3.14159\\ldots$: a) to the third decimal place; b) with accuracy $0.005$.",
      "a": [
-      "a) $3{,}142$.",
-      "b) $3{,}14$."
+      "a) $3.142$.",
+      "b) $3.14$."
      ]
     }
    ]
   },
   {
    "id": "c2-b6",
-   "title": "Bài 6. Số vô tỉ. Căn bậc hai số học",
+   "title": "Lesson 6. Irrational numbers. Arithmetic square roots",
    "goals": [
-    "Nhận biết số vô tỉ.",
-    "Hiểu và tính căn bậc hai số học.",
-    "Dùng máy tính cầm tay tính gần đúng căn bậc hai và giải bài toán diện tích."
+    "Recognise irrational numbers.",
+    "Understand and calculate arithmetic square roots.",
+    "Use a calculator to approximate square roots and solve area problems."
    ],
    "know": [
-    "Số vô tỉ là số viết được dưới dạng số thập phân vô hạn không tuần hoàn, ví dụ $\\pi$, $\\sqrt{2}$. Tập số vô tỉ kí hiệu là $I$.",
-    "Căn bậc hai số học của số $a \\ge 0$, kí hiệu $\\sqrt{a}$, là số $x \\ge 0$ sao cho $x^2 = a$.",
-    "Hình vuông diện tích $S$ có cạnh $\\sqrt{S}$.",
-    "Chỉ số không âm mới có căn bậc hai số học."
+    "An irrational number is a number that can be written as a non-recurring infinite decimal, for example $\\pi$, $\\sqrt{2}$. The set of irrational numbers is written $I$.",
+    "The arithmetic square root of $a \\ge 0$, written $\\sqrt{a}$, is the number $x \\ge 0$ with $x^2 = a$.",
+    "A square with area $S$ has side $\\sqrt{S}$.",
+    "Only non-negative numbers have an arithmetic square root."
    ],
    "steps": [
     [
-     "Số nào bình phương lên được 49?",
-     "Cả $7$ và $-7$, nhưng $\\sqrt{49} = 7$ (lấy số không âm)."
+     "Which number squared gives 49?",
+     "Both $7$ and $-7$, but $\\sqrt{49} = 7$ (take the non-negative one)."
     ],
     [
-     "Phân tích $324$ ra thừa số nguyên tố để tính $\\sqrt{324}$.",
-     "$324 = 2^2 \\cdot  3^4 = 18^2$ nên $\\sqrt{324} = 18$."
+     "Factorise $324$ into primes to find $\\sqrt{324}$.",
+     "$324 = 2^2 \\cdot  3^4 = 18^2$, so $\\sqrt{324} = 18$."
     ],
     [
-     "Một hình vuông diện tích $2$ dm² có cạnh bao nhiêu?",
-     "$\\sqrt{2} \\approx 1{,}41$ dm."
+     "What is the side of a square with area $2$ dm²?",
+     "$\\sqrt{2} \\approx 1.41$ dm."
     ]
    ],
    "example": [
-    "Sàn hình vuông diện tích $144$ m². Tính chu vi.",
-    "Cạnh là $\\sqrt{144} = 12$ (m).",
-    "Chu vi $4 \\cdot  12 = 48$ (m)."
+    "A square floor has area $144$ m². Find its perimeter.",
+    "The side is $\\sqrt{144} = 12$ (m).",
+    "Perimeter $4 \\cdot  12 = 48$ (m)."
    ],
    "mistakes": [
-    "Viết $\\sqrt{25} = \\pm 5$. Đúng là $\\sqrt{25} = 5$.",
-    "Viết $\\sqrt{a^2 + b^2} = a + b$.",
-    "Cho rằng mọi căn bậc hai đều là số vô tỉ (ví dụ $\\sqrt{81} = 9$)."
+    "Writing $\\sqrt{25} = \\pm 5$. The correct value is $\\sqrt{25} = 5$.",
+    "Writing $\\sqrt{a^2 + b^2} = a + b$.",
+    "Thinking that every square root is irrational (for example $\\sqrt{81} = 9$)."
    ],
    "check": [
     [
-     "$\\sqrt{0{,}49}$ bằng?",
-     "$0{,}7$."
+     "What is $\\sqrt{0.49}$?",
+     "$0.7$."
     ],
     [
-     "$\\sqrt{10}$ nằm giữa hai số nguyên nào?",
-     "Giữa 3 và 4."
+     "Between which two integers does $\\sqrt{10}$ lie?",
+     "Between 3 and 4."
     ]
    ],
    "inner": [
     {
      "n": "HĐ1",
      "p": 29,
-     "q": "Cắt một hình vuông cạnh 2 dm theo hai đường chéo thành bốn tam giác vuông bằng nhau (Hình 2.2a). Tính diện tích mỗi tam giác.",
+     "q": "Cut a square of side 2 dm along both diagonals into four equal right triangles (Figure 2.2a). Find the area of each triangle.",
      "a": [
-      "Hình vuông có diện tích $4$ dm² nên mỗi tam giác có diện tích $4 : 4 = 1$ (dm²)."
+      "The square has area $4$ dm², so each triangle has area $4 : 4 = 1$ (dm²)."
      ]
     },
     {
      "n": "HĐ2",
      "p": 29,
-     "q": "Ghép hai trong bốn tam giác trên thành một hình vuông (Hình 2.2b). Tính diện tích hình vuông đó.",
+     "q": "Put two of those four triangles together to make a square (Figure 2.2b). Find the area of that square.",
      "a": [
       "$2 \\cdot  1 = 2$ (dm²)."
      ]
@@ -201,25 +202,25 @@ BOOK.push({
     {
      "n": "HĐ3",
      "p": 29,
-     "q": "Đo độ dài cạnh hình vuông ở HĐ2 bằng thước, được bao nhiêu đềximét?",
+     "q": "Measure the side of the square in Activity 2 with a ruler. How many decimetres do you get?",
      "a": [
-      "Khoảng $1{,}4$ dm (chính xác là $\\sqrt{2}$ dm)."
+      "About $1.4$ dm (exactly $\\sqrt{2}$ dm)."
      ]
     },
     {
      "n": "Vận dụng 1",
      "p": 30,
-     "q": "Người xưa tính đường kính thân cây theo quy tắc “quân bát, phát tam, tồn ngũ, quân nhị”: chia chu vi làm 8 phần, bớt 3 phần, còn 5 phần rồi chia đôi. Người xưa đã lấy số $\\pi$ xấp xỉ bằng bao nhiêu?",
+     "q": "In the past people found the diameter of a tree trunk with a rule of thumb: divide the circumference into 8 parts, take away 3, leaving 5, then halve. What value of $\\pi$ were they using?",
      "a": [
-      "Đường kính $d = \\frac{5}{8}C : 2 = \\frac{5}{16}C$.",
-      "Mà $\\pi = \\frac{C}{d} = \\frac{16}{5} = 3{,}2$."
+      "Diameter $d = \\frac{5}{8}C : 2 = \\frac{5}{16}C$.",
+      "And $\\pi = \\frac{C}{d} = \\frac{16}{5} = 3.2$."
      ],
-     "h": "Viết đường kính theo chu vi $C$."
+     "h": "Express the diameter in terms of the circumference $C$."
     },
     {
      "n": "Luyện tập 1",
      "p": 30,
-     "q": "Tính: a) $\\sqrt{16}$; b) $\\sqrt{81}$; c) $\\sqrt{2021^2}$.",
+     "q": "Calculate: a) $\\sqrt{16}$; b) $\\sqrt{81}$; c) $\\sqrt{2021^2}$.",
      "a": [
       "a) $4$.",
       "b) $9$.",
@@ -229,28 +230,28 @@ BOOK.push({
     {
      "n": "Vận dụng 2",
      "p": 30,
-     "q": "Sàn thi đấu cử tạ hình vuông có diện tích $144$ m². Tính chu vi sàn.",
+     "q": "A square weightlifting platform has area $144$ m². Find its perimeter.",
      "a": [
-      "Cạnh sàn $\\sqrt{144} = 12$ (m), chu vi $48$ m."
+      "The side is $\\sqrt{144} = 12$ (m), so the perimeter is $48$ m."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 31,
-     "q": "Dùng máy tính tính (độ chính xác $0{,}005$ nếu cần): a) $\\sqrt{15}$; b) $\\sqrt{2{,}56}$; c) $\\sqrt{17256}$; d) $\\sqrt{793881}$.",
+     "q": "Use a calculator to find (accuracy $0.005$ if needed): a) $\\sqrt{15}$; b) $\\sqrt{2.56}$; c) $\\sqrt{17256}$; d) $\\sqrt{793881}$.",
      "a": [
-      "a) $\\approx 3{,}87$.",
-      "b) $= 1{,}6$.",
-      "c) $\\approx 131{,}36$.",
+      "a) $\\approx 3.87$.",
+      "b) $= 1.6$.",
+      "c) $\\approx 131.36$.",
       "d) $= 891$."
      ]
     },
     {
      "n": "Vận dụng 3",
      "p": 31,
-     "q": "Đáy kim tự tháp Kheops là hình vuông diện tích $52198{,}16$ m². Tính độ dài cạnh đáy, làm tròn đến chữ số thập phân thứ nhất.",
+     "q": "The base of the Great Pyramid of Khufu is a square with area $52198.16$ m². Find the length of a base edge, rounded to one decimal place.",
      "a": [
-      "Cạnh đáy $\\sqrt{52198{,}16} \\approx 228{,}5$ (m)."
+      "Base edge $\\sqrt{52198.16} \\approx 228.5$ (m)."
      ]
     }
    ],
@@ -258,7 +259,7 @@ BOOK.push({
     {
      "n": "2.6",
      "p": 32,
-     "q": "Biết $153^2 = 23409$. Tính $\\sqrt{23409}$.",
+     "q": "Given $153^2 = 23409$. Find $\\sqrt{23409}$.",
      "a": [
       "$\\sqrt{23409} = 153$."
      ]
@@ -266,7 +267,7 @@ BOOK.push({
     {
      "n": "2.7",
      "p": 32,
-     "q": "Từ bình phương của 12 số tự nhiên đầu tiên, tìm căn bậc hai số học của: a) 9; b) 16; c) 81; d) 121.",
+     "q": "From the squares of the first 12 natural numbers, find the arithmetic square roots of: a) 9; b) 16; c) 81; d) 121.",
      "a": [
       "a) 3; b) 4; c) 9; d) 11."
      ]
@@ -274,116 +275,116 @@ BOOK.push({
     {
      "n": "2.8",
      "p": 32,
-     "q": "Biết $324 = 2^2 \\cdot  3^4 = 18^2$ nên $\\sqrt{324} = 18$. Tính $\\sqrt{129600}$.",
+     "q": "Given $324 = 2^2 \\cdot  3^4 = 18^2$, so $\\sqrt{324} = 18$. Find $\\sqrt{129600}$.",
      "a": [
       "$129600 = 2^6 \\cdot  3^4 \\cdot  5^2 = (2^3 \\cdot  3^2 \\cdot  5)^2 = 360^2$.",
-      "Vậy $\\sqrt{129600} = 360$."
+      "So $\\sqrt{129600} = 360$."
      ]
     },
     {
      "n": "2.9",
      "p": 32,
-     "q": "Tính cạnh hình vuông có diện tích: a) $81$ dm²; b) $3600$ m²; c) $1$ ha.",
+     "q": "Find the side of a square with area: a) $81$ dm²; b) $3600$ m²; c) $1$ ha.",
      "a": [
       "a) $9$ dm.",
       "b) $60$ m.",
-      "c) $1$ ha $= 10000$ m² nên cạnh $100$ m."
+      "c) $1$ ha $= 10000$ m², so the side is $100$ m."
      ]
     },
     {
      "n": "2.10",
      "p": 32,
-     "q": "Dùng máy tính tìm căn bậc hai số học rồi làm tròn (độ chính xác $0{,}005$): a) 3; b) 41; c) 2021.",
+     "q": "Use a calculator to find the arithmetic square root, then round (accuracy $0.005$): a) 3; b) 41; c) 2021.",
      "a": [
-      "a) $\\approx 1{,}73$.",
-      "b) $\\approx 6{,}40$.",
-      "c) $\\approx 44{,}96$."
+      "a) $\\approx 1.73$.",
+      "b) $\\approx 6.40$.",
+      "c) $\\approx 44.96$."
      ]
     },
     {
      "n": "2.11",
      "p": 32,
-     "q": "Bình phương đường chéo hình chữ nhật bằng tổng bình phương hai cạnh. Hình chữ nhật dài 8 dm, rộng 5 dm thì đường chéo dài bao nhiêu (làm tròn đến hàng phần mười)?",
+     "q": "The square of the diagonal of a rectangle equals the sum of the squares of the two sides. A rectangle is 8 dm long and 5 dm wide; how long is its diagonal (rounded to tenths)?",
      "a": [
-      "$\\sqrt{8^2 + 5^2} = \\sqrt{89} \\approx 9{,}4$ (dm)."
+      "$\\sqrt{8^2 + 5^2} = \\sqrt{89} \\approx 9.4$ (dm)."
      ]
     },
     {
      "n": "2.12",
      "p": 32,
-     "q": "Lát sân hình vuông $100$ m² bằng gạch vuông cạnh 50 cm cần bao nhiêu viên?",
+     "q": "How many square tiles of side 50 cm are needed to pave a square yard of $100$ m²?",
      "a": [
-      "Mỗi viên $0{,}25$ m².",
-      "Cần $100 : 0{,}25 = 400$ viên."
+      "Each tile is $0.25$ m².",
+      "$100 : 0.25 = 400$ tiles are needed."
      ]
     }
    ]
   },
   {
    "id": "c2-b7",
-   "title": "Bài 7. Tập hợp các số thực",
+   "title": "Lesson 7. The set of real numbers",
    "goals": [
-    "Nhận biết số thực, tập hợp $\\mathbb{R}$ và trục số thực.",
-    "Tìm số đối, so sánh các số thực.",
-    "Tính giá trị tuyệt đối của một số thực."
+    "Recognise real numbers, the set $\\mathbb{R}$ and the real number line.",
+    "Find opposite numbers and compare real numbers.",
+    "Find the absolute value of a real number."
    ],
    "know": [
-    "Số hữu tỉ và số vô tỉ gọi chung là số thực. Tập số thực kí hiệu là $\\mathbb{R}$.",
-    "Mỗi số thực được biểu diễn bởi một điểm trên trục số và ngược lại.",
-    "Hai số đối nhau cách đều điểm gốc O. So sánh số thực bằng cách so sánh dạng thập phân của chúng.",
-    "Giá trị tuyệt đối $|a|$ là khoảng cách từ điểm $a$ đến O: $|a| = a$ nếu $a \\ge 0$, $|a| = -a$ nếu $a < 0$. Luôn có $|a| \\ge 0$."
+    "Rational and irrational numbers together are called real numbers. The set of real numbers is written $\\mathbb{R}$.",
+    "Every real number is represented by a point on the number line, and conversely.",
+    "Two opposite numbers are equally far from the origin O. Compare real numbers by comparing their decimal forms.",
+    "The absolute value $|a|$ is the distance from point $a$ to O: $|a| = a$ if $a \\ge 0$, $|a| = -a$ if $a < 0$. We always have $|a| \\ge 0$."
    ],
    "steps": [
     [
-     "$\\sqrt{3}$ có thuộc $\\mathbb{Q}$ không? Có thuộc $\\mathbb{R}$ không?",
-     "Không thuộc $\\mathbb{Q}$ (là số vô tỉ) nhưng thuộc $\\mathbb{R}$."
+     "Does $\\sqrt{3}$ belong to $\\mathbb{Q}$? Does it belong to $\\mathbb{R}$?",
+     "It does not belong to $\\mathbb{Q}$ (it is irrational) but it belongs to $\\mathbb{R}$."
     ],
     [
-     "So sánh $1{,}(41)$ và $\\sqrt{2}$.",
-     "$1{,}4141\\ldots < 1{,}41421\\ldots$ nên $1{,}(41) < \\sqrt{2}$."
+     "Compare $1.(41)$ and $\\sqrt{2}$.",
+     "$1.4141\\ldots < 1.41421\\ldots$, so $1.(41) < \\sqrt{2}$."
     ],
     [
-     "Tìm $x$ biết $|x| = 4$.",
-     "$x = 4$ hoặc $x = -4$."
+     "Find $x$ given $|x| = 4$.",
+     "$x = 4$ or $x = -4$."
     ]
    ],
    "example": [
-    "Tính $|{-}\\sqrt{5}| + |2 - 7|$.",
+    "Calculate $|{-}\\sqrt{5}| + |2 - 7|$.",
     "$|{-}\\sqrt{5}| = \\sqrt{5}$, $|2 - 7| = |{-}5| = 5$.",
-    "Tổng bằng $\\sqrt{5} + 5$."
+    "The sum is $\\sqrt{5} + 5$."
    ],
    "mistakes": [
-    "Cho rằng $|a|$ luôn bằng $a$.",
-    "Khi giải $|x| = a$ chỉ lấy nghiệm dương.",
-    "Nhầm kí hiệu $I$ (vô tỉ) với $\\mathbb{Z}$."
+    "Thinking that $|a|$ is always equal to $a$.",
+    "Taking only the positive solution when solving $|x| = a$.",
+    "Confusing the symbol $I$ (irrational) with $\\mathbb{Z}$."
    ],
    "check": [
     [
-     "Số đối của $\\sqrt{7}$?",
+     "What is the opposite of $\\sqrt{7}$?",
      "$-\\sqrt{7}$."
     ],
     [
-     "$|{-}0{,}(3)|$ bằng?",
-     "$0{,}(3)$."
+     "What is $|{-}0.(3)|$?",
+     "$0.(3)$."
     ]
    ],
    "inner": [
     {
      "n": "Luyện tập 1",
      "p": 33,
-     "q": "a) Cách viết nào đúng: $\\sqrt{2} \\in \\mathbb{Q}$; $\\pi \\in I$; $15 \\in \\mathbb{R}$? b) Viết số đối của $5{,}08(299)$ và $-\\sqrt{5}$.",
+     "q": "a) Which statements are correct: $\\sqrt{2} \\in \\mathbb{Q}$; $\\pi \\in I$; $15 \\in \\mathbb{R}$? b) Write the opposites of $5.08(299)$ and $-\\sqrt{5}$.",
      "a": [
-      "a) Đúng: $\\pi \\in I$ và $15 \\in \\mathbb{R}$. Sai: $\\sqrt{2} \\in \\mathbb{Q}$.",
-      "b) $-5{,}08(299)$ và $\\sqrt{5}$."
+      "a) Correct: $\\pi \\in I$ and $15 \\in \\mathbb{R}$. Incorrect: $\\sqrt{2} \\in \\mathbb{Q}$.",
+      "b) $-5.08(299)$ and $\\sqrt{5}$."
      ]
     },
     {
      "n": "Câu hỏi",
      "p": 34,
-     "q": "Điểm nào trên Hình 2.4 biểu diễn số $-\\sqrt{2}$? Nhận xét về điểm biểu diễn hai số đối nhau.",
+     "q": "Which point in Figure 2.4 represents $-\\sqrt{2}$? What do you notice about the points representing two opposite numbers?",
      "a": [
-      "Điểm N biểu diễn $-\\sqrt{2}$.",
-      "Điểm biểu diễn hai số đối nhau nằm ở hai phía và cách đều O."
+      "Point N represents $-\\sqrt{2}$.",
+      "The points of two opposite numbers lie on different sides of O, at the same distance from it."
      ],
      "f": {
       "num": {
@@ -440,10 +441,10 @@ BOOK.push({
     {
      "n": "Luyện tập 2",
      "p": 34,
-     "q": "Tam giác vuông có hai cạnh góc vuông 1 và 3 thì cạnh huyền bằng $\\sqrt{10}$. Hãy vẽ điểm biểu diễn $-\\sqrt{10}$ trên trục số.",
+     "q": "A right triangle with legs 1 and 3 has hypotenuse $\\sqrt{10}$. Draw the point representing $-\\sqrt{10}$ on the number line.",
      "a": [
-      "Dựng tam giác vuông có cạnh góc vuông 1 và 3 đơn vị, cạnh huyền OM dài $\\sqrt{10}$.",
-      "Vẽ đường tròn tâm O bán kính OM, cắt trục số ở phía trước O tại N. Điểm N biểu diễn $-\\sqrt{10}$."
+      "Construct a right triangle with legs of 1 and 3 units; its hypotenuse OM has length $\\sqrt{10}$.",
+      "Draw the circle with centre O and radius OM; it cuts the number line to the left of O at N. Point N represents $-\\sqrt{10}$."
      ],
      "f": {
       "num": {
@@ -492,18 +493,18 @@ BOOK.push({
     {
      "n": "Luyện tập 3",
      "p": 35,
-     "q": "So sánh: a) $1{,}313233\\ldots$ và $1{,}(32)$; b) $\\sqrt{5}$ và $2{,}36$.",
+     "q": "Compare: a) $1.313233\\ldots$ and $1.(32)$; b) $\\sqrt{5}$ and $2.36$.",
      "a": [
-      "a) $1{,}(32) = 1{,}3232\\ldots > 1{,}3132\\ldots$",
-      "b) $\\sqrt{5} \\approx 2{,}236 < 2{,}36$."
+      "a) $1.(32) = 1.3232\\ldots > 1.3132\\ldots$",
+      "b) $\\sqrt{5} \\approx 2.236 < 2.36$."
      ]
     },
     {
      "n": "HĐ1",
      "p": 35,
-     "q": "Biểu diễn $3$ và $-2$ trên trục số; mỗi điểm cách O bao nhiêu đơn vị?",
+     "q": "Show $3$ and $-2$ on the number line. How many units is each point from O?",
      "a": [
-      "Điểm biểu diễn 3 cách O 3 đơn vị; điểm biểu diễn $-2$ cách O 2 đơn vị."
+      "The point for 3 is 3 units from O; the point for $-2$ is 2 units from O."
      ],
      "f": {
       "num": {
@@ -564,15 +565,15 @@ BOOK.push({
     {
      "n": "HĐ2",
      "p": 35,
-     "q": "Không vẽ hình, cho biết khoảng cách từ các điểm $-4; -1; 0; 1; 4$ đến O.",
+     "q": "Without drawing, give the distances from the points $-4; -1; 0; 1; 4$ to O.",
      "a": [
-      "Lần lượt là $4; 1; 0; 1; 4$ đơn vị."
+      "They are $4; 1; 0; 1; 4$ units respectively."
      ]
     },
     {
      "n": "Câu hỏi",
      "p": 35,
-     "q": "Tìm giá trị tuyệt đối của $3; -2; 0; 4; -4$.",
+     "q": "Find the absolute values of $3; -2; 0; 4; -4$.",
      "a": [
       "$|3| = 3$, $|{-}2| = 2$, $|0| = 0$, $|4| = |{-}4| = 4$."
      ]
@@ -580,23 +581,23 @@ BOOK.push({
     {
      "n": "Câu hỏi",
      "p": 36,
-     "q": "Minh viết $|{-}2{,}5| = -2{,}5$. Đúng hay sai?",
+     "q": "Minh wrote $|{-}2.5| = -2.5$. Is that right or wrong?",
      "a": [
-      "Sai. $|{-}2{,}5| = 2{,}5$ vì giá trị tuyệt đối không âm."
+      "Wrong. $|{-}2.5| = 2.5$ because an absolute value is never negative."
      ]
     },
     {
      "n": "Luyện tập 4",
      "p": 36,
-     "q": "Tính: a) $|{-}2{,}3|$; b) $\\left|\\frac{7}{5}\\right|$; c) $|{-}11|$; d) $|{-}\\sqrt{8}|$.",
+     "q": "Calculate: a) $|{-}2.3|$; b) $\\left|\\frac{7}{5}\\right|$; c) $|{-}11|$; d) $|{-}\\sqrt{8}|$.",
      "a": [
-      "a) $2{,}3$; b) $\\frac{7}{5}$; c) $11$; d) $\\sqrt{8}$."
+      "a) $2.3$; b) $\\frac{7}{5}$; c) $11$; d) $\\sqrt{8}$."
      ]
     },
     {
      "n": "Thử thách nhỏ",
      "p": 36,
-     "q": "Liệt kê các phần tử của $A = \\{x \\mid x \\in \\mathbb{Z}, |x| < 5\\}$.",
+     "q": "List the elements of $A = \\{x \\mid x \\in \\mathbb{Z}, |x| < 5\\}$.",
      "a": [
       "$A = \\{-4; -3; -2; -1; 0; 1; 2; 3; 4\\}$."
      ]
@@ -606,27 +607,27 @@ BOOK.push({
     {
      "n": "2.13",
      "p": 36,
-     "q": "Cho $A = \\{7{,}1; -2{,}(61); 0; 5{,}14; \\frac{4}{7}; \\sqrt{15}; -\\sqrt{81}\\}$. Viết tập B gồm các số hữu tỉ và tập C gồm các số vô tỉ thuộc A.",
+     "q": "Let $A = \\{7.1; -2.(61); 0; 5.14; \\frac{4}{7}; \\sqrt{15}; -\\sqrt{81}\\}$. Write the set B of rational numbers and the set C of irrational numbers in A.",
      "a": [
-      "$B = \\{7{,}1; -2{,}(61); 0; 5{,}14; \\frac{4}{7}; -\\sqrt{81}\\}$ (chú ý $-\\sqrt{81} = -9$).",
+      "$B = \\{7.1; -2.(61); 0; 5.14; \\frac{4}{7}; -\\sqrt{81}\\}$ (note that $-\\sqrt{81} = -9$).",
       "$C = \\{\\sqrt{15}\\}$."
      ]
     },
     {
      "n": "2.14",
      "p": 36,
-     "q": "Gọi $A'$ là tập các số đối của các số trong tập A ở bài 2.13. Liệt kê $A'$.",
+     "q": "Let $A'$ be the set of opposites of the numbers in set A of exercise 2.13. List $A'$.",
      "a": [
-      "$A' = \\{-7{,}1; 2{,}(61); 0; -5{,}14; -\\frac{4}{7}; -\\sqrt{15}; \\sqrt{81}\\}$."
+      "$A' = \\{-7.1; 2.(61); 0; -5.14; -\\frac{4}{7}; -\\sqrt{15}; \\sqrt{81}\\}$."
      ]
     },
     {
      "n": "2.15",
      "p": 36,
-     "q": "Các điểm A, B, C, D trên hai trục số (mỗi đoạn lớn chia thành 10 phần) biểu diễn những số thực nào?",
+     "q": "Which real numbers do the points A, B, C, D on the two number lines (each large interval divided into 10 parts) represent?",
      "a": [
-      "A: $0{,}65$; B: $0{,}95$.",
-      "C: $4{,}615$; D: $4{,}65$."
+      "A: $0.65$; B: $0.95$.",
+      "C: $4.615$; D: $4.65$."
      ],
      "f": [
       {
@@ -688,69 +689,69 @@ BOOK.push({
     {
      "n": "2.16",
      "p": 36,
-     "q": "Tính: a) $|{-}3{,}5|$; b) $\\left|\\frac{-4}{9}\\right|$; c) $|0|$; d) $|2{,}0(3)|$.",
+     "q": "Calculate: a) $|{-}3.5|$; b) $\\left|\\frac{-4}{9}\\right|$; c) $|0|$; d) $|2.0(3)|$.",
      "a": [
-      "a) $3{,}5$; b) $\\frac{4}{9}$; c) $0$; d) $2{,}0(3)$."
+      "a) $3.5$; b) $\\frac{4}{9}$; c) $0$; d) $2.0(3)$."
      ]
     },
     {
      "n": "2.17",
      "p": 36,
-     "q": "Xác định dấu và giá trị tuyệt đối của: a) $a = 1{,}25$; b) $b = -4{,}1$; c) $c = -1{,}414213562\\ldots$",
+     "q": "Give the sign and absolute value of: a) $a = 1.25$; b) $b = -4.1$; c) $c = -1.414213562\\ldots$",
      "a": [
-      "a) Dấu dương, $|a| = 1{,}25$.",
-      "b) Dấu âm, $|b| = 4{,}1$.",
-      "c) Dấu âm, $|c| = 1{,}414213562\\ldots$"
+      "a) Positive, $|a| = 1.25$.",
+      "b) Negative, $|b| = 4.1$.",
+      "c) Negative, $|c| = 1.414213562\\ldots$"
      ]
     },
     {
      "n": "2.18",
      "p": 36,
-     "q": "Tìm tất cả số thực $x$ sao cho $|x| = 2{,}5$.",
+     "q": "Find all real numbers $x$ with $|x| = 2.5$.",
      "a": [
-      "$x = 2{,}5$ hoặc $x = -2{,}5$."
+      "$x = 2.5$ or $x = -2.5$."
      ]
     }
    ]
   },
   {
    "id": "c2-lt1",
-   "title": "Luyện tập chung",
+   "title": "Mixed practice",
    "ex": [
     {
      "n": "2.19",
      "p": 38,
-     "q": "Cho $\\frac{17}{80}; \\frac{611}{125}; \\frac{133}{91}; \\frac{9}{8}$. a) Phân số nào không viết được dưới dạng số thập phân hữu hạn? b) So sánh phân số đó với $\\sqrt{2} = 1{,}414213562\\ldots$",
+     "q": "Given $\\frac{17}{80}; \\frac{611}{125}; \\frac{133}{91}; \\frac{9}{8}$. a) Which fraction cannot be written as a terminating decimal? b) Compare that fraction with $\\sqrt{2} = 1.414213562\\ldots$",
      "a": [
-      "a) $\\frac{133}{91} = \\frac{19}{13}$, mẫu 13 có ước nguyên tố khác 2 và 5 nên không viết được dạng hữu hạn.",
-      "b) $\\frac{19}{13} = 1{,}4615\\ldots > \\sqrt{2}$."
+      "a) $\\frac{133}{91} = \\frac{19}{13}$; the denominator 13 has a prime factor other than 2 and 5, so it has no terminating form.",
+      "b) $\\frac{19}{13} = 1.4615\\ldots > \\sqrt{2}$."
      ]
     },
     {
      "n": "2.20",
      "p": 38,
-     "q": "a) Viết $\\frac{1}{9}$ và $\\frac{1}{99}$ dưới dạng số thập phân vô hạn tuần hoàn, nhận xét. b) Dự đoán dạng thập phân của $\\frac{1}{999}$.",
+     "q": "a) Write $\\frac{1}{9}$ and $\\frac{1}{99}$ as recurring decimals and comment. b) Predict the decimal form of $\\frac{1}{999}$.",
      "a": [
-      "a) $\\frac{1}{9} = 0{,}(1)$; $\\frac{1}{99} = 0{,}(01)$. Mẫu có $n$ chữ số 9 thì chu kì có $n$ chữ số, kết thúc bằng 1.",
-      "b) $\\frac{1}{999} = 0{,}(001)$."
+      "a) $\\frac{1}{9} = 0.(1)$; $\\frac{1}{99} = 0.(01)$. A denominator of $n$ nines gives a period of $n$ digits ending in 1.",
+      "b) $\\frac{1}{999} = 0.(001)$."
      ]
     },
     {
      "n": "2.21",
      "p": 38,
-     "q": "Viết $\\frac{5}{9}$ và $\\frac{5}{99}$ dưới dạng số thập phân vô hạn tuần hoàn.",
+     "q": "Write $\\frac{5}{9}$ and $\\frac{5}{99}$ as recurring decimals.",
      "a": [
-      "$\\frac{5}{9} = 5 \\cdot  0{,}(1) = 0{,}(5)$.",
-      "$\\frac{5}{99} = 5 \\cdot  0{,}(01) = 0{,}(05)$."
+      "$\\frac{5}{9} = 5 \\cdot  0.(1) = 0.(5)$.",
+      "$\\frac{5}{99} = 5 \\cdot  0.(01) = 0.(05)$."
      ]
     },
     {
      "n": "2.22",
      "p": 38,
-     "q": "Trên trục số có ba điểm A, B, C. a) A, B biểu diễn số thập phân nào? b) Làm tròn số được biểu diễn bởi C với độ chính xác $0{,}05$.",
+     "q": "There are three points A, B, C on the number line. a) Which decimals do A and B represent? b) Round the number represented by C with accuracy $0.05$.",
      "a": [
-      "a) A: $13{,}4$; B: $14{,}2$.",
-      "b) Số biểu diễn bởi C khoảng $14{,}58$, làm tròn được $14{,}6$."
+      "a) A: $13.4$; B: $14.2$.",
+      "b) The number represented by C is about $14.58$, which rounds to $14.6$."
      ],
      "f": {
       "num": {
@@ -791,25 +792,25 @@ BOOK.push({
     {
      "n": "2.23",
      "p": 38,
-     "q": "Thay “?” bằng chữ số thích hợp: a) $-7{,}02 < -7{,}?(1)$; b) $-15{,}3?021 < -15{,}3819$.",
+     "q": "Replace “?” with a suitable digit: a) $-7.02 < -7.?(1)$; b) $-15.3?021 < -15.3819$.",
      "a": [
-      "a) $-7{,}0(1) > -7{,}02$ nên ? $= 0$.",
-      "b) Cần $15{,}3?021 > 15{,}3819$ nên ? $= 9$."
+      "a) $-7.0(1) > -7.02$, so ? $= 0$.",
+      "b) We need $15.3?021 > 15.3819$, so ? $= 9$."
      ]
     },
     {
      "n": "2.24",
      "p": 38,
-     "q": "So sánh: a) $12{,}26$ và $12{,}(24)$; b) $31{,}3(5)$ và $29{,}9(8)$.",
+     "q": "Compare: a) $12.26$ and $12.(24)$; b) $31.3(5)$ and $29.9(8)$.",
      "a": [
-      "a) $12{,}26 > 12{,}2424\\ldots$",
-      "b) $31{,}3(5) > 29{,}9(8)$ vì $31 > 29$."
+      "a) $12.26 > 12.2424\\ldots$",
+      "b) $31.3(5) > 29.9(8)$ because $31 > 29$."
      ]
     },
     {
      "n": "2.25",
      "p": 38,
-     "q": "Tính: a) $\\sqrt{1}$; b) $\\sqrt{1 + 2 + 1}$; c) $\\sqrt{1 + 2 + 3 + 2 + 1}$.",
+     "q": "Calculate: a) $\\sqrt{1}$; b) $\\sqrt{1 + 2 + 1}$; c) $\\sqrt{1 + 2 + 3 + 2 + 1}$.",
      "a": [
       "a) $1$; b) $\\sqrt{4} = 2$; c) $\\sqrt{9} = 3$."
      ]
@@ -817,7 +818,7 @@ BOOK.push({
     {
      "n": "2.26",
      "p": 38,
-     "q": "Tính: a) $(\\sqrt{3})^2$; b) $(\\sqrt{21})^2$.",
+     "q": "Calculate: a) $(\\sqrt{3})^2$; b) $(\\sqrt{21})^2$.",
      "a": [
       "a) $3$; b) $21$."
      ]
@@ -826,52 +827,52 @@ BOOK.push({
   },
   {
    "id": "c2-cc",
-   "title": "Bài tập cuối chương II",
+   "title": "Chapter II review exercises",
    "ex": [
     {
      "n": "2.27",
      "p": 39,
-     "q": "Dùng máy tính làm tròn $a = \\sqrt{2}$, $b = \\sqrt{5}$ đến chữ số thập phân thứ nhất rồi tính tổng.",
+     "q": "Use a calculator to round $a = \\sqrt{2}$, $b = \\sqrt{5}$ to one decimal place, then find their sum.",
      "a": [
-      "$a \\approx 1{,}4$; $b \\approx 2{,}2$; tổng $3{,}6$."
+      "$a \\approx 1.4$; $b \\approx 2.2$; the sum is $3.6$."
      ]
     },
     {
      "n": "2.28",
      "p": 39,
-     "q": "Đo độ dài đường gấp khúc ABC trên Hình 2.8 (ba ô vuông cạnh 1 cm liền nhau; B ở đỉnh trên sau hai ô, C ở góc dưới bên phải), làm tròn đến chữ số thập phân thứ nhất và so sánh với bài 2.27.",
+     "q": "Measure the length of the broken line ABC in Figure 2.8 (three 1 cm squares side by side; B is at the top after two squares, C at the bottom right corner), round to one decimal place and compare with exercise 2.27.",
      "a": [
-      "AB ≈ $2{,}2$ cm ($= \\sqrt{5}$), BC ≈ $1{,}4$ cm ($= \\sqrt{2}$).",
-      "Đường gấp khúc dài khoảng $3{,}6$ cm, trùng kết quả bài 2.27."
+      "AB ≈ $2.2$ cm ($= \\sqrt{5}$), BC ≈ $1.4$ cm ($= \\sqrt{2}$).",
+      "The broken line is about $3.6$ cm long, matching the result of exercise 2.27."
      ],
      "f": "A 10,80 w; B 130,20 n; C 190,80 e; _1 10,20; _2 70,20; _3 190,20; _4 70,80; _5 130,80; d A _1 _3 C; d _2 _4; d B _5; s A B C A; txt -6,50 1 cm"
     },
     {
      "n": "2.29",
      "p": 39,
-     "q": "Chia sợi dây 10 m thành 7 đoạn bằng nhau. a) Viết độ dài mỗi đoạn dưới dạng số thập phân vô hạn tuần hoàn. b) Ghép 4 đoạn thành hình vuông; tính chu vi theo cách đo thước và theo công thức $C = 4 \\cdot  \\frac{10}{7}$ rồi so sánh.",
+     "q": "Cut a 10 m rope into 7 equal pieces. a) Write the length of each piece as a recurring decimal. b) Make a square from 4 pieces; find its perimeter by measuring and by the formula $C = 4 \\cdot  \\frac{10}{7}$, then compare.",
      "a": [
-      "a) $\\frac{10}{7} = 1{,}(428571)$ m.",
-      "b) Đo: mỗi đoạn khoảng 1,43 m nên chu vi khoảng 5,72 m. Tính: $C = \\frac{40}{7} \\approx 5{,}71$ m.",
-      "Hai kết quả chênh nhau rất ít."
+      "a) $\\frac{10}{7} = 1.(428571)$ m.",
+      "b) Measuring: each piece is about 1.43 m, so the perimeter is about 5.72 m. Calculating: $C = \\frac{40}{7} \\approx 5.71$ m.",
+      "The two results differ very little."
      ]
     },
     {
      "n": "2.30",
      "p": 39,
-     "q": "a) Cho $a = -1{,}25$, $b = -2{,}3$. So sánh $a$ với $b$, $|a|$ với $|b|$. b) Áp dụng nhận xét “trong hai số âm, số có giá trị tuyệt đối lớn hơn thì bé hơn” để so sánh $-12{,}7$ và $-7{,}12$.",
+     "q": "a) Let $a = -1.25$, $b = -2.3$. Compare $a$ with $b$ and $|a|$ with $|b|$. b) Use the remark “of two negative numbers, the one with the larger absolute value is the smaller” to compare $-12.7$ and $-7.12$.",
      "a": [
-      "a) $a > b$ còn $|a| < |b|$.",
-      "b) $12{,}7 > 7{,}12$ nên $-12{,}7 < -7{,}12$."
+      "a) $a > b$ while $|a| < |b|$.",
+      "b) $12.7 > 7.12$, so $-12.7 < -7.12$."
      ]
     },
     {
      "n": "2.31",
      "p": 39,
-     "q": "Cho $a = 2{,}1$, $b = -5{,}2$. a) Nhận xét về $ab$ và $-|a| \\cdot  |b|$. b) Áp dụng quy tắc nhân hai số khác dấu để tính $(-2{,}5) \\cdot  3$.",
+     "q": "Let $a = 2.1$, $b = -5.2$. a) Comment on $ab$ and $-|a| \\cdot  |b|$. b) Use the rule for multiplying numbers of different signs to calculate $(-2.5) \\cdot  3$.",
      "a": [
-      "a) $ab = -10{,}92 = -|a| \\cdot  |b|$.",
-      "b) $(-2{,}5) \\cdot  3 = -(2{,}5 \\cdot  3) = -7{,}5$."
+      "a) $ab = -10.92 = -|a| \\cdot  |b|$.",
+      "b) $(-2.5) \\cdot  3 = -(2.5 \\cdot  3) = -7.5$."
      ]
     }
    ]

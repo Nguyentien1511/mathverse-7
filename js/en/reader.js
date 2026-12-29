@@ -171,10 +171,10 @@ function figure(src) {
   const sau = s => { if (!/-lt\d$/.test(s.id)) return ''; const l = all(), truoc = l.slice(0, l.findIndex(x => x.id === s.id)).reverse().find(x => x.goals); return truoc ? ` · after Lesson ${Art.lessonNo(truoc.id)}` : ''; };
   /* Hai bảng thuật ngữ cuối tập 1, lập từ thuật ngữ của các chương. */
   function thuatNgu(s) {
-    const rows = NOIDUNG.chapters.flatMap(c => c.terms.map(t => ({ ...t, c }))).sort((a, b) => a.vi.localeCompare(b.vi, 'vi'));
+    const rows = NOIDUNG.chapters.flatMap(c => c.terms.map(t => ({ ...t, c }))).sort((a, b) => a.en.localeCompare(b.en));
     const bang = s.gloss === 'abc'
-      ? `<div class="ftab"><table><tr><th>Vietnamese term</th><th>English</th><th>Chapter</th></tr>${rows.map(t => `<tr><th>${esc(t.vi)}</th><td lang="en">${esc(t.en)}</td><td>${t.c.roman}</td></tr>`).join('')}</table></div>`
-      : NOIDUNG.chapters.map(c => `<h2>${esc(c.title)}</h2><dl class="tn">${c.terms.map(t => `<dt>${esc(t.vi)} <span lang="en">(${esc(t.en)})</span></dt><dd>${rich(t.defVi)}</dd>`).join('')}</dl>`).join('');
+      ? `<div class="ftab"><table><tr><th>Term</th><th>Chapter</th></tr>${rows.map(t => `<tr><th>${esc(t.en)}</th><td>${t.c.roman}</td></tr>`).join('')}</table></div>`
+      : NOIDUNG.chapters.map(c => `<h2>${esc(c.title)}</h2><dl class="tn">${c.terms.map(t => `<dt>${esc(t.en)}</dt><dd>${rich(t.defVi)}</dd>`).join('')}</dl>`).join('');
     return `<p class="where">${esc(s.ch.name)}</p><h1>${esc(s.title)}</h1><p>Compiled for this site from the chapter glossaries; see the textbook for page numbers.</p>${bang}${next(s)}`;
   }
 
@@ -184,7 +184,7 @@ function figure(src) {
     <p>Try it yourself first, then open the solution. Prompts are summarised; read the full prompt in the textbook, volume ${s.ch.tap}.</p>
     <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Back to the lesson</a>` : ''}${allsol()}${copyall}</div>
     ${s.sims && !s.goals ? `<div class="btns">${s.sims.map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open simulation: ${esc(m[2])}</button>`).join('')}</div>` : ''}
-    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Exercise ${e.n}` : e.n, 'h2', e.n)).join('')}
+    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Exercise ${e.n}` : HH7_NAME(e.n), 'h2', e.n)).join('')}
     ${next(s)}`;
   }
   const next = s => { const l = all(), n = l[l.findIndex(x => x.id === s.id) + 1]; return n ? `<div class="btns"><a class="go" href="#${n.goals ? 'hoc' : 'bt'}-${n.id}">Next: ${esc(n.title)}</a></div>` : ''; };

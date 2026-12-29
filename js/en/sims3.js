@@ -1,3 +1,4 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sims3.js – đừng sửa trực tiếp. */
 /* Mô phỏng riêng cho từng bài chương V (Dữ liệu) và chương VI (Tỉ lệ thức, đại lượng tỉ lệ). */
 /** Số ngẫu nhiên lặp lại được theo hạt giống, để vẽ lại không làm đổi mẫu đã lấy. */
 const hatGiong = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -5,19 +6,19 @@ const AN = (k, v, min, max) => ({ k, v, min, max, hidden: true, tam: true, label
 const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
 
 {
-  const G5 = 'Thu thập và biểu diễn dữ liệu', G6 = 'Tỉ lệ thức và đại lượng tỉ lệ', ngang = { cam: [0, 0], flat: 'front' };
-  const THE = [['Giờ xem ti vi', 1], ['Mức hài lòng', 2], ['Môn yêu thích', 3], ['Chiều cao (cm)', 1], ['Xếp loại học lực', 2], ['Số áo cầu thủ', 3], ['Số bạn trong tổ', 1], ['Huy chương', 2], ['Màu yêu thích', 3]];
-  const O = ['Số liệu', 'Không là số, sắp thứ tự được', 'Không là số, không sắp thứ tự'];
+  const G5 = 'Collecting and showing data', G6 = 'Ratios and proportional quantities', ngang = { cam: [0, 0], flat: 'front' };
+  const THE = [['Hours of TV', 1], ['Level of satisfaction', 2], ['Favourite subject', 3], ['Height (cm)', 1], ['Academic grade', 2], ['Player\'s shirt number', 3], ['Students in the group', 1], ['Medal', 2], ['Favourite colour', 3]];
+  const O = ['Numerical data', 'Non-numerical, can be ordered', 'Non-numerical, cannot be ordered'];
   const BO_QUAT = { mon: [30, 25, 20], boi: [50, 35, 15] };
-  const BO_DUONG = { nhiet: [[23, 25, 34, 32, 26, 22, 18], ['8h', '10h', '12h', '14h', '16h', '18h', '20h'], '°C'], cay: [[0.5, 0.75, 1, 1.4, 2.5], ['N1', 'N2', 'N3', 'N4', 'N5'], 'cm'], chay: [[8, 8, 8, 7, 6.5, 6.5, 6], ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], 'phút'] };
+  const BO_DUONG = { nhiet: [[23, 25, 34, 32, 26, 22, 18], ['8h', '10h', '12h', '14h', '16h', '18h', '20h'], '°C'], cay: [[0.5, 0.75, 1, 1.4, 2.5], ['N1', 'N2', 'N3', 'N4', 'N5'], 'cm'], chay: [[8, 8, 8, 7, 6.5, 6.5, 6], ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], 'minutes'] };
   SIMS.push(
   /* ================= Bài 17 ================= */
   {
-    id: 'du-lieu', group: G5, name: 'Phân loại dữ liệu và chọn mẫu', ...ngang, play: null,
-    lead: 'Kéo thẻ vào đúng ô; rồi thử lấy mẫu để thấy thế nào là dữ liệu có tính đại diện.',
-    keo: 'Kéo thẻ dữ liệu thả vào ô bên phải (chạm để chuyển lần lượt). Ở phần “Chọn mẫu”, bấm “Lấy” bên phải để lấy mẫu mới.',
-    params: [SEL('phan', 'Nội dung', { the: 'Phân loại thẻ', mau: 'Chọn mẫu' }, 'the'), ...THE.map((_, i) => AN('c' + i, 0, 0, 3)), AN('mx', 0, -40, 40), AN('my', 0, -40, 40), AN('mi', -1, -1, 8),
-      SEL('cach', 'Cách lấy mẫu', { ngau: 'Ngẫu nhiên cả trường', nam: 'Chỉ hỏi bạn nam', nu: 'Chỉ hỏi bạn nữ' }, 'ngau', { if: s => s.phan === 'mau' }), P('n', 'Cỡ mẫu', 5, 50, 20, 5, 'bạn', { if: s => s.phan === 'mau' }), AN('hat', 1, 1, 100000)],
+    id: 'du-lieu', group: G5, name: 'Classifying data and choosing samples', ...ngang, play: null,
+    lead: 'Drag the cards into the right boxes; then try sampling to see what representative data are.',
+    keo: 'Drag a data card into a box on the right (or tap to move it on). In “Sampling”, press “Draw” on the right for a new sample.',
+    params: [SEL('phan', 'Topic', { the: 'Sort the cards', mau: 'Sampling' }, 'the'), ...THE.map((_, i) => AN('c' + i, 0, 0, 3)), AN('mx', 0, -40, 40), AN('my', 0, -40, 40), AN('mi', -1, -1, 8),
+      SEL('cach', 'Sampling method', { ngau: 'Random from the whole school', nam: 'Ask boys only', nu: 'Ask girls only' }, 'ngau', { if: s => s.phan === 'mau' }), P('n', 'Sample size', 5, 50, 20, 5, 'students', { if: s => s.phan === 'mau' }), AN('hat', 1, 1, 100000)],
     draw(D, s, set) {
       const g = Bang(D);
       if (s.phan === 'mau') {
@@ -32,12 +33,12 @@ const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
         const r = hatGiong(Math.round(s.hat) * 97 + 13), pool = [...Array(100).keys()].filter(i => s.cach === 'ngau' || (i % 20 < 10) === (s.cach === 'nam'));
         const chon = pool.map(i => [r(), i]).sort((p, q) => p[0] - q[0]).slice(0, s.n).map(x => x[1]);
         for (let i = 0; i < 100; i++) { const [x, y] = pos(i); if (chon.includes(i)) g.rect(x - 0.32, y - 0.32, 0.64, 0.64, 'yellow', 0.9); g.dot(x, y, thich[i] ? 'teal' : 'red', 0.19); }
-        g.text(-5.8, 4.3, '50 bạn nam'); g.text(4.4, 4.3, '50 bạn nữ'); g.text(0, -1.9, 'Chấm xanh: thích bóng đá. Ô vàng: bạn được hỏi.');
+        g.text(-5.8, 4.3, '50 boys'); g.text(4.4, 4.3, '50 girls'); g.text(0, -1.9, 'Green dot: likes football. Yellow box: student asked.');
         const k = chon.filter(i => thich[i]).length, pc = Math.round(k / chon.length * 100);
-        [['Cả trường', 50, 'teal', -2.9], ['Trong mẫu', pc, 'yellow', -4]].forEach(([ten, v, c, y]) => { g.rect(-4, y - 0.35, v / 100 * 10, 0.7, c, 0.85); g.rect(-4, y - 0.35, 10, 0.7, 'paper', 0.1); g.text(-5.8, y, ten); g.text(7.2, y, `${v}%`); });
+        [['Whole school', 50, 'teal', -2.9], ['In the sample', pc, 'yellow', -4]].forEach(([ten, v, c, y]) => { g.rect(-4, y - 0.35, v / 100 * 10, 0.7, c, 0.85); g.rect(-4, y - 0.35, 10, 0.7, 'paper', 0.1); g.text(-5.8, y, ten); g.text(7.2, y, `${v}%`); });
         g.grow(-10, -4.8, 9, 4.9);
-        D.dock('right', { items: [{ icon: 'turn', label: 'Lấy', tap: () => set({ hat: Math.round(s.hat) + 1 }) }] });
-        return { rows: [['Tỉ lệ cả trường', '50% thích bóng đá', 'teal'], ['Tỉ lệ trong mẫu', `${k}/${chon.length} = ${pc}%`, 'yellow'], ['Chênh lệch', `${Math.abs(pc - 50)}%`]], note: s.cach === 'ngau' ? 'Mẫu ngẫu nhiên đại diện cho cả trường; cỡ mẫu càng lớn thường càng sát.' : 'Chỉ hỏi một nhóm nên mẫu không đại diện, kết quả bị lệch.' };
+        D.dock('right', { items: [{ icon: 'turn', label: 'Draw', tap: () => set({ hat: Math.round(s.hat) + 1 }) }] });
+        return { rows: [['Whole-school percentage', '50% like football', 'teal'], ['Sample percentage', `${k}/${chon.length} = ${pc}%`, 'yellow'], ['Difference', `${Math.abs(pc - 50)}%`]], note: s.cach === 'ngau' ? 'A random sample represents the whole school; larger samples are usually closer.' : 'Only one group is asked, so the sample is not representative and the result is biased.' };
       }
       const doc = innerWidth < 640, oy = i => doc ? -3.2 - i * 2.9 : 3.4 - i * 3.1, dem = [0, 0, 0], bx = doc ? -5.6 : 1.2, bw = doc ? 11.2 : 9.2, cot = bx + bw / 2;
       O.forEach((ten, i) => { g.rect(bx, oy(i) - 1.35, bw, 2.7, ['teal', 'yellow', 'red'][i], 0.16); g.text(cot, oy(i) + 1.0, ten, ''); });
@@ -57,24 +58,24 @@ const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
         });
       });
       if (doc) g.grow(-6, -10.6, 6, 6.8); else g.grow(-10.6, -5, 10.8, 5);
-      return { rows: [['Đã xếp', `${xong} / ${THE.length} thẻ`], ['Xếp đúng', `${dung}`, 'teal'], ['Xếp nhầm', `${xong - dung}`, 'red']], note: xong === THE.length && dung === xong ? 'Đúng hết! Chú ý: số áo cầu thủ chỉ dùng để gọi tên nên không phải số liệu.' : 'Thẻ đúng chuyển màu xanh, thẻ nhầm màu đỏ.' };
+      return { rows: [['Placed', `${xong} / ${THE.length} cards`], ['Correct', `${dung}`, 'teal'], ['Wrong', `${xong - dung}`, 'red']], note: xong === THE.length && dung === xong ? 'All correct! Note: players\' shirt numbers only name them, so they are not numerical data.' : 'Correct cards turn green, wrong ones red.' };
     },
-    steps: ['Mỗi nhóm xếp chín thẻ, giải thích vì sao “số áo cầu thủ” không phải số liệu.', 'Chọn mẫu “Chỉ hỏi bạn nam”: kết quả lệch bao nhiêu so với cả trường?', 'Lấy mẫu ngẫu nhiên cỡ 5 rồi cỡ 50 nhiều lần, so sánh độ dao động.'],
-    ask: ['Dữ liệu thế nào thì gọi là có tính đại diện?', 'Cho ví dụ dữ liệu không là số nhưng sắp thứ tự được'],
+    steps: ['Each group sorts nine cards and explains why a “player\'s shirt number” is not numerical data.', 'Choose “Ask boys only”: how far is the result from the whole school?', 'Draw random samples of size 5, then 50, many times and compare how much they vary.'],
+    ask: ['When are data said to be representative?', 'Give an example of non-numerical data that can be ordered'],
     quiz: [
-      () => mcq('Dữ liệu nào là số liệu?', ['Số giờ tự học mỗi ngày', 'Số xe buýt em hay đi', 'Môn thể thao yêu thích', 'Xếp loại hạnh kiểm'], 'Số giờ là kết quả đo đếm; số xe buýt chỉ là tên tuyến.', 'Số dùng để đặt tên thì không phải số liệu.', { phan: 'the' }),
-      () => mcq('Muốn biết học sinh cả trường thích môn gì, cách nào đại diện nhất?', ['Hỏi ngẫu nhiên vài bạn ở mọi lớp', 'Hỏi câu lạc bộ bóng đá', 'Hỏi các bạn lớp em', 'Hỏi các bạn ở thư viện'], 'Chọn ngẫu nhiên, đủ các khối lớp.', 'Mẫu phải gồm nhiều nhóm đối tượng.', { phan: 'mau', cach: 'ngau' })]
+      () => mcq('Which data are numerical?', ['Hours of self-study per day', 'The bus number you usually take', 'Favourite sport', 'Conduct grade'], 'Hours are a count or measurement; a bus number is only the name of a route.', 'Numbers used as names are not numerical data.', { phan: 'the' }),
+      () => mcq('To find out which subject the whole school likes, which method is most representative?', ['Ask a few students at random in every class', 'Ask the football club', 'Ask your classmates', 'Ask the students in the library'], 'Choose at random, covering all grades.', 'The sample must include many kinds of people.', { phan: 'mau', cach: 'ngau' })]
   },
   /* ================= Bài 18 ================= */
   {
-    id: 'bieu-do-quat', group: G5, name: 'Biểu đồ hình quạt tròn', cam: [-0.2, 1.05], play: null,
-    lead: 'Cả hình tròn là 100%; mỗi phần chiếm một góc tương ứng.',
-    keo: 'Kéo các chấm đỏ trên vành để đổi tỉ lệ từng phần.',
-    params: [SEL('bo', 'Dữ liệu', { mon: 'Hoạt động lúc rảnh', boi: 'Kĩ năng bơi', tuy: 'Tự chỉnh' }, 'mon', { apply: s => { const b = BO_QUAT[s.bo]; if (b) [s.v1, s.v2, s.v3] = b; } }),
-      P('v1', 'Phần thứ nhất', 0, 100, 30, 5, '%', { apply: s => { s.bo = 'tuy'; } }), P('v2', 'Phần thứ hai', 0, 100, 25, 5, '%', { apply: s => { s.bo = 'tuy'; } }), P('v3', 'Phần thứ ba', 0, 100, 20, 5, '%', { apply: s => { s.bo = 'tuy'; } }), P('N', 'Tổng số bạn', 20, 400, 200, 20, 'bạn'), CHK('noi', 'Nâng phần lớn nhất', true)],
+    id: 'bieu-do-quat', group: G5, name: 'Pie charts', cam: [-0.2, 1.05], play: null,
+    lead: 'The whole circle is 100%; each part takes a matching angle.',
+    keo: 'Drag the red points on the rim to change the percentage of each part.',
+    params: [SEL('bo', 'Data', { mon: 'Free-time activities', boi: 'Swimming ability', tuy: 'Custom' }, 'mon', { apply: s => { const b = BO_QUAT[s.bo]; if (b) [s.v1, s.v2, s.v3] = b; } }),
+      P('v1', 'First part', 0, 100, 30, 5, '%', { apply: s => { s.bo = 'tuy'; } }), P('v2', 'Second part', 0, 100, 25, 5, '%', { apply: s => { s.bo = 'tuy'; } }), P('v3', 'Third part', 0, 100, 20, 5, '%', { apply: s => { s.bo = 'tuy'; } }), P('N', 'Total number of students', 20, 400, 200, 20, 'students'), CHK('noi', 'Raise the largest part', true)],
     draw(D, s, set) {
       const a = Math.min(100, s.v1), b = Math.min(100 - a, s.v2), c = Math.min(100 - a - b, s.v3), v = [a, b, c, 100 - a - b - c];
-      const ten = { mon: ['Đọc sách', 'Thể thao', 'Nghe nhạc', 'Khác'], boi: ['Bơi thành thạo', 'Bơi chưa thạo', 'Chưa biết bơi', 'Khác'], tuy: ['Phần 1', 'Phần 2', 'Phần 3', 'Còn lại'] }[s.bo];
+      const ten = { mon: ['Reading', 'Sport', 'Listening to music', 'Other'], boi: ['Swims well', 'Weak swimmer', 'Cannot swim', 'Other'], tuy: ['Part 1', 'Part 2', 'Part 3', 'Remaining'] }[s.bo];
       const R = 5, at = (frac, r, h) => fl(r * Math.sin(frac / 100 * 2 * Math.PI), r * Math.cos(frac / 100 * 2 * Math.PI), h), big = v.indexOf(Math.max(...v));
       let from = 0;
       v.forEach((val, i) => {
@@ -100,31 +101,31 @@ const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
           set({ bo: 'tuy', v1: a, v2: b, v3: c, ['v' + (i + 1)]: val });
         });
       });
-      return { rows: v.map((val, i) => [ten[i], `${val}% · góc ${so(val * 3.6, 1).replace('{,}', ',')}° · ${Math.round(val * s.N / 100)} bạn`, MAU[i]]), note: `Tổng bốn phần luôn là 100% (cả hình tròn, 360°). Số bạn = tỉ lệ × ${s.N}.` };
+      return { rows: v.map((val, i) => [ten[i], `${val}% · angle ${so(val * 3.6, 1).replace('.', ',')}° · ${Math.round(val * s.N / 100)} students`, MAU[i]]), note: `The four parts always add up to 100% (the whole circle, 360°). Number of students = percentage × ${s.N}.` };
     },
-    steps: ['Kéo một phần thành nửa hình tròn: đó là bao nhiêu phần trăm?', 'Với 200 bạn, tính số bạn của mỗi phần rồi đối chiếu bảng.', 'Khi nào nên dùng biểu đồ quạt, khi nào không?'],
-    ask: ['Cách tính góc ở tâm của một phần 15%', 'Tại sao tổng các phần phải bằng 100%?'],
+    steps: ['Drag one part to a half circle: what percentage is that?', 'With 200 students, find the number in each part and check against the table.', 'When should a pie chart be used, and when not?'],
+    ask: ['How to find the central angle of a 15% part', 'Why must the parts add up to 100%?'],
     quiz: [
-      () => { const p = pick([10, 15, 20, 25, 30, 45]), N = pick([40, 60, 200, 300]); return { q: `Một phần chiếm ${p}% trong ${N} bạn. Phần đó có bao nhiêu bạn?`, ans: p * N / 100, unit: 'bạn', hint: 'Lấy tỉ lệ nhân tổng số.', sol: `${p}% · ${N} = ${so(p * N / 100).replace('{,}', ',')} bạn.`, set: { bo: 'tuy', v1: p, v2: 30, v3: 20, N } }; },
-      () => { const p = pick([10, 25, 40, 50, 75]); return { q: `Phần ${p}% trên biểu đồ quạt ứng với góc ở tâm bao nhiêu độ?`, ans: p * 3.6, unit: '°', hint: '100% ứng với 360°.', sol: `${p}% · 360° = ${p * 3.6}°.`, set: { bo: 'tuy', v1: p, v2: 100 - p > 30 ? 30 : 0, v3: 0 } }; }]
+      () => { const p = pick([10, 15, 20, 25, 30, 45]), N = pick([40, 60, 200, 300]); return { q: `One part takes ${p}% of ${N} students. How many students are in that part?`, ans: p * N / 100, unit: 'students', hint: 'Multiply the percentage by the total.', sol: `${p}% · ${N} = ${so(p * N / 100).replace('.', ',')} students.`, set: { bo: 'tuy', v1: p, v2: 30, v3: 20, N } }; },
+      () => { const p = pick([10, 25, 40, 50, 75]); return { q: `What central angle does the ${p}% part of a pie chart have?`, ans: p * 3.6, unit: '°', hint: '100% corresponds to 360°.', sol: `${p}% · 360° = ${p * 3.6}°.`, set: { bo: 'tuy', v1: p, v2: 100 - p > 30 ? 30 : 0, v3: 0 } }; }]
   },
   /* ================= Bài 19 ================= */
   {
-    id: 'bieu-do-doan', group: G5, name: 'Biểu đồ đoạn thẳng', ...ngang, play: 'noi',
-    lead: 'Mỗi điểm là một số liệu theo thời gian; đoạn nối cho thấy tăng hay giảm.',
-    keo: 'Kéo các chấm đỏ lên xuống để đổi số liệu; chạy mô phỏng để nối dần các điểm.',
-    params: [SEL('bo', 'Dữ liệu', { nhiet: 'Nhiệt độ Hà Nội', cay: 'Chiều cao cây đậu', chay: 'Thời gian chạy 1500 m', tuy: 'Tự kéo' }, 'nhiet'), ...[10, 20, 15, 30, 25, 35, 40].map((v, i) => AN('d' + i, v, 0, 40)), PC('noi', 'Nối các điểm', 100), CHK('goc0', 'Trục đứng bắt đầu từ 0', true)],
+    id: 'bieu-do-doan', group: G5, name: 'Line graphs', ...ngang, play: 'noi',
+    lead: 'Each point is a value at a time; the joining segments show increases or decreases.',
+    keo: 'Drag the red points up and down to change the data; run the simulation to join the points one by one.',
+    params: [SEL('bo', 'Data', { nhiet: 'Hanoi temperature', cay: 'Height of a bean plant', chay: '1500 m running time', tuy: 'Free drag' }, 'nhiet'), ...[10, 20, 15, 30, 25, 35, 40].map((v, i) => AN('d' + i, v, 0, 40)), PC('noi', 'Join the points', 100), CHK('goc0', 'Vertical axis starts at 0', true)],
     draw(D, s, set) {
       const g = Bang(D), [data, labels, unit] = BO_DUONG[s.bo] || [[0, 1, 2, 3, 4, 5, 6].map(i => s['d' + i]), ['1', '2', '3', '4', '5', '6', '7'], ''];
       const lo0 = Math.min(...data), hi0 = Math.max(...data), lo = s.bo === 'tuy' || s.goc0 ? 0 : Math.floor(lo0 * 0.9), hi = s.bo === 'tuy' ? 40 : hi0 > 5 ? Math.ceil(hi0 * 1.15 / 5) * 5 : 3;
       const n = data.length, px = i => -7 + i * 15 / (n - 1), py = v => -4 + (v - lo) / (hi - lo) * 8;
       g.arrow(-8.3, -4, 9.4, -4, 'ink', 0.055); g.arrow(-8.3, -4, -8.3, 5, 'ink', 0.055);
-      for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g.thin(-8.3, py(v), 8.6, py(v)); g.text(-9.3, py(v), String(+v.toFixed(2)).replace('.', ',')); }
+      for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g.thin(-8.3, py(v), 8.6, py(v)); g.text(-9.3, py(v), String(+v.toFixed(2))); }
       labels.forEach((l, i) => g.text(px(i), -4.7, l));
       const k = s.noi / 100 * (n - 1);
       for (let i = 0; i < n - 1; i++) { const t = Math.max(0, Math.min(1, k - i)); if (t) g.line(px(i), py(data[i]), px(i) + (px(i + 1) - px(i)) * t, py(data[i]) + (py(data[i + 1]) - py(data[i])) * t, data[i + 1] >= data[i] ? 'teal' : 'red', 0.09); }
       data.forEach((v, i) => {
-        g.text(px(i), py(v) + 0.65, String(v).replace('.', ','));
+        g.text(px(i), py(v) + 0.65, String(v));
         D.handle(g.at(px(i), py(v), 0.05), 'wall', (x, y) => {
           const val = Math.max(0, Math.min(40, Math.round((lo + (y + 4) / 8 * (hi - lo)) * 2) / 2));
           const next = { bo: 'tuy' }; for (let j = 0; j < 7; j++) next['d' + j] = s.bo === 'tuy' ? s['d' + j] : Math.min(40, data[j] ?? data.at(-1));
@@ -134,22 +135,22 @@ const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
       g.text(-7.2, 5.4, unit ? `(${unit})` : '');
       g.grow(-10.4, -5.4, 9.8, 6);
       const d = data.slice(1).map((v, i) => +(v - data[i]).toFixed(2)), j = d.reduce((m, x, i) => Math.abs(x) > Math.abs(d[m]) ? i : m, 0), up = d.filter(x => x > 0).length, down = d.filter(x => x < 0).length;
-      const f = x => String(x).replace('.', ',');
-      return { rows: [['Lớn nhất', `${f(hi0)} ${unit} (${labels[data.indexOf(hi0)]})`, 'teal'], ['Nhỏ nhất', `${f(lo0)} ${unit} (${labels[data.indexOf(lo0)]})`, 'red'], ['Thay đổi mạnh nhất', `từ ${labels[j]} đến ${labels[j + 1]}: ${d[j] > 0 ? 'tăng' : 'giảm'} ${f(Math.abs(d[j]))} ${unit}`], ['Xu hướng', !down ? 'Không giảm lần nào: tăng dần.' : !up ? 'Không tăng lần nào: giảm dần.' : 'Lúc tăng, lúc giảm.']],
-        note: 'Đoạn màu xanh là tăng (hoặc giữ nguyên), màu đỏ là giảm. Đoạn càng dốc thì thay đổi càng nhiều.' };
+      const f = x => String(x);
+      return { rows: [['Largest', `${f(hi0)} ${unit} (${labels[data.indexOf(hi0)]})`, 'teal'], ['Smallest', `${f(lo0)} ${unit} (${labels[data.indexOf(lo0)]})`, 'red'], ['Biggest change', `from ${labels[j]} to ${labels[j + 1]}: ${d[j] > 0 ? 'increases' : 'decreases'} ${f(Math.abs(d[j]))} ${unit}`], ['Trend', !down ? 'Never decreases: rising.' : !up ? 'Never increases: falling.' : 'Sometimes rising, sometimes falling.']],
+        note: 'Blue segments rise (or stay level), red ones fall. The steeper the segment, the bigger the change.' };
     },
-    steps: ['Trước khi nối, đoán xem số liệu tăng hay giảm.', 'Bỏ chọn “Trục đứng bắt đầu từ 0”: đường trông khác thế nào? Số liệu có đổi không?', 'Kéo điểm để tạo biểu đồ “tăng đều”, “tăng rồi giảm”.'],
-    ask: ['Phân biệt biểu đồ đoạn thẳng và biểu đồ quạt', 'Các bước vẽ biểu đồ đoạn thẳng'],
+    steps: ['Before joining, guess whether the data rise or fall.', 'Untick “Vertical axis starts at 0”: how does the line look now? Have the data changed?', 'Drag the points to make a “steadily rising” graph and a “rise then fall” graph.'],
+    ask: ['Tell line graphs and pie charts apart', 'The steps for drawing a line graph'],
     quiz: [
-      () => mcq('Theo dõi nhiệt độ trong một ngày, nên dùng biểu đồ nào?', ['Biểu đồ đoạn thẳng', 'Biểu đồ hình quạt tròn', 'Cả hai đều được', 'Không vẽ được biểu đồ'], 'Số liệu thay đổi theo thời gian.', 'Quạt tròn dùng cho các phần của một tổng thể.', { bo: 'nhiet' }),
-      () => ({ q: 'Với dữ liệu nhiệt độ Hà Nội, từ 10h đến 12h nhiệt độ tăng bao nhiêu độ?', ans: 9, unit: '°C', hint: 'Lấy giá trị sau trừ giá trị trước.', sol: '34 − 25 = 9 °C.', set: { bo: 'nhiet', noi: 100 } })]
+      () => mcq('To follow the temperature during a day, which chart should you use?', ['Line graphs', 'Pie charts', 'Either will do', 'No chart can be drawn'], 'The data change over time.', 'A pie chart is for the parts of a whole.', { bo: 'nhiet' }),
+      () => ({ q: 'In the Hanoi temperature data, how many degrees does it rise from 10h to 12h?', ans: 9, unit: '°C', hint: 'Subtract the earlier value from the later one.', sol: '34 − 25 = 9 °C.', set: { bo: 'nhiet', noi: 100 } })]
   },
   /* ================= Bài 20 ================= */
   {
-    id: 'ti-le-thuc', group: G6, name: 'Hai lá cờ cùng tỉ lệ', ...ngang, play: null,
-    lead: 'Hai hình chữ nhật có a : b = c : d thì đường chéo của chúng nằm trên một đường thẳng.',
-    keo: 'Kéo góc lá cờ thứ hai (viền xanh) cho đến khi hai đường chéo trùng phương.',
-    params: [P('a', 'Cờ đỏ: chiều rộng a', 1, 6, 2, 1, 'dm'), P('b', 'Cờ đỏ: chiều dài b', 1, 9, 3, 1, 'dm'), P('c', 'Cờ 2: chiều rộng c', 1, 8, 5, 1, 'dm'), P('d', 'Cờ 2: chiều dài d', 1, 12, 6, 1, 'dm'), CHK('cheo', 'Vẽ đường chéo', true)],
+    id: 'ti-le-thuc', group: G6, name: 'Two flags with the same ratio', ...ngang, play: null,
+    lead: 'Two rectangles with a : b = c : d have their diagonals on one straight line.',
+    keo: 'Drag the corner of the second flag (blue border) until the two diagonals line up.',
+    params: [P('a', 'Red flag: width a', 1, 6, 2, 1, 'dm'), P('b', 'Red flag: length b', 1, 9, 3, 1, 'dm'), P('c', 'Flag 2: width c', 1, 8, 5, 1, 'dm'), P('d', 'Flag 2: length d', 1, 12, 6, 1, 'dm'), CHK('cheo', 'Draw the diagonals', true)],
     draw(D, s, set) {
       const g = Bang(D), { a, b, c, d } = s, u = 1.3, ox = -8, oy = -4.6, ok = a * d === b * c;
       g.rect(ox, oy, b * u, a * u, 'red', 0.85);
@@ -159,55 +160,55 @@ const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
       P2.forEach((p, i) => g.line(...p, ...P2[(i + 1) % 4], 'teal', 0.09));
       if (s.cheo) { g.line(ox, oy, ox + b * u, oy + a * u, 'yellow', 0.07); g.dash(ox, oy, ox + d * u, oy + c * u, 'teal'); if (ok) g.line(ox, oy, ox + Math.max(b, d) * u, oy + Math.max(b, d) * a / b * u, 'ink', 0.03); }
       g.text(ox + b * u / 2, oy - 0.6, `b = ${b} dm`); g.text(ox - 1.3, oy + a * u / 2, `a = ${a} dm`);
-      g.text(ox + d * u / 2, oy + c * u + 0.6, `cờ 2: ${c} × ${d}`);
-      g.text(6.8, 2, `$\\dfrac{a}{b} = ${ps(a, b).replace('\\frac', '\\dfrac')}$`); g.text(6.8, 0, `$\\dfrac{c}{d} = ${ps(c, d).replace('\\frac', '\\dfrac')}$`); g.text(6.8, -2, ok ? 'Là tỉ lệ thức' : 'Chưa bằng nhau');
+      g.text(ox + d * u / 2, oy + c * u + 0.6, `flag 2: ${c} × ${d}`);
+      g.text(6.8, 2, `$\\dfrac{a}{b} = ${ps(a, b).replace('\\frac', '\\dfrac')}$`); g.text(6.8, 0, `$\\dfrac{c}{d} = ${ps(c, d).replace('\\frac', '\\dfrac')}$`); g.text(6.8, -2, ok ? 'A proportion' : 'Not equal yet');
       g.grow(ox - 2.4, -5.6, 9, 6.4);
       D.handle(g.at(ox + d * u, oy + c * u, 0.05), 'wall', (x, y) => set({ d: within((x - ox) / u, 1, 12), c: within((y - oy) / u, 1, 8) }));
-      return { rows: [['Tỉ số cờ đỏ', `$${a} : ${b} = ${ps(a, b)}$`, 'red'], ['Tỉ số cờ 2', `$${c} : ${d} = ${ps(c, d)}$`, 'teal'], ['Tích chéo', `$a \\cdot d = ${a * d}$, $b \\cdot c = ${b * c}$`]], note: ok ? `$\\frac{${a}}{${b}} = \\frac{${c}}{${d}}$ là tỉ lệ thức: hai lá cờ cùng hình dạng.` : 'Hai tích chéo khác nhau nên không lập được tỉ lệ thức.' };
+      return { rows: [['Ratio of the red flag', `$${a} : ${b} = ${ps(a, b)}$`, 'red'], ['Ratio of flag 2', `$${c} : ${d} = ${ps(c, d)}$`, 'teal'], ['Cross products', `$a \\cdot d = ${a * d}$, $b \\cdot c = ${b * c}$`]], note: ok ? `$\\frac{${a}}{${b}} = \\frac{${c}}{${d}}$ is a proportion: the two flags have the same shape.` : 'The two cross products differ, so no proportion is formed.' };
     },
-    steps: ['Giữ cờ đỏ 2 × 3, tìm mọi cỡ cờ thứ hai cùng tỉ lệ.', 'Với mỗi cỡ tìm được, tính hai tích chéo và nhận xét.', 'Quốc kì có chiều rộng bằng 2/3 chiều dài: cờ dài 9 m thì rộng bao nhiêu?'],
-    ask: ['Tính chất của tỉ lệ thức là gì?', 'Từ 2 · 6 = 3 · 4 lập được những tỉ lệ thức nào?'],
+    steps: ['Keep the red flag 2 × 3 and find all sizes of the second flag with the same ratio.', 'For each size found, calculate the two cross products and comment.', 'A national flag has width 2/3 of its length: how wide is a flag 9 m long?'],
+    ask: ['What is the property of a proportion?', 'Which proportions can be formed from 2 · 6 = 3 · 4?'],
     quiz: [
-      () => { const k = ri(2, 4); return { q: `Tìm x: $\\frac{x}{${3 * k}} = \\frac{2}{3}$.`, ans: 2 * k, unit: '', hint: 'Nhân chéo: 3x bằng gì?', sol: `$x = \\frac{2 \\cdot ${3 * k}}{3} = ${2 * k}$.`, set: { a: 2, b: 3, c: Math.min(8, 2 * k), d: Math.min(12, 3 * k) } }; },
-      () => mcq('Từ $a \\cdot d = b \\cdot c$ (các số khác 0) suy ra:', ['$\\frac{a}{b} = \\frac{c}{d}$', '$\\frac{a}{b} = \\frac{d}{c}$', '$\\frac{a}{c} = \\frac{d}{b}$', '$\\frac{a}{d} = \\frac{b}{c}$'], 'Chia hai vế cho bd.', 'Kiểm tra bằng cách nhân chéo lại.')]
+      () => { const k = ri(2, 4); return { q: `Find x: $\\frac{x}{${3 * k}} = \\frac{2}{3}$.`, ans: 2 * k, unit: '', hint: 'Cross-multiply: what does 3x equal?', sol: `$x = \\frac{2 \\cdot ${3 * k}}{3} = ${2 * k}$.`, set: { a: 2, b: 3, c: Math.min(8, 2 * k), d: Math.min(12, 3 * k) } }; },
+      () => mcq('From $a \\cdot d = b \\cdot c$ (all numbers non-zero) it follows:', ['$\\frac{a}{b} = \\frac{c}{d}$', '$\\frac{a}{b} = \\frac{d}{c}$', '$\\frac{a}{c} = \\frac{d}{b}$', '$\\frac{a}{d} = \\frac{b}{c}$'], 'Divide both sides by bd.', 'Check by cross-multiplying again.')]
   },
   /* ================= Bài 21 ================= */
   {
-    id: 'day-ti-so', group: G6, name: 'Chia một tổng theo tỉ lệ', ...ngang, play: 'chia',
-    lead: 'Chia đều thanh thành r₁ + r₂ + r₃ phần bằng nhau rồi gom cho ba người.',
-    keo: 'Đổi tổng và ba số tỉ lệ; chạy mô phỏng để chia từng phần.',
-    params: [P('T', 'Tổng cần chia', 12, 600, 450, 3, ''), P('r1', 'Số phần của x', 1, 9, 3, 1, ''), P('r2', 'Số phần của y', 1, 9, 5, 1, ''), P('r3', 'Số phần của z', 1, 9, 7, 1, ''), PC('chia', 'Chia từng phần', 100)],
+    id: 'day-ti-so', group: G6, name: 'Sharing a total in a given ratio', ...ngang, play: 'chia',
+    lead: 'Divide the bar into r₁ + r₂ + r₃ equal parts and give them to three people.',
+    keo: 'Change the total and the three ratio numbers; run the simulation to share out part by part.',
+    params: [P('T', 'Total to share', 12, 600, 450, 3, ''), P('r1', 'x\'s number of parts', 1, 9, 3, 1, ''), P('r2', 'y\'s number of parts', 1, 9, 5, 1, ''), P('r3', 'z\'s number of parts', 1, 9, 7, 1, ''), PC('chia', 'Share part by part', 100)],
     draw(D, s) {
-      const g = Bang(D), r = [s.r1, s.r2, s.r3], sum = r[0] + r[1] + r[2], w = 18 / sum, shown = Math.floor(s.chia / 100 * sum + 1e-6), unit = s.T / sum, f = x => String(+x.toFixed(2)).replace('.', ',');
-      g.rect(-9, 2.4, 18, 1.2, 'paper'); g.text(0, 4.4, `Tổng: ${s.T}`);
+      const g = Bang(D), r = [s.r1, s.r2, s.r3], sum = r[0] + r[1] + r[2], w = 18 / sum, shown = Math.floor(s.chia / 100 * sum + 1e-6), unit = s.T / sum, f = x => String(+x.toFixed(2));
+      g.rect(-9, 2.4, 18, 1.2, 'paper'); g.text(0, 4.4, `Total: ${s.T}`);
       for (let i = 1; i < sum; i++) g.thin(-9 + i * w, 2.4, -9 + i * w, 3.6);
       let at = 0;
       r.forEach((n, j) => {
         const x0 = -9 + at * w, got = Math.max(0, Math.min(n, shown - at)), y = -0.6;
         for (let i = 0; i < got; i++) { g.rect(x0 + i * w, 2.4, w, 1.2, MAU[j], 0.9, null); g.rect(x0 + i * w, y - 0.6, w * 0.92, 1.2, MAU[j], 0.9); }
         g.line(x0 + 0.08, 1.9, x0 + n * w - 0.08, 1.9, 'ink'); g.line(x0 + 0.08, 1.9, x0 + 0.08, 2.15, 'ink'); g.line(x0 + n * w - 0.08, 1.9, x0 + n * w - 0.08, 2.15, 'ink');
-        g.text(x0 + n * w / 2, 1.3, `${'xyz'[j]}: ${n} phần`);
+        g.text(x0 + n * w / 2, 1.3, `${'xyz'[j]}: ${n} parts`);
         if (got === n) g.text(x0 + n * w / 2, y - 1.4, `$${'xyz'[j]} = ${so(n * unit, 2)}$`);
         at += n;
       });
       g.text(0, -3.4, `$\\frac{x}{${r[0]}} = \\frac{y}{${r[1]}} = \\frac{z}{${r[2]}} = \\frac{x+y+z}{${sum}} = ${so(unit, 2)}$`);
       g.grow(-10, -4.4, 10, 5);
-      return { rows: [['Tổng số phần', `${r[0]} + ${r[1]} + ${r[2]} = ${sum}`], ['Một phần', `${s.T} : ${sum} = ${f(unit)}`, 'teal'], ...r.map((n, j) => [`${'xyz'[j]}`, `${n} · ${f(unit)} = ${f(n * unit)}`, MAU[j]])], note: 'Mỗi phần bằng nhau nên x : y : z đúng bằng tỉ lệ đã cho, và tổng không đổi.' };
+      return { rows: [['Total number of parts', `${r[0]} + ${r[1]} + ${r[2]} = ${sum}`], ['One part', `${s.T} : ${sum} = ${f(unit)}`, 'teal'], ...r.map((n, j) => [`${'xyz'[j]}`, `${n} · ${f(unit)} = ${f(n * unit)}`, MAU[j]])], note: 'Every part is equal, so x : y : z is exactly the given ratio, and the total is unchanged.' };
     },
-    steps: ['Ba nhà hảo tâm góp 450 triệu theo tỉ lệ 3 : 5 : 7: đoán rồi kiểm tra.', 'Đổi tỉ lệ thành 1 : 1 : 1, rồi 2 : 4 : 6. So sánh với 1 : 2 : 3.', 'Viết dãy tỉ số bằng nhau tương ứng với hình.'],
-    ask: ['Tính chất của dãy tỉ số bằng nhau', '“x, y, z tỉ lệ với 3, 5, 7” nghĩa là gì?'],
+    steps: ['Three donors give 450 million in the ratio 3 : 5 : 7: guess, then check.', 'Change the ratio to 1 : 1 : 1, then 2 : 4 : 6. Compare with 1 : 2 : 3.', 'Write the chain of equal ratios that matches the figure.'],
+    ask: ['The property of a chain of equal ratios', 'What does “x, y, z are proportional to 3, 5, 7” mean?'],
     quiz: [
-      () => { const k = ri(2, 9); return { q: `Chia ${10 * k} quyển vở cho hai bạn theo tỉ lệ 2 : 3. Bạn được nhiều hơn nhận mấy quyển?`, ans: 6 * k, unit: 'quyển', hint: 'Có 5 phần bằng nhau.', sol: `Một phần ${2 * k} quyển, 3 phần là ${6 * k} quyển.` }; },
-      () => { const k = ri(2, 8); return { q: `$\\frac{x}{3} = \\frac{y}{5}$ và $x + y = ${8 * k}$. Tìm x.`, ans: 3 * k, unit: '', hint: 'Cộng tử với tử, mẫu với mẫu.', sol: `$\\frac{x+y}{8} = ${k}$ nên x = ${3 * k}.` }; }]
+      () => { const k = ri(2, 9); return { q: `Divide ${10 * k} notebooks are shared between two pupils in the ratio 2 : 3. How many does the one with more get?`, ans: 6 * k, unit: 'notebooks', hint: 'There are 5 equal parts.', sol: `One part is ${2 * k} notebooks, 3 parts are ${6 * k} notebooks.` }; },
+      () => { const k = ri(2, 8); return { q: `$\\frac{x}{3} = \\frac{y}{5}$ and $x + y = ${8 * k}$. Find x.`, ans: 3 * k, unit: '', hint: 'Add numerators together and denominators together.', sol: `$\\frac{x+y}{8} = ${k}$, so x = ${3 * k}.` }; }]
   },
   /* ================= Bài 22 ================= */
   {
-    id: 'ti-le-thuan', group: G6, name: 'Xe chạy đều: tỉ lệ thuận', ...ngang, play: 't',
-    lead: 'Vận tốc không đổi thì quãng đường tỉ lệ thuận với thời gian.',
-    keo: 'Kéo xe trên đường hoặc chạy mô phỏng; đổi vận tốc và quan sát đồ thị.',
-    params: [P('k', 'Vận tốc k', 10, 80, 60, 5, 'km/h'), P('t', 'Thời gian t', 0, 5, 2, 0.1, 'h')],
+    id: 'ti-le-thuan', group: G6, name: 'A car at constant speed: direct proportion', ...ngang, play: 't',
+    lead: 'At constant speed, the distance is directly proportional to the time.',
+    keo: 'Drag the car along the road or run the simulation; change the speed and watch the graph.',
+    params: [P('k', 'Speed k', 10, 80, 60, 5, 'km/h'), P('t', 'Time t', 0, 5, 2, 0.1, 'h')],
     draw(D, s, set) {
-      const g = Bang(D), { k, t } = s, d = k * t, f = x => String(+x.toFixed(2)).replace('.', ',');
+      const g = Bang(D), { k, t } = s, d = k * t, f = x => String(+x.toFixed(2));
       const rx = v => -9 + v / 400 * 18, gx = v => -8 + v * 2.6, gy = v => -7.4 + v / 400 * 8;
       g.rect(-9.5, 2.6, 19.4, 0.5, 'paper');
       for (let v = 0; v <= 400; v += 100) { g.line(rx(v), 2.3, rx(v), 2.6, 'ink'); g.text(rx(v), 1.8, `${v} km`); }
@@ -222,22 +223,22 @@ const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
       g.text(7.6, -2.5, `$s = ${k} \\cdot t$`);
       g.grow(-10, -8.6, 10.4, 5.8);
       D.grab(g.at(cx, 3.8, 0.05), null, () => ({ move: gg => { const q = gg.wall(0); if (q) set({ t: within((q.x + 9) / 18 * 400 / s.k, 0, 5, 0.1) }); } }));
-      return { rows: [['Công thức', `$s = ${k}t$`, 'teal'], ['Tại t', `s = ${k} · ${f(t)} = ${f(d)} km`, 'red'], ['Tỉ số s : t', t ? `${f(d)} : ${f(t)} = ${k}` : 'Chưa tính được khi t = 0'], ['t = 1; 2; 3 h', `s = ${k}; ${2 * k}; ${3 * k} km`]], note: 'Thời gian tăng bao nhiêu lần thì quãng đường tăng bấy nhiêu lần; tỉ số s : t luôn bằng hệ số tỉ lệ k.' };
+      return { rows: [['Formula', `$s = ${k}t$`, 'teal'], ['At t', `s = ${k} · ${f(t)} = ${f(d)} km`, 'red'], ['Ratio s : t', t ? `${f(d)} : ${f(t)} = ${k}` : 'Cannot be calculated when t = 0'], ['t = 1; 2; 3 h', `s = ${k}; ${2 * k}; ${3 * k} km`]], note: 'However many times the time increases, the distance increases as many times; the ratio s : t always equals the constant k.' };
     },
-    steps: ['Lập bảng t = 1; 2; 3; 4 và s. Tính các tỉ số s : t.', 'Gấp đôi thời gian thì quãng đường thế nào? Kiểm tra bằng hình.', 'Đổi vận tốc: đồ thị dốc hơn hay thoải hơn?'],
-    ask: ['Hai đại lượng tỉ lệ thuận có tính chất gì?', 'Ví dụ hai đại lượng cùng tăng nhưng không tỉ lệ thuận'],
+    steps: ['Make a table with t = 1; 2; 3; 4 and s. Calculate the ratios s : t.', 'If the time doubles, what happens to the distance? Check with the figure.', 'Change the speed: is the graph steeper or flatter?'],
+    ask: ['What properties do two directly proportional quantities have?', 'An example of two quantities that increase together but are not directly proportional'],
     quiz: [
-      () => { const k = pick([40, 50, 60]), t = ri(2, 5); return { q: `Xe đi đều ${k} km/h. Sau ${t} giờ đi được bao nhiêu km?`, ans: k * t, unit: 'km', hint: 's = k · t.', sol: `s = ${k} · ${t} = ${k * t} km.`, set: { k, t } }; },
-      () => { const k = ri(2, 9), x = ri(2, 6); return { q: `y tỉ lệ thuận với x; khi x = ${x} thì y = ${k * x}. Hệ số tỉ lệ là bao nhiêu?`, ans: k, unit: '', hint: 'k = y : x.', sol: `k = ${k * x} : ${x} = ${k}.` }; }]
+      () => { const k = pick([40, 50, 60]), t = ri(2, 5); return { q: `A car travels at a steady ${k} km/h. After ${t} hours, how many km has it covered?`, ans: k * t, unit: 'km', hint: 's = k · t.', sol: `s = ${k} · ${t} = ${k * t} km.`, set: { k, t } }; },
+      () => { const k = ri(2, 9), x = ri(2, 6); return { q: `y is directly proportional to x; when x = ${x} then y = ${k * x}. What is the constant of proportionality?`, ans: k, unit: '', hint: 'k = y : x.', sol: `k = ${k * x} : ${x} = ${k}.` }; }]
   },
   /* ================= Bài 23 ================= */
   {
-    id: 'ti-le-nghich', group: G6, name: 'Cùng diện tích: tỉ lệ nghịch', ...ngang, play: null,
-    lead: 'Giữ diện tích không đổi: chiều rộng tăng thì chiều cao phải giảm.',
-    keo: 'Kéo góc hình chữ nhật chạy theo đường cong.',
-    params: [P('a', 'Diện tích không đổi a', 12, 36, 24, 6, 'ô'), P('x', 'Chiều rộng x', 3, 12, 4, 0.5, '')],
+    id: 'ti-le-nghich', group: G6, name: 'Same area: inverse proportion', ...ngang, play: null,
+    lead: 'Keep the area fixed: when the width increases, the height must decrease.',
+    keo: 'Drag the corner of the rectangle along the curve.',
+    params: [P('a', 'Fixed area a', 12, 36, 24, 6, 'squares'), P('x', 'Width x', 3, 12, 4, 0.5, '')],
     draw(D, s, set) {
-      const g = Bang(D), { a, x } = s, y = a / x, u = 0.85, ox = -8, oy = -5, f = v => String(+v.toFixed(2)).replace('.', ',');
+      const g = Bang(D), { a, x } = s, y = a / x, u = 0.85, ox = -8, oy = -5, f = v => String(+v.toFixed(2));
       g.rect(ox, oy, x * u, y * u, 'teal', 0.5);
       for (let i = 1; i < x; i++) g.thin(ox + i * u, oy, ox + i * u, oy + y * u, 'ink');
       for (let j = 1; j < y; j++) g.thin(ox, oy + j * u, ox + x * u, oy + j * u, 'ink');
@@ -248,12 +249,12 @@ const MAU = ['#4c8dff', '#ff8a5b', '#2fbf8f', '#ffc12e'];
       g.text(6.5, 3, `$x \\cdot y = ${a}$`); g.text(6.5, 1.2, `$y = \\frac{${a}}{x}$`);
       g.grow(ox - 2.4, oy - 1.2, 8.6, oy + 13 * u);
       D.handle(g.at(ox + x * u, oy + y * u, 0.05), 'wall', X1 => set({ x: within((X1 - ox) / u, 3, 12, 0.5) }));
-      return { rows: [['Chiều rộng x', f(x), 'teal'], ['Chiều cao y', `${a} : ${f(x)} ${Number.isInteger(y * 100) ? '=' : '≈'} ${f(y)}`], ['Tích x · y', `${a}`, 'yellow'], ['Khi x gấp đôi', `x = ${f(2 * x)} thì y = ${f(a / (2 * x))}`]], note: 'x tăng bao nhiêu lần thì y giảm bấy nhiêu lần; tích x · y không đổi.' };
+      return { rows: [['Width x', f(x), 'teal'], ['Height y', `${a} : ${f(x)} ${Number.isInteger(y * 100) ? '=' : '≈'} ${f(y)}`], ['Product x · y', `${a}`, 'yellow'], ['When x doubles', `x = ${f(2 * x)} then y = ${f(a / (2 * x))}`]], note: 'However many times x increases, y decreases as many times; the product x · y is unchanged.' };
     },
-    steps: ['Tìm mọi hình chữ nhật có cạnh là số tự nhiên với diện tích 24 ô.', 'So sánh tỉ số x₁ : x₂ với y₁ : y₂.', 'Bài toán 4 thợ xây 9 ngày: đại lượng nào đóng vai x, y, a?'],
-    ask: ['Phân biệt tỉ lệ thuận và tỉ lệ nghịch', 'Chia theo tỉ lệ nghịch với 4, 6, 8 làm thế nào?'],
+    steps: ['Find all rectangles with natural-number sides and area 24 squares.', 'Compare the ratio x₁ : x₂ with y₁ : y₂.', 'The problem of 4 builders in 9 days: which quantities play the roles of x, y, a?'],
+    ask: ['Tell direct and inverse proportion apart', 'How do you share in inverse proportion to 4, 6, 8?'],
     quiz: [
-      () => { const [n, d, m] = pick([[4, 9, 6], [12, 5, 10], [8, 6, 16], [15, 4, 6]]); return { q: `${n} thợ xây xong bức tường trong ${d} ngày. ${m} thợ (cùng năng suất) xây trong mấy ngày?`, ans: n * d / m, unit: 'ngày', hint: 'Số thợ và số ngày tỉ lệ nghịch.', sol: `${n} · ${d} : ${m} = ${n * d / m} ngày.` }; },
-      () => { const x = pick([3, 4, 6, 8, 12]); return { q: `Hình chữ nhật diện tích 24 ô, chiều rộng ${x} ô. Chiều cao mấy ô?`, ans: 24 / x, unit: 'ô', hint: 'x · y = 24.', sol: `y = 24 : ${x} = ${24 / x}.`, set: { a: 24, x } }; }]
+      () => { const [n, d, m] = pick([[4, 9, 6], [12, 5, 10], [8, 6, 16], [15, 4, 6]]); return { q: `${n} builders finish a wall in ${d} days. ${m} builders (same productivity) take how many days?`, ans: n * d / m, unit: 'days', hint: 'The numbers of builders and days are inversely proportional.', sol: `${n} · ${d} : ${m} = ${n * d / m} days.` }; },
+      () => { const x = pick([3, 4, 6, 8, 12]); return { q: `A rectangle has area 24 squares and width ${x} squares. How many squares is its height?`, ans: 24 / x, unit: 'squares', hint: 'x · y = 24.', sol: `y = 24 : ${x} = ${24 / x}.`, set: { a: 24, x } }; }]
   });
 }

@@ -6,10 +6,10 @@
     const s = BOOK.flatMap(c => c.sections).find(s => s.id === id), pool = [...(s.inner || []), ...items];
     s.inner = order.split(', ').map(name => {
       const i = pool.findIndex(x => x.n === name);
-      if (i < 0) throw new Error(`${id}: thiếu mục ${name}`);
+      if (i < 0) throw new Error(`${id}: missing item ${name}`);
       return pool.splice(i, 1)[0];
     });
-    if (pool.length) throw new Error(`${id}: chưa xếp thứ tự ${pool.map(x => x.n)}`);
+    if (pool.length) throw new Error(`${id}: order not set for ${pool.map(x => x.n)}`);
   };
   /* Hình dùng lại cho nhiều mục. */
   const lawn = '_o 80,80; _e 150,80; _w 10,80; _n 80,10; _s 80,150; _ne 135,25; _nw 25,25; _se 135,135; _sw 25,135; _1 30,30; _2 130,30; _3 130,130; _4 30,130; s _1 _2 _3 _4 _1; s _w _e; s _n _s; s _nw _se; s _sw _ne';

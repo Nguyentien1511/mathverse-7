@@ -1,82 +1,83 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/tn1.js – đừng sửa trực tiếp. */
 /* Hoạt động thực hành trải nghiệm – Toán 7, Kết nối tri thức. Đề tóm tắt theo SGK; lời giải do trang biên soạn. */
 BOOK.push({
- "name": "Hoạt động thực hành trải nghiệm",
+ "name": "Hands-on activities",
  "tap": 1,
  "sections": [
   {
    "id": "tn1-geogebra",
-   "title": "Vẽ hình đơn giản với phần mềm GeoGebra",
+   "title": "Drawing simple figures with GeoGebra",
    "ex": [
     {
      "n": "GeoGebra 1",
      "p": 110,
-     "q": "Vẽ hai đường thẳng song song. Sau khi vẽ, chỉ có đúng một đường thẳng g đi qua điểm đã cho: điều này liên hệ với khẳng định nào?",
+     "q": "Draw two parallel lines. After drawing, there is exactly one line g through the given point: which statement is this related to?",
      "a": [
-      "Vẽ đường thẳng AB, lấy điểm C ngoài AB, dùng công cụ “Đường song song” qua C.",
-      "Chỉ có một đường g: đó là tiên đề Euclid."
+      "Draw line AB, take a point C not on AB and use the “Parallel line” tool through C.",
+      "There is only one line g: that is Euclid's postulate."
      ]
     },
     {
      "n": "GeoGebra 2",
      "p": 111,
-     "q": "Vẽ tia phân giác của góc BAC.",
+     "q": "Draw the bisector of angle BAC.",
      "a": [
-      "Vẽ ba điểm B, A, C, dùng công cụ “Đường phân giác” chọn lần lượt B, A, C; giữ lại nửa đường thẳng xuất phát từ A."
+      "Draw three points B, A, C, use the “Angle bisector” tool choosing B, A, C in turn; keep the half-line starting from A."
      ]
     },
     {
      "n": "GeoGebra 3",
      "p": 112,
-     "q": "Vẽ đường trung trực của đoạn thẳng AB.",
+     "q": "Draw the perpendicular bisector of segment AB.",
      "a": [
-      "Vẽ đoạn AB, lấy trung điểm C, vẽ đường thẳng qua C vuông góc với AB (hoặc dùng công cụ “Đường trung trực”)."
+      "Draw segment AB, take its midpoint C and draw the line through C perpendicular to AB (or use the “Perpendicular bisector” tool)."
      ]
     },
     {
      "n": "GeoGebra 4",
      "p": 113,
-     "q": "Vẽ tam giác ABC có AB = 4 cm, BC = 5 cm, CA = 6 cm. Nếu AB cố định, vẽ được mấy tam giác?",
+     "q": "Draw triangle ABC with AB = 4 cm, BC = 5 cm, CA = 6 cm. With AB fixed, how many triangles can be drawn?",
      "a": [
-      "Vẽ AB = 4; vẽ đường tròn tâm A bán kính 6 và tâm B bán kính 5; C là giao điểm.",
-      "Có hai giao điểm ở hai phía của AB nên vẽ được hai tam giác (bằng nhau)."
+      "Draw AB = 4; draw the circle with centre A and radius 6 and the circle with centre B and radius 5; C is where they meet.",
+      "There are two intersection points, on either side of AB, so two (congruent) triangles can be drawn."
      ]
     },
     {
      "n": "GeoGebra 5",
      "p": 114,
-     "q": "Vẽ tam giác ABC có AB = 6 cm, AC = 5 cm, góc BAC = 60°. Tam giác có phải tam giác nhọn không?",
+     "q": "Draw triangle ABC with AB = 6 cm, AC = 5 cm, angle BAC = 60°. Is the triangle acute?",
      "a": [
-      "Vẽ AB = 6, dựng góc 60° tại A, trên cạnh mới lấy C với AC = 5.",
-      "Dùng công cụ “Góc” đo: ba góc đều nhỏ hơn 90° nên tam giác nhọn."
+      "Draw AB = 6, construct a 60° angle at A, and on the new side take C with AC = 5.",
+      "Measure with the “Angle” tool: all three angles are less than 90°, so the triangle is acute."
      ]
     },
     {
      "n": "GeoGebra 6",
      "p": 114,
-     "q": "Vẽ tam giác ABC có AB = 6 cm, góc BAC = 50°, góc ABC = 60°; và tam giác vuông tại A có AB = 4 cm, BC = 6 cm.",
+     "q": "Draw triangle ABC with AB = 6 cm, angle BAC = 50°, angle ABC = 60°; and a triangle right-angled at A with AB = 4 cm, BC = 6 cm.",
      "a": [
-      "Tam giác thứ nhất: vẽ hai tia tạo góc 50° tại A, 60° tại B; C là giao điểm.",
-      "Tam giác thứ hai: vẽ đường vuông góc với AB tại A, đường tròn tâm B bán kính 6 cắt nó tại C; đo được AC ≈ 4,47 cm."
+      "First triangle: draw two rays making 50° at A and 60° at B; C is where they meet.",
+      "Second triangle: draw the perpendicular to AB at A; the circle with centre B and radius 6 meets it at C; measuring gives AC ≈ 4.47 cm."
      ]
     }
    ]
   },
   {
    "id": "tn1-danso",
-   "title": "Dân số và cơ cấu dân số Việt Nam",
+   "title": "Vietnam's population and population structure",
    "ex": [
     {
-     "n": "Dân số 1",
+     "n": "Population 1",
      "p": 115,
-     "q": "Thu thập số dân Việt Nam 2011–2020 và lập bảng; lập bảng cơ cấu dân số 2020 theo giới tính và nơi sinh sống.",
+     "q": "Collect Vietnam's population for 2011–2020 and make a table; make a table of the 2020 population structure by sex and place of residence.",
      "a": [
-      "Bảng dưới là một bộ số liệu tham khảo (triệu người). Số liệu giữa các nguồn chênh nhau đôi chút, em ghi rõ nguồn mình dùng, chẳng hạn gso.gov.vn.",
-      "Giới tính 2020: nữ 50,2%, nam 49,8%. Nơi sinh sống: thành thị 36,8%, nông thôn 63,2%."
+      "The table below is one set of reference data (million people). Figures differ slightly between sources; state the source you use, for example gso.gov.vn.",
+      "Sex, 2020: female 50.2%, male 49.8%. Residence: urban 36.8%, rural 63.2%."
      ],
      "f": {
       "tab": [
        [
-        "Năm",
+        "Year",
         "2011",
         "2012",
         "2013",
@@ -89,7 +90,7 @@ BOOK.push({
         "2020"
        ],
        [
-        "Triệu người",
+        "Million people",
         "88,87",
         "89,9",
         "90,75",
@@ -105,16 +106,16 @@ BOOK.push({
      }
     },
     {
-     "n": "Dân số 2",
+     "n": "Population 2",
      "p": 115,
-     "q": "Vẽ biểu đồ đoạn thẳng số dân 2011–2020 và biểu đồ quạt cơ cấu dân số 2020.",
+     "q": "Draw a line graph of the population 2011–2020 and a pie chart of the 2020 population structure.",
      "a": [
-      "Vẽ như các hình dưới."
+      "Draw them as in the figures below."
      ],
      "f": [
       {
        "line": {
-        "t": "Dân số Việt Nam 2011–2020",
+        "t": "Vietnam's population 2011–2020",
         "x": [
          "11",
          "12",
@@ -129,7 +130,7 @@ BOOK.push({
         ],
         "s": [
          [
-          "Triệu người",
+          "Million people",
           [
            88.87,
            89.9,
@@ -144,21 +145,21 @@ BOOK.push({
           ]
          ]
         ],
-        "u": "triệu người",
+        "u": "million people",
         "lo": 80,
         "hi": 100
        }
       },
       {
        "pie": {
-        "t": "Theo giới tính (2020)",
+        "t": "By sex (2020)",
         "d": [
          [
-          "Nữ",
+          "Girls",
           50.2
          ],
          [
-          "Nam",
+          "Boys",
           49.8
          ]
         ]
@@ -166,14 +167,14 @@ BOOK.push({
       },
       {
        "pie": {
-        "t": "Theo nơi sinh sống (2020)",
+        "t": "By place of residence (2020)",
         "d": [
          [
-          "Thành thị",
+          "Urban",
           36.8
          ],
          [
-          "Nông thôn",
+          "Rural",
           63.2
          ]
         ]
@@ -182,13 +183,13 @@ BOOK.push({
      ]
     },
     {
-     "n": "Dân số 3",
+     "n": "Population 3",
      "p": 115,
-     "q": "Nhận xét xu thế dân số 2011–2020, cơ cấu dân số 2020 và tính số dân thành thị, nông thôn năm 2020.",
+     "q": "Comment on the population trend 2011–2020 and the 2020 structure, and calculate the urban and rural populations in 2020.",
      "a": [
-      "Dân số tăng liên tục.",
-      "Nữ nhiều hơn nam một chút; phần lớn dân sống ở nông thôn.",
-      "Thành thị: $36{,}8\\% \\cdot  97{,}58 \\approx 35{,}91$ triệu; nông thôn $\\approx 61{,}67$ triệu."
+      "The population keeps increasing.",
+      "There are slightly more women than men; most people live in rural areas.",
+      "Urban: $36.8\\% \\cdot  97.58 \\approx 35.91$ million; rural $\\approx 61.67$ million."
      ]
     }
    ]

@@ -114,38 +114,38 @@ const NOIDUNG = {
    "summary": "Angles in special positions (adjacent supplementary, vertical), angle bisectors, tests and properties of parallel lines, Euclid's postulate.",
    "terms": [
     {
-     "vi": "Góc so le trong",
+     "vi": "Alternate interior angles",
      "en": "Alternate Interior Angles",
      "ipa": "/ˈɔːl.tə.nət ɪnˈtɪə.ri.ər ˈæŋ.ɡəlz/",
-     "defVi": "Cặp góc nằm ở phía trong hai đường thẳng và nằm ở hai phía khác nhau của đường thẳng cắt.",
+     "defVi": "A pair of angles lying between the two lines and on different sides of the transversal.",
      "defEn": "A pair of angles on opposite sides of a transversal and between two lines."
     },
     {
-     "vi": "Góc đồng vị",
+     "vi": "Corresponding angles",
      "en": "Corresponding Angles",
      "ipa": "/ˌkɒr.ɪˈspɒn.dɪŋ ˈæŋ.ɡəlz/",
-     "defVi": "Cặp góc nằm ở cùng một vị trí tương ứng tại hai giao điểm của đường thẳng cắt với hai đường thẳng.",
+     "defVi": "A pair of angles in the same relative position at the two points where the transversal meets the two lines.",
      "defEn": "Angles that occupy the same relative position at each intersection where a transversal crosses two lines."
     },
     {
-     "vi": "Tia phân giác của một góc",
+     "vi": "Angle bisector",
      "en": "Angle Bisector",
      "ipa": "/ˈæŋ.ɡəl baɪˈsek.tər/",
-     "defVi": "Tia nằm giữa hai cạnh của góc và tạo với hai cạnh ấy hai góc bằng nhau.",
+     "defVi": "The ray lying between the two sides of an angle and forming two equal angles with them.",
      "defEn": "A ray that divides an angle into two equal angles."
     },
     {
-     "vi": "Hai góc đối đỉnh",
+     "vi": "Two vertical angles",
      "en": "Vertical angles",
      "ipa": "",
-     "defVi": "Mỗi cạnh của góc này là tia đối của một cạnh góc kia.",
+     "defVi": "Each side of one angle is the opposite ray of a side of the other.",
      "defEn": ""
     },
     {
-     "vi": "Hai góc kề bù",
+     "vi": "Two adjacent supplementary angles",
      "en": "Linear pair",
      "ipa": "",
-     "defVi": "Hai góc kề nhau có tổng bằng 180°.",
+     "defVi": "Two adjacent angles whose sum is 180°.",
      "defEn": ""
     }
    ]
@@ -161,38 +161,38 @@ const NOIDUNG = {
    "summary": "Angle sum of a triangle ($180^\\circ$), the three congruence cases (SSS, SAS, ASA), isosceles triangles and perpendicular bisectors.",
    "terms": [
     {
-     "vi": "Tam giác bằng nhau",
+     "vi": "Congruent triangles",
      "en": "Congruent Triangles",
      "ipa": "/ˈkɒŋ.ɡru.ənt ˈtraɪ.æŋ.ɡəlz/",
-     "defVi": "Hai tam giác có các cạnh tương ứng bằng nhau và các góc tương ứng bằng nhau: $\\triangle ABC = \\triangle DEF$.",
+     "defVi": "Two triangles with equal corresponding sides and equal corresponding angles: $\\triangle ABC = \\triangle DEF$.",
      "defEn": "Two triangles that have the exact same side lengths and corresponding angle measures."
     },
     {
-     "vi": "Trường hợp cạnh – góc – cạnh (c.g.c)",
+     "vi": "Side – angle – side case (SAS)",
      "en": "Side-Angle-Side (SAS)",
      "ipa": "/saɪd ˈæŋ.ɡəl saɪd/",
-     "defVi": "Nếu hai cạnh và góc xen giữa của tam giác này bằng hai cạnh và góc xen giữa của tam giác kia thì hai tam giác bằng nhau.",
+     "defVi": "If two sides and the included angle of one triangle equal two sides and the included angle of another, the two triangles are congruent.",
      "defEn": "If two sides and the included angle of one triangle equal those of another, the triangles are congruent."
     },
     {
-     "vi": "Tam giác cân",
+     "vi": "Isosceles triangle",
      "en": "Isosceles Triangle",
      "ipa": "/aɪˈsɒs.ə.liːz ˈtraɪ.æŋ.ɡəl/",
-     "defVi": "Tam giác có hai cạnh bằng nhau. Trong tam giác cân, hai góc ở đáy bằng nhau.",
+     "defVi": "A triangle with two equal sides. In an isosceles triangle the two base angles are equal.",
      "defEn": "A triangle with at least two equal sides and two equal base angles."
     },
     {
-     "vi": "Giàn tam giác (Kết cấu cầu)",
+     "vi": "Triangular truss (bridge structure)",
      "en": "Triangular Truss",
      "ipa": "/traɪˈæŋ.ɡjʊ.lər trʌs/",
-     "defVi": "Kết cấu gồm các thanh tạo thành tam giác cố định theo tính chất c.c.c, giúp cầu không bị biến dạng khi chịu tải nặng.",
+     "defVi": "A structure of bars forming triangles that are rigid by the SSS property, so the bridge does not deform under heavy loads.",
      "defEn": "A rigid structural framework of interconnected triangles that distributes loads without deforming."
     },
     {
-     "vi": "Đường trung trực",
+     "vi": "Perpendicular bisector",
      "en": "Perpendicular bisector",
      "ipa": "",
-     "defVi": "Đường thẳng vuông góc với đoạn thẳng tại trung điểm của nó.",
+     "defVi": "The line perpendicular to a segment at its midpoint.",
      "defEn": ""
     }
    ]
@@ -403,38 +403,38 @@ const NOIDUNG = {
    "summary": "Relations between angles and opposite sides, perpendicular and oblique segments, the triangle inequality, and concurrency of special lines in a triangle.",
    "terms": [
     {
-     "vi": "Bất đẳng thức tam giác",
+     "vi": "Triangle inequality",
      "en": "Triangle Inequality",
      "ipa": "/ˈtraɪ.æŋ.ɡəl ˌɪn.ɪˈkwɒl.ə.ti/",
-     "defVi": "Trong một tam giác, tổng độ dài hai cạnh bất kì luôn lớn hơn độ dài cạnh còn lại: $a + b > c$.",
+     "defVi": "In a triangle, the sum of any two sides is always greater than the third side: $a + b > c$.",
      "defEn": "The sum of the lengths of any two sides of a triangle is always greater than the length of the third side."
     },
     {
-     "vi": "Trọng tâm của tam giác",
+     "vi": "Centroid of a triangle",
      "en": "Centroid of a Triangle",
      "ipa": "/ˈsen.trɔɪd/",
-     "defVi": "Giao điểm $G$ của ba đường trung tuyến trong tam giác; trọng tâm cách mỗi đỉnh một khoảng bằng $\\frac{2}{3}$ độ dài đường trung tuyến đi qua đỉnh ấy.",
+     "defVi": "The point $G$ where the three medians of a triangle meet; the distance from the centroid to each vertex is $\\frac{2}{3}$ of the median through that vertex.",
      "defEn": "The intersection point of the three medians, located $\\frac{2}{3}$ of the distance from each vertex to the midpoint of the opposite side."
     },
     {
-     "vi": "Trực tâm",
+     "vi": "Orthocentre",
      "en": "Orthocenter",
      "ipa": "/ˈɔː.θəʊˌsen.tər/",
-     "defVi": "Giao điểm của ba đường cao trong một tam giác.",
+     "defVi": "The point where the three altitudes of a triangle meet.",
      "defEn": "The common intersection point of the three altitudes of a triangle."
     },
     {
-     "vi": "Đường trung tuyến",
+     "vi": "Median",
      "en": "Median",
      "ipa": "",
-     "defVi": "Đoạn thẳng nối một đỉnh với trung điểm cạnh đối diện.",
+     "defVi": "The segment joining a vertex to the midpoint of the opposite side.",
      "defEn": ""
     },
     {
-     "vi": "Đường cao",
+     "vi": "Altitude",
      "en": "Altitude",
      "ipa": "",
-     "defVi": "Đoạn vuông góc kẻ từ một đỉnh đến đường thẳng chứa cạnh đối diện.",
+     "defVi": "The perpendicular segment from a vertex to the line containing the opposite side.",
      "defEn": ""
     }
    ]
@@ -450,31 +450,31 @@ const NOIDUNG = {
    "summary": "Cuboids, cubes, right triangular and quadrilateral prisms; lateral surface area ($S_{xq}$) and volume ($V$).",
    "terms": [
     {
-     "vi": "Hình hộp chữ nhật",
+     "vi": "Cuboid",
      "en": "Rectangular Prism",
      "ipa": "/rekˈtæŋ.ɡjʊ.lər ˈprɪz.əm/",
-     "defVi": "Hình khối có $6$ mặt là hình chữ nhật, $8$ đỉnh, $12$ cạnh. $S_{xq} = 2(a+b)h$, $V = abh$.",
+     "defVi": "A solid with $6$ rectangular faces, $8$ vertices and $12$ edges. $S_{xq} = 2(a+b)h$, $V = abh$.",
      "defEn": "A 3D solid with 6 rectangular faces, 8 vertices, and 12 edges. $V = a \\cdot b \\cdot h$."
     },
     {
-     "vi": "Hình lăng trụ đứng tam giác",
+     "vi": "Triangular right prism",
      "en": "Triangular Right Prism",
      "ipa": "/traɪˈæŋ.ɡjʊ.lər raɪt ˈprɪz.əm/",
-     "defVi": "Hình khối có $2$ mặt đáy là hai tam giác song song bằng nhau và $3$ mặt bên là hình chữ nhật.",
+     "defVi": "A solid with $2$ parallel congruent triangular bases and $3$ rectangular lateral faces.",
      "defEn": "A prism with two congruent parallel triangular bases and three rectangular lateral faces."
     },
     {
-     "vi": "Diện tích xung quanh & Thể tích",
+     "vi": "Lateral surface area & volume",
      "en": "Lateral Area & Volume",
      "ipa": "/ˈlæt.ər.əl ˈeə.ri.ə ænd ˈvɒl.juːm/",
-     "defVi": "$S_{xq} = C_{\\text{đáy}} \\cdot h$ (tổng diện tích các mặt bên); $V = S_{\\text{đáy}} \\cdot h$ (không gian bên trong khối).",
+     "defVi": "$S_{xq} = C_{\\text{base}} \\cdot h$ (total area of the lateral faces); $V = S_{\\text{base}} \\cdot h$ (the space inside the solid).",
      "defEn": "Lateral area $S_{xq} = P_{\\text{base}} \\cdot h$; Volume $V = A_{\\text{base}} \\cdot h$."
     },
     {
-     "vi": "Hình lập phương",
+     "vi": "Cube",
      "en": "Cube",
      "ipa": "",
-     "defVi": "Hình hộp chữ nhật có sáu mặt đều là hình vuông.",
+     "defVi": "A cuboid whose six faces are all squares.",
      "defEn": ""
     }
    ]

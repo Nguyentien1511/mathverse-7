@@ -1,3 +1,4 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/c1.js – đừng sửa trực tiếp. */
 /* Chương I. Số hữu tỉ – Toán 7, Kết nối tri thức. Đề tóm tắt theo SGK; lời giải do trang biên soạn. */
 BOOK.push({
  "name": "Chapter I. Rational numbers",
@@ -5,86 +6,86 @@ BOOK.push({
  "sections": [
   {
    "id": "c1-b1",
-   "title": "Bài 1. Tập hợp các số hữu tỉ",
+   "title": "Lesson 1. The set of rational numbers",
    "goals": [
-    "Nhận biết số hữu tỉ, số đối và viết kí hiệu $\\mathbb{Q}$.",
-    "Biểu diễn số hữu tỉ trên trục số.",
-    "So sánh và sắp xếp các số hữu tỉ."
+    "Recognise rational numbers and opposite numbers, and write the symbol $\\mathbb{Q}$.",
+    "Show rational numbers on the number line.",
+    "Compare and order rational numbers."
    ],
    "know": [
-    "Số hữu tỉ là số viết được dưới dạng $\\frac{a}{b}$ với $a, b \\in \\mathbb{Z}$, $b \\ne 0$. Tập hợp các số hữu tỉ kí hiệu là $\\mathbb{Q}$.",
-    "Số nguyên, số thập phân, hỗn số đều là số hữu tỉ vì viết được thành phân số.",
-    "Số đối của số hữu tỉ $a$ là $-a$; hai số đối nhau nằm ở hai phía của điểm O và cách O một khoảng bằng nhau.",
-    "Muốn so sánh hai số hữu tỉ, viết chúng thành phân số cùng mẫu dương rồi so sánh tử. Trên trục số nằm ngang, điểm $a$ ở trước điểm $b$ thì $a < b$."
+    "A rational number is a number that can be written as $\\frac{a}{b}$ with $a, b \\in \\mathbb{Z}$, $b \\ne 0$. The set of rational numbers is written $\\mathbb{Q}$.",
+    "Integers, decimals and mixed numbers are all rational numbers because they can be written as fractions.",
+    "The opposite of the rational number $a$ is $-a$; two opposite numbers lie on different sides of point O, at the same distance from O.",
+    "To compare two rational numbers, write them as fractions with the same positive denominator and compare the numerators. On a horizontal number line, if point $a$ is to the left of point $b$, then $a < b$."
    ],
    "steps": [
     [
-     "Viết $-1{,}25$; $2\\frac{1}{3}$; $7$ dưới dạng phân số.",
-     "$-1{,}25 = \\frac{-5}{4}$; $2\\frac{1}{3} = \\frac{7}{3}$; $7 = \\frac{7}{1}$."
+     "Write $-1.25$; $2\\frac{1}{3}$; $7$ as fractions.",
+     "$-1.25 = \\frac{-5}{4}$; $2\\frac{1}{3} = \\frac{7}{3}$; $7 = \\frac{7}{1}$."
     ],
     [
-     "Muốn biểu diễn $\\frac{-3}{4}$ trên trục số, em chia đoạn đơn vị thành mấy phần?",
-     "Chia thành 4 phần bằng nhau, mỗi phần là $\\frac{1}{4}$; lấy 3 phần về phía trước điểm O."
+     "To show $\\frac{-3}{4}$ on the number line, into how many parts do you divide the unit segment?",
+     "Divide it into 4 equal parts, each worth $\\frac{1}{4}$; take 3 parts to the left of point O."
     ],
     [
-     "So sánh $\\frac{-2}{3}$ và $\\frac{-3}{5}$.",
-     "$\\frac{-2}{3} = \\frac{-10}{15}$, $\\frac{-3}{5} = \\frac{-9}{15}$. Vì $-10 < -9$ nên $\\frac{-2}{3} < \\frac{-3}{5}$."
+     "Compare $\\frac{-2}{3}$ and $\\frac{-3}{5}$.",
+     "$\\frac{-2}{3} = \\frac{-10}{15}$, $\\frac{-3}{5} = \\frac{-9}{15}$. Since $-10 < -9$, we get $\\frac{-2}{3} < \\frac{-3}{5}$."
     ]
    ],
    "example": [
-    "Sắp xếp $-0{,}5$; $\\frac{3}{4}$; $-\\frac{4}{5}$ theo thứ tự tăng dần.",
-    "Đổi: $-0{,}5 = -\\frac{10}{20}$, $\\frac{3}{4} = \\frac{15}{20}$, $-\\frac{4}{5} = -\\frac{16}{20}$.",
-    "Vì $-16 < -10 < 15$ nên $-\\frac{4}{5} < -0{,}5 < \\frac{3}{4}$."
+    "Arrange $-0.5$; $\\frac{3}{4}$; $-\\frac{4}{5}$ in increasing order.",
+    "Convert: $-0.5 = -\\frac{10}{20}$, $\\frac{3}{4} = \\frac{15}{20}$, $-\\frac{4}{5} = -\\frac{16}{20}$.",
+    "Since $-16 < -10 < 15$, we get $-\\frac{4}{5} < -0.5 < \\frac{3}{4}$."
    ],
    "mistakes": [
-    "Cho rằng số âm có giá trị tuyệt đối lớn hơn thì lớn hơn. Ví dụ $-2{,}5 < -2{,}125$.",
-    "Quên đưa mẫu về số dương trước khi so sánh tử.",
-    "Cho rằng số nguyên không phải số hữu tỉ."
+    "Thinking that the negative number with the larger absolute value is the greater one. For example $-2.5 < -2.125$.",
+    "Forgetting to make the denominators positive before comparing numerators.",
+    "Thinking that integers are not rational numbers."
    ],
    "check": [
     [
-     "Số đối của $-\\frac{5}{7}$ là số nào?",
+     "What is the opposite of $-\\frac{5}{7}$?",
      "$\\frac{5}{7}$."
     ],
     [
-     "$\\frac{-3}{-8}$ lớn hơn hay nhỏ hơn 0?",
-     "Lớn hơn 0 vì $\\frac{-3}{-8} = \\frac{3}{8}$."
+     "Is $\\frac{-3}{-8}$ greater or less than 0?",
+     "Greater than 0, because $\\frac{-3}{-8} = \\frac{3}{8}$."
     ]
    ],
    "inner": [
     {
      "n": "HĐ1",
      "p": 6,
-     "q": "Chỉ số WHtR bằng số đo vòng bụng chia cho chiều cao (cùng đơn vị). Ông An cao 180 cm, vòng bụng 108 cm; ông Chung cao 160 cm, vòng bụng 70 cm. Tính chỉ số của mỗi người.",
+     "q": "The WHtR index is the waist measurement divided by the height (same unit). Mr An is 180 cm tall with a 108 cm waist; Mr Chung is 160 cm tall with a 70 cm waist. Find each man's index.",
      "a": [
-      "Ông An: $108 : 180 = 0{,}6$.",
-      "Ông Chung: $70 : 160 = 0{,}4375$."
+      "Mr An: $108 : 180 = 0.6$.",
+      "Mr Chung: $70 : 160 = 0.4375$."
      ]
     },
     {
      "n": "HĐ2",
      "p": 6,
-     "q": "Ta có $1{,}5 = \\frac{3}{2} = \\frac{6}{4} = \\frac{9}{6} = \\ldots$ Hãy viết ba phân số bằng nhau và bằng: a) $-2{,}5$; b) $2\\frac{3}{4}$.",
+     "q": "We have $1.5 = \\frac{3}{2} = \\frac{6}{4} = \\frac{9}{6} = \\ldots$ Write three equal fractions that are equal to: a) $-2.5$; b) $2\\frac{3}{4}$.",
      "a": [
-      "a) $-2{,}5 = \\frac{-5}{2} = \\frac{-10}{4} = \\frac{-25}{10}$.",
+      "a) $-2.5 = \\frac{-5}{2} = \\frac{-10}{4} = \\frac{-25}{10}$.",
       "b) $2\\frac{3}{4} = \\frac{11}{4} = \\frac{22}{8} = \\frac{33}{12}$."
      ]
     },
     {
      "n": "Luyện tập 1",
      "p": 6,
-     "q": "Giải thích vì sao $8$; $-3{,}3$; $3\\frac{2}{3}$ đều là số hữu tỉ. Tìm số đối của mỗi số.",
+     "q": "Explain why $8$; $-3.3$; $3\\frac{2}{3}$ are all rational numbers. Find the opposite of each.",
      "a": [
-      "Cả ba viết được thành phân số: $8 = \\frac{8}{1}$, $-3{,}3 = \\frac{-33}{10}$, $3\\frac{2}{3} = \\frac{11}{3}$.",
-      "Số đối lần lượt là $-8$; $3{,}3$; $-3\\frac{2}{3}$."
+      "All three can be written as fractions: $8 = \\frac{8}{1}$, $-3.3 = \\frac{-33}{10}$, $3\\frac{2}{3} = \\frac{11}{3}$.",
+      "The opposites are, in order, $-8$; $3.3$; $-3\\frac{2}{3}$."
      ]
     },
     {
      "n": "Câu hỏi",
      "p": 7,
-     "q": "Mỗi điểm A, B, C trên trục số (Hình 1.4) biểu diễn số hữu tỉ nào?",
+     "q": "Which rational number does each of the points A, B, C on the number line (Figure 1.4) represent?",
      "a": [
-      "Đoạn đơn vị được chia thành 6 phần bằng nhau, mỗi phần bằng $\\frac{1}{6}$.",
+      "The unit segment is divided into 6 equal parts, each worth $\\frac{1}{6}$.",
       "A: $\\frac{5}{3}$; B: $-\\frac{5}{6}$; C: $-\\frac{13}{6}$."
      ],
      "f": {
@@ -138,10 +139,10 @@ BOOK.push({
     {
      "n": "Luyện tập 2",
      "p": 7,
-     "q": "Biểu diễn các số hữu tỉ $\\frac{5}{4}$ và $-\\frac{5}{4}$ trên trục số.",
+     "q": "Show the rational numbers $\\frac{5}{4}$ and $-\\frac{5}{4}$ on the number line.",
      "a": [
-      "Chia mỗi đoạn đơn vị thành 4 phần bằng nhau.",
-      "Đi 5 phần về phía sau O được điểm $\\frac{5}{4}$; đi 5 phần về phía trước O được điểm $-\\frac{5}{4}$."
+      "Divide each unit segment into 4 equal parts.",
+      "Go 5 parts to the right of O to reach $\\frac{5}{4}$; go 5 parts to the left of O to reach $-\\frac{5}{4}$."
      ],
      "f": {
       "num": {
@@ -190,18 +191,18 @@ BOOK.push({
     {
      "n": "HĐ3",
      "p": 8,
-     "q": "Viết các số sau dưới dạng phân số rồi so sánh: a) $-1{,}5$ và $\\frac{5}{2}$; b) $-0{,}375$ và $-\\frac{5}{8}$.",
+     "q": "Write these numbers as fractions, then compare: a) $-1.5$ and $\\frac{5}{2}$; b) $-0.375$ and $-\\frac{5}{8}$.",
      "a": [
-      "a) $-1{,}5 = \\frac{-3}{2} < \\frac{5}{2}$.",
-      "b) $-0{,}375 = -\\frac{3}{8}$. Vì $-3 > -5$ nên $-0{,}375 > -\\frac{5}{8}$."
+      "a) $-1.5 = \\frac{-3}{2} < \\frac{5}{2}$.",
+      "b) $-0.375 = -\\frac{3}{8}$. Since $-3 > -5$, we get $-0.375 > -\\frac{5}{8}$."
      ]
     },
     {
      "n": "HĐ4",
      "p": 8,
-     "q": "Biểu diễn $-1{,}5$ và $\\frac{5}{2}$ trên trục số. Điểm $-1{,}5$ nằm trước hay nằm sau điểm $\\frac{5}{2}$?",
+     "q": "Show $-1.5$ and $\\frac{5}{2}$ on the number line. Is point $-1.5$ to the left or to the right of point $\\frac{5}{2}$?",
      "a": [
-      "Điểm $-1{,}5$ nằm trước điểm $\\frac{5}{2}$, phù hợp với $-1{,}5 < \\frac{5}{2}$."
+      "Point $-1.5$ is to the left of point $\\frac{5}{2}$, which matches $-1.5 < \\frac{5}{2}$."
      ],
      "f": {
       "num": {
@@ -250,48 +251,48 @@ BOOK.push({
     {
      "n": "Luyện tập 3",
      "p": 8,
-     "q": "Sắp xếp theo thứ tự từ nhỏ đến lớn: $5\\frac{1}{4}$; $-2$; $3{,}125$; $-\\frac{3}{2}$.",
+     "q": "Arrange from smallest to largest: $5\\frac{1}{4}$; $-2$; $3.125$; $-\\frac{3}{2}$.",
      "a": [
-      "$-2 < -\\frac{3}{2} < 3{,}125 < 5\\frac{1}{4}$."
+      "$-2 < -\\frac{3}{2} < 3.125 < 5\\frac{1}{4}$."
      ]
     },
     {
      "n": "Vận dụng",
      "p": 8,
-     "q": "Theo chỉ số WHtR (nam, người trưởng thành: từ 0,43 đến 0,52 là tốt; lớn hơn thì thừa cân, béo phì), ông An (0,6) hay ông Chung (0,4375) có sức khoẻ tốt hơn?",
+     "q": "By the WHtR index (adult male: 0.43 to 0.52 is good; higher means overweight or obese), who is healthier, Mr An (0.6) or Mr Chung (0.4375)?",
      "a": [
-      "Chỉ số của ông Chung là $0{,}4375$, nằm trong mức tốt; chỉ số của ông An là $0{,}6$, ở mức thừa cân, béo phì.",
-      "Vậy tính theo WHtR, sức khoẻ của ông Chung tốt hơn."
+      "Mr Chung's index is $0.4375$, in the good range; Mr An's index is $0.6$, in the overweight or obese range.",
+      "So, by WHtR, Mr Chung is healthier."
      ],
-     "h": "Đối chiếu từng chỉ số với bảng phân loại trong sách."
+     "h": "Check each index against the classification table in the textbook."
     }
    ],
    "ex": [
     {
      "n": "1.1",
      "p": 9,
-     "q": "Mỗi khẳng định sau đúng hay sai? a) $0{,}25 \\in \\mathbb{Q}$; b) $-\\frac{6}{7} \\in \\mathbb{Q}$; c) $-235 \\notin \\mathbb{Q}$.",
+     "q": "Is each statement true or false? a) $0.25 \\in \\mathbb{Q}$; b) $-\\frac{6}{7} \\in \\mathbb{Q}$; c) $-235 \\notin \\mathbb{Q}$.",
      "a": [
-      "a) Đúng vì $0{,}25 = \\frac{1}{4}$.",
-      "b) Đúng.",
-      "c) Sai vì $-235 = \\frac{-235}{1}$ là số hữu tỉ."
+      "a) True, because $0.25 = \\frac{1}{4}$.",
+      "b) True.",
+      "c) False, because $-235 = \\frac{-235}{1}$ is a rational number."
      ]
     },
     {
      "n": "1.2",
      "p": 9,
-     "q": "Tìm số đối của: a) $-0{,}75$; b) $6\\frac{1}{5}$.",
+     "q": "Find the opposite of: a) $-0.75$; b) $6\\frac{1}{5}$.",
      "a": [
-      "a) $0{,}75$.",
+      "a) $0.75$.",
       "b) $-6\\frac{1}{5}$."
      ]
     },
     {
      "n": "1.3",
      "p": 9,
-     "q": "Các điểm A, B, C, D trên trục số (Hình 1.7) biểu diễn những số hữu tỉ nào?",
+     "q": "Which rational numbers do the points A, B, C, D on the number line (Figure 1.7) represent?",
      "a": [
-      "Đoạn đơn vị chia thành 6 phần bằng nhau.",
+      "The unit segment is divided into 6 equal parts.",
       "A: $-\\frac{7}{6}$; B: $-\\frac{1}{3}$; C: $\\frac{1}{2}$; D: $\\frac{4}{3}$."
      ],
      "f": {
@@ -345,10 +346,10 @@ BOOK.push({
     {
      "n": "1.4",
      "p": 9,
-     "q": "a) Trong các phân số $\\frac{5}{-8}$; $\\frac{10}{16}$; $\\frac{20}{-32}$; $\\frac{-10}{16}$; $\\frac{-25}{40}$; $\\frac{35}{-48}$, những phân số nào biểu diễn số $-0{,}625$? b) Biểu diễn $-0{,}625$ trên trục số.",
+     "q": "a) Among the fractions $\\frac{5}{-8}$; $\\frac{10}{16}$; $\\frac{20}{-32}$; $\\frac{-10}{16}$; $\\frac{-25}{40}$; $\\frac{35}{-48}$, which ones represent $-0.625$? b) Show $-0.625$ on the number line.",
      "a": [
-      "a) $-0{,}625 = -\\frac{5}{8}$. Các phân số bằng $-\\frac{5}{8}$ là $\\frac{5}{-8}$, $\\frac{20}{-32}$, $\\frac{-10}{16}$, $\\frac{-25}{40}$.",
-      "b) Chia đoạn đơn vị thành 8 phần, từ O đi 5 phần về phía trước."
+      "a) $-0.625 = -\\frac{5}{8}$. The fractions equal to $-\\frac{5}{8}$ are $\\frac{5}{-8}$, $\\frac{20}{-32}$, $\\frac{-10}{16}$, $\\frac{-25}{40}$.",
+      "b) Divide the unit segment into 8 parts and go 5 parts to the left of O."
      ],
      "f": {
       "num": {
@@ -385,32 +386,32 @@ BOOK.push({
     {
      "n": "1.5",
      "p": 9,
-     "q": "So sánh: a) $-2{,}5$ và $-2{,}125$; b) $-\\frac{1}{10000}$ và $\\frac{1}{23456}$.",
+     "q": "Compare: a) $-2.5$ and $-2.125$; b) $-\\frac{1}{10000}$ and $\\frac{1}{23456}$.",
      "a": [
-      "a) Vì $2{,}5 > 2{,}125$ nên $-2{,}5 < -2{,}125$.",
-      "b) $-\\frac{1}{10000} < 0 < \\frac{1}{23456}$ nên $-\\frac{1}{10000} < \\frac{1}{23456}$."
+      "a) Since $2.5 > 2.125$, we get $-2.5 < -2.125$.",
+      "b) $-\\frac{1}{10000} < 0 < \\frac{1}{23456}$, so $-\\frac{1}{10000} < \\frac{1}{23456}$."
      ]
     },
     {
      "n": "1.6",
      "p": 9,
-     "q": "Tuổi thọ trung bình dự kiến (người sinh năm 2019) của một số nước cho trong bảng. Sắp xếp các nước theo tuổi thọ từ nhỏ đến lớn.",
+     "q": "The table gives the average life expectancy (people born in 2019) in some countries. Arrange the countries by life expectancy from lowest to highest.",
      "a": [
-      "$78\\frac{1}{2} < 81\\frac{2}{5} < 82{,}5 < 83 < 83\\frac{1}{5}$.",
-      "Thứ tự: Mỹ, Anh, Pháp, Australia, Tây Ban Nha."
+      "$78\\frac{1}{2} < 81\\frac{2}{5} < 82.5 < 83 < 83\\frac{1}{5}$.",
+      "Order: USA, United Kingdom, France, Australia, Spain."
      ],
      "f": {
       "tab": [
        [
-        "Quốc gia",
+        "Country",
         "Australia",
-        "Pháp",
-        "Tây Ban Nha",
-        "Anh",
-        "Mỹ"
+        "France",
+        "Spain",
+        "United Kingdom",
+        "USA"
        ],
        [
-        "Tuổi thọ",
+        "Life expectancy",
         "83",
         "82,5",
         "$83\\frac{1}{5}$",
@@ -424,49 +425,49 @@ BOOK.push({
   },
   {
    "id": "c1-b2",
-   "title": "Bài 2. Cộng, trừ, nhân, chia số hữu tỉ",
+   "title": "Lesson 2. Adding, subtracting, multiplying and dividing rational numbers",
    "goals": [
-    "Thực hiện bốn phép tính trên $\\mathbb{Q}$.",
-    "Dùng tính chất giao hoán, kết hợp, phân phối và quy tắc dấu ngoặc để tính hợp lí.",
-    "Giải bài toán thực tế liên quan đến số hữu tỉ."
+    "Carry out the four operations in $\\mathbb{Q}$.",
+    "Use the commutative, associative and distributive properties and the bracket rule to calculate efficiently.",
+    "Solve real-life problems involving rational numbers."
    ],
    "know": [
-    "Cộng, trừ: viết hai số thành phân số cùng mẫu rồi cộng, trừ tử; với số thập phân có thể tính như số thập phân.",
-    "Quy tắc dấu ngoặc: bỏ ngoặc có dấu $-$ đằng trước thì đổi dấu mọi số hạng trong ngoặc.",
-    "Nhân: $\\frac{a}{b} \\cdot  \\frac{c}{d} = \\frac{ac}{bd}$. Chia: $\\frac{a}{b} : \\frac{c}{d} = \\frac{a}{b} \\cdot  \\frac{d}{c}$ (với $c \\ne 0$).",
-    "Phép nhân phân phối đối với phép cộng: $a(b + c) = ab + ac$. Chiều ngược lại giúp đặt thừa số chung để tính nhanh."
+    "Addition and subtraction: write both numbers as fractions with the same denominator, then add or subtract the numerators; decimals can be handled as decimals.",
+    "Bracket rule: when you remove brackets preceded by $-$, change the sign of every term inside.",
+    "Multiplication: $\\frac{a}{b} \\cdot  \\frac{c}{d} = \\frac{ac}{bd}$. Division: $\\frac{a}{b} : \\frac{c}{d} = \\frac{a}{b} \\cdot  \\frac{d}{c}$ (with $c \\ne 0$).",
+    "Multiplication distributes over addition: $a(b + c) = ab + ac$. Used backwards, it lets you take out a common factor to calculate quickly."
    ],
    "steps": [
     [
-     "Tính $\\frac{3}{4} - \\frac{5}{6}$.",
+     "Calculate $\\frac{3}{4} - \\frac{5}{6}$.",
      "$\\frac{9}{12} - \\frac{10}{12} = -\\frac{1}{12}$."
     ],
     [
-     "Bỏ ngoặc: $2{,}5 - (1{,}5 - 3)$.",
-     "$2{,}5 - 1{,}5 + 3 = 4$."
+     "Remove the brackets: $2.5 - (1.5 - 3)$.",
+     "$2.5 - 1.5 + 3 = 4$."
     ],
     [
-     "Tính nhanh $\\frac{5}{7} \\cdot  13 + \\frac{5}{7} \\cdot  1$.",
+     "Calculate quickly $\\frac{5}{7} \\cdot  13 + \\frac{5}{7} \\cdot  1$.",
      "$\\frac{5}{7} \\cdot  (13 + 1) = \\frac{5}{7} \\cdot  14 = 10$."
     ]
    ],
    "example": [
-    "Tính $-\\frac{3}{5} : 0{,}9$.",
-    "$0{,}9 = \\frac{9}{10}$.",
+    "Calculate $-\\frac{3}{5} : 0.9$.",
+    "$0.9 = \\frac{9}{10}$.",
     "$-\\frac{3}{5} : \\frac{9}{10} = -\\frac{3}{5} \\cdot  \\frac{10}{9} = -\\frac{2}{3}$."
    ],
    "mistakes": [
-    "Cộng tử với tử, mẫu với mẫu khi cộng phân số.",
-    "Bỏ dấu ngoặc mà chỉ đổi dấu số hạng đầu.",
-    "Khi chia, nghịch đảo nhầm số bị chia thay vì số chia."
+    "Adding numerators to numerators and denominators to denominators when adding fractions.",
+    "Removing brackets but changing the sign of the first term only.",
+    "When dividing, inverting the dividend instead of the divisor."
    ],
    "check": [
     [
-     "Tính $-1{,}5 + \\frac{1}{2}$.",
+     "Calculate $-1.5 + \\frac{1}{2}$.",
      "$-1$."
     ],
     [
-     "Tính $\\frac{-4}{9} : \\frac{2}{3}$.",
+     "Calculate $\\frac{-4}{9} : \\frac{2}{3}$.",
      "$-\\frac{2}{3}$."
     ]
    ],
@@ -474,9 +475,9 @@ BOOK.push({
     {
      "n": "HĐ1",
      "p": 10,
-     "q": "Nhắc lại quy tắc cộng, trừ phân số rồi tính: a) $\\frac{-7}{8} + \\frac{5}{12}$; b) $\\frac{-5}{7} - \\frac{8}{21}$.",
+     "q": "Recall the rules for adding and subtracting fractions, then calculate: a) $\\frac{-7}{8} + \\frac{5}{12}$; b) $\\frac{-5}{7} - \\frac{8}{21}$.",
      "a": [
-      "Quy đồng mẫu rồi cộng, trừ tử.",
+      "Use a common denominator, then add or subtract the numerators.",
       "a) $\\frac{-21}{24} + \\frac{10}{24} = -\\frac{11}{24}$.",
       "b) $\\frac{-15}{21} - \\frac{8}{21} = -\\frac{23}{21}$."
      ]
@@ -484,7 +485,7 @@ BOOK.push({
     {
      "n": "HĐ2",
      "p": 10,
-     "q": "Viết hỗn số, số thập phân dưới dạng phân số rồi tính: a) $0{,}25 + 1\\frac{5}{12}$; b) $-1{,}4 - \\frac{3}{5}$.",
+     "q": "Write mixed numbers and decimals as fractions, then calculate: a) $0.25 + 1\\frac{5}{12}$; b) $-1.4 - \\frac{3}{5}$.",
      "a": [
       "a) $\\frac{3}{12} + \\frac{17}{12} = \\frac{5}{3}$.",
       "b) $-\\frac{7}{5} - \\frac{3}{5} = -2$."
@@ -493,33 +494,33 @@ BOOK.push({
     {
      "n": "Luyện tập 1",
      "p": 11,
-     "q": "Tính: a) $(-7) - \\left(-\\frac{5}{8}\\right)$; b) $-21{,}25 + 13{,}3$.",
+     "q": "Calculate: a) $(-7) - \\left(-\\frac{5}{8}\\right)$; b) $-21.25 + 13.3$.",
      "a": [
       "a) $-7 + \\frac{5}{8} = -\\frac{51}{8}$.",
-      "b) $-(21{,}25 - 13{,}3) = -7{,}95$."
+      "b) $-(21.25 - 13.3) = -7.95$."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 11,
-     "q": "Bỏ dấu ngoặc rồi tính: a) $\\frac{9}{10} - \\left(\\frac{6}{5} - \\frac{7}{4}\\right)$; b) $6{,}5 + [0{,}75 - (8{,}25 - 1{,}75)]$.",
+     "q": "Remove the brackets, then calculate: a) $\\frac{9}{10} - \\left(\\frac{6}{5} - \\frac{7}{4}\\right)$; b) $6.5 + [0.75 - (8.25 - 1.75)]$.",
      "a": [
       "a) $\\frac{9}{10} - \\frac{6}{5} + \\frac{7}{4} = \\frac{18 - 24 + 35}{20} = \\frac{29}{20}$.",
-      "b) $6{,}5 + 0{,}75 - 8{,}25 + 1{,}75 = (6{,}5 - 8{,}25) + (0{,}75 + 1{,}75) = -1{,}75 + 2{,}5 = 0{,}75$."
+      "b) $6.5 + 0.75 - 8.25 + 1.75 = (6.5 - 8.25) + (0.75 + 1.75) = -1.75 + 2.5 = 0.75$."
      ]
     },
     {
      "n": "Vận dụng 1",
      "p": 12,
-     "q": "Trong 100 g khoai tây khô có 11 g nước; 6,6 g protein; 0,3 g chất béo; 75,1 g glucid, còn lại là chất khác. Tính khối lượng các chất khác.",
+     "q": "100 g of dried potato contains 11 g of water, 6.6 g of protein, 0.3 g of fat and 75.1 g of glucid; the rest is other substances. Find the mass of the other substances.",
      "a": [
-      "$100 - (11 + 6{,}6 + 0{,}3 + 75{,}1) = 100 - 93 = 7$ (g)."
+      "$100 - (11 + 6.6 + 0.3 + 75.1) = 100 - 93 = 7$ (g)."
      ]
     },
     {
      "n": "HĐ3",
      "p": 12,
-     "q": "Viết dưới dạng phân số rồi tính: a) $0{,}36 \\cdot  \\frac{-5}{9}$; b) $\\frac{-7}{6} : 1\\frac{5}{7}$.",
+     "q": "Write as fractions, then calculate: a) $0.36 \\cdot  \\frac{-5}{9}$; b) $\\frac{-7}{6} : 1\\frac{5}{7}$.",
      "a": [
       "a) $\\frac{9}{25} \\cdot  \\frac{-5}{9} = -\\frac{1}{5}$.",
       "b) $\\frac{-7}{6} : \\frac{12}{7} = \\frac{-7}{6} \\cdot  \\frac{7}{12} = -\\frac{49}{72}$."
@@ -528,7 +529,7 @@ BOOK.push({
     {
      "n": "Luyện tập 3",
      "p": 12,
-     "q": "Tính: a) $\\left(-\\frac{9}{13}\\right) \\cdot  \\left(-\\frac{4}{5}\\right)$; b) $-0{,}7 : \\frac{3}{2}$.",
+     "q": "Calculate: a) $\\left(-\\frac{9}{13}\\right) \\cdot  \\left(-\\frac{4}{5}\\right)$; b) $-0.7 : \\frac{3}{2}$.",
      "a": [
       "a) $\\frac{36}{65}$.",
       "b) $-\\frac{7}{10} \\cdot  \\frac{2}{3} = -\\frac{7}{15}$."
@@ -537,20 +538,20 @@ BOOK.push({
     {
      "n": "Luyện tập 4",
      "p": 12,
-     "q": "Tính hợp lí: $\\frac{7}{6} \\cdot  3\\frac{1}{4} + \\frac{7}{6} \\cdot  (-0{,}25)$.",
+     "q": "Calculate efficiently: $\\frac{7}{6} \\cdot  3\\frac{1}{4} + \\frac{7}{6} \\cdot  (-0.25)$.",
      "a": [
       "$\\frac{7}{6} \\cdot  \\left(\\frac{13}{4} - \\frac{1}{4}\\right) = \\frac{7}{6} \\cdot  3 = \\frac{7}{2}$."
      ],
-     "h": "Đặt thừa số chung $\\frac{7}{6}$."
+     "h": "Take out the common factor $\\frac{7}{6}$."
     },
     {
      "n": "Vận dụng 2",
      "p": 13,
-     "q": "In hai ảnh 10 cm × 15 cm trên tờ giấy ảnh 21,6 cm × 27,9 cm (Hình 1.8). Cắt đúng kích thước thì phần giấy còn lại có diện tích bao nhiêu?",
+     "q": "Two 10 cm × 15 cm photos are printed on a 21.6 cm × 27.9 cm sheet of photo paper (Figure 1.8). If they are cut out exactly, what area of paper is left?",
      "a": [
-      "Diện tích tờ giấy: $21{,}6 \\cdot  27{,}9 = 602{,}64$ (cm²).",
-      "Diện tích hai ảnh: $2 \\cdot  10 \\cdot  15 = 300$ (cm²).",
-      "Phần còn lại: $602{,}64 - 300 = 302{,}64$ (cm²)."
+      "Area of the sheet: $21.6 \\cdot  27.9 = 602.64$ (cm²).",
+      "Area of the two photos: $2 \\cdot  10 \\cdot  15 = 300$ (cm²).",
+      "Remaining: $602.64 - 300 = 302.64$ (cm²)."
      ]
     }
    ],
@@ -558,7 +559,7 @@ BOOK.push({
     {
      "n": "1.7",
      "p": 13,
-     "q": "Tính: a) $\\frac{-6}{18} + \\frac{18}{27}$; b) $2{,}5 - \\left(-\\frac{6}{9}\\right)$; c) $-0{,}32 \\cdot  (-0{,}875)$; d) $(-5) : 2\\frac{1}{5}$.",
+     "q": "Calculate: a) $\\frac{-6}{18} + \\frac{18}{27}$; b) $2.5 - \\left(-\\frac{6}{9}\\right)$; c) $-0.32 \\cdot  (-0.875)$; d) $(-5) : 2\\frac{1}{5}$.",
      "a": [
       "a) $-\\frac{1}{3} + \\frac{2}{3} = \\frac{1}{3}$.",
       "b) $\\frac{5}{2} + \\frac{2}{3} = \\frac{19}{6}$.",
@@ -569,7 +570,7 @@ BOOK.push({
     {
      "n": "1.8",
      "p": 13,
-     "q": "Tính: a) $\\left(8 + 2\\frac{1}{3} - \\frac{3}{5}\\right) - (5 + 0{,}4) - \\left(3\\frac{1}{3} - 2\\right)$; b) $\\left(7 - \\frac{1}{2} - \\frac{3}{4}\\right) : \\left(5 - \\frac{1}{4} - \\frac{5}{8}\\right)$.",
+     "q": "Calculate: a) $\\left(8 + 2\\frac{1}{3} - \\frac{3}{5}\\right) - (5 + 0.4) - \\left(3\\frac{1}{3} - 2\\right)$; b) $\\left(7 - \\frac{1}{2} - \\frac{3}{4}\\right) : \\left(5 - \\frac{1}{4} - \\frac{5}{8}\\right)$.",
      "a": [
       "a) $8 + 2 + \\frac{1}{3} - \\frac{3}{5} - 5 - \\frac{2}{5} - 3 - \\frac{1}{3} + 2 = (8+2-5-3+2) - \\left(\\frac{3}{5} + \\frac{2}{5}\\right) = 4 - 1 = 3$.",
       "b) $\\frac{23}{4} : \\frac{33}{8} = \\frac{23}{4} \\cdot  \\frac{8}{33} = \\frac{46}{33}$."
@@ -578,48 +579,48 @@ BOOK.push({
     {
      "n": "1.9",
      "p": 13,
-     "q": "Dùng các số $10; -2; 4; -25$ trên bốn chiếc lá (mỗi số một lần) cùng các phép tính và dấu ngoặc để được biểu thức có giá trị bằng $-105$ trên bông hoa (Hình 1.9).",
+     "q": "Use the numbers $10; -2; 4; -25$ on the four leaves (each exactly once), with operations and brackets, to make an expression equal to $-105$, the number on the flower (Figure 1.9).",
      "a": [
-      "Một cách: $(-25) \\cdot  4 + 10 : (-2) = -100 - 5 = -105$."
+      "One way: $(-25) \\cdot  4 + 10 : (-2) = -100 - 5 = -105$."
      ],
-     "h": "Thử tạo $-100$ trước rồi tạo thêm $-5$."
+     "h": "Try making $-100$ first, then make another $-5$."
     },
     {
      "n": "1.10",
      "p": 13,
-     "q": "Tính hợp lí: $0{,}65 \\cdot  78 + 2\\frac{1}{5} \\cdot  2020 + 0{,}35 \\cdot  78 - 2{,}2 \\cdot  2020$.",
+     "q": "Calculate efficiently: $0.65 \\cdot  78 + 2\\frac{1}{5} \\cdot  2020 + 0.35 \\cdot  78 - 2.2 \\cdot  2020$.",
      "a": [
-      "$2\\frac{1}{5} = 2{,}2$ nên hai số hạng chứa 2020 triệt tiêu.",
-      "Còn $(0{,}65 + 0{,}35) \\cdot  78 = 78$."
+      "$2\\frac{1}{5} = 2.2$, so the two terms containing 2020 cancel.",
+      "What is left is $(0.65 + 0.35) \\cdot  78 = 78$."
      ]
     },
     {
      "n": "1.11",
      "p": 13,
-     "q": "Ngăn giá sách dài 120 cm, mỗi cuốn sách dày khoảng 2,4 cm. Xếp được nhiều nhất bao nhiêu cuốn?",
+     "q": "A bookshelf is 120 cm long and each book is about 2.4 cm thick. What is the greatest number of books that fit?",
      "a": [
-      "$120 : 2{,}4 = 50$ (cuốn)."
+      "$120 : 2.4 = 50$ (books)."
      ]
     }
    ]
   },
   {
    "id": "c1-lt1",
-   "title": "Luyện tập chung",
+   "title": "Mixed practice",
    "ex": [
     {
      "n": "1.12",
      "p": 14,
-     "q": "So sánh: a) $\\frac{123}{7}$ và $17{,}75$; b) $-\\frac{65}{9}$ và $-7{,}125$.",
+     "q": "Compare: a) $\\frac{123}{7}$ and $17.75$; b) $-\\frac{65}{9}$ and $-7.125$.",
      "a": [
-      "a) $17{,}75 = \\frac{71}{4}$; $\\frac{123}{7} = \\frac{492}{28}$, $\\frac{71}{4} = \\frac{497}{28}$ nên $\\frac{123}{7} < 17{,}75$.",
-      "b) $-\\frac{65}{9} = -\\frac{520}{72}$; $-7{,}125 = -\\frac{57}{8} = -\\frac{513}{72}$ nên $-\\frac{65}{9} < -7{,}125$."
+      "a) $17.75 = \\frac{71}{4}$; $\\frac{123}{7} = \\frac{492}{28}$, $\\frac{71}{4} = \\frac{497}{28}$, so $\\frac{123}{7} < 17.75$.",
+      "b) $-\\frac{65}{9} = -\\frac{520}{72}$; $-7.125 = -\\frac{57}{8} = -\\frac{513}{72}$, so $-\\frac{65}{9} < -7.125$."
      ]
     },
     {
      "n": "1.13",
      "p": 15,
-     "q": "Bảng cho điểm đông đặc và điểm sôi (°C) của sáu khí hiếm. a) Khí nào có điểm đông đặc nhỏ hơn điểm đông đặc của Krypton? b) Khí nào có điểm sôi lớn hơn điểm sôi của Argon? c) Sắp xếp theo điểm đông đặc tăng dần. d) Sắp xếp theo điểm sôi giảm dần.",
+     "q": "The table gives the freezing points and boiling points (°C) of six noble gases. a) Which gases have a freezing point lower than that of Krypton? b) Which gases have a boiling point higher than that of Argon? c) Arrange them by freezing point in increasing order. d) Arrange them by boiling point in decreasing order.",
      "a": [
       "a) Argon, Helium, Neon.",
       "b) Krypton, Radon, Xenon.",
@@ -629,7 +630,7 @@ BOOK.push({
      "f": {
       "tab": [
        [
-        "Khí hiếm",
+        "Noble gas",
         "Argon",
         "Helium",
         "Neon",
@@ -638,7 +639,7 @@ BOOK.push({
         "Xenon"
        ],
        [
-        "Đông đặc",
+        "Freezing",
         "−189,2",
         "−272,2",
         "−248,67",
@@ -647,7 +648,7 @@ BOOK.push({
         "−111,9"
        ],
        [
-        "Sôi",
+        "Boiling",
         "−185,7",
         "−268,6",
         "−245,72",
@@ -661,25 +662,25 @@ BOOK.push({
     {
      "n": "1.14",
      "p": 15,
-     "q": "Ngày 10-01-2021, nhiệt độ thấp nhất ở Sa Pa là $-0{,}7$ °C, ở thành phố Lào Cai là $9{,}6$ °C. Nhiệt độ ở Lào Cai cao hơn bao nhiêu độ?",
+     "q": "On 10 January 2021 the lowest temperature in Sa Pa was $-0.7$ °C and in Lao Cai city it was $9.6$ °C. How many degrees warmer was Lao Cai?",
      "a": [
-      "$9{,}6 - (-0{,}7) = 10{,}3$ (°C)."
+      "$9.6 - (-0.7) = 10.3$ (°C)."
      ]
     },
     {
      "n": "1.15",
      "p": 15,
-     "q": "Hình tháp (Hình 1.11): hàng dưới cùng là $0{,}01; -10; 10; -0{,}01$; mỗi ô hàng trên bằng tích hai ô kề dưới nó. Điền các ô trống.",
+     "q": "A number pyramid (Figure 1.11): the bottom row is $0.01; -10; 10; -0.01$; each box in a higher row is the product of the two boxes just below it. Fill in the empty boxes.",
      "a": [
-      "Hàng thứ hai: $-0{,}1$; $-100$; $-0{,}1$.",
-      "Hàng thứ ba: $10$; $10$.",
-      "Ô trên cùng: $100$."
+      "Second row: $-0.1$; $-100$; $-0.1$.",
+      "Third row: $10$; $10$.",
+      "Top box: $100$."
      ]
     },
     {
      "n": "1.16",
      "p": 15,
-     "q": "Tính: a) $A = \\left(2 - \\frac{1}{2} - \\frac{1}{8}\\right) : \\left(1 - \\frac{3}{2} - \\frac{3}{4}\\right)$; b) $B = 5 - \\frac{1 + \\frac{1}{3}}{1 - \\frac{1}{3}}$.",
+     "q": "Calculate: a) $A = \\left(2 - \\frac{1}{2} - \\frac{1}{8}\\right) : \\left(1 - \\frac{3}{2} - \\frac{3}{4}\\right)$; b) $B = 5 - \\frac{1 + \\frac{1}{3}}{1 - \\frac{1}{3}}$.",
      "a": [
       "a) $A = \\frac{11}{8} : \\left(-\\frac{5}{4}\\right) = -\\frac{11}{10}$.",
       "b) $B = 5 - \\frac{4}{3} : \\frac{2}{3} = 5 - 2 = 3$."
@@ -688,142 +689,142 @@ BOOK.push({
     {
      "n": "1.17",
      "p": 15,
-     "q": "Tính hợp lí: $1{,}2 \\cdot  \\frac{15}{4} + \\frac{16}{7} \\cdot  \\frac{-85}{8} - 1{,}2 \\cdot  5\\frac{3}{4} - \\frac{16}{7} \\cdot  \\frac{-71}{8}$.",
+     "q": "Calculate efficiently: $1.2 \\cdot  \\frac{15}{4} + \\frac{16}{7} \\cdot  \\frac{-85}{8} - 1.2 \\cdot  5\\frac{3}{4} - \\frac{16}{7} \\cdot  \\frac{-71}{8}$.",
      "a": [
-      "Nhóm theo thừa số chung: $1{,}2 \\cdot  \\left(\\frac{15}{4} - \\frac{23}{4}\\right) + \\frac{16}{7} \\cdot  \\left(\\frac{-85}{8} - \\frac{-71}{8}\\right)$.",
-      "$= 1{,}2 \\cdot  (-2) + \\frac{16}{7} \\cdot  \\frac{-14}{8} = -2{,}4 - 4 = -6{,}4$."
+      "Group by common factors: $1.2 \\cdot  \\left(\\frac{15}{4} - \\frac{23}{4}\\right) + \\frac{16}{7} \\cdot  \\left(\\frac{-85}{8} - \\frac{-71}{8}\\right)$.",
+      "$= 1.2 \\cdot  (-2) + \\frac{16}{7} \\cdot  \\frac{-14}{8} = -2.4 - 4 = -6.4$."
      ]
     }
    ]
   },
   {
    "id": "c1-b3",
-   "title": "Bài 3. Luỹ thừa với số mũ tự nhiên của một số hữu tỉ",
+   "title": "Lesson 3. Powers of a rational number with natural exponents",
    "goals": [
-    "Viết và tính luỹ thừa của một số hữu tỉ.",
-    "Tính tích, thương hai luỹ thừa cùng cơ số; luỹ thừa của luỹ thừa, của một tích, một thương.",
-    "Viết các số rất lớn gọn bằng luỹ thừa."
+    "Write and evaluate powers of a rational number.",
+    "Calculate products and quotients of powers with the same base; powers of a power, of a product and of a quotient.",
+    "Write very large numbers compactly using powers."
    ],
    "know": [
-    "$x^n$ là tích của $n$ thừa số $x$ ($n > 1$). $x$ là cơ số, $n$ là số mũ; quy ước $x^1 = x$, $x^0 = 1$ ($x \\ne 0$).",
-    "$(xy)^n = x^n y^n$ và $\\left(\\frac{x}{y}\\right)^n = \\frac{x^n}{y^n}$ ($y \\ne 0$).",
+    "$x^n$ is the product of $n$ factors $x$ ($n > 1$). $x$ is the base and $n$ is the exponent; by convention $x^1 = x$, $x^0 = 1$ ($x \\ne 0$).",
+    "$(xy)^n = x^n y^n$ and $\\left(\\frac{x}{y}\\right)^n = \\frac{x^n}{y^n}$ ($y \\ne 0$).",
     "$x^m \\cdot  x^n = x^{m+n}$; $x^m : x^n = x^{m-n}$ ($x \\ne 0$, $m \\ge n$).",
     "$(x^m)^n = x^{m \\cdot n}$."
    ],
    "steps": [
     [
-     "Viết $\\frac{8}{27}$ thành một luỹ thừa.",
+     "Write $\\frac{8}{27}$ as a power.",
      "$\\left(\\frac{2}{3}\\right)^3$."
     ],
     [
-     "Số mũ chẵn của một số âm cho kết quả dấu gì?",
-     "Dấu dương. Ví dụ $(-2)^4 = 16$, còn $(-2)^3 = -8$."
+     "What is the sign of an even power of a negative number?",
+     "Positive. For example $(-2)^4 = 16$, while $(-2)^3 = -8$."
     ],
     [
-     "Viết $9^5$ với cơ số 3.",
+     "Write $9^5$ with base 3.",
      "$(3^2)^5 = 3^{10}$."
     ]
    ],
    "example": [
-    "Tính $\\left(-\\frac{1}{2}\\right)^3 \\cdot  4^3$.",
-    "Hai luỹ thừa cùng số mũ: nhân hai cơ số.",
+    "Calculate $\\left(-\\frac{1}{2}\\right)^3 \\cdot  4^3$.",
+    "Two powers with the same exponent: multiply the two bases.",
     "$\\left(-\\frac{1}{2} \\cdot  4\\right)^3 = (-2)^3 = -8$."
    ],
    "mistakes": [
-    "Nhân số mũ khi nhân hai luỹ thừa cùng cơ số: đúng là cộng số mũ.",
-    "Nhầm $(-3)^2 = -9$; đúng là $9$, còn $-3^2 = -9$.",
-    "Cho rằng $x^0 = 0$."
+    "Multiplying the exponents when multiplying powers with the same base: you should add the exponents.",
+    "Confusing $(-3)^2 = -9$; it is $9$, whereas $-3^2 = -9$.",
+    "Thinking that $x^0 = 0$."
    ],
    "check": [
     [
-     "Tính $5^7 : 5^5$.",
+     "Calculate $5^7 : 5^5$.",
      "$25$."
     ],
     [
-     "Tính $(0{,}5)^3$.",
-     "$0{,}125$."
+     "Calculate $(0.5)^3$.",
+     "$0.125$."
     ]
    ],
    "inner": [
     {
      "n": "HĐ1",
      "p": 16,
-     "q": "Viết thành luỹ thừa rồi chỉ ra cơ số, số mũ: a) $2 \\cdot  2 \\cdot  2 \\cdot  2$; b) $5 \\cdot  5 \\cdot  5$.",
+     "q": "Write as a power, then name the base and the exponent: a) $2 \\cdot  2 \\cdot  2 \\cdot  2$; b) $5 \\cdot  5 \\cdot  5$.",
      "a": [
-      "a) $2^4$: cơ số 2, số mũ 4.",
-      "b) $5^3$: cơ số 5, số mũ 3."
+      "a) $2^4$: base 2, exponent 4.",
+      "b) $5^3$: base 5, exponent 3."
      ]
     },
     {
      "n": "HĐ2",
      "p": 16,
-     "q": "Tính: a) $(-2)(-2)(-2)$; b) $(-0{,}5)(-0{,}5)$; c) $\\frac{1}{2} \\cdot  \\frac{1}{2} \\cdot  \\frac{1}{2} \\cdot  \\frac{1}{2}$.",
+     "q": "Calculate: a) $(-2)(-2)(-2)$; b) $(-0.5)(-0.5)$; c) $\\frac{1}{2} \\cdot  \\frac{1}{2} \\cdot  \\frac{1}{2} \\cdot  \\frac{1}{2}$.",
      "a": [
       "a) $-8$.",
-      "b) $0{,}25$.",
+      "b) $0.25$.",
       "c) $\\frac{1}{16}$."
      ]
     },
     {
      "n": "HĐ3",
      "p": 16,
-     "q": "Viết các biểu thức ở HĐ2 dưới dạng luỹ thừa.",
+     "q": "Write the expressions of Activity 2 as powers.",
      "a": [
       "a) $(-2)^3$.",
-      "b) $(-0{,}5)^2$.",
+      "b) $(-0.5)^2$.",
       "c) $\\left(\\frac{1}{2}\\right)^4$."
      ]
     },
     {
      "n": "Luyện tập 1",
      "p": 17,
-     "q": "Tính: a) $\\left(-\\frac{4}{5}\\right)^4$; b) $(0{,}7)^3$.",
+     "q": "Calculate: a) $\\left(-\\frac{4}{5}\\right)^4$; b) $(0.7)^3$.",
      "a": [
       "a) $\\frac{256}{625}$.",
-      "b) $0{,}343$."
+      "b) $0.343$."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 17,
-     "q": "Tính: a) $\\left(\\frac{2}{3}\\right)^{10} \\cdot  3^{10}$; b) $(-125)^3 : 25^3$; c) $(0{,}08)^3 \\cdot  10^3$.",
+     "q": "Calculate: a) $\\left(\\frac{2}{3}\\right)^{10} \\cdot  3^{10}$; b) $(-125)^3 : 25^3$; c) $(0.08)^3 \\cdot  10^3$.",
      "a": [
       "a) $\\left(\\frac{2}{3} \\cdot  3\\right)^{10} = 2^{10} = 1024$.",
       "b) $(-125 : 25)^3 = (-5)^3 = -125$.",
-      "c) $(0{,}08 \\cdot  10)^3 = 0{,}8^3 = 0{,}512$."
+      "c) $(0.08 \\cdot  10)^3 = 0.8^3 = 0.512$."
      ]
     },
     {
      "n": "Vận dụng",
      "p": 17,
-     "q": "Viết công thức thể tích hình lập phương cạnh $a$ dưới dạng luỹ thừa, từ đó viết biểu thức tính lượng nước trên Trái Đất nếu đổ đầy được bể lập phương cạnh 1111,34 km.",
+     "q": "Write the formula for the volume of a cube with edge $a$ as a power, and hence write an expression for the amount of water on Earth if it could fill a cubic tank with edge 1111.34 km.",
      "a": [
       "$V = a^3$.",
-      "Lượng nước khoảng $1111{,}34^3$ (km³)."
+      "The amount of water is about $1111.34^3$ (km³)."
      ]
     },
     {
      "n": "HĐ4",
      "p": 17,
-     "q": "Tính và so sánh: a) $(-3)^2 \\cdot  (-3)^4$ và $(-3)^6$; b) $0{,}6^3 : 0{,}6^2$ và $0{,}6$.",
+     "q": "Calculate and compare: a) $(-3)^2 \\cdot  (-3)^4$ and $(-3)^6$; b) $0.6^3 : 0.6^2$ and $0.6$.",
      "a": [
       "a) $9 \\cdot  81 = 729 = (-3)^6$.",
-      "b) $0{,}216 : 0{,}36 = 0{,}6$."
+      "b) $0.216 : 0.36 = 0.6$."
      ]
     },
     {
      "n": "Luyện tập 3",
      "p": 18,
-     "q": "Viết kết quả dưới dạng luỹ thừa: a) $(-2)^3 \\cdot  (-2)^4$; b) $(0{,}25)^7 : (0{,}25)^3$.",
+     "q": "Write the result as a power: a) $(-2)^3 \\cdot  (-2)^4$; b) $(0.25)^7 : (0.25)^3$.",
      "a": [
       "a) $(-2)^7$.",
-      "b) $(0{,}25)^4$."
+      "b) $(0.25)^4$."
      ]
     },
     {
      "n": "HĐ5",
      "p": 18,
-     "q": "Viết $(2^2)^3$ thành luỹ thừa cơ số 2 và $[(-3)^2]^2$ thành luỹ thừa cơ số $-3$.",
+     "q": "Write $(2^2)^3$ as a power with base 2 and $[(-3)^2]^2$ as a power with base $-3$.",
      "a": [
       "$(2^2)^3 = 2^2 \\cdot  2^2 \\cdot  2^2 = 2^6$.",
       "$[(-3)^2]^2 = (-3)^2 \\cdot  (-3)^2 = (-3)^4$."
@@ -832,7 +833,7 @@ BOOK.push({
     {
      "n": "Luyện tập 4",
      "p": 18,
-     "q": "Viết $\\left(\\frac{1}{4}\\right)^8$ và $\\left(\\frac{1}{8}\\right)^3$ dưới dạng luỹ thừa cơ số $\\frac{1}{2}$.",
+     "q": "Write $\\left(\\frac{1}{4}\\right)^8$ and $\\left(\\frac{1}{8}\\right)^3$ as powers with base $\\frac{1}{2}$.",
      "a": [
       "$\\left(\\frac{1}{4}\\right)^8 = \\left[\\left(\\frac{1}{2}\\right)^2\\right]^8 = \\left(\\frac{1}{2}\\right)^{16}$.",
       "$\\left(\\frac{1}{8}\\right)^3 = \\left(\\frac{1}{2}\\right)^9$."
@@ -841,10 +842,10 @@ BOOK.push({
     {
      "n": "Thử thách nhỏ",
      "p": 18,
-     "q": "Thay mỗi dấu “?” trong bảng vuông 3 × 3 (Hình 1.12) bằng một luỹ thừa của 2 để tích trên mỗi hàng, cột, đường chéo bằng nhau. Đã biết: góc trên trái $2^3$, chính giữa $2^4$, hàng dưới ở giữa $2^6$, góc dưới phải $2^5$.",
+     "q": "Replace each “?” in the 3 × 3 square (Figure 1.12) with a power of 2 so that the products of every row, column and diagonal are equal. Given: top left $2^3$, centre $2^4$, bottom middle $2^6$, bottom right $2^5$.",
      "a": [
-      "Tích bằng nhau nghĩa là tổng các số mũ bằng nhau. Số ở giữa là 4 nên tổng mỗi hàng là $3 \\cdot  4 = 12$.",
-      "Hàng 1: $2^3, 2^2, 2^7$. Hàng 2: $2^8, 2^4, 2^0$. Hàng 3: $2^1, 2^6, 2^5$."
+      "Equal products mean equal sums of exponents. The middle number is 4, so each row sums to $3 \\cdot  4 = 12$.",
+      "Row 1: $2^3, 2^2, 2^7$. Row 2: $2^8, 2^4, 2^0$. Row 3: $2^1, 2^6, 2^5$."
      ],
      "f": {
       "tab": [
@@ -871,7 +872,7 @@ BOOK.push({
     {
      "n": "1.18",
      "p": 18,
-     "q": "Viết 125 và 3125 dưới dạng luỹ thừa của 5.",
+     "q": "Write 125 and 3125 as powers of 5.",
      "a": [
       "$125 = 5^3$; $3125 = 5^5$."
      ]
@@ -879,24 +880,24 @@ BOOK.push({
     {
      "n": "1.19",
      "p": 18,
-     "q": "Viết $\\left(\\frac{1}{9}\\right)^5$ và $\\left(\\frac{1}{27}\\right)^7$ dưới dạng luỹ thừa cơ số $\\frac{1}{3}$.",
+     "q": "Write $\\left(\\frac{1}{9}\\right)^5$ and $\\left(\\frac{1}{27}\\right)^7$ as powers with base $\\frac{1}{3}$.",
      "a": [
-      "$\\left(\\frac{1}{3}\\right)^{10}$ và $\\left(\\frac{1}{3}\\right)^{21}$."
+      "$\\left(\\frac{1}{3}\\right)^{10}$ and $\\left(\\frac{1}{3}\\right)^{21}$."
      ]
     },
     {
      "n": "1.20",
      "p": 18,
-     "q": "Dãy ô bắt đầu bằng $3^0$, $3^1$; từ ô thứ ba, mỗi ô là tích hai ô liền trước. Điền 5 ô tiếp theo.",
+     "q": "A row of boxes starts with $3^0$, $3^1$; from the third box on, each box is the product of the two before it. Fill in the next 5 boxes.",
      "a": [
       "$3^1$; $3^2$; $3^3$; $3^5$; $3^8$."
      ],
-     "h": "Nhân hai luỹ thừa cùng cơ số thì cộng số mũ."
+     "h": "When multiplying powers with the same base, add the exponents."
     },
     {
      "n": "1.21",
      "p": 19,
-     "q": "Không dùng máy tính: a) tính $(-3)^8$, biết $(-3)^7 = -2187$; b) tính $\\left(-\\frac{2}{3}\\right)^{12}$, biết $\\left(-\\frac{2}{3}\\right)^{11} = \\frac{-2048}{177147}$.",
+     "q": "Without a calculator: a) find $(-3)^8$, given $(-3)^7 = -2187$; b) find $\\left(-\\frac{2}{3}\\right)^{12}$, given $\\left(-\\frac{2}{3}\\right)^{11} = \\frac{-2048}{177147}$.",
      "a": [
       "a) $(-3)^8 = -2187 \\cdot  (-3) = 6561$.",
       "b) $\\frac{-2048}{177147} \\cdot  \\frac{-2}{3} = \\frac{4096}{531441}$."
@@ -905,7 +906,7 @@ BOOK.push({
     {
      "n": "1.22",
      "p": 19,
-     "q": "Viết dưới dạng luỹ thừa của một số hữu tỉ: a) $15^8 \\cdot  2^4$; b) $27^5 : 32^3$.",
+     "q": "Write as a power of a rational number: a) $15^8 \\cdot  2^4$; b) $27^5 : 32^3$.",
      "a": [
       "a) $15^8 \\cdot  2^4 = 225^4 \\cdot  2^4 = 450^4$.",
       "b) $\\frac{3^{15}}{2^{15}} = \\left(\\frac{3}{2}\\right)^{15}$."
@@ -914,7 +915,7 @@ BOOK.push({
     {
      "n": "1.23",
      "p": 19,
-     "q": "Tính: a) $\\left(1 + \\frac{1}{2} - \\frac{1}{4}\\right)^2 \\cdot  \\left(2 + \\frac{3}{7}\\right)$; b) $4 : \\left(\\frac{1}{2} - \\frac{1}{3}\\right)^3$.",
+     "q": "Calculate: a) $\\left(1 + \\frac{1}{2} - \\frac{1}{4}\\right)^2 \\cdot  \\left(2 + \\frac{3}{7}\\right)$; b) $4 : \\left(\\frac{1}{2} - \\frac{1}{3}\\right)^3$.",
      "a": [
       "a) $\\left(\\frac{5}{4}\\right)^2 \\cdot  \\frac{17}{7} = \\frac{25}{16} \\cdot  \\frac{17}{7} = \\frac{425}{112}$.",
       "b) $4 : \\left(\\frac{1}{6}\\right)^3 = 4 \\cdot  216 = 864$."
@@ -923,77 +924,77 @@ BOOK.push({
     {
      "n": "1.24",
      "p": 19,
-     "q": "Khoảng cách từ Trái Đất đến Mặt Trời khoảng $1{,}5 \\cdot  10^8$ km, từ Mộc tinh đến Mặt Trời khoảng $7{,}78 \\cdot  10^8$ km. Khoảng cách của Mộc tinh gấp khoảng mấy lần?",
+     "q": "The distance from the Earth to the Sun is about $1.5 \\cdot  10^8$ km and from Jupiter to the Sun about $7.78 \\cdot  10^8$ km. About how many times farther is Jupiter?",
      "a": [
-      "$\\frac{7{,}78 \\cdot  10^8}{1{,}5 \\cdot  10^8} = \\frac{7{,}78}{1{,}5} \\approx 5{,}19$ (lần)."
+      "$\\frac{7.78 \\cdot  10^8}{1.5 \\cdot  10^8} = \\frac{7.78}{1.5} \\approx 5.19$ (times)."
      ]
     },
     {
      "n": "1.25",
      "p": 19,
-     "q": "Số khách quốc tế đến Việt Nam năm 2019: Hàn Quốc $4{,}3 \\cdot  10^6$, Hoa Kì $7{,}4 \\cdot  10^5$, Pháp $2{,}9 \\cdot  10^5$, Ý $7 \\cdot  10^4$. Sắp xếp tên nước theo số khách từ nhỏ đến lớn.",
+     "q": "International visitors to Vietnam in 2019: South Korea $4.3 \\cdot  10^6$, USA $7.4 \\cdot  10^5$, France $2.9 \\cdot  10^5$, Italy $7 \\cdot  10^4$. Arrange the countries by number of visitors from smallest to largest.",
      "a": [
-      "Đưa về cùng $10^4$: Ý $7$, Pháp $29$, Hoa Kì $74$, Hàn Quốc $430$.",
-      "Thứ tự: Ý, Pháp, Hoa Kì, Hàn Quốc."
+      "Write all with $10^4$: Italy $7$, France $29$, USA $74$, South Korea $430$.",
+      "Order: Italy, France, USA, South Korea."
      ]
     }
    ]
   },
   {
    "id": "c1-b4",
-   "title": "Bài 4. Thứ tự thực hiện các phép tính. Quy tắc chuyển vế",
+   "title": "Lesson 4. Order of operations. The rule for moving terms across the equals sign",
    "goals": [
-    "Thực hiện đúng thứ tự các phép tính với số hữu tỉ.",
-    "Dùng quy tắc chuyển vế để tìm số chưa biết.",
-    "Lập phép tính cho bài toán thực tế."
+    "Carry out operations with rational numbers in the correct order.",
+    "Use the rule for moving terms to find an unknown number.",
+    "Set up a calculation for a real-life problem."
    ],
    "know": [
-    "Không có ngoặc: luỹ thừa → nhân, chia → cộng, trừ; cùng bậc thì tính từ trái sang phải.",
-    "Có ngoặc: tính trong ngoặc tròn, rồi ngoặc vuông, rồi ngoặc nhọn.",
-    "Đẳng thức $a = b$ có vế trái là $a$, vế phải là $b$.",
-    "Quy tắc chuyển vế: chuyển một số hạng từ vế này sang vế kia thì đổi dấu số hạng đó: $a + b = c \\Rightarrow a = c - b$."
+    "Without brackets: powers → multiplication and division → addition and subtraction; operations of the same level are done from left to right.",
+    "With brackets: work inside round brackets, then square brackets, then curly brackets.",
+    "The equality $a = b$ has left side $a$ and right side $b$.",
+    "Rule for moving terms: when you move a term from one side to the other, change its sign: $a + b = c \\Rightarrow a = c - b$."
    ],
    "steps": [
     [
-     "Tính $5 - 2 \\cdot  3^2$.",
+     "Calculate $5 - 2 \\cdot  3^2$.",
      "$5 - 2 \\cdot  9 = -13$."
     ],
     [
-     "Giải $x - \\frac{1}{3} = \\frac{1}{2}$.",
+     "Solve $x - \\frac{1}{3} = \\frac{1}{2}$.",
      "$x = \\frac{1}{2} + \\frac{1}{3} = \\frac{5}{6}$."
     ],
     [
-     "Với $\\frac{1}{4} - x = 2$, chuyển $x$ sang vế nào cho tiện?",
-     "$\\frac{1}{4} - 2 = x$, nên $x = -\\frac{7}{4}$."
+     "In $\\frac{1}{4} - x = 2$, to which side is it convenient to move $x$?",
+     "$\\frac{1}{4} - 2 = x$, so $x = -\\frac{7}{4}$."
     ]
    ],
    "example": [
-    "Tìm $x$: $2x + \\frac{1}{3} = \\frac{5}{6}$.",
+    "Find $x$: $2x + \\frac{1}{3} = \\frac{5}{6}$.",
     "$2x = \\frac{5}{6} - \\frac{1}{3} = \\frac{1}{2}$.",
     "$x = \\frac{1}{2} : 2 = \\frac{1}{4}$."
    ],
    "mistakes": [
-    "Cộng trước nhân sau.",
-    "Chuyển vế quên đổi dấu.",
-    "Khi $-x = a$ lại kết luận $x = a$ thay vì $x = -a$."
+    "Adding before multiplying.",
+    "Forgetting to change the sign when moving a term.",
+    "From $-x = a$ concluding $x = a$ instead of $x = -a$."
    ],
    "check": [
     [
-     "Tính $(3 - 5)^2 : 2$.",
+     "Calculate $(3 - 5)^2 : 2$.",
      "$2$."
     ],
     [
-     "$x + 2{,}5 = 1$ thì $x$ bằng?",
-     "$-1{,}5$."
+     "If $x + 2.5 = 1$, what is $x$?",
+     "$-1.5$."
     ]
    ],
    "inner": [
     {
      "n": "HĐ",
      "p": 20,
-     "q": "Nhắc lại thứ tự thực hiện các phép tính với số tự nhiên rồi tính: a) $10 + 36 : 2 \\cdot  3$; b) $[5 + 2 \\cdot  (9 - 2^3)] : 7$.",
+     "q": "Recall the order of operations for natural numbers, then calculate: a) $10 + 36 : 2 \\cdot  3$; b) $[5 + 2 \\cdot  (9 - 2^3)] : 7$.",
      "a": [
-      "Luỹ thừa trước, rồi nhân chia từ trái sang phải, cuối cùng cộng trừ; có ngoặc thì tính trong ngoặc trước.",
+      "Powers first, then multiplication and division from left to right, finally addition and subtraction; with brackets, work inside them first.",
       "a) $10 + 18 \\cdot  3 = 64$.",
       "b) $[5 + 2 \\cdot  1] : 7 = 1$."
      ]
@@ -1001,7 +1002,7 @@ BOOK.push({
     {
      "n": "Luyện tập 1",
      "p": 21,
-     "q": "Tính: a) $\\left(\\frac{2}{3} + \\frac{1}{6}\\right) : \\frac{5}{4} + \\left(\\frac{1}{4} + \\frac{3}{8}\\right) : \\frac{5}{2}$; b) $\\frac{5}{9} : \\left(\\frac{1}{11} - \\frac{5}{22}\\right) + \\frac{7}{4} \\cdot  \\left(\\frac{1}{14} - \\frac{2}{7}\\right)$.",
+     "q": "Calculate: a) $\\left(\\frac{2}{3} + \\frac{1}{6}\\right) : \\frac{5}{4} + \\left(\\frac{1}{4} + \\frac{3}{8}\\right) : \\frac{5}{2}$; b) $\\frac{5}{9} : \\left(\\frac{1}{11} - \\frac{5}{22}\\right) + \\frac{7}{4} \\cdot  \\left(\\frac{1}{14} - \\frac{2}{7}\\right)$.",
      "a": [
       "a) $\\frac{5}{6} \\cdot  \\frac{4}{5} + \\frac{5}{8} \\cdot  \\frac{2}{5} = \\frac{2}{3} + \\frac{1}{4} = \\frac{11}{12}$.",
       "b) $\\frac{5}{9} : \\left(-\\frac{3}{22}\\right) + \\frac{7}{4} \\cdot  \\left(-\\frac{3}{14}\\right) = -\\frac{110}{27} - \\frac{3}{8} = -\\frac{961}{216}$."
@@ -1010,26 +1011,26 @@ BOOK.push({
     {
      "n": "Câu hỏi",
      "p": 21,
-     "q": "Chỉ ra vế trái, vế phải của đẳng thức $2(b + 1) = 2b + 2$.",
+     "q": "Name the left side and the right side of the equality $2(b + 1) = 2b + 2$.",
      "a": [
-      "Vế trái: $2(b + 1)$. Vế phải: $2b + 2$."
+      "Left side: $2(b + 1)$. Right side: $2b + 2$."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 22,
-     "q": "Tìm $x$: a) $x + 7{,}25 = 15{,}75$; b) $\\left(-\\frac{1}{3}\\right) - x = \\frac{17}{6}$.",
+     "q": "Find $x$: a) $x + 7.25 = 15.75$; b) $\\left(-\\frac{1}{3}\\right) - x = \\frac{17}{6}$.",
      "a": [
-      "a) $x = 15{,}75 - 7{,}25 = 8{,}5$.",
+      "a) $x = 15.75 - 7.25 = 8.5$.",
       "b) $x = -\\frac{1}{3} - \\frac{17}{6} = -\\frac{19}{6}$."
      ]
     },
     {
      "n": "Vận dụng",
      "p": 22,
-     "q": "Một chiếc bánh chưng nặng khoảng 0,8 kg gồm 0,5 kg gạo, 0,125 kg đậu xanh, 0,04 kg lá dong, còn lại là thịt. Tính khối lượng thịt.",
+     "q": "A square sticky-rice cake (banh chung) weighing about 0.8 kg contains 0.5 kg of rice, 0.125 kg of mung beans, 0.04 kg of dong leaves and the rest is meat. Find the mass of the meat.",
      "a": [
-      "$0{,}8 - (0{,}5 + 0{,}125 + 0{,}04) = 0{,}135$ (kg)."
+      "$0.8 - (0.5 + 0.125 + 0.04) = 0.135$ (kg)."
      ]
     }
    ],
@@ -1037,7 +1038,7 @@ BOOK.push({
     {
      "n": "1.26",
      "p": 22,
-     "q": "Tìm $x$: a) $x + 0{,}25 = \\frac{1}{2}$; b) $x - \\left(-\\frac{5}{7}\\right) = \\frac{9}{14}$.",
+     "q": "Find $x$: a) $x + 0.25 = \\frac{1}{2}$; b) $x - \\left(-\\frac{5}{7}\\right) = \\frac{9}{14}$.",
      "a": [
       "a) $x = \\frac{1}{2} - \\frac{1}{4} = \\frac{1}{4}$.",
       "b) $x = \\frac{9}{14} - \\frac{5}{7} = -\\frac{1}{14}$."
@@ -1046,25 +1047,25 @@ BOOK.push({
     {
      "n": "1.27",
      "p": 22,
-     "q": "Tìm $x$: a) $x - \\left(\\frac{5}{4} - \\frac{7}{5}\\right) = \\frac{9}{20}$; b) $9 - x = \\frac{8}{7} - \\left(-\\frac{7}{8}\\right)$.",
+     "q": "Find $x$: a) $x - \\left(\\frac{5}{4} - \\frac{7}{5}\\right) = \\frac{9}{20}$; b) $9 - x = \\frac{8}{7} - \\left(-\\frac{7}{8}\\right)$.",
      "a": [
-      "a) $x + \\frac{3}{20} = \\frac{9}{20}$ nên $x = \\frac{3}{10}$.",
-      "b) $9 - x = \\frac{113}{56}$ nên $x = 9 - \\frac{113}{56} = \\frac{391}{56}$."
+      "a) $x + \\frac{3}{20} = \\frac{9}{20}$, so $x = \\frac{3}{10}$.",
+      "b) $9 - x = \\frac{113}{56}$, so $x = 9 - \\frac{113}{56} = \\frac{391}{56}$."
      ]
     },
     {
      "n": "1.28",
      "p": 22,
-     "q": "Tính hợp lí: a) $-1{,}2 + (-0{,}8) + 0{,}25 + 5{,}75 - 2021$; b) $-0{,}1 + \\frac{16}{9} + 11{,}1 + \\frac{-20}{9}$.",
+     "q": "Calculate efficiently: a) $-1.2 + (-0.8) + 0.25 + 5.75 - 2021$; b) $-0.1 + \\frac{16}{9} + 11.1 + \\frac{-20}{9}$.",
      "a": [
       "a) $(-2) + 6 - 2021 = -2017$.",
-      "b) $(11{,}1 - 0{,}1) + \\frac{16 - 20}{9} = 11 - \\frac{4}{9} = \\frac{95}{9}$."
+      "b) $(11.1 - 0.1) + \\frac{16 - 20}{9} = 11 - \\frac{4}{9} = \\frac{95}{9}$."
      ]
     },
     {
      "n": "1.29",
      "p": 22,
-     "q": "Bỏ ngoặc rồi tính: a) $\\frac{17}{11} - \\left(\\frac{6}{5} - \\frac{16}{11}\\right) + \\frac{26}{5}$; b) $\\frac{39}{5} + \\left(\\frac{9}{4} - \\frac{9}{5}\\right) - \\left(\\frac{5}{4} + \\frac{6}{7}\\right)$.",
+     "q": "Remove the brackets, then calculate: a) $\\frac{17}{11} - \\left(\\frac{6}{5} - \\frac{16}{11}\\right) + \\frac{26}{5}$; b) $\\frac{39}{5} + \\left(\\frac{9}{4} - \\frac{9}{5}\\right) - \\left(\\frac{5}{4} + \\frac{6}{7}\\right)$.",
      "a": [
       "a) $\\left(\\frac{17}{11} + \\frac{16}{11}\\right) + \\left(\\frac{26}{5} - \\frac{6}{5}\\right) = 3 + 4 = 7$.",
       "b) $\\left(\\frac{39}{5} - \\frac{9}{5}\\right) + \\left(\\frac{9}{4} - \\frac{5}{4}\\right) - \\frac{6}{7} = 6 + 1 - \\frac{6}{7} = \\frac{43}{7}$."
@@ -1073,75 +1074,75 @@ BOOK.push({
     {
      "n": "1.30",
      "p": 22,
-     "q": "Làm một cái bánh cần $2\\frac{3}{4}$ cốc bột, Lan đã có $1\\frac{1}{2}$ cốc. Cần thêm bao nhiêu?",
+     "q": "A cake needs $2\\frac{3}{4}$ cups of flour and Lan already has $1\\frac{1}{2}$ cups. How much more does she need?",
      "a": [
-      "$\\frac{11}{4} - \\frac{3}{2} = \\frac{5}{4}$ (cốc)."
+      "$\\frac{11}{4} - \\frac{3}{2} = \\frac{5}{4}$ (cups)."
      ]
     }
    ]
   },
   {
    "id": "c1-lt2",
-   "title": "Luyện tập chung",
+   "title": "Mixed practice",
    "ex": [
     {
      "n": "1.31",
      "p": 24,
-     "q": "Tìm $x$: a) $2x + \\frac{1}{2} = \\frac{7}{9}$; b) $\\frac{3}{4} - 6x = \\frac{7}{13}$.",
+     "q": "Find $x$: a) $2x + \\frac{1}{2} = \\frac{7}{9}$; b) $\\frac{3}{4} - 6x = \\frac{7}{13}$.",
      "a": [
-      "a) $2x = \\frac{7}{9} - \\frac{1}{2} = \\frac{5}{18}$ nên $x = \\frac{5}{36}$.",
-      "b) $6x = \\frac{3}{4} - \\frac{7}{13} = \\frac{11}{52}$ nên $x = \\frac{11}{312}$."
+      "a) $2x = \\frac{7}{9} - \\frac{1}{2} = \\frac{5}{18}$, so $x = \\frac{5}{36}$.",
+      "b) $6x = \\frac{3}{4} - \\frac{7}{13} = \\frac{11}{52}$, so $x = \\frac{11}{312}$."
      ]
     },
     {
      "n": "1.32",
      "p": 24,
-     "q": "Bảng cho diện tích (m²) một số hồ nước ngọt lớn. Sắp xếp các hồ theo diện tích từ nhỏ đến lớn.",
+     "q": "The table gives the areas (m²) of some large freshwater lakes. Arrange the lakes by area from smallest to largest.",
      "a": [
-      "Đưa về cùng $10^{10}$: Nicaragua $0{,}8264$; Vostok $1{,}56$; Ontario $1{,}896$; Erie $2{,}57$; Baikal $3{,}17$; Michigan $5{,}8$; Victoria $6{,}887$; Superior $8{,}21$; Caspian $37{,}1$.",
-      "Thứ tự: Nicaragua, Vostok, Ontario, Erie, Baikal, Michigan, Victoria, Superior, Caspian."
+      "Write all with $10^{10}$: Nicaragua $0.8264$; Vostok $1.56$; Ontario $1.896$; Erie $2.57$; Baikal $3.17$; Michigan $5.8$; Victoria $6.887$; Superior $8.21$; Caspian $37.1$.",
+      "Order: Nicaragua, Vostok, Ontario, Erie, Baikal, Michigan, Victoria, Superior, Caspian."
      ],
      "f": {
       "tab": [
        [
-        "Hồ",
-        "Diện tích (m²)"
+        "Lake",
+        "Area (m²)"
        ],
        [
         "Baikal",
-        "$3{,}17 \\cdot  10^{10}$"
+        "$3.17 \\cdot  10^{10}$"
        ],
        [
         "Caspian",
-        "$3{,}71 \\cdot  10^{11}$"
+        "$3.71 \\cdot  10^{11}$"
        ],
        [
         "Ontario",
-        "$1{,}896 \\cdot  10^{10}$"
+        "$1.896 \\cdot  10^{10}$"
        ],
        [
         "Michigan",
-        "$5{,}8 \\cdot  10^{10}$"
+        "$5.8 \\cdot  10^{10}$"
        ],
        [
         "Superior",
-        "$8{,}21 \\cdot  10^{10}$"
+        "$8.21 \\cdot  10^{10}$"
        ],
        [
         "Victoria",
-        "$6{,}887 \\cdot  10^{10}$"
+        "$6.887 \\cdot  10^{10}$"
        ],
        [
         "Erie",
-        "$2{,}57 \\cdot  10^{10}$"
+        "$2.57 \\cdot  10^{10}$"
        ],
        [
         "Vostok",
-        "$1{,}56 \\cdot  10^{10}$"
+        "$1.56 \\cdot  10^{10}$"
        ],
        [
         "Nicaragua",
-        "$8{,}264 \\cdot  10^9$"
+        "$8.264 \\cdot  10^9$"
        ]
       ]
      }
@@ -1149,60 +1150,60 @@ BOOK.push({
     {
      "n": "1.33",
      "p": 24,
-     "q": "Tính hợp lí: a) $A = 32{,}125 - (6{,}325 + 12{,}125) - (37 + 13{,}675)$; b) $B = 4{,}75 + \\left(\\frac{-1}{2}\\right)^3 + 0{,}5^2 - 3 \\cdot  \\frac{-3}{8}$; c) $C = 2021{,}2345 \\cdot  2020{,}1234 + 2021{,}2345 \\cdot  (-2020{,}1234)$.",
+     "q": "Calculate efficiently: a) $A = 32.125 - (6.325 + 12.125) - (37 + 13.675)$; b) $B = 4.75 + \\left(\\frac{-1}{2}\\right)^3 + 0.5^2 - 3 \\cdot  \\frac{-3}{8}$; c) $C = 2021.2345 \\cdot  2020.1234 + 2021.2345 \\cdot  (-2020.1234)$.",
      "a": [
-      "a) $A = (32{,}125 - 12{,}125) - (6{,}325 + 13{,}675) - 37 = 20 - 20 - 37 = -37$.",
-      "b) $B = 4{,}75 - 0{,}125 + 0{,}25 + 1{,}125 = 6$.",
-      "c) $C = 2021{,}2345 \\cdot  (2020{,}1234 - 2020{,}1234) = 0$."
+      "a) $A = (32.125 - 12.125) - (6.325 + 13.675) - 37 = 20 - 20 - 37 = -37$.",
+      "b) $B = 4.75 - 0.125 + 0.25 + 1.125 = 6$.",
+      "c) $C = 2021.2345 \\cdot  (2020.1234 - 2020.1234) = 0$."
      ]
     },
     {
      "n": "1.34",
      "p": 24,
-     "q": "Đặt một cặp dấu ngoặc để được đẳng thức đúng: $2{,}2 - 3{,}3 + 4{,}4 - 5{,}5 = 0$.",
+     "q": "Insert one pair of brackets to make the equality true: $2.2 - 3.3 + 4.4 - 5.5 = 0$.",
      "a": [
-      "$2{,}2 - (3{,}3 + 4{,}4 - 5{,}5) = 2{,}2 - 2{,}2 = 0$."
+      "$2.2 - (3.3 + 4.4 - 5.5) = 2.2 - 2.2 = 0$."
      ]
     }
    ]
   },
   {
    "id": "c1-cc",
-   "title": "Bài tập cuối chương I",
+   "title": "Chapter I review exercises",
    "ex": [
     {
      "n": "1.35",
      "p": 25,
-     "q": "Năm điểm A, B, C, D, E (Hình 1.14): A, B là hai đỉnh núi (B cao hơn), C ở mặt biển, D, E dưới biển (D sâu hơn). Độ cao (km) là các số $\\frac{33}{12}$; $\\frac{79}{30}$; $-\\frac{25}{12}$; $-\\frac{5}{6}$; $0$. Xác định độ cao mỗi điểm.",
+     "q": "Five points A, B, C, D, E (Figure 1.14): A and B are two mountain peaks (B is higher), C is at sea level, D and E are below the sea (D is deeper). Their heights (km) are $\\frac{33}{12}$; $\\frac{79}{30}$; $-\\frac{25}{12}$; $-\\frac{5}{6}$; $0$. Find the height of each point.",
      "a": [
-      "$\\frac{33}{12} = \\frac{165}{60} > \\frac{79}{30} = \\frac{158}{60}$ và $-\\frac{25}{12} < -\\frac{5}{6}$.",
+      "$\\frac{33}{12} = \\frac{165}{60} > \\frac{79}{30} = \\frac{158}{60}$ and $-\\frac{25}{12} < -\\frac{5}{6}$.",
       "A: $\\frac{79}{30}$; B: $\\frac{33}{12}$; C: $0$; D: $-\\frac{25}{12}$; E: $-\\frac{5}{6}$."
      ]
     },
     {
      "n": "1.36",
      "p": 25,
-     "q": "Tính: a) $\\frac{3^{12} + 3^{15}}{1 + 3^3}$; b) $2 : \\left(\\frac{1}{2} - \\frac{2}{3}\\right)^2 + 0{,}125^3 \\cdot  8^3 - (-12)^4 : 6^4$.",
+     "q": "Calculate: a) $\\frac{3^{12} + 3^{15}}{1 + 3^3}$; b) $2 : \\left(\\frac{1}{2} - \\frac{2}{3}\\right)^2 + 0.125^3 \\cdot  8^3 - (-12)^4 : 6^4$.",
      "a": [
       "a) $\\frac{3^{12}(1 + 3^3)}{1 + 3^3} = 3^{12}$.",
-      "b) $2 : \\frac{1}{36} + (0{,}125 \\cdot  8)^3 - (-2)^4 = 72 + 1 - 16 = 57$."
+      "b) $2 : \\frac{1}{36} + (0.125 \\cdot  8)^3 - (-2)^4 = 72 + 1 - 16 = 57$."
      ]
     },
     {
      "n": "1.37",
      "p": 25,
-     "q": "Chị Trang mua 4 bánh pizza giá 10,25 USD mỗi cái, có phiếu giảm 1,5 USD mỗi cái. Tính tổng tiền phải trả.",
+     "q": "Trang buys 4 pizzas at 10.25 USD each and has a voucher taking 1.5 USD off each one. Find the total she pays.",
      "a": [
-      "$4 \\cdot  (10{,}25 - 1{,}5) = 4 \\cdot  8{,}75 = 35$ (USD)."
+      "$4 \\cdot  (10.25 - 1.5) = 4 \\cdot  8.75 = 35$ (USD)."
      ]
     },
     {
      "n": "1.38",
      "p": 25,
-     "q": "Máy bay cất cánh lúc 14 giờ 40 phút. Cần có mặt ở sân bay trước ít nhất 2 giờ, đi từ nhà đến sân bay mất khoảng 45 phút. Phải đi từ nhà muộn nhất lúc mấy giờ?",
+     "q": "A plane takes off at 14:40. Passengers must be at the airport at least 2 hours before, and the trip from home to the airport takes about 45 minutes. What is the latest time to leave home?",
      "a": [
-      "Phải đến sân bay muộn nhất lúc 12 giờ 40 phút.",
-      "12 giờ 40 phút $- 45$ phút $= 11$ giờ 55 phút."
+      "You must reach the airport by 12:40 at the latest.",
+      "12:40 $- 45$ minutes $= 11$:55."
      ]
     }
    ]

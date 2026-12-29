@@ -1,3 +1,4 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sims4.js – đừng sửa trực tiếp. */
 /* Mô phỏng riêng cho từng bài chương VII (Đa thức một biến) và chương VIII (Xác suất). */
 /** Đa thức hệ số viết từ bậc cao nhất, dạng LaTeX. */
 const daThuc = c => {
@@ -11,30 +12,30 @@ const daThuc = c => {
 };
 
 {
-  const G7 = 'Biểu thức đại số và đa thức một biến', G8 = 'Biến cố và xác suất', ngang = { cam: [0, 0], flat: 'front' };
-  const f = x => String(+(+x).toFixed(3)).replace('.', ',');
+  const G7 = 'Algebraic expressions and polynomials in one variable', G8 = 'Events and probability', ngang = { cam: [0, 0], flat: 'front' };
+  const f = x => String(+(+x).toFixed(3));
   const CHIA = { a: [[1, 5, 6], [1, 2]], b: [[1, 0, 0, -8], [1, -2]], c: [[5, -3, -1, 7], [1, 0, 1]], d: [[2, -3, -3, 6, -2], [1, 0, -2]], e: [[3, 0, 0, -6, -5], [1, 3, -1]] };
   const BC = {
-    gt1: ['Tổng số chấm lớn hơn 1', (i, j) => i + j > 1], b1: ['Tổng số chấm bằng 1', (i, j) => i + j === 1], b7: ['Tổng số chấm bằng 7', (i, j) => i + j === 7],
-    h6: ['Cả hai mặt 6 chấm', (i, j) => i === 6 && j === 6], h: ['Hiệu số chấm bằng 6', (i, j) => Math.abs(i - j) === 6], chan: ['Tổng số chấm là số chẵn', (i, j) => (i + j) % 2 === 0] };
+    gt1: ['The total is greater than 1', (i, j) => i + j > 1], b1: ['The total is 1', (i, j) => i + j === 1], b7: ['The total is 7', (i, j) => i + j === 7],
+    h6: ['Both dice show 6', (i, j) => i === 6 && j === 6], h: ['The difference is 6', (i, j) => Math.abs(i - j) === 6], chan: ['The total is even', (i, j) => (i + j) % 2 === 0] };
   SIMS.push(
   /* ================= Bài 24 ================= */
   {
-    id: 'bieu-thuc', group: G7, name: 'Biểu thức và giá trị của biểu thức', ...ngang, play: 'x',
-    lead: 'Một biểu thức mô tả cả một họ hình; thay số vào biến để được giá trị cụ thể.',
-    keo: 'Kéo góc hình chữ nhật để đổi x, hoặc chạy mô phỏng cho x tăng dần.',
-    params: [SEL('bt', 'Đại lượng', { cv: 'Chu vi hình chữ nhật', dt: 'Diện tích hình chữ nhật', duong: 'Quãng đường đã đi' }, 'cv'), P('x', 'Biến x', 0.5, 6, 2, 0.5, ''), P('y', 'Biến y (giờ đi bộ)', 0, 3, 1, 0.5, '', { if: s => s.bt === 'duong' })],
+    id: 'bieu-thuc', group: G7, name: 'Expressions and their values', ...ngang, play: 'x',
+    lead: 'One expression describes a whole family of figures; substitute numbers for the variable to get a particular value.',
+    keo: 'Drag the corner of the rectangle to change x, or run the simulation to let x increase.',
+    params: [SEL('bt', 'Quantity', { cv: 'Perimeter of a rectangle', dt: 'Area of the rectangle', duong: 'Distance travelled' }, 'cv'), P('x', 'Variable x', 0.5, 6, 2, 0.5, ''), P('y', 'Variable y (hours walking)', 0, 3, 1, 0.5, '', { if: s => s.bt === 'duong' })],
     draw(D, s, set) {
       const g = Bang(D), { x, y, bt } = s;
       if (bt === 'duong') {
         const L = 40 * x + 5 * y, k = 17 / 255, x0 = -8.5, xe = x0 + 40 * x * k;
         g.rect(x0, -0.3, 40 * x * k, 0.6, 'red', 0.9); if (y) g.rect(xe, -0.3, 5 * y * k, 0.6, 'yellow', 0.95);
         g.line(x0, -0.9, x0, 0.9, 'ink'); g.line(xe, -0.7, xe, 0.7, 'ink'); g.line(xe + 5 * y * k, -0.9, xe + 5 * y * k, 0.9, 'ink');
-        g.text((x0 + xe) / 2, 1.1, `ô tô: 40 · ${f(x)} = ${f(40 * x)} km`); if (y) g.text(xe + 5 * y * k / 2, -1.4, `đi bộ: 5 · ${f(y)} = ${f(5 * y)} km`);
+        g.text((x0 + xe) / 2, 1.1, `car: 40 · ${f(x)} = ${f(40 * x)} km`); if (y) g.text(xe + 5 * y * k / 2, -1.4, `walking: 5 · ${f(y)} = ${f(5 * y)} km`);
         g.text(0, 3.2, `$40x + 5y = 40 \\cdot ${so(x)} + 5 \\cdot ${so(y)} = ${so(L)}$`);
         g.grow(-9.5, -3, 9.5, 4.2);
         D.grab(g.at(xe, 0, 0.05), null, () => ({ move: gg => { const q = gg.wall(0); if (q) set({ x: within((q.x - x0) / k / 40, 0.5, 6, 0.5) }); } }));
-        return { rows: [['Biểu thức', '$40x + 5y$'], ['Biến', 'x (giờ đi ô tô), y (giờ đi bộ)'], ['Giá trị', `${f(L)} km`, 'red']], note: 'Mỗi cặp giá trị của x và y cho một giá trị của biểu thức.' };
+        return { rows: [['Expression', '$40x + 5y$'], ['Variables', 'x (hours by car), y (hours on foot)'], ['Value', `${f(L)} km`, 'red']], note: 'Each pair of values of x and y gives one value of the expression.' };
       }
       const u = 1.1, w = x + 3, ox = -8.5, oy = -4, V1 = bt === 'cv' ? 4 * x + 6 : x * (x + 3);
       g.rect(ox, oy, w * u, x * u, bt === 'dt' ? 'teal' : 'paper', bt === 'dt' ? 0.55 : 0.8);
@@ -46,20 +47,20 @@ const daThuc = c => {
       g.text(1.5, 4, `$${bieu}$`); g.text(1.5, 2.6, `$${thay} = ${so(V1)}$`);
       g.grow(-10.4, -5.4, 9, 5);
       D.handle(g.at(ox + w * u, oy + x * u, 0.05), 'wall', (X1, Y1) => set({ x: within((Y1 - oy) / u, 0.5, 6, 0.5) }));
-      return { rows: [['Biểu thức', `$${bieu}$`], ['Thay x = ' + f(x), `$${thay}$`], ['Giá trị', bt === 'cv' ? `${f(V1)} (đơn vị dài)` : `${f(V1)} (đơn vị diện tích)`, bt === 'cv' ? 'red' : 'teal']], note: 'x là biến: nó nhận nhiều giá trị, mỗi giá trị cho một hình chữ nhật khác nhau.' };
+      return { rows: [['Expression', `$${bieu}$`], ['Thay x = ' + f(x), `$${thay}$`], ['Value', bt === 'cv' ? `${f(V1)} (units of length)` : `${f(V1)} (units of area)`, bt === 'cv' ? 'red' : 'teal']], note: 'x is a variable: it takes many values, each giving a different rectangle.' };
     },
-    steps: ['Viết biểu thức trước khi xem, rồi kiểm tra bằng x = 2 và x = 5.', 'Tăng x thêm 1: chu vi tăng thêm bao nhiêu? Diện tích thì sao?', 'Đổi sang quãng đường: biểu thức có mấy biến?'],
-    ask: ['Biểu thức số khác biểu thức đại số thế nào?', 'Viết biểu thức tính tiền mua x vở và y bút'],
+    steps: ['Write the expression before looking, then check with x = 2 and x = 5.', 'Increase x by 1: how much does the perimeter grow? And the area?', 'Switch to distance: how many variables does the expression have?'],
+    ask: ['How does a numerical expression differ from an algebraic expression?', 'Write the expression for the cost of x notebooks and y pens'],
     quiz: [
-      () => { const x = ri(1, 6); return { q: `Tính giá trị của $4x + 6$ tại $x = ${x}$.`, ans: 4 * x + 6, unit: '', hint: 'Thay x rồi tính.', sol: `$4 \\cdot ${x} + 6 = ${4 * x + 6}$.`, set: { bt: 'cv', x } }; },
-      () => { const x = ri(1, 6); return { q: `Tính giá trị của $x(x + 3)$ tại $x = ${x}$.`, ans: x * (x + 3), unit: '', hint: 'Tính trong ngoặc trước.', sol: `$${x} \\cdot ${x + 3} = ${x * (x + 3)}$.`, set: { bt: 'dt', x } }; }]
+      () => { const x = ri(1, 6); return { q: `Evaluate $4x + 6$ at $x = ${x}$.`, ans: 4 * x + 6, unit: '', hint: 'Substitute x and calculate.', sol: `$4 \\cdot ${x} + 6 = ${4 * x + 6}$.`, set: { bt: 'cv', x } }; },
+      () => { const x = ri(1, 6); return { q: `Evaluate $x(x + 3)$ at $x = ${x}$.`, ans: x * (x + 3), unit: '', hint: 'Work inside the brackets first.', sol: `$${x} \\cdot ${x + 3} = ${x * (x + 3)}$.`, set: { bt: 'dt', x } }; }]
   },
   /* ================= Bài 25 ================= */
   {
-    id: 'da-thuc', group: G7, name: 'Giá trị và nghiệm của đa thức', ...ngang, play: 'x',
-    lead: 'Cho x chạy, giá trị P(x) thay đổi; chỗ P(x) = 0 chính là nghiệm.',
-    keo: 'Kéo điểm đỏ sang trái, phải để đổi x; đổi ba hệ số của đa thức.',
-    params: [P('a', 'Hệ số của x²', -2, 2, 1, 0.5, ''), P('b', 'Hệ số của x', -5, 5, -1, 0.5, ''), P('c', 'Hệ số tự do', -6, 6, -2, 0.5, ''), P('x', 'Giá trị của x', -4, 4, 1, 0.1, '')],
+    id: 'da-thuc', group: G7, name: 'Values and zeros of a polynomial', ...ngang, play: 'x',
+    lead: 'Let x move and the value P(x) changes; where P(x) = 0 is a zero.',
+    keo: 'Drag the red point left and right to change x; change the three coefficients of the polynomial.',
+    params: [P('a', 'Coefficient of x²', -2, 2, 1, 0.5, ''), P('b', 'Coefficient of x', -5, 5, -1, 0.5, ''), P('c', 'Constant term', -6, 6, -2, 0.5, ''), P('x', 'Value of x', -4, 4, 1, 0.1, '')],
     draw(D, s, set) {
       const g = Bang(D), { a, b, c, x } = s, Pv = t => +(a * t * t + b * t + c).toFixed(4), X1 = t => t * 2.2, Y1 = v => Math.max(-14, Math.min(14, v)) * 0.42;
       g.arrow(-9.6, 0, 10, 0, 'ink'); g.arrow(0, -6.2, 0, 6.6, 'ink'); g.text(10.6, 0, 'x'); g.text(0.9, 6.6, 'P(x)');
@@ -74,23 +75,23 @@ const daThuc = c => {
       g.grow(-10.8, -7, 11, 7.2);
       D.handle(g.at(X1(x), Y1(v), 0.05), 'wall', X2 => set({ x: within(X2 / 2.2, -4, 4, 0.1) }));
       const bac = a ? 2 : b ? 1 : 0, bt = daThuc([a, b, c]);
-      return { rows: [['Đa thức', `$P(x) = ${bt}$`], ['Bậc; hệ số cao nhất', a || b || c ? `bậc ${bac}; ${f(a || b || c)}` : 'Đa thức không, không có bậc'], ['Hệ số tự do', f(c)], ['Giá trị tại x', `$P(${so(x)}) = ${so(v, 2)}$`, 'red'],
-          ['Nghiệm', !a && !b ? (c ? 'Không có nghiệm.' : 'Mọi số đều là nghiệm.') : nghiem.length ? nghiem.map(r => (Math.abs(r * 100 - Math.round(r * 100)) < 1e-6 ? '' : '≈ ') + f(+r.toFixed(2))).join(' ; ') : 'Không có nghiệm.', 'yellow']],
-        note: Math.abs(v) < 1e-9 ? `P(${f(x)}) = 0 nên x = ${f(x)} là một nghiệm.` : 'Chấm vàng trên trục ngang đánh dấu các nghiệm. Đường cong chỉ để theo dõi giá trị, không yêu cầu vẽ ở lớp 7.' };
+      return { rows: [['Polynomial', `$P(x) = ${bt}$`], ['Degree; leading coefficient', a || b || c ? `degree ${bac}; ${f(a || b || c)}` : 'The zero polynomial has no degree'], ['Constant term', f(c)], ['Value at x', `$P(${so(x)}) = ${so(v, 2)}$`, 'red'],
+          ['Zeros', !a && !b ? (c ? 'There is no zero.' : 'Every number is a zero.') : nghiem.length ? nghiem.map(r => (Math.abs(r * 100 - Math.round(r * 100)) < 1e-6 ? '' : '≈ ') + f(+r.toFixed(2))).join(' ; ') : 'There is no zero.', 'yellow']],
+        note: Math.abs(v) < 1e-9 ? `P(${f(x)}) = 0, so x = ${f(x)} is a zero.` : 'Yellow dots on the horizontal axis mark the zeros. The curve only helps follow the values; drawing it is not required in grade 7.' };
     },
-    steps: ['Cho x = −1; 0; 1; 2, lập bảng giá trị của $x^2 - x - 2$ và tìm nghiệm.', 'Đổi hệ số tự do: các nghiệm thay đổi thế nào?', 'Tìm bộ hệ số để đa thức không có nghiệm.'],
-    ask: ['Nghiệm của đa thức là gì?', 'Đa thức bậc 2 có tối đa mấy nghiệm?'],
+    steps: ['Take x = −1; 0; 1; 2, make a table of values of $x^2 - x - 2$ and find the zeros.', 'Change the constant term: how do the zeros change?', 'Find coefficients for which the polynomial has no zero.'],
+    ask: ['What is a zero of a polynomial?', 'How many zeros can a polynomial of degree 2 have at most?'],
     quiz: [
-      () => { const x = ri(-3, 3); return { q: `Cho $P(x) = x^2 - x - 2$. Tính $P(${x})$.`, ans: x * x - x - 2, unit: '', hint: 'Đặt số âm trong ngoặc khi thay.', sol: `$P(${x}) = ${x * x - x - 2}$.`, set: { a: 1, b: -1, c: -2, x } }; },
-      () => { const r = ri(-4, 4), k = pick([2, 3, 5]); return { q: `Tìm nghiệm của đa thức $${daThuc([k, -k * r])}$.`, ans: r, unit: '', hint: 'Cho đa thức bằng 0 rồi chuyển vế.', sol: `Nghiệm là x = ${r}.` }; }]
+      () => { const x = ri(-3, 3); return { q: `Let $P(x) = x^2 - x - 2$. Calculate $P(${x})$.`, ans: x * x - x - 2, unit: '', hint: 'Put negative numbers in brackets when substituting.', sol: `$P(${x}) = ${x * x - x - 2}$.`, set: { a: 1, b: -1, c: -2, x } }; },
+      () => { const r = ri(-4, 4), k = pick([2, 3, 5]); return { q: `Find the zero of the polynomial $${daThuc([k, -k * r])}$.`, ans: r, unit: '', hint: 'Set the polynomial equal to 0, then move terms.', sol: `The zero is x = ${r}.` }; }]
   },
   /* ================= Bài 26 ================= */
   {
-    id: 'gach-dai-so', group: G7, name: 'Cộng, trừ đa thức bằng gạch đại số', ...ngang, play: 'gop',
-    lead: 'Mỗi tấm gạch là một đơn thức; hai tấm cùng loại trái dấu triệt tiêu nhau.',
-    keo: 'Đổi hệ số của P và Q, chọn cộng hoặc trừ, rồi gộp gạch.',
-    params: [SEL('pt', 'Phép tính', { cong: 'P + Q', tru: 'P − Q' }, 'cong'), P('a', 'P: hệ số x²', -3, 3, 2, 1, ''), P('b', 'P: hệ số x', -4, 4, -3, 1, ''), P('c', 'P: số hạng tự do', -4, 4, 2, 1, ''),
-      P('d', 'Q: hệ số x²', -3, 3, -1, 1, ''), P('e', 'Q: hệ số x', -4, 4, 1, 1, ''), P('h', 'Q: số hạng tự do', -4, 4, -3, 1, ''), PC('gop', 'Gộp gạch', 0)],
+    id: 'gach-dai-so', group: G7, name: 'Adding and subtracting polynomials with algebra tiles', ...ngang, play: 'gop',
+    lead: 'Each tile is a monomial; two tiles of the same kind with opposite signs cancel.',
+    keo: 'Change the coefficients of P and Q, choose add or subtract, then combine the tiles.',
+    params: [SEL('pt', 'Operation', { cong: 'P + Q', tru: 'P − Q' }, 'cong'), P('a', 'P: coefficient of x²', -3, 3, 2, 1, ''), P('b', 'P: coefficient of x', -4, 4, -3, 1, ''), P('c', 'P: constant term', -4, 4, 2, 1, ''),
+      P('d', 'Q: coefficient of x²', -3, 3, -1, 1, ''), P('e', 'Q: coefficient of x', -4, 4, 1, 1, ''), P('h', 'Q: constant term', -4, 4, -3, 1, ''), PC('gop', 'Combine tiles', 0)],
     draw(D, s) {
       const g = Bang(D), t = s.gop / 100, k = s.pt === 'tru' ? -1 : 1, Ps = [s.a, s.b, s.c], Qs = [s.d, s.e, s.h].map(v => v * k), R = Ps.map((v, i) => v + Qs[i]);
       const doc = innerWidth < 640, loai = [{ x0: doc ? -5.4 : -11.4, cy: doc ? 4.6 : 0, w: 1.6, h: 1.6, buoc: 1.8, ten: 'x²' }, { x0: doc ? -3 : 0.2, cy: doc ? -0.2 : 0, w: 0.55, h: 1.6, buoc: 0.75, ten: 'x' }, { x0: doc ? -3 : 6.8, cy: doc ? -4.6 : 0, w: 0.55, h: 0.55, buoc: 0.75, ten: '' }], cao = doc ? 0.42 : 1;
@@ -105,21 +106,21 @@ const daThuc = c => {
       g.text(0, doc ? -7.2 : -4.4, `$${s.pt === 'tru' ? '-Q' : 'Q'} = ${daThuc(Qs)}$`);
       if (t >= 1) g.text(0, doc ? 6.5 : 2.6, `$P ${s.pt === 'tru' ? '-' : '+'} Q = ${daThuc(R)}$`);
       if (doc) g.grow(-6, -8, 6, 8.4); else g.grow(-11.8, -5.2, 11.8, 5.4);
-      return { rows: [['P', `$${daThuc(Ps)}$`], ['Q', `$${daThuc([s.d, s.e, s.h])}$`], [s.pt === 'tru' ? 'P − Q' : 'P + Q', t >= 1 ? `$${daThuc(R)}$` : 'Gộp gạch để xem.', 'teal']],
-        note: s.pt === 'tru' ? 'Trừ Q là cộng với −Q: mọi tấm gạch của Q đổi màu.' : 'Gạch xanh mang dấu cộng, gạch đỏ mang dấu trừ. Một xanh gặp một đỏ cùng loại thì mất cả hai.' };
+      return { rows: [['P', `$${daThuc(Ps)}$`], ['Q', `$${daThuc([s.d, s.e, s.h])}$`], [s.pt === 'tru' ? 'P − Q' : 'P + Q', t >= 1 ? `$${daThuc(R)}$` : 'Combine the tiles to see.', 'teal']],
+        note: s.pt === 'tru' ? 'Subtracting Q is adding −Q: every tile of Q changes colour.' : 'Blue tiles carry a plus sign, red tiles a minus sign. A blue and a red of the same kind remove each other.' };
     },
-    steps: ['Dự đoán kết quả theo từng loại gạch rồi mới gộp.', 'Chuyển sang P − Q, giải thích vì sao gạch của Q đổi màu.', 'Tìm Q sao cho P + Q = 0.'],
-    ask: ['Cách đặt tính trừ hai đa thức', 'Thế nào là hai đa thức đối nhau?'],
+    steps: ['Predict the result for each kind of tile before combining.', 'Switch to P − Q and explain why Q\'s tiles change colour.', 'Find Q such that P + Q = 0.'],
+    ask: ['How to set out the column subtraction of two polynomials', 'What are two opposite polynomials?'],
     quiz: [
-      () => { const a = ri(-4, 4), b = ri(-4, 4); return { q: `Trong tổng $(${daThuc([a, 1])}) + (${daThuc([b, 2])})$, hệ số của x là bao nhiêu?`, ans: a + b, unit: '', hint: 'Cộng hệ số của hai hạng tử bậc 1.', sol: `${a} + (${b}) = ${a + b}.`, set: { pt: 'cong', a: 0, b: a, c: 1, d: 0, e: b, h: 2 } }; },
-      () => mcq('Kết quả của $(x^2 + 1) - (x^2 - x)$ là:', ['$x + 1$', '$2x^2 - x + 1$', '$1 - x$', '$x^2 + x + 1$'], 'Bỏ ngoặc có dấu trừ thì đổi dấu mọi hạng tử.', '−(x² − x) = −x² + x.', { pt: 'tru', a: 1, b: 0, c: 1, d: 1, e: -1, h: 0 })]
+      () => { const a = ri(-4, 4), b = ri(-4, 4); return { q: `In the sum $(${daThuc([a, 1])}) + (${daThuc([b, 2])})$, what is the coefficient of x?`, ans: a + b, unit: '', hint: 'Add the coefficients of the two first-degree terms.', sol: `${a} + (${b}) = ${a + b}.`, set: { pt: 'cong', a: 0, b: a, c: 1, d: 0, e: b, h: 2 } }; },
+      () => mcq('The result of $(x^2 + 1) - (x^2 - x)$ is:', ['$x + 1$', '$2x^2 - x + 1$', '$1 - x$', '$x^2 + x + 1$'], 'Removing brackets after a minus sign changes the sign of every term.', '−(x² − x) = −x² + x.', { pt: 'tru', a: 1, b: 0, c: 1, d: 1, e: -1, h: 0 })]
   },
   /* ================= Bài 27 ================= */
   {
-    id: 'nhan-da-thuc', group: G7, name: 'Nhân đa thức bằng diện tích', ...ngang, play: 'tach',
-    lead: 'Tích (ax + b)(cx + d) là diện tích hình chữ nhật, chia thành bốn mảnh.',
-    keo: 'Đổi các hệ số; chạy mô phỏng để tách bốn mảnh diện tích.',
-    params: [P('a', 'Hệ số a', 1, 3, 1, 1, ''), P('b', 'Số b', 0, 5, 2, 1, ''), P('c', 'Hệ số c', 1, 3, 1, 1, ''), P('d', 'Số d', 0, 5, 3, 1, ''), P('x', 'Độ dài x (để vẽ)', 1.5, 4, 2.5, 0.5, ''), PC('tach', 'Tách các mảnh', 0)],
+    id: 'nhan-da-thuc', group: G7, name: 'Multiplying polynomials with areas', ...ngang, play: 'tach',
+    lead: 'The product (ax + b)(cx + d) is the area of a rectangle split into four pieces.',
+    keo: 'Change the coefficients; run the simulation to separate the four area pieces.',
+    params: [P('a', 'Coefficient a', 1, 3, 1, 1, ''), P('b', 'Number b', 0, 5, 2, 1, ''), P('c', 'Coefficient c', 1, 3, 1, 1, ''), P('d', 'Number d', 0, 5, 3, 1, ''), P('x', 'Length x (for drawing)', 1.5, 4, 2.5, 0.5, ''), PC('tach', 'Separate the pieces', 0)],
     draw(D, s) {
       const g = Bang(D), { a, b, c, d, x } = s, W = a * x + b, H = c * x + d, u = Math.min(14 / W, 8 / H), gap = s.tach / 100 * 1.4, ox = -W * u / 2 - gap / 2, oy = -H * u / 2 - gap / 2;
       const phan = (x0, y0, w, h, mau, ten) => { if (!w || !h) return; g.rect(x0, y0, w, h, mau, 0.75); g.text(x0 + w / 2, y0 + h / 2, `$${ten}$`); };
@@ -130,20 +131,20 @@ const daThuc = c => {
       const R = [a * c, a * d + b * c, b * d];
       g.text(0, -6, `$(${daThuc([a, b])})(${daThuc([c, d])}) = ${daThuc(R)}$`);
       g.grow(-9.4, -6.8, 9.4, 6);
-      return { rows: [['Bốn tích', `$${daThuc([a * c, 0, 0])}$ ; $${daThuc([a * d, 0])}$ ; $${daThuc([b * c, 0])}$ ; ${b * d}`], ['Gộp hạng tử bậc 1', `$${daThuc([a * d, 0])} + ${daThuc([b * c, 0])} = ${daThuc([a * d + b * c, 0])}$`], ['Tích', `$${daThuc(R)}$`, 'teal']], note: 'Nhân mỗi hạng tử của đa thức này với mỗi hạng tử của đa thức kia, ứng với bốn mảnh hình.' };
+      return { rows: [['The four products', `$${daThuc([a * c, 0, 0])}$ ; $${daThuc([a * d, 0])}$ ; $${daThuc([b * c, 0])}$ ; ${b * d}`], ['Combine first-degree terms', `$${daThuc([a * d, 0])} + ${daThuc([b * c, 0])} = ${daThuc([a * d + b * c, 0])}$`], ['Product', `$${daThuc(R)}$`, 'teal']], note: 'Multiply each term of one polynomial by each term of the other, matching the four pieces.' };
     },
-    steps: ['Đặt a = c = 1, b = 2, d = 3, dự đoán bốn diện tích.', 'Cho b = d và quan sát: xuất hiện hình vuông nào?', 'Thay x bằng số, so sánh diện tích lớn với tổng bốn mảnh.'],
-    ask: ['Quy tắc nhân hai đa thức', 'Khai triển (x + 1)² bằng hình vẽ'],
+    steps: ['Set a = c = 1, b = 2, d = 3 and predict the four areas.', 'Let b = d and observe: which squares appear?', 'Replace x by a number and compare the large area with the sum of the four pieces.'],
+    ask: ['The rule for multiplying two polynomials', 'Expand (x + 1)² with a drawing'],
     quiz: [
-      () => { const b = ri(1, 5), d = ri(1, 5); return { q: `Trong tích $(x + ${b})(x + ${d})$, hệ số của x là bao nhiêu?`, ans: b + d, unit: '', hint: 'Có hai mảnh chứa x bậc 1.', sol: `$x^2 + ${b + d}x + ${b * d}$.`, set: { a: 1, b, c: 1, d, tach: 100 } }; },
-      () => mcq('Tích $2x(x + 3)$ bằng:', ['$2x^2 + 6x$', '$2x^2 + 3$', '$2x + 6$', '$8x^2$'], 'Nhân 2x với từng hạng tử.', 'Phân phối vào cả hai hạng tử.', { a: 2, b: 0, c: 1, d: 3 })]
+      () => { const b = ri(1, 5), d = ri(1, 5); return { q: `In the product $(x + ${b})(x + ${d})$, what is the coefficient of x?`, ans: b + d, unit: '', hint: 'Two pieces contain x to the first power.', sol: `$x^2 + ${b + d}x + ${b * d}$.`, set: { a: 1, b, c: 1, d, tach: 100 } }; },
+      () => mcq('The product $2x(x + 3)$ equals:', ['$2x^2 + 6x$', '$2x^2 + 3$', '$2x + 6$', '$8x^2$'], 'Multiply 2x by each term.', 'Distribute over both terms.', { a: 2, b: 0, c: 1, d: 3 })]
   },
   /* ================= Bài 28 ================= */
   {
-    id: 'chia-da-thuc', group: G7, name: 'Đặt tính chia đa thức', ...ngang, play: 'buoc',
-    lead: 'Chia hạng tử cao nhất, nhân ngược lại, trừ đi, rồi lặp lại cho đến khi bậc của dư nhỏ hơn bậc số chia.',
-    keo: 'Chọn một phép chia và chạy từng bước.',
-    params: [SEL('vd', 'Phép chia', { a: '(x² + 5x + 6) : (x + 2)', b: '(x³ − 8) : (x − 2)', c: '(5x³ − 3x² − x + 7) : (x² + 1)', d: '(2x⁴ − 3x³ − 3x² + 6x − 2) : (x² − 2)', e: '(3x⁴ − 6x − 5) : (x² + 3x − 1)' }, 'c'), PC('buoc', 'Chia từng bước', 0)],
+    id: 'chia-da-thuc', group: G7, name: 'Long division of polynomials', ...ngang, play: 'buoc',
+    lead: 'Divide the leading terms, multiply back, subtract, and repeat until the degree of the remainder is less than that of the divisor.',
+    keo: 'Choose a division and run it step by step.',
+    params: [SEL('vd', 'Division', { a: '(x² + 5x + 6) : (x + 2)', b: '(x³ − 8) : (x − 2)', c: '(5x³ − 3x² − x + 7) : (x² + 1)', d: '(2x⁴ − 3x³ − 3x² + 6x − 2) : (x² − 2)', e: '(3x⁴ − 6x − 5) : (x² + 3x − 1)' }, 'c'), PC('buoc', 'Divide step by step', 0)],
     draw(D, s) {
       const g = Bang(D), [A, B] = CHIA[s.vd], dA = A.length - 1, dB = B.length - 1, R = [...A], steps = [];
       for (let i = 0; i <= dA - dB; i++) {
@@ -168,21 +169,21 @@ const daThuc = c => {
       g.grow(-12, hang(2 * steps.length) - 0.8, xc + 7, 5.2);
       const thuong = Array(dA - dB + 1).fill(0); steps.forEach(st => thuong[dA - dB - st.bac] = st.q);
       const du = R, het = k >= N, dang = k ? steps[Math.ceil(k / 2) - 1] : null;
-      return { rows: [['Đang làm', !k ? 'Chưa bắt đầu.' : k % 2 ? `Tìm hạng tử $${don(dang.q, dang.bac)}$ của thương rồi nhân với số chia.` : 'Trừ để được dư mới.'], ['Thương Q', het ? `$${daThuc(thuong)}$` : '…', 'teal'], ['Dư R', het ? `$${daThuc(du)}$` : '…', 'red']],
-        note: het ? `$A = B \\cdot (${daThuc(thuong)})${du.some(v => v) ? ` + (${daThuc(du)})` : ''}$. ${du.some(v => v) ? 'Dư có bậc nhỏ hơn bậc số chia nên dừng.' : 'Dư bằng 0: phép chia hết.'}` : 'Chạy mô phỏng hoặc kéo thanh “Chia từng bước”.' };
+      return { rows: [['Working on', !k ? 'Not started.' : k % 2 ? `Find the term $${don(dang.q, dang.bac)}$ of the quotient, then multiply by the divisor.` : 'Subtract to get the new remainder.'], ['Quotient Q', het ? `$${daThuc(thuong)}$` : '…', 'teal'], ['Remainder R', het ? `$${daThuc(du)}$` : '…', 'red']],
+        note: het ? `$A = B \\cdot (${daThuc(thuong)})${du.some(v => v) ? ` + (${daThuc(du)})` : ''}$. ${du.some(v => v) ? 'The remainder has lower degree than the divisor, so we stop.' : 'The remainder is 0: the division is exact.'}` : 'Run the simulation or drag the “Divide step by step” slider.' };
     },
-    steps: ['Trước mỗi bước, tự tìm hạng tử tiếp theo của thương.', 'Giải thích vì sao phải để trống chỗ bậc bị khuyết.', 'Kiểm tra lại bằng đẳng thức A = B · Q + R.'],
-    ask: ['Khi nào phép chia đa thức dừng lại?', 'Cách chia đa thức cho đơn thức'],
+    steps: ['Before each step, find the next term of the quotient yourself.', 'Explain why you must leave a gap for a missing degree.', 'Check again with the equality A = B · Q + R.'],
+    ask: ['When does polynomial division stop?', 'How to divide a polynomial by a monomial'],
     quiz: [
-      () => mcq('Khi chia cho $x^2 + 1$, dư có thể là:', ['$-6x + 10$', '$x^2$', '$2x^3$', '$x^2 - 1$'], 'Bậc của dư phải nhỏ hơn 2.', 'So bậc của dư với bậc số chia.', { vd: 'c', buoc: 100 }),
-      () => { const a = ri(2, 9), b = ri(2, 5); return { q: `Tính $${a * b}x^5 : ${b}x^2$. Hệ số của thương là bao nhiêu?`, ans: a, unit: '', hint: 'Chia hệ số, trừ số mũ.', sol: `Thương là $${a}x^3$.` }; }]
+      () => mcq('When dividing by $x^2 + 1$, the remainder can be:', ['$-6x + 10$', '$x^2$', '$2x^3$', '$x^2 - 1$'], 'The degree of the remainder must be less than 2.', 'Compare the degree of the remainder with that of the divisor.', { vd: 'c', buoc: 100 }),
+      () => { const a = ri(2, 9), b = ri(2, 5); return { q: `Calculate $${a * b}x^5 : ${b}x^2$. What is the coefficient of the quotient?`, ans: a, unit: '', hint: 'Divide the coefficients and subtract the exponents.', sol: `The quotient is $${a}x^3$.` }; }]
   },
   /* ================= Bài 29 ================= */
   {
-    id: 'xuc-xac', group: G8, name: 'Gieo hai xúc xắc: các loại biến cố', cam: [-0.3, 0.8], play: null,
-    lead: 'Bảng 36 ô liệt kê mọi kết quả; ô vàng là kết quả làm biến cố xảy ra.',
-    keo: 'Bấm “Gieo” bên phải để gieo hai xúc xắc.',
-    params: [SEL('bc', 'Biến cố', Object.fromEntries(Object.entries(BC).map(([k, v]) => [k, v[0]])), 'b7', { apply: s => { s.cnt = 0; s.hit = 0; } }), AN('u', 3, 1, 6), AN('v', 4, 1, 6), AN('lan', 100, 0, 100), AN('cnt', 0, 0, 1e6), AN('hit', 0, 0, 1e6)],
+    id: 'xuc-xac', group: G8, name: 'Rolling two dice: kinds of events', cam: [-0.3, 0.8], play: null,
+    lead: 'The 36-cell table lists every outcome; yellow cells are outcomes that make the event happen.',
+    keo: 'Press “Roll” on the right to roll two dice.',
+    params: [SEL('bc', 'Event', Object.fromEntries(Object.entries(BC).map(([k, v]) => [k, v[0]])), 'b7', { apply: s => { s.cnt = 0; s.hit = 0; } }), AN('u', 3, 1, 6), AN('v', 4, 1, 6), AN('lan', 100, 0, 100), AN('cnt', 0, 0, 1e6), AN('hit', 0, 0, 1e6)],
     draw(D, s, set) {
       const [ten, ok] = BC[s.bc], t = s.lan / 100, h = 1.15;
       const PIP = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
@@ -206,7 +207,7 @@ const daThuc = c => {
         D.paper(cell, now ? 'red' : good ? 'yellow' : 'paper'); cell.forEach((p, k) => D.stroke(p, cell[(k + 1) % 4], 'ink', 0.018));
       }
       for (let i = 1; i <= 6; i++) { D.label(fl(o + (i - 0.55) * c, 3.6, 0.1), `${i}`, 'dim'); D.label(fl(o - 0.55, 3 - (i - 0.55) * c, 0.1), `${i}`, 'dim'); }
-      D.label(fl(o + 3 * c, 4.6, 0.1), 'xúc xắc vàng', 'dim'); D.label(fl(o - 1.2, 0, 0.1), 'trắng', 'dim');
+      D.label(fl(o + 3 * c, 4.6, 0.1), 'yellow die', 'dim'); D.label(fl(o - 1.2, 0, 0.1), 'white', 'dim');
       D.grow(V(-8.2, 0, -5), V(7, 4, 4.4));
       D.label(V(-4.7, 4.6, 0.6), t >= 1 ? `${s.u} + ${s.v} = ${s.u + s.v}` : '…', 'dim');
       const gieo = () => {
@@ -215,21 +216,21 @@ const daThuc = c => {
         glide(s, set, 'lan', 100, 1, 1100, () => set({ cnt: s.cnt + 1, hit: s.hit + (BC[s.bc][1](s.u, s.v) ? 1 : 0) }));
       };
       D.dock('right', { items: [{ icon: 'turn', label: 'Gieo', tap: gieo }] });
-      const loai = thuan === 36 ? 'Biến cố chắc chắn' : thuan === 0 ? 'Biến cố không thể' : 'Biến cố ngẫu nhiên';
-      return { rows: [['Biến cố', ten], ['Loại', loai, 'teal'], ['Kết quả làm biến cố xảy ra', `${thuan} / 36 ô`, 'yellow'], ['Đã gieo', `${s.cnt} lần, biến cố xảy ra ${s.hit} lần`, 'red']], note: thuan === 36 ? 'Mọi ô đều vàng: gieo thế nào biến cố cũng xảy ra.' : thuan === 0 ? 'Không có ô vàng: biến cố không bao giờ xảy ra.' : 'Có ô vàng và ô trắng: không biết trước lần gieo này có xảy ra hay không.' };
+      const loai = thuan === 36 ? 'Certain event' : thuan === 0 ? 'Impossible event' : 'Random event';
+      return { rows: [['Event', ten], ['Kind', loai, 'teal'], ['Outcomes that make the event happen', `${thuan} / 36 cells`, 'yellow'], ['Rolled', `${s.cnt} times, the event happened ${s.hit} times`, 'red']], note: thuan === 36 ? 'Every cell is yellow: however you roll, the event happens.' : thuan === 0 ? 'No yellow cell: the event never happens.' : 'There are yellow and white cells: we cannot know in advance whether this roll makes it happen.' };
     },
-    steps: ['Đoán loại của từng biến cố trước khi nhìn bảng.', 'Gieo 10 lần biến cố “Tổng bằng 7”, ghi số lần xảy ra.', 'Tự nghĩ một biến cố chắc chắn và một biến cố không thể khác.'],
-    ask: ['Phân biệt ba loại biến cố', 'Cho ví dụ biến cố ngẫu nhiên trong đời sống'],
+    steps: ['Guess the kind of each event before looking at the table.', 'Roll 10 times for “The total is 7” and record how often it happens.', 'Think of another certain event and another impossible event.'],
+    ask: ['Tell the three kinds of events apart', 'Give an example of a random event in daily life'],
     quiz: [
-      () => mcq('“Tổng số chấm trên hai xúc xắc lớn hơn 1” là biến cố gì?', ['Chắc chắn', 'Không thể', 'Ngẫu nhiên', 'Không phải biến cố'], 'Tổng nhỏ nhất là 2.', 'Tổng nhỏ nhất có thể là bao nhiêu?', { bc: 'gt1' }),
-      () => mcq('“Hiệu số chấm trên hai xúc xắc bằng 6” là biến cố gì?', ['Không thể', 'Chắc chắn', 'Ngẫu nhiên', 'Đồng khả năng'], 'Hiệu lớn nhất là 6 − 1 = 5.', 'Hiệu lớn nhất có thể là bao nhiêu?', { bc: 'h' })]
+      () => mcq('What kind of event is “the total on two dice is greater than 1”?', ['Certain', 'Impossible', 'Random', 'Not an event'], 'The smallest total is 2.', 'What is the smallest possible total?', { bc: 'gt1' }),
+      () => mcq('What kind of event is “the difference on two dice equals 6”?', ['Impossible', 'Certain', 'Random', 'Equally likely'], 'The largest difference is 6 − 1 = 5.', 'What is the largest possible difference?', { bc: 'h' })]
   },
   /* ================= Bài 30 ================= */
   {
-    id: 'vong-quay', group: G8, name: 'Vòng quay và xác suất', ...ngang, play: null,
-    lead: 'Các phần bằng nhau thì khả năng như nhau; quay càng nhiều, tỉ lệ trúng càng gần xác suất.',
-    keo: 'Bấm “Quay” (một lần) hoặc “×100” (trăm lần) bên phải; đổi số phần và số phần đỏ.',
-    params: [P('n', 'Số phần bằng nhau', 2, 12, 8, 1, '', { apply: s => { s.k = Math.min(s.k, s.n); s.lan = 0; s.trung = 0; } }), P('k', 'Số phần màu đỏ', 0, 12, 3, 1, '', { apply: s => { s.k = Math.min(s.k, s.n); s.lan = 0; s.trung = 0; } }), AN('goc', 0, -1e9, 1e9), AN('lan', 0, 0, 1e7), AN('trung', 0, 0, 1e7)],
+    id: 'vong-quay', group: G8, name: 'The wheel and probability', ...ngang, play: null,
+    lead: 'Equal parts are equally likely; the more you spin, the closer the winning rate gets to the probability.',
+    keo: 'Press “Spin” (once) or “×100” (a hundred times) on the right; change the number of parts and red parts.',
+    params: [P('n', 'Number of equal parts', 2, 12, 8, 1, '', { apply: s => { s.k = Math.min(s.k, s.n); s.lan = 0; s.trung = 0; } }), P('k', 'Number of red parts', 0, 12, 3, 1, '', { apply: s => { s.k = Math.min(s.k, s.n); s.lan = 0; s.trung = 0; } }), AN('goc', 0, -1e9, 1e9), AN('lan', 0, 0, 1e7), AN('trung', 0, 0, 1e7)],
     draw(D, s, set) {
       const g = Bang(D), n = Math.round(s.n), k = Math.min(n, Math.round(s.k)), step = 360 / n, C = [-4.6, -0.2], R = 4.4;
       const at = (deg, r) => [C[0] + r * Math.sin(deg * RAD), C[1] + r * Math.cos(deg * RAD)];
@@ -244,7 +245,7 @@ const daThuc = c => {
       g.dot(...C, 'ink', 0.3);
       g.poly([[C[0] - 0.45, C[1] + R + 0.85], [C[0] + 0.45, C[1] + R + 0.85], [C[0], C[1] + R - 0.25]], 'yellow', 1);
       const H = 7, y0 = -4.2, p = k / n, q = s.lan ? s.trung / s.lan : 0;
-      [[3, p, 'red', 'Xác suất', `${ps(k, n)}`], [6.6, q, 'yellow', 'Đã quay', s.lan ? f(+q.toFixed(3)) : '—']].forEach(([x, v, c, ten, val]) => {
+      [[3, p, 'red', 'Probability', `${ps(k, n)}`], [6.6, q, 'yellow', 'Spins', s.lan ? f(+q.toFixed(3)) : '—']].forEach(([x, v, c, ten, val]) => {
         if (v) g.rect(x - 0.8, y0, 1.6, v * H, c, 0.9); g.rect(x - 0.8, y0, 1.6, H, 'paper', 0.08);
         g.text(x, y0 - 0.7, ten); g.text(x, y0 + Math.max(v * H, 0) + 0.7, val.includes('frac') ? `$${val}$` : val);
       });
@@ -253,14 +254,14 @@ const daThuc = c => {
       const trongKim = goc => Math.floor((((-goc) % 360) + 360) % 360 / step);
       const quay = () => { if (s.dang) return; s.dang = true; glide(s, set, 'goc', s.goc + 720 + Math.random() * 360, 0.1, 1500, () => { s.dang = false; set({ lan: s.lan + 1, trung: s.trung + (trongKim(s.goc) < k ? 1 : 0) }); }); };
       const nhieu = () => { if (s.dang) return; let hit = 0; for (let i = 0; i < 100; i++) if (ri(0, n - 1) < k) hit++; set({ lan: s.lan + 100, trung: s.trung + hit }); };
-      D.dock('right', { items: [{ icon: 'turn', label: 'Quay', tap: quay }, { icon: 'turn', label: '×100', tap: nhieu }, { icon: 'flip', label: 'Xoá', tap: () => set({ lan: 0, trung: 0 }) }] });
-      return { rows: [['Xác suất kim chỉ phần đỏ', `$\\frac{${k}}{${n}}$${k && k < n && UCLN(k, n) > 1 ? ` = $${ps(k, n)}$` : ''}`, 'red'], ['Số lần quay', `${s.lan}`], ['Số lần trúng đỏ', `${s.trung}`], ['Tỉ lệ trúng', s.lan ? f(+q.toFixed(3)) : 'Chưa quay', 'yellow']],
-        note: k === 0 ? 'Không có phần đỏ: biến cố không thể, xác suất 0.' : k === n ? 'Cả vòng đỏ: biến cố chắc chắn, xác suất 1.' : 'Mỗi phần là một kết quả đồng khả năng. Vài lần quay có thể lệch nhiều; hàng trăm lần thì sát hơn.' };
+      D.dock('right', { items: [{ icon: 'turn', label: 'Quay', tap: quay }, { icon: 'turn', label: '×100', tap: nhieu }, { icon: 'flip', label: 'Clear', tap: () => set({ lan: 0, trung: 0 }) }] });
+      return { rows: [['Probability that the pointer lands on red', `$\\frac{${k}}{${n}}$${k && k < n && UCLN(k, n) > 1 ? ` = $${ps(k, n)}$` : ''}`, 'red'], ['Number of spins', `${s.lan}`], ['Times landing on red', `${s.trung}`], ['Winning rate', s.lan ? f(+q.toFixed(3)) : 'Not spun yet', 'yellow']],
+        note: k === 0 ? 'No red part: an impossible event, probability 0.' : k === n ? 'The whole wheel is red: a certain event, probability 1.' : 'Each part is an equally likely outcome. A few spins may differ a lot; hundreds of spins come closer.' };
     },
-    steps: ['Dự đoán xác suất, quay 10 lần và so sánh.', 'Bấm “×100” vài lần: tỉ lệ trúng thay đổi thế nào?', 'Tạo vòng quay có biến cố chắc chắn và vòng có biến cố không thể.'],
-    ask: ['Xác suất của biến cố là gì?', 'Quay 10 lần không trúng thì lần sau có chắc trúng không?'],
+    steps: ['Predict the probability, spin 10 times and compare.', 'Press “×100” a few times: how does the winning rate change?', 'Make a wheel with a certain event and a wheel with an impossible event.'],
+    ask: ['What is the probability of an event?', 'If 10 spins do not win, is the next one bound to win?'],
     quiz: [
-      () => { const n = pick([4, 5, 8, 10]), k = ri(1, n - 1); return { q: `Vòng quay chia ${n} phần bằng nhau, ${k} phần đỏ. Xác suất kim chỉ phần đỏ là bao nhiêu? (số thập phân)`, ans: k / n, unit: '', hint: 'Số phần đỏ chia cho tổng số phần.', sol: `${k} : ${n} = ${so(k / n)}.`, set: { n, k } }; },
-      () => mcq('Gieo một xúc xắc cân đối, xác suất được mặt 6 chấm là:', ['$\\frac{1}{6}$', '$\\frac{1}{2}$', '$\\frac{5}{6}$', '1'], 'Sáu mặt đồng khả năng.', 'Có mấy kết quả như nhau?', { n: 6, k: 1 })]
+      () => { const n = pick([4, 5, 8, 10]), k = ri(1, n - 1); return { q: `A wheel divided into ${n} equal parts, ${k} of them red. What is the probability that the pointer lands on red? (as a decimal)`, ans: k / n, unit: '', hint: 'Number of red parts divided by the total number of parts.', sol: `${k} : ${n} = ${so(k / n)}.`, set: { n, k } }; },
+      () => mcq('Roll a fair die; the probability of a 6 is:', ['$\\frac{1}{6}$', '$\\frac{1}{2}$', '$\\frac{5}{6}$', '1'], 'The six faces are equally likely.', 'How many equally likely outcomes are there?', { n: 6, k: 1 })]
   });
 }

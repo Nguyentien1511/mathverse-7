@@ -183,7 +183,7 @@ function figure(src) {
     <p>Tự làm trước, sau đó mở lời giải. Đề được tóm tắt, em đọc đề đầy đủ trong sách giáo khoa tập ${s.ch.tap}.</p>
     <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Xem lại bài học</a>` : ''}${allsol()}${copyall}</div>
     ${s.sims && !s.goals ? `<div class="btns">${s.sims.map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}</div>` : ''}
-    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Bài ${e.n}` : e.n, 'h2', e.n)).join('')}
+    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Bài ${e.n}` : HH7_NAME(e.n), 'h2', e.n)).join('')}
     ${next(s)}`;
   }
   const next = s => { const l = all(), n = l[l.findIndex(x => x.id === s.id) + 1]; return n ? `<div class="btns"><a class="go" href="#${n.goals ? 'hoc' : 'bt'}-${n.id}">Tiếp theo: ${esc(n.title)}</a></div>` : ''; };

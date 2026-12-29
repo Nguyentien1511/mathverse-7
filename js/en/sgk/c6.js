@@ -1,3 +1,4 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/c6.js – đừng sửa trực tiếp. */
 /* Chương VI. Tỉ lệ thức và đại lượng tỉ lệ – Toán 7, Kết nối tri thức. Đề tóm tắt theo SGK; lời giải do trang biên soạn. */
 BOOK.push({
  "name": "Chapter VI. Ratios and proportional quantities",
@@ -5,49 +6,49 @@ BOOK.push({
  "sections": [
   {
    "id": "c6-b20",
-   "title": "Bài 20. Tỉ lệ thức",
+   "title": "Lesson 20. Proportions",
    "goals": [
-    "Nhận biết tỉ lệ thức và các tính chất của nó.",
-    "Lập tỉ lệ thức từ một đẳng thức tích.",
-    "Tìm số hạng chưa biết và giải bài toán thực tế bằng tỉ lệ thức."
+    "Recognise proportions and their properties.",
+    "Form proportions from an equality of products.",
+    "Find an unknown term and solve real-life problems using proportions."
    ],
    "know": [
-    "Tỉ lệ thức là đẳng thức của hai tỉ số: $\\frac{a}{b} = \\frac{c}{d}$, còn viết $a : b = c : d$.",
-    "Tính chất: nếu $\\frac{a}{b} = \\frac{c}{d}$ thì $ad = bc$ (tích chéo bằng nhau).",
-    "Nếu $ad = bc$ (các số khác 0) thì có bốn tỉ lệ thức: $\\frac{a}{b} = \\frac{c}{d}$; $\\frac{a}{c} = \\frac{b}{d}$; $\\frac{d}{b} = \\frac{c}{a}$; $\\frac{d}{c} = \\frac{b}{a}$.",
-    "Tìm số hạng chưa biết: từ $\\frac{x}{b} = \\frac{c}{d}$ suy ra $x = \\frac{bc}{d}$."
+    "A proportion is an equality of two ratios: $\\frac{a}{b} = \\frac{c}{d}$, also written $a : b = c : d$.",
+    "Property: if $\\frac{a}{b} = \\frac{c}{d}$, then $ad = bc$ (the cross products are equal).",
+    "If $ad = bc$ (all numbers non-zero), there are four proportions: $\\frac{a}{b} = \\frac{c}{d}$; $\\frac{a}{c} = \\frac{b}{d}$; $\\frac{d}{b} = \\frac{c}{a}$; $\\frac{d}{c} = \\frac{b}{a}$.",
+    "Finding an unknown term: from $\\frac{x}{b} = \\frac{c}{d}$ we get $x = \\frac{bc}{d}$."
    ],
    "steps": [
     [
-     "Tỉ số $6 : 9$ và $0{,}8 : 1{,}2$ có bằng nhau không?",
-     "Cả hai đều bằng $\\frac{2}{3}$ nên lập được tỉ lệ thức $6 : 9 = 0{,}8 : 1{,}2$."
+     "Are the ratios $6 : 9$ and $0.8 : 1.2$ equal?",
+     "Both equal $\\frac{2}{3}$, so they form the proportion $6 : 9 = 0.8 : 1.2$."
     ],
     [
-     "Tính hai tích chéo của tỉ lệ thức đó.",
-     "$6 \\cdot  1{,}2 = 7{,}2 = 9 \\cdot  0{,}8$."
+     "Calculate the two cross products of that proportion.",
+     "$6 \\cdot  1.2 = 7.2 = 9 \\cdot  0.8$."
     ],
     [
-     "Muốn tìm $x$ trong $\\frac{x}{6} = \\frac{-3}{4}$ làm thế nào?",
+     "How do you find $x$ in $\\frac{x}{6} = \\frac{-3}{4}$?",
      "$x = \\frac{6 \\cdot  (-3)}{4} = -\\frac{9}{2}$."
     ]
    ],
    "example": [
-    "Cứ 3 lít nước pha 27 g muối. Có 45 g muối thì pha mấy lít nước?",
-    "Gọi số lít nước là $x$. Ta có $\\frac{3}{27} = \\frac{x}{45}$.",
-    "$x = \\frac{3 \\cdot  45}{27} = 5$. Vậy cần 5 lít."
+    "27 g of salt is mixed with every 3 litres of water. With 45 g of salt, how many litres of water are used?",
+    "Let the number of litres be $x$. Then $\\frac{3}{27} = \\frac{x}{45}$.",
+    "$x = \\frac{3 \\cdot  45}{27} = 5$. So 5 litres are needed."
    ],
    "mistakes": [
-    "Nhân chéo sai thành $ab = cd$.",
-    "Đặt hai tỉ số không cùng thứ tự đại lượng (một bên muối : nước, bên kia nước : muối).",
-    "Quên đổi về cùng đơn vị trước khi lập tỉ số."
+    "Cross-multiplying wrongly as $ab = cd$.",
+    "Writing the two ratios with the quantities in different orders (salt : water on one side, water : salt on the other).",
+    "Forgetting to convert to the same unit before forming ratios."
    ],
    "check": [
     [
-     "$\\frac{2}{5}$ và $\\frac{6}{15}$ có lập thành tỉ lệ thức không?",
-     "Có, vì $2 \\cdot  15 = 5 \\cdot  6 = 30$."
+     "Do $\\frac{2}{5}$ and $\\frac{6}{15}$ form a proportion?",
+     "Yes, because $2 \\cdot  15 = 5 \\cdot  6 = 30$."
     ],
     [
-     "Tìm $x$: $\\frac{x}{4} = \\frac{5}{10}$.",
+     "Find $x$: $\\frac{x}{4} = \\frac{5}{10}$.",
      "$x = 2$."
     ]
    ],
@@ -55,51 +56,51 @@ BOOK.push({
     {
      "n": "HĐ1",
      "p": 5,
-     "q": "Quốc kì ở cột cờ Lũng Cú rộng 6 m, dài 9 m; quốc kì nhà Linh rộng 0,8 m, dài 1,2 m. a) Tính tỉ số chiều rộng và chiều dài mỗi lá cờ (phân số tối giản). b) So sánh hai tỉ số.",
+     "q": "The national flag on Lung Cu flag tower is 6 m wide and 9 m long; the flag at Linh's house is 0.8 m wide and 1.2 m long. a) Find the ratio of width to length of each flag (simplest fraction). b) Compare the two ratios.",
      "a": [
-      "a) $\\frac{6}{9} = \\frac{2}{3}$; $\\frac{0{,}8}{1{,}2} = \\frac{2}{3}$.",
-      "b) Hai tỉ số bằng nhau."
+      "a) $\\frac{6}{9} = \\frac{2}{3}$; $\\frac{0.8}{1.2} = \\frac{2}{3}$.",
+      "b) The two ratios are equal."
      ]
     },
     {
      "n": "Luyện tập 1",
      "p": 5,
-     "q": "Tìm các tỉ số bằng nhau rồi lập tỉ lệ thức: $4 : 20$; $0{,}5 : 1{,}25$; $\\frac{3}{5} : \\frac{3}{2}$.",
+     "q": "Find the equal ratios and form a proportion: $4 : 20$; $0.5 : 1.25$; $\\frac{3}{5} : \\frac{3}{2}$.",
      "a": [
-      "$4 : 20 = 0{,}2$; $0{,}5 : 1{,}25 = 0{,}4$; $\\frac{3}{5} : \\frac{3}{2} = 0{,}4$.",
-      "Vậy $0{,}5 : 1{,}25 = \\frac{3}{5} : \\frac{3}{2}$."
+      "$4 : 20 = 0.2$; $0.5 : 1.25 = 0.4$; $\\frac{3}{5} : \\frac{3}{2} = 0.4$.",
+      "So $0.5 : 1.25 = \\frac{3}{5} : \\frac{3}{2}$."
      ]
     },
     {
      "n": "Tranh luận",
      "p": 5,
-     "q": "Tròn nói: “Tỉ lệ thức chỉ là đẳng thức giữa hai phân số”. Điều đó đúng không?",
+     "q": "Tron says: “A proportion is just an equality between two fractions”. Is that right?",
      "a": [
-      "Không đúng hẳn. Tỉ lệ thức là đẳng thức của hai tỉ số; các số hạng có thể là số thập phân, phân số, …",
-      "Ví dụ $0{,}5 : 1{,}25 = \\frac{3}{5} : \\frac{3}{2}$ là tỉ lệ thức nhưng hai vế không phải phân số (tử, mẫu là số nguyên)."
+      "Not quite. A proportion is an equality of two ratios; its terms may be decimals, fractions, …",
+      "For example, $0.5 : 1.25 = \\frac{3}{5} : \\frac{3}{2}$ is a proportion, yet its two sides are not fractions with integer numerator and denominator."
      ]
     },
     {
      "n": "Vận dụng 1",
      "p": 6,
-     "q": "Sân Mỹ Đình dài 105 m, rộng 68 m. Nam vẽ hình chữ nhật dài 21 cm, rộng 13,6 cm. Nam vẽ đúng tỉ lệ chưa?",
+     "q": "My Dinh pitch is 105 m long and 68 m wide. Nam draws a rectangle 21 cm long and 13.6 cm wide. Did Nam draw it to scale?",
      "a": [
-      "$\\frac{105}{68}$ và $\\frac{21}{13{,}6}$: ta có $105 \\cdot  13{,}6 = 1428 = 68 \\cdot  21$.",
-      "Hai tỉ số bằng nhau nên Nam vẽ đúng tỉ lệ."
+      "$\\frac{105}{68}$ and $\\frac{21}{13.6}$: we have $105 \\cdot  13.6 = 1428 = 68 \\cdot  21$.",
+      "The two ratios are equal, so Nam's drawing is to scale."
      ]
     },
     {
      "n": "HĐ2",
      "p": 6,
-     "q": "Từ tỉ lệ thức $\\frac{6}{9} = \\frac{0{,}8}{1{,}2}$, tính $6 \\cdot  1{,}2$ và $9 \\cdot  0{,}8$ rồi so sánh.",
+     "q": "From the proportion $\\frac{6}{9} = \\frac{0.8}{1.2}$, calculate $6 \\cdot  1.2$ and $9 \\cdot  0.8$ and compare.",
      "a": [
-      "$6 \\cdot  1{,}2 = 7{,}2$ và $9 \\cdot  0{,}8 = 7{,}2$, hai tích bằng nhau."
+      "$6 \\cdot  1.2 = 7.2$ and $9 \\cdot  0.8 = 7.2$: the two products are equal."
      ]
     },
     {
      "n": "HĐ3",
      "p": 6,
-     "q": "Từ đẳng thức $2 \\cdot  6 = 3 \\cdot  4$, suy ra được những tỉ lệ thức nào?",
+     "q": "From the equality $2 \\cdot  6 = 3 \\cdot  4$, which proportions can you obtain?",
      "a": [
       "$\\frac{2}{3} = \\frac{4}{6}$; $\\frac{2}{4} = \\frac{3}{6}$; $\\frac{6}{3} = \\frac{4}{2}$; $\\frac{6}{4} = \\frac{3}{2}$."
      ]
@@ -107,18 +108,18 @@ BOOK.push({
     {
      "n": "Luyện tập 2",
      "p": 6,
-     "q": "Lập tất cả các tỉ lệ thức có được từ $0{,}2 \\cdot  4{,}5 = 0{,}6 \\cdot  1{,}5$.",
+     "q": "Write all the proportions obtained from $0.2 \\cdot  4.5 = 0.6 \\cdot  1.5$.",
      "a": [
-      "$\\frac{0{,}2}{0{,}6} = \\frac{1{,}5}{4{,}5}$; $\\frac{0{,}2}{1{,}5} = \\frac{0{,}6}{4{,}5}$; $\\frac{4{,}5}{0{,}6} = \\frac{1{,}5}{0{,}2}$; $\\frac{4{,}5}{1{,}5} = \\frac{0{,}6}{0{,}2}$."
+      "$\\frac{0.2}{0.6} = \\frac{1.5}{4.5}$; $\\frac{0.2}{1.5} = \\frac{0.6}{4.5}$; $\\frac{4.5}{0.6} = \\frac{1.5}{0.2}$; $\\frac{4.5}{1.5} = \\frac{0.6}{0.2}$."
      ]
     },
     {
      "n": "Vận dụng 2",
      "p": 7,
-     "q": "Gói 10 chiếc bánh chưng cần 5 kg gạo nếp. Gói 45 chiếc cần bao nhiêu kilôgam?",
+     "q": "Wrapping 10 square sticky-rice cakes takes 5 kg of glutinous rice. How many kilograms do 45 cakes take?",
      "a": [
-      "Gọi số gạo cần là $x$ (kg): $\\frac{10}{5} = \\frac{45}{x}$.",
-      "$x = \\frac{45 \\cdot  5}{10} = 22{,}5$ (kg)."
+      "Let the amount of rice needed be $x$ (kg): $\\frac{10}{5} = \\frac{45}{x}$.",
+      "$x = \\frac{45 \\cdot  5}{10} = 22.5$ (kg)."
      ]
     }
    ],
@@ -126,7 +127,7 @@ BOOK.push({
     {
      "n": "6.1",
      "p": 7,
-     "q": "Thay các tỉ số sau bằng tỉ số giữa các số nguyên: a) $\\frac{10}{16} : \\frac{4}{21}$; b) $1{,}3 : 2{,}75$; c) $-\\frac{2}{5} : 0{,}25$.",
+     "q": "Replace each of these ratios by a ratio of integers: a) $\\frac{10}{16} : \\frac{4}{21}$; b) $1.3 : 2.75$; c) $-\\frac{2}{5} : 0.25$.",
      "a": [
       "a) $\\frac{5}{8} : \\frac{4}{21} = \\frac{105}{32} = 105 : 32$.",
       "b) $130 : 275 = 26 : 55$.",
@@ -136,16 +137,16 @@ BOOK.push({
     {
      "n": "6.2",
      "p": 7,
-     "q": "Tìm các tỉ số bằng nhau rồi lập tỉ lệ thức: $12 : 30$; $\\frac{3}{7} : \\frac{18}{24}$; $2{,}5 : 6{,}25$.",
+     "q": "Find the equal ratios and form a proportion: $12 : 30$; $\\frac{3}{7} : \\frac{18}{24}$; $2.5 : 6.25$.",
      "a": [
-      "$12 : 30 = \\frac{2}{5}$; $\\frac{3}{7} : \\frac{18}{24} = \\frac{4}{7}$; $2{,}5 : 6{,}25 = \\frac{2}{5}$.",
-      "Vậy $12 : 30 = 2{,}5 : 6{,}25$."
+      "$12 : 30 = \\frac{2}{5}$; $\\frac{3}{7} : \\frac{18}{24} = \\frac{4}{7}$; $2.5 : 6.25 = \\frac{2}{5}$.",
+      "So $12 : 30 = 2.5 : 6.25$."
      ]
     },
     {
      "n": "6.3",
      "p": 7,
-     "q": "Tìm $x$: a) $\\frac{x}{6} = \\frac{-3}{4}$; b) $\\frac{5}{x} = \\frac{15}{-20}$.",
+     "q": "Find $x$: a) $\\frac{x}{6} = \\frac{-3}{4}$; b) $\\frac{5}{x} = \\frac{15}{-20}$.",
      "a": [
       "a) $x = \\frac{6 \\cdot  (-3)}{4} = -\\frac{9}{2}$.",
       "b) $x = \\frac{5 \\cdot  (-20)}{15} = -\\frac{20}{3}$."
@@ -154,7 +155,7 @@ BOOK.push({
     {
      "n": "6.4",
      "p": 7,
-     "q": "Lập tất cả các tỉ lệ thức có được từ $14 \\cdot  (-15) = (-10) \\cdot  21$.",
+     "q": "Write all the proportions obtained from $14 \\cdot  (-15) = (-10) \\cdot  21$.",
      "a": [
       "$\\frac{14}{-10} = \\frac{21}{-15}$; $\\frac{14}{21} = \\frac{-10}{-15}$; $\\frac{-15}{-10} = \\frac{21}{14}$; $\\frac{-15}{21} = \\frac{-10}{14}$."
      ]
@@ -162,68 +163,68 @@ BOOK.push({
     {
      "n": "6.5",
      "p": 7,
-     "q": "Pha nước muối sinh lí: cứ 3 lít nước pha 27 g muối. Có 45 g muối thì cần bao nhiêu lít nước?",
+     "q": "Making saline solution: 27 g of salt for every 3 litres of water. With 45 g of salt, how many litres of water are needed?",
      "a": [
-      "$\\frac{3}{27} = \\frac{x}{45}$ nên $x = 5$.",
-      "Cần 5 lít nước tinh khiết."
+      "$\\frac{3}{27} = \\frac{x}{45}$, so $x = 5$.",
+      "5 litres of pure water are needed."
      ]
     },
     {
      "n": "6.6",
      "p": 7,
-     "q": "Cày xong một cánh đồng trong 14 ngày cần 18 máy cày. Muốn xong trong 12 ngày cần bao nhiêu máy (năng suất như nhau)?",
+     "q": "It takes 18 ploughing machines to plough a field in 14 days. How many machines are needed to finish in 12 days (same productivity)?",
      "a": [
-      "Số máy $\\times$ số ngày không đổi: $12x = 18 \\cdot  14 = 252$.",
-      "$x = 21$. Cần 21 máy cày."
+      "The number of machines $\\times$ the number of days is constant: $12x = 18 \\cdot  14 = 252$.",
+      "$x = 21$. 21 machines are needed."
      ],
-     "h": "Cùng một lượng việc: nhiều máy hơn thì ít ngày hơn."
+     "h": "For the same amount of work, more machines means fewer days."
     }
    ]
   },
   {
    "id": "c6-b21",
-   "title": "Bài 21. Tính chất của dãy tỉ số bằng nhau",
+   "title": "Lesson 21. Properties of equal ratios",
    "goals": [
-    "Nhận biết tính chất của dãy tỉ số bằng nhau.",
-    "Tìm các số khi biết tỉ số và tổng (hoặc hiệu).",
-    "Giải bài toán chia một đại lượng theo tỉ lệ cho trước."
+    "Recognise the properties of a chain of equal ratios.",
+    "Find numbers given their ratio and their sum (or difference).",
+    "Solve problems that share a quantity in a given ratio."
    ],
    "know": [
-    "Nếu $\\frac{a}{b} = \\frac{c}{d}$ thì $\\frac{a}{b} = \\frac{c}{d} = \\frac{a+c}{b+d} = \\frac{a-c}{b-d}$ (các mẫu khác 0).",
-    "Mở rộng: $\\frac{a}{b} = \\frac{c}{d} = \\frac{e}{f} = \\frac{a+c+e}{b+d+f}$.",
-    "“$x, y, z$ tỉ lệ với $3, 5, 7$” nghĩa là $\\frac{x}{3} = \\frac{y}{5} = \\frac{z}{7}$."
+    "If $\\frac{a}{b} = \\frac{c}{d}$, then $\\frac{a}{b} = \\frac{c}{d} = \\frac{a+c}{b+d} = \\frac{a-c}{b-d}$ (denominators non-zero).",
+    "Extension: $\\frac{a}{b} = \\frac{c}{d} = \\frac{e}{f} = \\frac{a+c+e}{b+d+f}$.",
+    "“$x, y, z$ are proportional to $3, 5, 7$” means $\\frac{x}{3} = \\frac{y}{5} = \\frac{z}{7}$."
    ],
    "steps": [
     [
-     "Từ $\\frac{2}{3} = \\frac{6}{9}$, tính $\\frac{2+6}{3+9}$.",
-     "$\\frac{8}{12} = \\frac{2}{3}$, vẫn bằng tỉ số ban đầu."
+     "From $\\frac{2}{3} = \\frac{6}{9}$, calculate $\\frac{2+6}{3+9}$.",
+     "$\\frac{8}{12} = \\frac{2}{3}$, still equal to the original ratio."
     ],
     [
-     "Biết $\\frac{x}{9} = \\frac{y}{11}$ và $x + y = 40$. Dùng tổng nào?",
+     "Given $\\frac{x}{9} = \\frac{y}{11}$ and $x + y = 40$. Which sum do you use?",
      "$\\frac{x+y}{9+11} = \\frac{40}{20} = 2$."
     ],
     [
-     "Từ đó tìm $x, y$.",
+     "Hence find $x, y$.",
      "$x = 9 \\cdot  2 = 18$, $y = 11 \\cdot  2 = 22$."
     ]
    ],
    "example": [
-    "Ba nhà từ thiện góp 450 triệu đồng theo tỉ lệ $3 : 5 : 7$. Mỗi nhà góp bao nhiêu?",
-    "Gọi ba số tiền là $x, y, z$: $\\frac{x}{3} = \\frac{y}{5} = \\frac{z}{7} = \\frac{450}{15} = 30$.",
-    "Vậy $x = 90$, $y = 150$, $z = 210$ (triệu đồng)."
+    "Three donors give 450 million dong in the ratio $3 : 5 : 7$. How much does each give?",
+    "Call the three amounts $x, y, z$: $\\frac{x}{3} = \\frac{y}{5} = \\frac{z}{7} = \\frac{450}{15} = 30$.",
+    "So $x = 90$, $y = 150$, $z = 210$ (million dong)."
    ],
    "mistakes": [
-    "Viết $\\frac{a}{b} = \\frac{a + c}{b - d}$ (dấu tử và mẫu không khớp nhau).",
-    "Chia tổng cho số phần sai.",
-    "Không kiểm tra lại tổng của các kết quả."
+    "Writing $\\frac{a}{b} = \\frac{a + c}{b - d}$ (the signs on top and bottom do not match).",
+    "Dividing the total by the wrong number of parts.",
+    "Not checking the sum of the results."
    ],
    "check": [
     [
-     "$\\frac{x}{2} = \\frac{y}{3}$, $x + y = 20$. Tìm $x, y$.",
+     "$\\frac{x}{2} = \\frac{y}{3}$, $x + y = 20$. Find $x, y$.",
      "$x = 8$, $y = 12$."
     ],
     [
-     "Chia 60 theo tỉ lệ $1 : 2 : 3$.",
+     "Share 60 in the ratio $1 : 2 : 3$.",
      "10, 20, 30."
     ]
    ],
@@ -231,7 +232,7 @@ BOOK.push({
     {
      "n": "HĐ1",
      "p": 8,
-     "q": "Cho $\\frac{2}{3} = \\frac{6}{9}$. Tính $\\frac{2+6}{3+9}$ và $\\frac{2-6}{3-9}$.",
+     "q": "Given $\\frac{2}{3} = \\frac{6}{9}$. Calculate $\\frac{2+6}{3+9}$ and $\\frac{2-6}{3-9}$.",
      "a": [
       "$\\frac{8}{12} = \\frac{2}{3}$; $\\frac{-4}{-6} = \\frac{2}{3}$."
      ]
@@ -239,27 +240,27 @@ BOOK.push({
     {
      "n": "HĐ2",
      "p": 8,
-     "q": "So sánh hai tỉ số ở HĐ1 với các tỉ số trong tỉ lệ thức đã cho.",
+     "q": "Compare the two ratios in Activity 1 with the ratios in the given proportion.",
      "a": [
-      "Chúng bằng nhau, đều bằng $\\frac{2}{3}$."
+      "They are equal; all equal $\\frac{2}{3}$."
      ]
     },
     {
      "n": "Luyện tập",
      "p": 8,
-     "q": "Tìm $x, y$ biết $\\frac{x}{11} = \\frac{y}{17}$ và $x - y = 12$.",
+     "q": "Find $x, y$ given $\\frac{x}{11} = \\frac{y}{17}$ and $x - y = 12$.",
      "a": [
       "$\\frac{x}{11} = \\frac{y}{17} = \\frac{x-y}{11-17} = \\frac{12}{-6} = -2$.",
-      "Vậy $x = -22$, $y = -34$."
+      "So $x = -22$, $y = -34$."
      ]
     },
     {
      "n": "Vận dụng 1",
      "p": 9,
-     "q": "Ba nhà đầu tư góp vốn theo tỉ lệ $2 : 3 : 4$. Lợi nhuận 72 triệu đồng chia theo tỉ lệ góp vốn. Mỗi người nhận bao nhiêu?",
+     "q": "Three investors contribute capital in the ratio $2 : 3 : 4$. A profit of 72 million dong is shared in the same ratio. How much does each receive?",
      "a": [
       "$\\frac{x}{2} = \\frac{y}{3} = \\frac{z}{4} = \\frac{72}{9} = 8$.",
-      "Lần lượt nhận 16, 24, 32 triệu đồng."
+      "They receive 16, 24 and 32 million dong respectively."
      ]
     }
    ],
@@ -267,47 +268,47 @@ BOOK.push({
     {
      "n": "6.7",
      "p": 9,
-     "q": "Tìm $x, y$ biết $\\frac{x}{9} = \\frac{y}{11}$ và $x + y = 40$.",
+     "q": "Find $x, y$ given $\\frac{x}{9} = \\frac{y}{11}$ and $x + y = 40$.",
      "a": [
-      "$\\frac{x}{9} = \\frac{y}{11} = \\frac{40}{20} = 2$, nên $x = 18$, $y = 22$."
+      "$\\frac{x}{9} = \\frac{y}{11} = \\frac{40}{20} = 2$, so $x = 18$, $y = 22$."
      ]
     },
     {
      "n": "6.8",
      "p": 9,
-     "q": "Tìm $x, y$ biết $\\frac{x}{17} = \\frac{y}{21}$ và $x - y = 8$.",
+     "q": "Find $x, y$ given $\\frac{x}{17} = \\frac{y}{21}$ and $x - y = 8$.",
      "a": [
-      "$\\frac{x}{17} = \\frac{y}{21} = \\frac{8}{-4} = -2$, nên $x = -34$, $y = -42$."
+      "$\\frac{x}{17} = \\frac{y}{21} = \\frac{8}{-4} = -2$, so $x = -34$, $y = -42$."
      ]
     },
     {
      "n": "6.9",
      "p": 9,
-     "q": "Tỉ số sản phẩm của hai công nhân là $0{,}95$; người này làm nhiều hơn người kia 10 sản phẩm. Mỗi người làm bao nhiêu?",
+     "q": "The ratio of the numbers of products made by two workers is $0.95$; one makes 10 more than the other. How many does each make?",
      "a": [
-      "$0{,}95 = \\frac{19}{20}$, nên $\\frac{x}{19} = \\frac{y}{20} = \\frac{y-x}{1} = 10$.",
-      "Hai người làm 190 và 200 sản phẩm."
+      "$0.95 = \\frac{19}{20}$, so $\\frac{x}{19} = \\frac{y}{20} = \\frac{y-x}{1} = 10$.",
+      "The two workers make 190 and 200 products."
      ]
     },
     {
      "n": "6.10",
      "p": 9,
-     "q": "Ba lớp 7A, 7B, 7C trồng 120 cây, số cây tỉ lệ với $7; 8; 9$. Mỗi lớp trồng bao nhiêu?",
+     "q": "Three classes 7A, 7B, 7C plant 120 trees, in the ratio $7; 8; 9$. How many trees does each class plant?",
      "a": [
       "$\\frac{x}{7} = \\frac{y}{8} = \\frac{z}{9} = \\frac{120}{24} = 5$.",
-      "7A: 35 cây; 7B: 40 cây; 7C: 45 cây."
+      "7A: 35 trees; 7B: 40 trees; 7C: 45 trees."
      ]
     }
    ]
   },
   {
    "id": "c6-lt1",
-   "title": "Luyện tập chung",
+   "title": "Mixed practice",
    "ex": [
     {
      "n": "6.11",
      "p": 10,
-     "q": "Lập các tỉ lệ thức có được từ $3x = 4y$ ($x, y \\ne 0$).",
+     "q": "Write the proportions obtained from $3x = 4y$ ($x, y \\ne 0$).",
      "a": [
       "$\\frac{x}{y} = \\frac{4}{3}$; $\\frac{y}{x} = \\frac{3}{4}$; $\\frac{x}{4} = \\frac{y}{3}$; $\\frac{3}{y} = \\frac{4}{x}$."
      ]
@@ -315,16 +316,16 @@ BOOK.push({
     {
      "n": "6.12",
      "p": 10,
-     "q": "Lập tất cả các tỉ lệ thức có được từ bốn số $5; 10; 25; 50$.",
+     "q": "Write all the proportions that can be formed from the four numbers $5; 10; 25; 50$.",
      "a": [
-      "Có $5 \\cdot  50 = 10 \\cdot  25$, nên:",
+      "We have $5 \\cdot  50 = 10 \\cdot  25$, so:",
       "$\\frac{5}{10} = \\frac{25}{50}$; $\\frac{5}{25} = \\frac{10}{50}$; $\\frac{50}{10} = \\frac{25}{5}$; $\\frac{50}{25} = \\frac{10}{5}$."
      ]
     },
     {
      "n": "6.13",
      "p": 10,
-     "q": "Tìm $x, y$: a) $\\frac{x}{y} = \\frac{5}{3}$ và $x + y = 16$; b) $\\frac{x}{y} = \\frac{9}{4}$ và $x - y = -15$.",
+     "q": "Find $x, y$: a) $\\frac{x}{y} = \\frac{5}{3}$ and $x + y = 16$; b) $\\frac{x}{y} = \\frac{9}{4}$ and $x - y = -15$.",
      "a": [
       "a) $\\frac{x}{5} = \\frac{y}{3} = \\frac{16}{8} = 2$: $x = 10$, $y = 6$.",
       "b) $\\frac{x}{9} = \\frac{y}{4} = \\frac{-15}{5} = -3$: $x = -27$, $y = -12$."
@@ -333,27 +334,27 @@ BOOK.push({
     {
      "n": "6.14",
      "p": 10,
-     "q": "Tỉ số học sinh hai lớp 7A và 7B là $0{,}95$; một lớp nhiều hơn lớp kia 2 em. Mỗi lớp bao nhiêu học sinh?",
+     "q": "The ratio of the numbers of students in classes 7A and 7B is $0.95$; one class has 2 more students than the other. How many students are in each?",
      "a": [
       "$\\frac{a}{19} = \\frac{b}{20} = \\frac{b-a}{1} = 2$.",
-      "7A: 38 học sinh; 7B: 40 học sinh."
+      "7A: 38 students; 7B: 40 students."
      ]
     },
     {
      "n": "6.15",
      "p": 10,
-     "q": "Cần làm xong một con đường trong 15 ngày. 45 công nhân làm 10 ngày mới được một nửa. Phải bổ sung bao nhiêu người để kịp hạn?",
+     "q": "A road must be finished in 15 days. 45 workers take 10 days to do only half of it. How many more workers are needed to finish on time?",
      "a": [
-      "Nửa công việc còn lại phải xong trong $15 - 10 = 5$ ngày.",
-      "Cùng nửa công việc: $x \\cdot  5 = 45 \\cdot  10$ nên $x = 90$ người.",
-      "Cần bổ sung $90 - 45 = 45$ người."
+      "The remaining half of the work must be done in $15 - 10 = 5$ days.",
+      "The same half of the work: $x \\cdot  5 = 45 \\cdot  10$, so $x = 90$ workers.",
+      "$90 - 45 = 45$ more workers are needed."
      ],
-     "h": "90 là tổng số người cần có, chưa phải số người bổ sung."
+     "h": "90 is the total number needed, not the number to add."
     },
     {
      "n": "6.16",
      "p": 10,
-     "q": "Tìm $x, y, z$ biết $\\frac{x}{2} = \\frac{y}{3} = \\frac{z}{4}$ và $x + 2y - 3z = -12$.",
+     "q": "Find $x, y, z$ given $\\frac{x}{2} = \\frac{y}{3} = \\frac{z}{4}$ and $x + 2y - 3z = -12$.",
      "a": [
       "$\\frac{x}{2} = \\frac{y}{3} = \\frac{z}{4} = \\frac{x + 2y - 3z}{2 + 6 - 12} = \\frac{-12}{-4} = 3$.",
       "$x = 6$, $y = 9$, $z = 12$."
@@ -363,48 +364,48 @@ BOOK.push({
   },
   {
    "id": "c6-b22",
-   "title": "Bài 22. Đại lượng tỉ lệ thuận",
+   "title": "Lesson 22. Directly proportional quantities",
    "goals": [
-    "Nhận biết hai đại lượng tỉ lệ thuận và hệ số tỉ lệ.",
-    "Sử dụng tính chất của đại lượng tỉ lệ thuận.",
-    "Giải bài toán chia theo tỉ lệ thuận."
+    "Recognise directly proportional quantities and the constant of proportionality.",
+    "Use the properties of directly proportional quantities.",
+    "Solve problems that share a quantity in direct proportion."
    ],
    "know": [
-    "$y$ tỉ lệ thuận với $x$ theo hệ số $k \\ne 0$ nếu $y = kx$. Khi đó $x$ tỉ lệ thuận với $y$ theo hệ số $\\frac{1}{k}$.",
-    "Tỉ số hai giá trị tương ứng không đổi: $\\frac{y_1}{x_1} = \\frac{y_2}{x_2} = k$.",
-    "Tỉ số hai giá trị của đại lượng này bằng tỉ số hai giá trị tương ứng của đại lượng kia: $\\frac{x_1}{x_2} = \\frac{y_1}{y_2}$."
+    "$y$ is directly proportional to $x$ with constant $k \\ne 0$ if $y = kx$. Then $x$ is directly proportional to $y$ with constant $\\frac{1}{k}$.",
+    "The ratio of two corresponding values is constant: $\\frac{y_1}{x_1} = \\frac{y_2}{x_2} = k$.",
+    "The ratio of two values of one quantity equals the ratio of the two corresponding values of the other: $\\frac{x_1}{x_2} = \\frac{y_1}{y_2}$."
    ],
    "steps": [
     [
-     "Ô tô đi đều 60 km/h. Sau 2 giờ đi được bao xa? Sau 3 giờ?",
+     "A car travels steadily at 60 km/h. How far does it go in 2 hours? In 3 hours?",
      "120 km; 180 km."
     ],
     [
-     "Viết công thức liên hệ $s$ và $t$.",
-     "$s = 60t$, hệ số tỉ lệ 60."
+     "Write the formula linking $s$ and $t$.",
+     "$s = 60t$, with constant of proportionality 60."
     ],
     [
-     "Làm sao kiểm tra một bảng giá trị có tỉ lệ thuận không?",
-     "Tính $\\frac{y}{x}$ ở mọi cột; tất cả phải bằng nhau."
+     "How can you check whether a table of values shows direct proportion?",
+     "Calculate $\\frac{y}{x}$ in every column; they must all be equal."
     ]
    ],
    "example": [
-    "4,5 kg củ sắn dây thu được 1 kg bột. 300 kg củ thu được bao nhiêu bột?",
-    "Khối lượng bột tỉ lệ thuận với khối lượng củ.",
-    "$x = \\frac{300}{4{,}5} = \\frac{200}{3} \\approx 66{,}7$ (kg)."
+    "4.5 kg of kudzu root gives 1 kg of starch. How much starch do 300 kg of root give?",
+    "The mass of starch is directly proportional to the mass of root.",
+    "$x = \\frac{300}{4.5} = \\frac{200}{3} \\approx 66.7$ (kg)."
    ],
    "mistakes": [
-    "Cho rằng cứ $x$ tăng thì $y$ tăng là tỉ lệ thuận.",
-    "Lẫn hệ số tỉ lệ của $y$ đối với $x$ với hệ số của $x$ đối với $y$.",
-    "Chỉ kiểm tra một, hai cột của bảng."
+    "Thinking that whenever $y$ increases as $x$ increases, they are directly proportional.",
+    "Mixing up the constant of $y$ with respect to $x$ with that of $x$ with respect to $y$.",
+    "Checking only one or two columns of the table."
    ],
    "check": [
     [
-     "$y = -2x$ thì $x$ tỉ lệ thuận với $y$ theo hệ số nào?",
+     "If $y = -2x$, with what constant is $x$ directly proportional to $y$?",
      "$-\\frac{1}{2}$."
     ],
     [
-     "$x = 3$ thì $y = 12$. Hệ số tỉ lệ?",
+     "When $x = 3$, $y = 12$. What is the constant of proportionality?",
      "$k = 4$."
     ]
    ],
@@ -412,9 +413,9 @@ BOOK.push({
     {
      "n": "HĐ1",
      "p": 11,
-     "q": "Ô tô đi với vận tốc không đổi 60 km/h. Tính quãng đường $s$ (km) khi $t$ bằng 1; 1,5; 2; 3 giờ.",
+     "q": "A car moves at a constant speed of 60 km/h. Find the distance $s$ (km) when $t$ is 1; 1.5; 2; 3 hours.",
      "a": [
-      "$s$ lần lượt là 60; 90; 120; 180 km."
+      "$s$ is 60; 90; 120; 180 km respectively."
      ],
      "f": {
       "tab": [
@@ -438,7 +439,7 @@ BOOK.push({
     {
      "n": "HĐ2",
      "p": 11,
-     "q": "Viết công thức tính $s$ theo $t$.",
+     "q": "Write the formula for $s$ in terms of $t$.",
      "a": [
       "$s = 60t$."
      ]
@@ -446,44 +447,44 @@ BOOK.push({
     {
      "n": "Câu hỏi",
      "p": 11,
-     "q": "$s$ có tỉ lệ thuận với $t$ không? $t$ có tỉ lệ thuận với $s$ không?",
+     "q": "Is $s$ directly proportional to $t$? Is $t$ directly proportional to $s$?",
      "a": [
-      "Có cả hai: $s = 60t$ và $t = \\frac{1}{60}s$."
+      "Both are: $s = 60t$ and $t = \\frac{1}{60}s$."
      ]
     },
     {
      "n": "Luyện tập 1",
      "p": 12,
-     "q": "Trong 100 g đậu tương có 34 g protein. Khối lượng protein có tỉ lệ thuận với khối lượng đậu tương không? Hệ số?",
+     "q": "100 g of soybeans contains 34 g of protein. Is the mass of protein directly proportional to the mass of soybeans? What is the constant?",
      "a": [
-      "Có. Hệ số tỉ lệ $\\frac{34}{100} = \\frac{17}{50}$."
+      "Yes. The constant of proportionality is $\\frac{34}{100} = \\frac{17}{50}$."
      ]
     },
     {
      "n": "Vận dụng",
      "p": 12,
-     "q": "Giải bài toán mở đầu: 4,5 kg củ sắn dây được 1 kg bột; 3 tạ củ được bao nhiêu bột?",
+     "q": "Solve the opening problem: 4.5 kg of kudzu root gives 1 kg of starch; how much starch do 3 quintals of root give?",
      "a": [
-      "3 tạ $= 300$ kg.",
-      "$300 : 4{,}5 \\approx 66{,}7$ (kg bột)."
+      "3 quintals $= 300$ kg.",
+      "$300 : 4.5 \\approx 66.7$ (kg of starch)."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 13,
-     "q": "Hai thanh kim loại đồng chất thể tích $10$ cm³ và $15$ cm³; một thanh nặng hơn thanh kia 40 g. Mỗi thanh nặng bao nhiêu?",
+     "q": "Two bars of the same metal have volumes $10$ cm³ and $15$ cm³; one is 40 g heavier than the other. How heavy is each bar?",
      "a": [
-      "Khối lượng tỉ lệ thuận với thể tích: $\\frac{m_1}{10} = \\frac{m_2}{15} = \\frac{m_2 - m_1}{5} = 8$.",
+      "Mass is directly proportional to volume: $\\frac{m_1}{10} = \\frac{m_2}{15} = \\frac{m_2 - m_1}{5} = 8$.",
       "$m_1 = 80$ g, $m_2 = 120$ g."
      ]
     },
     {
      "n": "Luyện tập 3",
      "p": 14,
-     "q": "Chia 1 tấn gạo thành ba phần tỉ lệ thuận với $2; 3; 5$.",
+     "q": "Share 1 tonne of rice into three parts in direct proportion to $2; 3; 5$.",
      "a": [
       "$\\frac{x}{2} = \\frac{y}{3} = \\frac{z}{5} = \\frac{1000}{10} = 100$.",
-      "Ba phần: 200 kg, 300 kg, 500 kg."
+      "The three parts: 200 kg, 300 kg, 500 kg."
      ]
     }
    ],
@@ -491,11 +492,11 @@ BOOK.push({
     {
      "n": "6.17",
      "p": 14,
-     "q": "$x$ và $y$ tỉ lệ thuận. Điền các ô “?” trong bảng rồi viết công thức liên hệ.",
+     "q": "$x$ and $y$ are directly proportional. Fill in the “?” cells in the table and write the formula linking them.",
      "a": [
-      "$k = \\frac{-6}{2} = -3$, công thức $y = -3x$.",
-      "Hàng $y$: $x = 4$ thì $y = -12$; $x = 5$ thì $y = -15$.",
-      "Hàng $x$: $y = 9$ thì $x = -3$; $y = 18$ thì $x = -6$; $y = 1{,}5$ thì $x = -0{,}5$."
+      "$k = \\frac{-6}{2} = -3$, so the formula is $y = -3x$.",
+      "Row $y$: when $x = 4$, $y = -12$; when $x = 5$, $y = -15$.",
+      "Row $x$: when $y = 9$, $x = -3$; when $y = 18$, $x = -6$; when $y = 1.5$, $x = -0.5$."
      ],
      "f": {
       "tab": [
@@ -523,10 +524,10 @@ BOOK.push({
     {
      "n": "6.18",
      "p": 14,
-     "q": "Theo mỗi bảng, $x$ và $y$ có tỉ lệ thuận không?",
+     "q": "From each table, are $x$ and $y$ directly proportional?",
      "a": [
-      "a) Có: $\\frac{15}{5} = \\frac{27}{9} = \\frac{45}{15} = \\frac{72}{24} = 3$.",
-      "b) Không: $\\frac{8}{4} = \\frac{16}{8} = \\frac{50}{25} = 2$ nhưng $\\frac{30}{16} \\ne 2$."
+      "a) Yes: $\\frac{15}{5} = \\frac{27}{9} = \\frac{45}{15} = \\frac{72}{24} = 3$.",
+      "b) No: $\\frac{8}{4} = \\frac{16}{8} = \\frac{50}{25} = 2$ but $\\frac{30}{16} \\ne 2$."
      ],
      "f": [
       {
@@ -570,87 +571,87 @@ BOOK.push({
     {
      "n": "6.19",
      "p": 14,
-     "q": "$y$ tỉ lệ thuận với $x$ theo hệ số $a$; $x$ tỉ lệ thuận với $z$ theo hệ số $b$. $y$ có tỉ lệ thuận với $z$ không?",
+     "q": "$y$ is directly proportional to $x$ with constant $a$; $x$ is directly proportional to $z$ with constant $b$. Is $y$ directly proportional to $z$?",
      "a": [
       "$y = ax = a(bz) = (ab)z$.",
-      "Có, hệ số tỉ lệ $ab$."
+      "Yes, with constant $ab$."
      ]
     },
     {
      "n": "6.20",
      "p": 14,
-     "q": "Hai bể hình hộp chữ nhật cùng chiều dài, chiều rộng; chiều cao bể thứ nhất bằng $\\frac{3}{4}$ bể thứ hai. Bơm đầy bể thứ nhất mất 4,5 giờ. Cùng công suất, bơm đầy bể thứ hai mất bao lâu?",
+     "q": "Two cuboid tanks have the same length and width; the height of the first is $\\frac{3}{4}$ that of the second. Filling the first takes 4.5 hours. At the same rate, how long does it take to fill the second?",
      "a": [
-      "Thời gian bơm tỉ lệ thuận với thể tích, tức là với chiều cao.",
-      "$\\frac{4{,}5}{x} = \\frac{3}{4}$ nên $x = 6$ giờ."
+      "Pumping time is directly proportional to volume, that is, to height.",
+      "$\\frac{4.5}{x} = \\frac{3}{4}$, so $x = 6$ hours."
      ]
     },
     {
      "n": "6.21",
      "p": 14,
-     "q": "Chia 1,5 lít hoá chất thành ba phần tỉ lệ thuận với $4; 5; 6$. Mỗi lọ bao nhiêu lít?",
+     "q": "Share 1.5 litres of a chemical into three parts in direct proportion to $4; 5; 6$. How many litres go in each bottle?",
      "a": [
-      "$\\frac{x}{4} = \\frac{y}{5} = \\frac{z}{6} = \\frac{1{,}5}{15} = 0{,}1$.",
-      "Ba lọ: 0,4; 0,5; 0,6 lít."
+      "$\\frac{x}{4} = \\frac{y}{5} = \\frac{z}{6} = \\frac{1.5}{15} = 0.1$.",
+      "The three bottles: 0.4; 0.5; 0.6 litres."
      ]
     }
    ]
   },
   {
    "id": "c6-b23",
-   "title": "Bài 23. Đại lượng tỉ lệ nghịch",
+   "title": "Lesson 23. Inversely proportional quantities",
    "goals": [
-    "Nhận biết hai đại lượng tỉ lệ nghịch và hệ số tỉ lệ.",
-    "Sử dụng tính chất của đại lượng tỉ lệ nghịch.",
-    "Giải bài toán thực tế về tỉ lệ nghịch."
+    "Recognise inversely proportional quantities and the constant of proportionality.",
+    "Use the properties of inversely proportional quantities.",
+    "Solve real-life problems about inverse proportion."
    ],
    "know": [
-    "$y$ tỉ lệ nghịch với $x$ theo hệ số $a \\ne 0$ nếu $y = \\frac{a}{x}$, tức là $xy = a$.",
-    "Tích hai giá trị tương ứng không đổi: $x_1 y_1 = x_2 y_2 = a$.",
-    "Tỉ số hai giá trị của đại lượng này bằng nghịch đảo tỉ số hai giá trị tương ứng của đại lượng kia: $\\frac{x_1}{x_2} = \\frac{y_2}{y_1}$.",
-    "Chia theo tỉ lệ nghịch với $4; 6; 8$ là chia theo tỉ lệ thuận với $\\frac{1}{4}; \\frac{1}{6}; \\frac{1}{8}$."
+    "$y$ is inversely proportional to $x$ with constant $a \\ne 0$ if $y = \\frac{a}{x}$, that is, $xy = a$.",
+    "The product of two corresponding values is constant: $x_1 y_1 = x_2 y_2 = a$.",
+    "The ratio of two values of one quantity is the reciprocal of the ratio of the two corresponding values of the other: $\\frac{x_1}{x_2} = \\frac{y_2}{y_1}$.",
+    "Sharing in inverse proportion to $4; 6; 8$ is sharing in direct proportion to $\\frac{1}{4}; \\frac{1}{6}; \\frac{1}{8}$."
    ],
    "steps": [
     [
-     "Quãng đường 180 km, đi 60 km/h mất bao lâu? Đi 90 km/h?",
-     "3 giờ; 2 giờ."
+     "A distance of 180 km takes how long at 60 km/h? At 90 km/h?",
+     "3 hours; 2 hours."
     ],
     [
-     "Tích $vt$ thay đổi không?",
-     "Không, $vt = 180$."
+     "Does the product $vt$ change?",
+     "No, $vt = 180$."
     ],
     [
-     "Viết $t$ theo $v$.",
+     "Write $t$ in terms of $v$.",
      "$t = \\frac{180}{v}$."
     ]
    ],
    "example": [
-    "4 thợ xây xong bức tường trong 9 ngày. 6 thợ xây trong mấy ngày?",
-    "Số thợ và số ngày tỉ lệ nghịch: $6x = 4 \\cdot  9$.",
-    "$x = 6$ (ngày)."
+    "4 builders finish a wall in 9 days. How many days do 6 builders take?",
+    "The numbers of builders and days are inversely proportional: $6x = 4 \\cdot  9$.",
+    "$x = 6$ (days)."
    ],
    "mistakes": [
-    "Dùng tỉ lệ thuận cho bài toán “càng đông làm càng nhanh”.",
-    "Chia tỉ lệ nghịch với $4; 6; 8$ thành tỉ lệ thuận với $8; 6; 4$ (sai).",
-    "Cho rằng cứ $x$ tăng, $y$ giảm là tỉ lệ nghịch."
+    "Using direct proportion for a “more people, faster work” problem.",
+    "Turning inverse proportion to $4; 6; 8$ into direct proportion to $8; 6; 4$ (wrong).",
+    "Thinking that whenever $y$ decreases as $x$ increases, they are inversely proportional."
    ],
    "check": [
     [
-     "$xy = 24$, $x = 6$ thì $y$ bằng?",
+     "If $xy = 24$ and $x = 6$, what is $y$?",
      "$4$."
     ],
     [
-     "Chiều dài và chiều rộng hình chữ nhật diện tích không đổi quan hệ thế nào?",
-     "Tỉ lệ nghịch."
+     "How are the length and width of a rectangle with fixed area related?",
+     "Inversely proportional."
     ]
    ],
    "inner": [
     {
      "n": "HĐ1",
      "p": 15,
-     "q": "Quãng đường 180 km. Tính thời gian $t$ (h) khi vận tốc $v$ bằng 40; 50; 60; 80 km/h.",
+     "q": "A distance of 180 km. Find the time $t$ (h) when the speed $v$ is 40; 50; 60; 80 km/h.",
      "a": [
-      "$t$ lần lượt là 4,5; 3,6; 3; 2,25 giờ."
+      "$t$ is 4.5; 3.6; 3; 2.25 hours respectively."
      ],
      "f": {
       "tab": [
@@ -674,46 +675,46 @@ BOOK.push({
     {
      "n": "HĐ2",
      "p": 15,
-     "q": "Viết công thức tính $t$ theo $v$.",
+     "q": "Write the formula for $t$ in terms of $v$.",
      "a": [
-      "$vt = 180$ nên $t = \\frac{180}{v}$."
+      "$vt = 180$, so $t = \\frac{180}{v}$."
      ]
     },
     {
      "n": "Câu hỏi",
      "p": 15,
-     "q": "$t$ có tỉ lệ nghịch với $v$ không? $v$ có tỉ lệ nghịch với $t$ không?",
+     "q": "Is $t$ inversely proportional to $v$? Is $v$ inversely proportional to $t$?",
      "a": [
-      "Có cả hai, cùng hệ số 180."
+      "Both are, with the same constant 180."
      ]
     },
     {
      "n": "Luyện tập 1",
      "p": 16,
-     "q": "Chiều dài và chiều rộng các hình chữ nhật diện tích 12 cm² có tỉ lệ nghịch không? Hệ số?",
+     "q": "Are the lengths and widths of rectangles with area 12 cm² inversely proportional? What is the constant?",
      "a": [
-      "Có, vì dài $\\times$ rộng $= 12$. Hệ số 12."
+      "Yes, because length $\\times$ width $= 12$. The constant is 12."
      ]
     },
     {
      "n": "Vận dụng 1",
      "p": 16,
-     "q": "Đóng 300 kg gạo vào các túi bằng nhau. a) Điền bảng. b) Số túi và số kg mỗi túi có tỉ lệ nghịch không?",
+     "q": "300 kg of rice is packed into equal bags. a) Fill in the table. b) Are the number of bags and the kilograms per bag inversely proportional?",
      "a": [
-      "a) Túi 5 kg: 60 túi; 10 kg: 30 túi; 15 túi: mỗi túi 20 kg; 12 túi: 25 kg.",
-      "b) Có, hệ số 300."
+      "a) 5 kg bags: 60 bags; 10 kg: 30 bags; 15 bags: 20 kg each; 12 bags: 25 kg.",
+      "b) Yes, with constant 300."
      ],
      "f": {
       "tab": [
        [
-        "kg mỗi túi",
+        "kg per bag",
         "5",
         "10",
         "?",
         "?"
        ],
        [
-        "Số túi",
+        "Number of bags",
         "?",
         "?",
         "15",
@@ -725,18 +726,18 @@ BOOK.push({
     {
      "n": "Luyện tập 2",
      "p": 17,
-     "q": "280 công nhân hoàn thành hợp đồng trong 12 tháng. Muốn xong trong 10 tháng cần bao nhiêu công nhân?",
+     "q": "280 workers complete a contract in 12 months. How many workers are needed to finish in 10 months?",
      "a": [
-      "$10x = 280 \\cdot  12$ nên $x = 336$ công nhân."
+      "$10x = 280 \\cdot  12$, so $x = 336$ workers."
      ]
     },
     {
      "n": "Luyện tập 3",
      "p": 18,
-     "q": "An mua 34 quyển vở: loại 12, 18, 20 nghìn đồng; số tiền cho mỗi loại bằng nhau. Mỗi loại mấy quyển?",
+     "q": "An buys 34 notebooks at 12, 18 and 20 thousand dong each, spending the same amount on each kind. How many of each kind?",
      "a": [
-      "$12x = 18y = 20z$ nên $x, y, z$ tỉ lệ với $\\frac{1}{12}; \\frac{1}{18}; \\frac{1}{20}$, tức $15; 10; 9$.",
-      "$\\frac{x}{15} = \\frac{y}{10} = \\frac{z}{9} = \\frac{34}{34} = 1$: 15, 10 và 9 quyển."
+      "$12x = 18y = 20z$, so $x, y, z$ are proportional to $\\frac{1}{12}; \\frac{1}{18}; \\frac{1}{20}$, that is $15; 10; 9$.",
+      "$\\frac{x}{15} = \\frac{y}{10} = \\frac{z}{9} = \\frac{34}{34} = 1$: 15, 10 and 9 notebooks."
      ]
     }
    ],
@@ -744,11 +745,11 @@ BOOK.push({
     {
      "n": "6.22",
      "p": 18,
-     "q": "$x$ và $y$ tỉ lệ nghịch. Điền các ô “?” rồi viết công thức liên hệ.",
+     "q": "$x$ and $y$ are inversely proportional. Fill in the “?” cells and write the formula linking them.",
      "a": [
-      "$a = 2 \\cdot  (-6) = -12$, công thức $y = \\frac{-12}{x}$.",
-      "Hàng $y$: $x = 4$ thì $y = -3$; $x = 5$ thì $y = -2{,}4$.",
-      "Hàng $x$: $y = 3$ thì $x = -4$; $y = 10$ thì $x = -1{,}2$; $y = 0{,}5$ thì $x = -24$."
+      "$a = 2 \\cdot  (-6) = -12$, so the formula is $y = \\frac{-12}{x}$.",
+      "Row $y$: when $x = 4$, $y = -3$; when $x = 5$, $y = -2.4$.",
+      "Row $x$: when $y = 3$, $x = -4$; when $y = 10$, $x = -1.2$; when $y = 0.5$, $x = -24$."
      ],
      "f": {
       "tab": [
@@ -776,10 +777,10 @@ BOOK.push({
     {
      "n": "6.23",
      "p": 18,
-     "q": "Theo mỗi bảng, $x$ và $y$ có tỉ lệ nghịch không?",
+     "q": "From each table, are $x$ and $y$ inversely proportional?",
      "a": [
-      "a) Có: mọi tích $xy$ đều bằng 480.",
-      "b) Không: $4 \\cdot  160 = 640$ nhưng $25 \\cdot  26 = 650$."
+      "a) Yes: every product $xy$ equals 480.",
+      "b) No: $4 \\cdot  160 = 640$ but $25 \\cdot  26 = 650$."
      ],
      "f": [
       {
@@ -823,41 +824,41 @@ BOOK.push({
     {
      "n": "6.24",
      "p": 18,
-     "q": "$y$ tỉ lệ nghịch với $x$ theo hệ số $a$; $x$ tỉ lệ nghịch với $z$ theo hệ số $b$. $y$ và $z$ quan hệ thế nào?",
+     "q": "$y$ is inversely proportional to $x$ with constant $a$; $x$ is inversely proportional to $z$ with constant $b$. How are $y$ and $z$ related?",
      "a": [
       "$y = \\frac{a}{x} = a : \\frac{b}{z} = \\frac{a}{b}z$.",
-      "$y$ tỉ lệ thuận với $z$, hệ số $\\frac{a}{b}$."
+      "$y$ is directly proportional to $z$, with constant $\\frac{a}{b}$."
      ]
     },
     {
      "n": "6.25",
      "p": 18,
-     "q": "Cùng số tiền mua 17 tập giấy loại I; giá loại II bằng 85% giá loại I. Mua được bao nhiêu tập loại II?",
+     "q": "A sum of money buys 17 packs of grade I paper; grade II costs 85% of the price of grade I. How many packs of grade II can be bought?",
      "a": [
-      "Số tập tỉ lệ nghịch với giá: $x = 17 : 0{,}85 = 20$ (tập)."
+      "The number of packs is inversely proportional to the price: $x = 17 : 0.85 = 20$ (packs)."
      ]
     },
     {
      "n": "6.26",
      "p": 18,
-     "q": "Ba đội máy cày làm ba cánh đồng bằng nhau trong 4, 6, 8 ngày. Đội 1 hơn đội 2 là 2 máy. Mỗi đội có mấy máy?",
+     "q": "Three teams of ploughing machines plough three equal fields in 4, 6 and 8 days. Team 1 has 2 more machines than team 2. How many machines does each team have?",
      "a": [
-      "$4x = 6y = 8z$ nên $\\frac{x}{6} = \\frac{y}{4} = \\frac{z}{3}$.",
-      "$= \\frac{x-y}{2} = 1$: 6 máy, 4 máy, 3 máy."
+      "$4x = 6y = 8z$, so $\\frac{x}{6} = \\frac{y}{4} = \\frac{z}{3}$.",
+      "$= \\frac{x-y}{2} = 1$: 6, 4 and 3 machines."
      ]
     }
    ]
   },
   {
    "id": "c6-lt2",
-   "title": "Luyện tập chung",
+   "title": "Mixed practice",
    "ex": [
     {
      "n": "6.27",
      "p": 20,
-     "q": "Hai đại lượng $x, y$ trong bảng là tỉ lệ thuận hay tỉ lệ nghịch? Viết công thức.",
+     "q": "Are the quantities $x, y$ in the table directly or inversely proportional? Write the formula.",
      "a": [
-      "$\\frac{y}{x} = 5$ ở mọi cột nên tỉ lệ thuận: $y = 5x$."
+      "$\\frac{y}{x} = 5$ in every column, so they are directly proportional: $y = 5x$."
      ],
      "f": {
       "tab": [
@@ -883,76 +884,76 @@ BOOK.push({
     {
      "n": "6.28",
      "p": 20,
-     "q": "Tìm quan hệ giữa $x$ và $z$ biết: a) $x, y$ thuận; $y, z$ thuận. b) $x, y$ thuận; $y, z$ nghịch. c) $x, y$ nghịch; $y, z$ nghịch.",
+     "q": "Find the relation between $x$ and $z$ given: a) $x, y$ direct; $y, z$ direct. b) $x, y$ direct; $y, z$ inverse. c) $x, y$ inverse; $y, z$ inverse.",
      "a": [
-      "a) $x = ky = kmz$: tỉ lệ thuận.",
-      "b) $x = ky = \\frac{km}{z}$: tỉ lệ nghịch.",
-      "c) $x = \\frac{k}{y} = \\frac{k}{m}z$: tỉ lệ thuận."
+      "a) $x = ky = kmz$: directly proportional.",
+      "b) $x = ky = \\frac{km}{z}$: inversely proportional.",
+      "c) $x = \\frac{k}{y} = \\frac{k}{m}z$: directly proportional."
      ]
     },
     {
      "n": "6.29",
      "p": 20,
-     "q": "Pha đồng thau theo tỉ lệ đồng : kẽm $= 6 : 4$. Sản xuất 150 kg cần bao nhiêu mỗi loại?",
+     "q": "Brass is made with copper : zinc $= 6 : 4$. How much of each is needed to make 150 kg?",
      "a": [
       "$\\frac{x}{6} = \\frac{y}{4} = \\frac{150}{10} = 15$.",
-      "Đồng 90 kg, kẽm 60 kg."
+      "90 kg of copper, 60 kg of zinc."
      ]
     },
     {
      "n": "6.30",
      "p": 20,
-     "q": "Cùng thời gian, thợ lành nghề làm 12 sản phẩm, thợ học việc làm 8. Lượng việc thợ lành nghề làm trong 48 giờ, thợ học việc làm mất bao lâu?",
+     "q": "In the same time a skilled worker makes 12 products and an apprentice makes 8. The work a skilled worker does in 48 hours takes an apprentice how long?",
      "a": [
-      "Cùng lượng việc, thời gian tỉ lệ nghịch với năng suất: $8t = 12 \\cdot  48$.",
-      "$t = 72$ giờ."
+      "For the same amount of work, time is inversely proportional to productivity: $8t = 12 \\cdot  48$.",
+      "$t = 72$ hours."
      ]
     },
     {
      "n": "6.31",
      "p": 20,
-     "q": "Lớp 7A, 7B, 7C, 7D có 38, 39, 40, 40 học sinh; số sách quyên góp tỉ lệ với sĩ số; 7D hơn 7A 4 quyển. Mỗi lớp góp bao nhiêu?",
+     "q": "Classes 7A, 7B, 7C, 7D have 38, 39, 40, 40 students; the numbers of books donated are proportional to class size; 7D gave 4 more books than 7A. How many did each class give?",
      "a": [
       "$\\frac{a}{38} = \\frac{b}{39} = \\frac{c}{40} = \\frac{d}{40} = \\frac{d-a}{2} = 2$.",
-      "Lần lượt 76, 78, 80, 80 quyển."
+      "76, 78, 80 and 80 books respectively."
      ]
     },
     {
      "n": "6.32",
      "p": 20,
-     "q": "Thư viện mua 121 cuốn sách Toán 6, 7, 8 giá 40, 45, 50 nghìn đồng; số tiền mỗi loại bằng nhau. Mỗi loại bao nhiêu cuốn?",
+     "q": "A library buys 121 maths books for grades 6, 7, 8 at 40, 45, 50 thousand dong each, spending the same amount on each grade. How many books of each?",
      "a": [
-      "$40x = 45y = 50z$ nên $x, y, z$ tỉ lệ với $45; 40; 36$.",
-      "$\\frac{x}{45} = \\frac{y}{40} = \\frac{z}{36} = \\frac{121}{121} = 1$: 45, 40, 36 cuốn."
+      "$40x = 45y = 50z$, so $x, y, z$ are proportional to $45; 40; 36$.",
+      "$\\frac{x}{45} = \\frac{y}{40} = \\frac{z}{36} = \\frac{121}{121} = 1$: 45, 40 and 36 books."
      ]
     }
    ]
   },
   {
    "id": "c6-cc",
-   "title": "Bài tập cuối chương VI",
+   "title": "Chapter VI review exercises",
    "ex": [
     {
      "n": "6.33",
      "p": 21,
-     "q": "Lập tất cả các tỉ lệ thức từ bốn số $0{,}2; 0{,}3; 0{,}8; 1{,}2$.",
+     "q": "Write all the proportions from the four numbers $0.2; 0.3; 0.8; 1.2$.",
      "a": [
-      "Có $0{,}2 \\cdot  1{,}2 = 0{,}3 \\cdot  0{,}8$, nên:",
-      "$\\frac{0{,}2}{0{,}3} = \\frac{0{,}8}{1{,}2}$; $\\frac{0{,}2}{0{,}8} = \\frac{0{,}3}{1{,}2}$; $\\frac{1{,}2}{0{,}3} = \\frac{0{,}8}{0{,}2}$; $\\frac{1{,}2}{0{,}8} = \\frac{0{,}3}{0{,}2}$."
+      "We have $0.2 \\cdot  1.2 = 0.3 \\cdot  0.8$, so:",
+      "$\\frac{0.2}{0.3} = \\frac{0.8}{1.2}$; $\\frac{0.2}{0.8} = \\frac{0.3}{1.2}$; $\\frac{1.2}{0.3} = \\frac{0.8}{0.2}$; $\\frac{1.2}{0.8} = \\frac{0.3}{0.2}$."
      ]
     },
     {
      "n": "6.34",
      "p": 21,
-     "q": "Tìm $x$: $\\frac{x}{2{,}5} = \\frac{10}{15}$.",
+     "q": "Find $x$: $\\frac{x}{2.5} = \\frac{10}{15}$.",
      "a": [
-      "$x = \\frac{2{,}5 \\cdot  10}{15} = \\frac{5}{3}$."
+      "$x = \\frac{2.5 \\cdot  10}{15} = \\frac{5}{3}$."
      ]
     },
     {
      "n": "6.35",
      "p": 21,
-     "q": "Từ $\\frac{a}{b} = \\frac{c}{d}$ ($a, b, c, d \\ne 0$) suy ra được những tỉ lệ thức nào?",
+     "q": "From $\\frac{a}{b} = \\frac{c}{d}$ ($a, b, c, d \\ne 0$), which proportions follow?",
      "a": [
       "$\\frac{a}{c} = \\frac{b}{d}$; $\\frac{d}{b} = \\frac{c}{a}$; $\\frac{b}{a} = \\frac{d}{c}$."
      ]
@@ -960,28 +961,28 @@ BOOK.push({
     {
      "n": "6.36",
      "p": 21,
-     "q": "Biết 1 in $= 2{,}54$ cm. a) Người cao 170 cm cao bao nhiêu inch (làm tròn đến hàng đơn vị)? b) Chiều cao tính theo cm có tỉ lệ thuận với chiều cao tính theo inch không? Hệ số?",
+     "q": "Given 1 in $= 2.54$ cm. a) How tall in inches is a person of 170 cm (to the nearest whole number)? b) Is the height in cm directly proportional to the height in inches? What is the constant?",
      "a": [
-      "a) $170 : 2{,}54 \\approx 67$ (in).",
-      "b) Có: số đo theo cm $= 2{,}54 \\times$ số đo theo inch, hệ số $2{,}54$. (Ngược lại, số đo theo inch bằng $\\frac{50}{127}$ số đo theo cm.)"
+      "a) $170 : 2.54 \\approx 67$ (in).",
+      "b) Yes: the measure in cm $= 2.54 \\times$ the measure in inches, with constant $2.54$. (Conversely, the measure in inches is $\\frac{50}{127}$ of the measure in cm.)"
      ]
     },
     {
      "n": "6.37",
      "p": 21,
-     "q": "Ba góc A, B, C của tam giác ABC tỉ lệ với $5; 6; 7$. Tính số đo ba góc.",
+     "q": "The three angles A, B, C of triangle ABC are proportional to $5; 6; 7$. Find the three angles.",
      "a": [
       "$\\frac{A}{5} = \\frac{B}{6} = \\frac{C}{7} = \\frac{180^\\circ}{18} = 10^\\circ$.",
-      "Ba góc: $50^\\circ$, $60^\\circ$, $70^\\circ$."
+      "The angles: $50^\\circ$, $60^\\circ$, $70^\\circ$."
      ]
     },
     {
      "n": "6.38",
      "p": 21,
-     "q": "Ba đội công nhân làm ba khối lượng việc như nhau trong 4, 5, 6 ngày. Đội 1 hơn đội 2 là 3 người. Tính số người mỗi đội.",
+     "q": "Three teams of workers do three equal amounts of work in 4, 5 and 6 days. Team 1 has 3 more people than team 2. Find the number of people in each team.",
      "a": [
-      "$4x = 5y = 6z$ nên $\\frac{x}{15} = \\frac{y}{12} = \\frac{z}{10}$.",
-      "$= \\frac{x-y}{3} = 1$: 15, 12 và 10 công nhân."
+      "$4x = 5y = 6z$, so $\\frac{x}{15} = \\frac{y}{12} = \\frac{z}{10}$.",
+      "$= \\frac{x-y}{3} = 1$: 15, 12 and 10 workers."
      ]
     }
    ]

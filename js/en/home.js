@@ -50,7 +50,7 @@ const Home = (() => {
 
   const tiles = () => `<ul class="h-tiles">${[
     ['thu-vien', 'play', `Library of ${lessons().length} lessons`, 'a'], ['hinh-hop', 'cube', '3D math lab', 'b'], ['stem', 'chip', 'Real-world STEM projects', 'c'],
-    ['tu-lieu', 'book', 'English – Vietnamese resources', 'd'], ['game', 'game', 'Learning games', 'e'], ['de-kt', 'test', 'Practice and tests', 'f'], ['ai', 'bot', 'AI math tutor', 'g']
+    ['tu-lieu', 'book', 'Study resources', 'd'], ['game', 'game', 'Learning games', 'e'], ['de-kt', 'test', 'Practice and tests', 'f'], ['ai', 'bot', 'AI math tutor', 'g']
   ].map(([hash, ic, name, tone]) => `<li><a href="#${hash}"><span class="h-icon ${tone}">${Art.icon(ic)}</span><b>${name}</b></a></li>`).join('')}</ul>`;
 
   const chapters = () => `<section class="h-panel"><div class="h-panel-top"><span class="h-pill">${Art.icon('book')}Grade 7 Maths (${NOIDUNG.chapters.length} chapters · ${lessons().length} lessons)</span><a href="#thu-vien">See all ${lessons().length} lesson cards ›</a></div>
@@ -69,7 +69,7 @@ const Home = (() => {
       <section class="b-green"><h2>${Art.icon('folder')}Offline materials</h2>${list(['The zip copy works without internet', `${lessons().length} lessons and ${exercises()} exercises with solutions`, `${SIMS.length} simulations and ${Games.list.length} games`, 'Only the AI tutor needs internet and a connection'])}</section></div>`;
   }
 
-  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • 3D geometry simulation platform, Grade 7</b></p><p>Grade 7 Maths textbook (Kết nối tri thức) • All 10 chapters • AI assistant of ${TEACHER}</p></footer>`;
+  const footer = () => `<footer class="h-foot"><p><span class="h-icon a">${Art.icon('book')}</span><b>MATHVERSE 7 • 3D geometry simulation platform, Grade 7</b></p><p>Grade 7 Maths textbook (Connecting Knowledge) • All 10 chapters • AI assistant of ${TEACHER}</p></footer>`;
 
   /* Khi không có AI (mở từ tệp, máy chủ riêng): tìm bài học có từ trùng với câu hỏi. */
   function related(q) {
@@ -126,9 +126,9 @@ const Home = (() => {
   /* Menu trượt bên trái: các khu chính và mục lục bài học. */
   function drawer() {
     const d = $('drawer');
-    const links = [['home', 'home', 'Home'], ['thu-vien', 'book', 'Lesson library'], ['bt-c3-b8', 'pen', `Exercises (${exercises()})`], ['hinh-hop', 'cube', '3D Lab'], ['stem', 'chip', 'Real-world STEM projects'], ['game', 'game', `Math games (${Games.list.length})`], ['de-kt', 'test', 'Practice – Tests'], ['tu-lieu', 'folder', 'English – Vietnamese resources'], ['ai', 'bot', 'AI tutor (Socratic)'], ['tk', 'chart', 'Achievements and progress']];
+    const links = [['home', 'home', 'Home'], ['thu-vien', 'book', 'Lesson library'], ['bt-c3-b8', 'pen', `Exercises (${exercises()})`], ['hinh-hop', 'cube', '3D Lab'], ['stem', 'chip', 'Real-world STEM projects'], ['game', 'game', `Math games (${Games.list.length})`], ['de-kt', 'test', 'Practice – Tests'], ['tu-lieu', 'folder', 'Study resources'], ['ai', 'bot', 'AI tutor (Socratic)'], ['tk', 'chart', 'Achievements and progress']];
     d.innerHTML = `<div class="d-head"><p><b>Grade 7 Maths contents</b><small>${NOIDUNG.chapters.length} chapters • ${lessons().length} lessons</small></p><button type="button" class="d-close" aria-label="Close menu">×</button></div>
-      <nav aria-label="Sections">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>Textbook: Kết nối tri thức</h2>
+      <nav aria-label="Sections">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>Textbook: Connecting Knowledge</h2>
       ${BOOK.map((c, i) => `${c.tap !== BOOK[i - 1]?.tap ? `<h2>Volume ${c.tap}</h2>` : ''}<details><summary>${esc(c.name)}<i>${c.sections.length}</i></summary>${c.sections.map(s => `<a href="#${s.goals ? 'hoc' : 'bt'}-${s.id}">${esc(s.title)}</a>`).join('')}</details>`).join('')}`;
     d.querySelector('.d-close').onclick = () => d.close();
     d.onclick = e => { if (e.target === d || e.target.closest('a')) d.close(); };

@@ -1,3 +1,4 @@
+/* Tệp sinh tự động bởi i18n/build.mjs từ js/sgk/c5.js – đừng sửa trực tiếp. */
 /* Chương V. Thu thập và biểu diễn dữ liệu – Toán 7, Kết nối tri thức. Đề tóm tắt theo SGK; lời giải do trang biên soạn. */
 BOOK.push({
  "name": "Chapter V. Collecting and showing data",
@@ -5,130 +6,130 @@ BOOK.push({
  "sections": [
   {
    "id": "c5-b17",
-   "title": "Bài 17. Thu thập và phân loại dữ liệu",
+   "title": "Lesson 17. Collecting and classifying data",
    "goals": [
-    "Thu thập dữ liệu bằng phỏng vấn, phiếu hỏi, quan sát hoặc từ nguồn có sẵn.",
-    "Phân loại dữ liệu là số và không là số.",
-    "Nhận biết tính đại diện của dữ liệu."
+    "Collect data by interview, questionnaire, observation or from existing sources.",
+    "Classify data as numerical or non-numerical.",
+    "Recognise whether data are representative."
    ],
    "know": [
-    "Dữ liệu là số gọi là số liệu, ví dụ số giờ xem ti vi. Số dùng làm tên, kí hiệu (số xe buýt, số áo) không phải số liệu.",
-    "Dữ liệu không là số có loại sắp xếp được theo thứ tự (mức độ đồng ý, xếp loại), có loại không (môn thể thao yêu thích).",
-    "Muốn kết luận cho cả tập thể, dữ liệu phải có tính đại diện: chọn ngẫu nhiên, đủ các nhóm đối tượng.",
-    "Mẫu quá nhỏ hoặc chỉ lấy một nhóm (chỉ nam, chỉ câu lạc bộ) thì không đại diện."
+    "Data that are numbers are called numerical data, for example hours of TV watched. Numbers used as names or labels (bus numbers, shirt numbers) are not numerical data.",
+    "Among non-numerical data, some can be put in order (level of agreement, grade), others cannot (favourite sport).",
+    "To draw conclusions about a whole group, the data must be representative: chosen at random and covering all kinds of members.",
+    "A sample that is too small, or taken from one group only (only boys, only a club), is not representative."
    ],
    "steps": [
     [
-     "“Bạn thích môn học nào?” cho dữ liệu loại gì?",
-     "Dữ liệu không là số, không sắp thứ tự được."
+     "What type of data does “Which subject do you like?” give?",
+     "Non-numerical data that cannot be ordered."
     ],
     [
-     "“Mức độ hài lòng: rất hài lòng, hài lòng, không hài lòng” thì sao?",
-     "Không là số nhưng sắp thứ tự được."
+     "What about “Level of satisfaction: very satisfied, satisfied, not satisfied”?",
+     "Not numbers, but they can be ordered."
     ],
     [
-     "Muốn biết thời gian đọc sách của cả trường, có nên chỉ hỏi các bạn ở thư viện?",
-     "Không, vì các bạn đó thường đọc nhiều hơn, mẫu không đại diện."
+     "To find how long the whole school reads, should you ask only the students in the library?",
+     "No, those students usually read more, so the sample is not representative."
     ]
    ],
    "example": [
-    "Để biết món ăn trưa yêu thích của 400 học sinh, An hỏi 10 bạn trong tổ. Dữ liệu có đại diện không?",
-    "Mẫu chỉ 10 bạn cùng một tổ, quá nhỏ và không ngẫu nhiên.",
-    "Nên chọn ngẫu nhiên vài bạn ở mỗi lớp."
+    "To find the favourite lunch dish of 400 students, An asked 10 classmates in her group. Are the data representative?",
+    "A sample of only 10 classmates from one group is too small and not random.",
+    "Choose a few students at random from every class instead."
    ],
    "mistakes": [
-    "Coi mọi dãy có chữ số là số liệu.",
-    "Kết luận cho “đa số học sinh” khi chỉ hỏi một nhóm riêng.",
-    "Câu hỏi khảo sát gợi ý sẵn câu trả lời."
+    "Treating every string containing digits as numerical data.",
+    "Drawing a conclusion about “most students” after asking only one particular group.",
+    "A survey question that suggests the answer."
    ],
    "check": [
     [
-     "Số điện thoại của các bạn có là số liệu không?",
-     "Không, đó là dãy kí hiệu."
+     "Are your classmates' phone numbers numerical data?",
+     "No, they are strings of symbols."
     ],
     [
-     "Cách lấy mẫu nào đại diện hơn: chọn ngẫu nhiên hay tự nguyện?",
-     "Chọn ngẫu nhiên."
+     "Which sampling is more representative: random selection or volunteering?",
+     "Random selection."
     ]
    ],
    "inner": [
     {
      "n": "HĐ1",
      "p": 89,
-     "q": "Phỏng vấn các bạn trong tổ: (1) mỗi ngày xem ti vi bao nhiêu giờ; (2) xem chương trình gì; (3) có thấy chương trình hiện nay hấp dẫn không (Rất đồng ý, Đồng ý, Không đồng ý, Rất không đồng ý).",
+     "q": "Interview the classmates in your group: (1) how many hours of TV they watch each day; (2) which programmes they watch; (3) whether they find today's programmes interesting (Strongly agree, Agree, Disagree, Strongly disagree).",
      "a": [
-      "Ghi câu trả lời của từng bạn thành ba dãy dữ liệu, chẳng hạn giờ xem: 1; 2; 1,5; …; chương trình: thể thao, hoạt hình, …; ý kiến: Đồng ý, Rất đồng ý, …",
-      "Kết quả tuỳ số liệu thật em thu được."
+      "Record each person's answers as three data lists, for example hours: 1; 2; 1.5; …; programmes: sport, cartoons, …; opinions: Agree, Strongly agree, …",
+      "The results depend on the real data you collect."
      ]
     },
     {
      "n": "HĐ2",
      "p": 89,
-     "q": "Lập bảng thống kê cho ba dãy dữ liệu thu được.",
+     "q": "Make frequency tables for the three data lists collected.",
      "a": [
-      "Với mỗi câu hỏi, lập bảng hai dòng: các giá trị (hoặc ý kiến) và số bạn chọn.",
-      "Ví dụ: Rất đồng ý 2; Đồng ý 4; Không đồng ý 1; Rất không đồng ý 0."
+      "For each question, make a two-row table: the values (or opinions) and the number of students choosing each.",
+      "Example: Strongly agree 2; Agree 4; Disagree 1; Strongly disagree 0."
      ]
     },
     {
      "n": "HĐ3",
      "p": 89,
-     "q": "Trong ba dãy dữ liệu, dãy nào là số liệu, dãy nào không? Dãy nào sắp xếp được theo thứ tự?",
+     "q": "Of the three data lists, which are numerical and which are not? Which can be ordered?",
      "a": [
-      "Dãy số giờ xem ti vi là số liệu.",
-      "Dãy tên chương trình và dãy ý kiến không là số liệu.",
-      "Sắp xếp được: dãy số giờ và dãy ý kiến (theo mức độ đồng ý)."
+      "The list of TV hours is numerical.",
+      "The lists of programme names and opinions are not numerical.",
+      "Can be ordered: the list of hours and the list of opinions (by level of agreement)."
      ]
     },
     {
      "n": "Câu hỏi",
      "p": 89,
-     "q": "Lấy ví dụ dữ liệu không là số nhưng sắp xếp được theo thứ tự.",
+     "q": "Give an example of non-numerical data that can be ordered.",
      "a": [
-      "Ví dụ đánh giá phần mềm học trực tuyến từ 1 sao đến 5 sao; xếp loại học lực Tốt, Khá, Đạt."
+      "For example rating an online learning app from 1 star to 5 stars; grades Good, Fair, Pass."
      ]
     },
     {
      "n": "Luyện tập 1",
      "p": 90,
-     "q": "a) Đặt câu hỏi phỏng vấn về (1) vật nuôi yêu thích, (2) số giờ hoạt động thể thao mỗi ngày. b) Cho biết mỗi dãy dữ liệu thuộc loại nào.",
+     "q": "a) Write interview questions about (1) favourite pet, (2) hours of sport each day. b) Say what type each data list is.",
      "a": [
-      "a) (1) “Bạn thích vật nuôi nào nhất?” (2) “Mỗi ngày bạn dành mấy giờ cho thể thao?”",
-      "b) (1) Không là số, không sắp thứ tự được. (2) Số liệu."
+      "a) (1) “Which pet do you like best?” (2) “How many hours a day do you spend on sport?”",
+      "b) (1) Not numbers and cannot be ordered. (2) Numerical data."
      ]
     },
     {
      "n": "Tranh luận",
      "p": 90,
-     "q": "Các tuyến buýt An đã đi: 01; 02; 12; 15. Tròn bảo đây là dãy số liệu, Vuông bảo không. Em ủng hộ ai?",
+     "q": "The bus routes An has taken: 01; 02; 12; 15. Tron says this is numerical data, Vuong says it is not. Whom do you support?",
      "a": [
-      "Ủng hộ Vuông: các số chỉ dùng để gọi tên tuyến (như “01”), không đo, không đếm nên không phải số liệu."
+      "Support Vuong: the numbers only name the routes (like “01”); they do not measure or count, so they are not numerical data."
      ]
     },
     {
      "n": "HĐ4",
      "p": 90,
-     "q": "Muốn biết mức độ lên thư viện của học sinh toàn trường, Tròn phát phiếu cho các bạn đang ở thư viện; Vuông phát phiếu cho các bạn được chọn ngẫu nhiên trong trường. Cách nào đại diện hơn?",
+     "q": "To find how often students across the school use the library, Tron gives forms to students who are in the library; Vuong gives forms to students chosen at random in the school. Which is more representative?",
      "a": [
-      "Cách của Vuông đại diện hơn: chọn ngẫu nhiên trong toàn trường.",
-      "Cách của Tròn chỉ hỏi các bạn hay đến thư viện nên kết quả bị lệch."
+      "Vuong's method is more representative: random selection across the whole school.",
+      "Tron's method only asks students who often go to the library, so the results are biased."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 91,
-     "q": "Để đánh giá độ phù hợp của đề thi thử Toán, nhà trường cho các bạn câu lạc bộ Toán làm bài rồi xem kết quả. Cách này có đại diện không?",
+     "q": "To judge whether a practice maths test is suitable, the school asks the maths club to sit it and looks at the results. Is this representative?",
      "a": [
-      "Không. Các bạn câu lạc bộ Toán thường học tốt hơn mức chung nên không đại diện cho toàn trường."
+      "No. Maths club members usually do better than average, so they do not represent the whole school."
      ]
     },
     {
      "n": "Tranh luận",
      "p": 92,
-     "q": "Khảo sát thời gian dùng Internet cuối tuần của học sinh trong trường: Vuông chọn ngẫu nhiên một số bạn và gửi phiếu cho bố mẹ các bạn đó; Tròn gửi phiếu cho câu lạc bộ Tin học. Cách nào hợp lí hơn?",
+     "q": "A survey on students' weekend Internet time: Vuong picks some students at random and sends forms to their parents; Tron sends forms to the computer club. Which is more reasonable?",
      "a": [
-      "Cách của Vuông hợp lí hơn: mẫu chọn ngẫu nhiên, có tính đại diện.",
-      "Câu lạc bộ Tin học dùng máy tính nhiều nên không đại diện."
+      "Vuong's way is more reasonable: a random sample is representative.",
+      "The computer club uses computers a lot, so it is not representative."
      ]
     }
    ],
@@ -136,128 +137,128 @@ BOOK.push({
     {
      "n": "5.1",
      "p": 92,
-     "q": "Cho biết loại dữ liệu thu được: a) “Đọc sách là thói quen tốt?” (Rất đồng ý, Đồng ý, Không đồng ý, Rất không đồng ý); b) “Ca sĩ Việt Nam bạn thích nhất?”",
+     "q": "State the type of data obtained: a) “Is reading a good habit?” (Strongly agree, Agree, Disagree, Strongly disagree); b) “Your favourite Vietnamese singer?”",
      "a": [
-      "a) Không là số, sắp xếp được theo mức độ.",
-      "b) Không là số, không sắp thứ tự được."
+      "a) Not numbers; can be ordered by level.",
+      "b) Not numbers and cannot be ordered."
      ]
     },
     {
      "n": "5.2",
      "p": 92,
-     "q": "Vuông cho rằng “Đa phần học sinh trong trường thuận tay phải”. Đề xuất cách thu thập dữ liệu để kiểm tra.",
+     "q": "Vuong believes that “Most students in the school are right-handed”. Suggest how to collect data to check this.",
      "a": [
-      "Chọn ngẫu nhiên một số học sinh ở tất cả các khối, lớp (đủ cả nam, nữ).",
-      "Phỏng vấn hoặc quan sát tay thuận, đếm số bạn thuận tay phải rồi tính tỉ lệ."
+      "Choose some students at random from every grade and class (both boys and girls).",
+      "Interview or observe which hand they use, count the right-handed students and find the percentage."
      ]
     },
     {
      "n": "5.3",
      "p": 92,
-     "q": "Kiểm tra nhận định “Học sinh nam thích chương trình thể thao hơn học sinh nữ”. Lập bảng hỏi và thu thập dữ liệu.",
+     "q": "Check the claim “Boys like sports programmes more than girls do”. Make a questionnaire and collect data.",
      "a": [
-      "Bảng hỏi: giới tính; “Mức độ yêu thích chương trình thể thao: rất thích, thích, không thích”.",
-      "Hỏi số nam, nữ như nhau, chọn ngẫu nhiên ở nhiều lớp.",
-      "So sánh tỉ lệ chọn “rất thích, thích” giữa nam và nữ rồi kết luận theo số liệu thu được."
+      "Questionnaire: gender; “How much do you like sports programmes: very much, like, dislike”.",
+      "Ask equal numbers of boys and girls, chosen at random from several classes.",
+      "Compare the percentages choosing “very much, like” among boys and girls, then conclude from the data collected."
      ]
     },
     {
      "n": "5.4",
      "p": 92,
-     "q": "Dữ liệu có đại diện không? a) Khu dân cư 5000 hộ, đánh số 1–5000, ghi số ti vi của các hộ số 1, 11, …, 4991. b) Để đánh giá thể lực học sinh toàn trường, chỉ kiểm tra đội bóng rổ.",
+     "q": "Are the data representative? a) A residential area has 5000 households numbered 1–5000; record the number of TVs in households 1, 11, …, 4991. b) To assess the fitness of all students, test only the basketball team.",
      "a": [
-      "a) Có: các hộ được chọn đều đặn từ toàn bộ danh sách (500 hộ).",
-      "b) Không: đội bóng rổ thể lực tốt hơn mức chung."
+      "a) Yes: the households are chosen at regular intervals from the whole list (500 households).",
+      "b) No: the basketball team is fitter than average."
      ]
     },
     {
      "n": "5.5",
      "p": 92,
-     "q": "Bình phỏng vấn 50 bạn nam thấy 30 bạn thích bóng đá, kết luận “Đa phần học sinh thích bóng đá”. Có hợp lí không?",
+     "q": "Binh interviewed 50 boys, found 30 who like football, and concluded “Most students like football”. Is this reasonable?",
      "a": [
-      "Không. Mẫu chỉ có nam nên không đại diện cho học sinh cả nam và nữ."
+      "No. The sample contains only boys, so it does not represent both boys and girls."
      ]
     }
    ]
   },
   {
    "id": "c5-b18",
-   "title": "Bài 18. Biểu đồ hình quạt tròn",
+   "title": "Lesson 18. Pie charts",
    "goals": [
-    "Đọc và mô tả biểu đồ hình quạt tròn.",
-    "Biểu diễn dữ liệu vào biểu đồ quạt cho trước.",
-    "Phân tích số liệu để trả lời câu hỏi thực tế."
+    "Read and describe pie charts.",
+    "Show data on a given pie chart.",
+    "Analyse data to answer real-life questions."
    ],
    "know": [
-    "Biểu đồ quạt tròn dùng để so sánh các phần trong toàn bộ. Cả hình tròn ứng với 100%.",
-    "Gồm: tiêu đề, hình tròn chia thành các hình quạt có ghi tỉ lệ, chú giải màu.",
-    "Nửa hình tròn ứng với 50%, một phần tư ứng với 25%.",
-    "Số lượng của một phần = tỉ lệ phần trăm × tổng số."
+    "A pie chart is used to compare the parts of a whole. The whole circle stands for 100%.",
+    "It has a title, a circle divided into sectors labelled with percentages, and a colour key.",
+    "A half circle stands for 50%, a quarter for 25%.",
+    "The number in one part = percentage × total."
    ],
    "steps": [
     [
-     "Hình quạt 25% chiếm bao nhiêu hình tròn?",
-     "Một phần tư."
+     "What fraction of the circle is a 25% sector?",
+     "One quarter."
     ],
     [
-     "Lớp 40 bạn, 30% đi xe đạp. Mấy bạn?",
-     "$30\\% \\cdot  40 = 12$ bạn."
+     "A class has 40 students and 30% cycle to school. How many students is that?",
+     "$30\\% \\cdot  40 = 12$ students."
     ],
     [
-     "Biết 8 bạn ứng với 20%, cả lớp có mấy bạn?",
-     "$8 : 20\\% = 40$ bạn."
+     "If 8 students make up 20%, how many students are in the class?",
+     "$8 : 20\\% = 40$ students."
     ]
    ],
    "example": [
-    "Khảo sát 200 bạn: 45% thích đọc sách hoặc nghe nhạc. Có bao nhiêu bạn?",
-    "Lấy tỉ lệ nhân tổng số.",
-    "$45\\% \\cdot  200 = 90$ bạn."
+    "A survey of 200 students: 45% like reading or listening to music. How many students is that?",
+    "Multiply the percentage by the total.",
+    "$45\\% \\cdot  200 = 90$ students."
    ],
    "mistakes": [
-    "Tổng các tỉ lệ không bằng 100% mà vẫn vẽ.",
-    "Đọc tỉ lệ phần trăm như số lượng.",
-    "Dùng biểu đồ quạt cho dữ liệu thay đổi theo thời gian."
+    "Drawing a chart even though the percentages do not add up to 100%.",
+    "Reading a percentage as if it were a number of items.",
+    "Using a pie chart for data that change over time."
    ],
    "check": [
     [
-     "Tỉ lệ 12,5% ứng với góc ở tâm bao nhiêu độ?",
+     "What central angle corresponds to 12.5%?",
      "$45^\\circ$."
     ],
     [
-     "Biểu đồ quạt dùng khi nào?",
-     "Khi so sánh các phần trong một tổng thể."
+     "When is a pie chart used?",
+     "When comparing the parts of a whole."
     ]
    ],
    "inner": [
     {
      "n": "Câu hỏi",
      "p": 94,
-     "q": "Từ biểu đồ Hình 5.4, lập bảng tỉ lệ các nguyên nhân gây tai nạn thương tích ở trẻ em.",
+     "q": "From the chart in Figure 5.4, make a table of the percentages of causes of injuries in children.",
      "a": [
-      "Đuối nước 48%; tai nạn giao thông 28%; ngã 2%; ngộ độc 2%; thương tích khác 20%."
+      "Drowning 48%; traffic accidents 28%; falls 2%; poisoning 2%; other injuries 20%."
      ],
      "f": {
       "pie": {
-       "t": "Nguyên nhân tai nạn thương tích ở trẻ em",
+       "t": "Causes of injuries in children",
        "d": [
         [
-         "Đuối nước",
+         "Drowning",
          48
         ],
         [
-         "Tai nạn giao thông",
+         "Traffic accidents",
          28
         ],
         [
-         "Ngã",
+         "Falls",
          2
         ],
         [
-         "Ngộ độc",
+         "Poisoning",
          2
         ],
         [
-         "Thương tích khác",
+         "Other injuries",
          20
         ]
        ]
@@ -267,29 +268,29 @@ BOOK.push({
     {
      "n": "HĐ1",
      "p": 94,
-     "q": "Biểu đồ Hình 5.6 về tỉ lệ huy chương. a) Hai loại nào có cùng tỉ lệ? b) Tỉ lệ không có huy chương là bao nhiêu, phần quạt đó thế nào?",
+     "q": "The chart in Figure 5.6 shows the percentages of medals. a) Which two types have the same percentage? b) What percentage got no medal, and what does that sector look like?",
      "a": [
-      "a) Huy chương bạc và đồng cùng 20%.",
-      "b) 50%, ứng với nửa hình tròn."
+      "a) Silver and bronze medals are both 20%.",
+      "b) 50%, a half circle."
      ],
      "f": {
       "pie": {
-       "t": "Tỉ lệ trao huy chương",
+       "t": "Percentage of medals awarded",
        "d": [
         [
-         "Vàng",
+         "Gold",
          10
         ],
         [
-         "Bạc",
+         "Silver",
          20
         ],
         [
-         "Đồng",
+         "Bronze",
          20
         ],
         [
-         "Không có",
+         "None",
          50
         ]
        ]
@@ -299,30 +300,30 @@ BOOK.push({
     {
      "n": "Luyện tập 1",
      "p": 94,
-     "q": "Biểu đồ Hình 5.7 về các loại kem bán trong một ngày. a) Chỉ ra các thành phần. b) Có mấy hình quạt, biểu diễn gì? c) Lập bảng thống kê.",
+     "q": "The chart in Figure 5.7 shows the kinds of ice cream sold in one day. a) Name its parts. b) How many sectors are there and what do they show? c) Make a frequency table.",
      "a": [
-      "a) Tiêu đề, hình tròn chia quạt ghi tỉ lệ, chú giải.",
-      "b) 4 hình quạt: đậu xanh, ốc quế, sô cô la, sữa dừa.",
-      "c) Đậu xanh 16,7%; ốc quế 25%; sô cô la 33,3%; sữa dừa 25%."
+      "a) A title, a circle divided into sectors labelled with percentages, and a key.",
+      "b) 4 sectors: mung bean, cone, chocolate, coconut milk.",
+      "c) Mung bean 16.7%; cone 25%; chocolate 33.3%; coconut milk 25%."
      ],
      "f": {
       "pie": {
-       "t": "Các loại kem bán được",
+       "t": "Kinds of ice cream sold",
        "d": [
         [
-         "Đậu xanh",
+         "Mung bean",
          16.7
         ],
         [
-         "Ốc quế",
+         "Cone",
          25
         ],
         [
-         "Sô cô la",
+         "Chocolate",
          33.3
         ],
         [
-         "Sữa dừa",
+         "Coconut milk",
          25
         ]
        ]
@@ -332,14 +333,14 @@ BOOK.push({
     {
      "n": "Luyện tập 2",
      "p": 95,
-     "q": "Dự đoán đội vô địch bóng đá khối 7: 7A 15%, 7B 30%, 7C 20%, 7D 35%. Vẽ vào hình tròn đã chia sẵn các phần 5%.",
+     "q": "Predicted winner of the grade 7 football tournament: 7A 15%, 7B 30%, 7C 20%, 7D 35%. Draw it on a circle already divided into 5% parts.",
      "a": [
-      "Đổi ra số phần 5%: 7A 3 phần, 7B 6 phần, 7C 4 phần, 7D 7 phần (tổng 20 phần).",
-      "Tô mỗi lớp một màu, ghi tỉ lệ và chú giải."
+      "Convert to numbers of 5% parts: 7A 3 parts, 7B 6 parts, 7C 4 parts, 7D 7 parts (20 parts in all).",
+      "Colour each class differently and add the percentages and a key."
      ],
      "f": {
       "pie": {
-       "t": "Dự đoán đội vô địch",
+       "t": "Predicted winning team",
        "d": [
         [
          "7A",
@@ -364,13 +365,13 @@ BOOK.push({
     {
      "n": "Luyện tập 3",
      "p": 96,
-     "q": "Tỉ lệ cỡ áo đồng phục lớp 7A: S 15%, M 50%, L 30%, XL 5%. Hoàn thiện biểu đồ.",
+     "q": "Class 7A uniform sizes: S 15%, M 50%, L 30%, XL 5%. Complete the chart.",
      "a": [
-      "Hình quạt lớn nhất (nửa hình tròn) là cỡ M, tiếp theo L 30%, S 15%, XL 5%."
+      "The largest sector (a half circle) is size M, then L 30%, S 15%, XL 5%."
      ],
      "f": {
       "pie": {
-       "t": "Tỉ lệ cỡ áo lớp 7A",
+       "t": "Shirt sizes in class 7A",
        "d": [
         [
          "S",
@@ -395,33 +396,33 @@ BOOK.push({
     {
      "n": "Luyện tập 4",
      "p": 97,
-     "q": "Biểu đồ Hình 5.15 về sản lượng điện Việt Nam 2019. a) Ba nguồn chủ yếu? b) Tổng sản lượng $240{,}1 \\cdot  10^9$ kWh, lượng điện nhập khẩu là bao nhiêu?",
+     "q": "The chart in Figure 5.15 shows Vietnam's electricity output in 2019. a) Which are the three main sources? b) Total output was $240.1 \\cdot  10^9$ kWh; how much electricity was imported?",
      "a": [
-      "a) Điện than 41,6%; thuỷ điện 37,7%; điện khí 18,8%.",
-      "b) $1{,}4\\% \\cdot  240{,}1 \\cdot  10^9 = 3{,}3614 \\cdot  10^9$ (kWh)."
+      "a) Coal power 41.6%; hydropower 37.7%; gas power 18.8%.",
+      "b) $1.4\\% \\cdot  240.1 \\cdot  10^9 = 3.3614 \\cdot  10^9$ (kWh)."
      ],
      "f": {
       "pie": {
-       "t": "Sản lượng điện theo nguồn, 2019",
+       "t": "Electricity output by source, 2019",
        "d": [
         [
-         "Thuỷ điện",
+         "Hydropower",
          37.7
         ],
         [
-         "Điện than",
+         "Coal power",
          41.6
         ],
         [
-         "Điện khí",
+         "Gas power",
          18.8
         ],
         [
-         "Điện tái tạo",
+         "Renewables",
          0.5
         ],
         [
-         "Điện nhập khẩu",
+         "Imported",
          1.4
         ]
        ]
@@ -431,33 +432,33 @@ BOOK.push({
     {
      "n": "Luyện tập 5",
      "p": 98,
-     "q": "Biểu đồ Hình 5.16: trong 200 học sinh khối 7, khoảng bao nhiêu bạn thích đọc sách hoặc nghe nhạc lúc rảnh?",
+     "q": "The chart in Figure 5.16: of 200 grade 7 students, about how many like reading or listening to music in their free time?",
      "a": [
-      "Đọc sách 25% và nghe nhạc 20%, tổng 45%.",
-      "$45\\% \\cdot  200 = 90$ bạn."
+      "Reading 25% and music 20%, 45% in total.",
+      "$45\\% \\cdot  200 = 90$ students."
      ],
      "f": {
       "pie": {
-       "t": "Bạn làm gì lúc rảnh?",
+       "t": "What do you do in your free time?",
        "d": [
         [
-         "Nghe nhạc",
+         "Listening to music",
          20
         ],
         [
-         "Xem ti vi",
+         "Watching TV",
          10
         ],
         [
-         "Chơi thể thao",
+         "Playing sport",
          30
         ],
         [
-         "Đọc sách",
+         "Reading",
          25
         ],
         [
-         "Khác",
+         "Other",
          15
         ]
        ]
@@ -467,24 +468,24 @@ BOOK.push({
     {
      "n": "Tranh luận",
      "p": 98,
-     "q": "Hình 5.17: tật khúc xạ ở học sinh một số tỉnh, cận thị 32,8%. Tròn bảo trường 1000 học sinh chắc chắn có 328 bạn cận. Vuông bảo chỉ là ước lượng. Em đồng ý ai?",
+     "q": "Figure 5.17: eye refraction problems among students in some provinces, short-sightedness 32.8%. Tron says a school of 1000 students must have exactly 328 short-sighted students. Vuong says it is only an estimate. Whom do you agree with?",
      "a": [
-      "Đồng ý với Vuông: số liệu lấy từ một số tỉnh, mỗi trường có thể khác nên 328 chỉ là con số ước lượng."
+      "Agree with Vuong: the figures come from some provinces and each school may differ, so 328 is only an estimate."
      ],
      "f": {
       "pie": {
-       "t": "Thực trạng tật khúc xạ",
+       "t": "Eye refraction problems",
        "d": [
         [
-         "Bình thường",
+         "Normal",
          66.4
         ],
         [
-         "Cận thị",
+         "Short-sighted",
          32.8
         ],
         [
-         "Viễn/loạn thị",
+         "Long-sighted/astigmatic",
          0.8
         ]
        ]
@@ -496,35 +497,35 @@ BOOK.push({
     {
      "n": "5.6",
      "p": 99,
-     "q": "Biểu đồ dân số các châu lục (1-7-2020): a) nêu các thành phần; b) mấy hình quạt, biểu diễn gì; c) châu nào đông nhất, ít nhất; d) tổng 7773 triệu người, tính số dân mỗi châu.",
+     "q": "Chart of the population of the continents (1 July 2020): a) name its parts; b) how many sectors and what they show; c) which continent has the most and the fewest people; d) the total is 7773 million, find the population of each continent.",
      "a": [
-      "a) Tiêu đề, 5 hình quạt ghi tỉ lệ, chú giải.",
-      "b) 5 hình quạt cho 5 châu lục.",
-      "c) Đông nhất: châu Á; ít nhất: châu Úc.",
-      "d) Á ≈ 4626,5; Phi ≈ 1337,7; Âu ≈ 747,0; Mỹ ≈ 1019,0; Úc ≈ 42,8 (triệu người)."
+      "a) A title, 5 sectors labelled with percentages, and a key.",
+      "b) 5 sectors for 5 continents.",
+      "c) Most: Asia; fewest: Australia.",
+      "d) Asia ≈ 4626.5; Africa ≈ 1337.7; Europe ≈ 747.0; America ≈ 1019.0; Australia ≈ 42.8 (million people)."
      ],
      "f": {
       "pie": {
-       "t": "Tỉ lệ dân số các châu lục",
+       "t": "Share of the population by continent",
        "d": [
         [
-         "Châu Á",
+         "Asia",
          59.52
         ],
         [
-         "Châu Phi",
+         "Africa",
          17.21
         ],
         [
-         "Châu Âu",
+         "Europe",
          9.61
         ],
         [
-         "Châu Mỹ",
+         "America",
          13.11
         ],
         [
-         "Châu Úc",
+         "Australia",
          0.55
         ]
        ]
@@ -534,25 +535,25 @@ BOOK.push({
     {
      "n": "5.7",
      "p": 99,
-     "q": "Thú nuôi được yêu thích trong lớp: chó 10, mèo 20, chim 7, cá 3 bạn. Hoàn thiện biểu đồ quạt.",
+     "q": "Favourite pets in a class: dogs 10, cats 20, birds 7, fish 3 students. Complete the pie chart.",
      "a": [
-      "Tổng 40 bạn. Chó 25%, mèo 50%, chim 17,5%, cá 7,5%.",
-      "Phần nửa hình tròn là mèo, phần một phần tư là chó, phần lớn hơn trong hai phần còn lại là chim, nhỏ nhất là cá."
+      "40 students in all. Dogs 25%, cats 50%, birds 17.5%, fish 7.5%.",
+      "The half circle is cats, the quarter is dogs, the larger of the remaining two is birds and the smallest is fish."
      ],
      "f": {
       "pie": {
-       "t": "Loài vật nuôi được yêu thích",
+       "t": "Favourite pets",
        "d": [
         [
-         "Chó",
+         "Dog",
          25
         ],
         [
-         "Mèo",
+         "Cat",
          50
         ],
         [
-         "Cá",
+         "Fish",
          7.5
         ],
         [
@@ -566,14 +567,14 @@ BOOK.push({
     {
      "n": "5.8",
      "p": 99,
-     "q": "Đội hiến máu 200 người: nhóm A 20%, B 30%, AB 10%, O 40%. a) Mấy người nhóm A, nhóm B? b) Mấy người nhóm A hoặc O?",
+     "q": "A blood donation team of 200 people: group A 20%, B 30%, AB 10%, O 40%. a) How many have group A, group B? b) How many have group A or O?",
      "a": [
-      "a) A: 40 người; B: 60 người.",
-      "b) $40 + 80 = 120$ người."
+      "a) A: 40 people; B: 60 people.",
+      "b) $40 + 80 = 120$ people."
      ],
      "f": {
       "pie": {
-       "t": "Tỉ lệ nhóm máu",
+       "t": "Share of blood groups",
        "d": [
         [
          "A",
@@ -598,25 +599,25 @@ BOOK.push({
     {
      "n": "5.9",
      "p": 99,
-     "q": "Kết quả phổ cập bơi: bơi thành thạo 50%, biết bơi chưa thành thạo 35%, chưa biết bơi 15%. Ước lượng trong 800 học sinh có bao nhiêu em bơi thành thạo, chưa biết bơi.",
+     "q": "Results of the swimming programme: swims well 50%, can swim but not well 35%, cannot swim 15%. Estimate how many of 800 students swim well and how many cannot swim.",
      "a": [
-      "Thành thạo: $50\\% \\cdot  800 = 400$ em.",
-      "Chưa biết bơi: $15\\% \\cdot  800 = 120$ em."
+      "Swim well: $50\\% \\cdot  800 = 400$ students.",
+      "Cannot swim: $15\\% \\cdot  800 = 120$ students."
      ],
      "f": {
       "pie": {
-       "t": "Kết quả phổ cập bơi",
+       "t": "Results of the swimming programme",
        "d": [
         [
-         "Bơi thành thạo",
+         "Swims well",
          50
         ],
         [
-         "Chưa thành thạo",
+         "Not yet proficient",
          35
         ],
         [
-         "Chưa biết bơi",
+         "Cannot swim",
          15
         ]
        ]
@@ -627,64 +628,64 @@ BOOK.push({
   },
   {
    "id": "c5-b19",
-   "title": "Bài 19. Biểu đồ đoạn thẳng",
+   "title": "Lesson 19. Line graphs",
    "goals": [
-    "Đọc và mô tả biểu đồ đoạn thẳng.",
-    "Vẽ biểu đồ đoạn thẳng từ bảng số liệu.",
-    "Nhận xét xu hướng tăng, giảm của số liệu theo thời gian."
+    "Read and describe line graphs.",
+    "Draw a line graph from a data table.",
+    "Describe the increasing or decreasing trend of data over time."
    ],
    "know": [
-    "Biểu đồ đoạn thẳng biểu diễn sự thay đổi của số liệu theo thời gian.",
-    "Gồm: tiêu đề, trục ngang (thời gian), trục đứng (số liệu, có đơn vị), các điểm và đoạn thẳng nối chúng.",
-    "Đường đi lên: tăng; đi xuống: giảm; đoạn càng dốc thì thay đổi càng nhanh.",
-    "Cách vẽ: chia hai trục đều nhau, đánh dấu các điểm, nối lần lượt, ghi số liệu và tiêu đề."
+    "A line graph shows how data change over time.",
+    "It has a title, a horizontal axis (time), a vertical axis (data, with a unit), points and the segments joining them.",
+    "A line going up means an increase, going down a decrease; the steeper the segment, the faster the change.",
+    "How to draw it: mark equal intervals on both axes, plot the points, join them in order, and add the values and a title."
    ],
    "steps": [
     [
-     "Trục ngang của biểu đồ đoạn thẳng thường là gì?",
-     "Thời gian."
+     "What is the horizontal axis of a line graph usually?",
+     "Time."
     ],
     [
-     "Đoạn nối hai điểm đi xuống cho biết điều gì?",
-     "Số liệu giảm trong khoảng thời gian đó."
+     "What does a segment going down between two points tell you?",
+     "The data decreased during that period."
     ],
     [
-     "Vì sao chọn gốc trục đứng khác 0 có thể làm biểu đồ “dốc” hơn?",
-     "Vì khoảng chia được phóng to; khi so sánh phải để ý thang chia."
+     "Why can choosing a starting value other than 0 on the vertical axis make a graph look “steeper”?",
+     "Because the scale is stretched; when comparing, pay attention to the scale."
     ]
    ],
    "example": [
-    "Thứ hạng bóng đá nam Việt Nam 2016–2020: 134, 112, 100, 94, 93. Nhận xét.",
-    "Số thứ hạng giảm dần.",
-    "Thứ hạng nhỏ hơn là vị trí tốt hơn, nên đội tuyển tiến bộ qua các năm."
+    "FIFA ranking of the Vietnam men's football team 2016–2020: 134, 112, 100, 94, 93. Comment.",
+    "The ranking number keeps decreasing.",
+    "A smaller ranking number is a better position, so the team improved over the years."
    ],
    "mistakes": [
-    "Vẽ trục đứng chia không đều.",
-    "Quên ghi đơn vị, tiêu đề.",
-    "Dùng biểu đồ đoạn thẳng cho dữ liệu không theo thời gian."
+    "Drawing a vertical axis with unequal intervals.",
+    "Forgetting the unit or the title.",
+    "Using a line graph for data that do not change over time."
    ],
    "check": [
     [
-     "Biểu đồ đoạn thẳng dùng để làm gì?",
-     "Theo dõi sự thay đổi theo thời gian."
+     "What is a line graph used for?",
+     "Following changes over time."
     ],
     [
-     "Số dân 54,7 → 96,2 triệu là tăng hay giảm?",
-     "Tăng."
+     "The population went from 54.7 to 96.2 million: is that an increase or a decrease?",
+     "An increase."
     ]
    ],
    "inner": [
     {
      "n": "Luyện tập 1",
      "p": 101,
-     "q": "Biểu đồ Hình 5.23: thứ hạng FIFA của bóng đá nam Việt Nam 2016–2020. a) Tên biểu đồ, trục, đơn vị; b) mỗi điểm cho biết gì?",
+     "q": "Figure 5.23: FIFA ranking of the Vietnam men's football team 2016–2020. a) Name of the graph, axes and unit; b) what does each point show?",
      "a": [
-      "a) “Thứ hạng của bóng đá nam Việt Nam”; trục ngang: năm; trục đứng: thứ hạng.",
-      "b) Mỗi điểm cho biết thứ hạng của đội tuyển trong một năm: 134, 112, 100, 94, 93."
+      "a) “FIFA ranking of the Vietnam men's football team”; horizontal axis: year; vertical axis: ranking.",
+      "b) Each point shows the team's ranking in one year: 134, 112, 100, 94, 93."
      ],
      "f": {
       "line": {
-       "t": "Thứ hạng bóng đá nam Việt Nam",
+       "t": "Ranking of the Vietnam men's football team",
        "x": [
         "2016",
         "2017",
@@ -694,7 +695,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Thứ hạng",
+         "Ranking",
          [
           134,
           112,
@@ -713,13 +714,13 @@ BOOK.push({
     {
      "n": "HĐ1",
      "p": 101,
-     "q": "Từ biểu đồ Hình 5.21, lập bảng số dân Việt Nam các năm 1979–2019.",
+     "q": "From the graph in Figure 5.21, make a table of Vietnam's population in 1979–2019.",
      "a": [
-      "1979: 54,7; 1989: 64,4; 1999: 76,3; 2009: 85,8; 2019: 96,2 (triệu người)."
+      "1979: 54.7; 1989: 64.4; 1999: 76.3; 2009: 85.8; 2019: 96.2 (million people)."
      ],
      "f": {
       "line": {
-       "t": "Dân số Việt Nam qua các lần tổng điều tra",
+       "t": "Vietnam's population at each census",
        "x": [
         "1979",
         "1989",
@@ -729,7 +730,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Số dân (triệu người)",
+         "Population (million)",
          [
           54.7,
           64.4,
@@ -739,7 +740,7 @@ BOOK.push({
          ]
         ]
        ],
-       "u": "triệu người",
+       "u": "million people",
        "lo": 0,
        "hi": 100
       }
@@ -748,23 +749,23 @@ BOOK.push({
     {
      "n": "HĐ2",
      "p": 101,
-     "q": "Số dân Việt Nam tăng hay giảm từ 1979 đến 2019?",
+     "q": "Did Vietnam's population increase or decrease from 1979 to 2019?",
      "a": [
-      "Tăng đều qua các năm."
+      "It increased steadily over the years."
      ]
     },
     {
      "n": "Luyện tập 2",
      "p": 102,
-     "q": "Hình 5.25: khách quốc tế đến Việt Nam. a) Năm 2018 có bao nhiêu lượt? b) 2015–2019 tăng hay giảm? c) Vì sao năm 2020 giảm mạnh?",
+     "q": "Figure 5.25: international visitors to Vietnam. a) How many visits in 2018? b) Did the number rise or fall in 2015–2019? c) Why did it drop sharply in 2020?",
      "a": [
-      "a) 15,5 triệu lượt.",
-      "b) Tăng.",
-      "c) Do dịch COVID-19, đi lại và du lịch bị hạn chế."
+      "a) 15.5 million visits.",
+      "b) It rose.",
+      "c) Because of the COVID-19 pandemic, travel and tourism were restricted."
      ],
      "f": {
       "line": {
-       "t": "Số lượt khách quốc tế đến Việt Nam",
+       "t": "International visitors to Vietnam",
        "x": [
         "2015",
         "2016",
@@ -775,7 +776,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Khách (triệu lượt)",
+         "Visitors (million)",
          [
           8,
           10,
@@ -786,7 +787,7 @@ BOOK.push({
          ]
         ]
        ],
-       "u": "triệu lượt",
+       "u": "million visits",
        "lo": 0,
        "hi": 20
       }
@@ -795,14 +796,14 @@ BOOK.push({
     {
      "n": "Luyện tập 3",
      "p": 103,
-     "q": "Hình 5.27: tỉ lệ học sinh biết bơi của tỉnh A và tỉnh B 2016–2020. Nhận xét, tỉnh nào tăng nhanh hơn?",
+     "q": "Figure 5.27: percentage of students who can swim in province A and province B, 2016–2020. Comment; which province increases faster?",
      "a": [
-      "Cả hai tỉnh đều tăng.",
-      "Tỉnh A tăng nhanh hơn (37% → 90%, còn tỉnh B 25% → 45%)."
+      "Both provinces increase.",
+      "Province A increases faster (37% → 90%, while province B goes 25% → 45%)."
      ],
      "f": {
       "line": {
-       "t": "Tỉ lệ học sinh biết bơi",
+       "t": "Percentage of students who can swim",
        "x": [
         "2016",
         "2017",
@@ -812,7 +813,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Tỉnh A",
+         "Province A",
          [
           37,
           46,
@@ -822,7 +823,7 @@ BOOK.push({
          ]
         ],
         [
-         "Tỉnh B",
+         "Province B",
          [
           25,
           32,
@@ -841,14 +842,14 @@ BOOK.push({
     {
      "n": "Thực hành",
      "p": 103,
-     "q": "Vẽ biểu đồ đoạn thẳng cho chiều cao cây đậu: ngày 1–5 là 0,5; 0,75; 1; 1,4; 2,5 cm.",
+     "q": "Draw a line graph of the height of a bean plant: days 1–5 are 0.5; 0.75; 1; 1.4; 2.5 cm.",
      "a": [
-      "Vẽ trục ngang (ngày), trục đứng (cm) chia mỗi vạch 0,5, lớn nhất 3.",
-      "Đánh dấu năm điểm, nối lần lượt, ghi số liệu và tên biểu đồ."
+      "Draw the horizontal axis (days) and vertical axis (cm) with marks every 0.5, up to 3.",
+      "Plot five points, join them in order, and add the values and the graph title."
      ],
      "f": {
       "line": {
-       "t": "Chiều cao của cây đậu",
+       "t": "Height of the bean plant",
        "x": [
         "1",
         "2",
@@ -858,7 +859,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Chiều cao (cm)",
+         "Height (cm)",
          [
           0.5,
           0.75,
@@ -877,14 +878,14 @@ BOOK.push({
     {
      "n": "Luyện tập 4",
      "p": 104,
-     "q": "Thành tích chạy 1500 m qua tuần 1–7: 8; 8; 8; 7; 6,5; 6,5; 6 (phút). Vẽ biểu đồ đoạn thẳng.",
+     "q": "Times for running 1500 m in weeks 1–7: 8; 8; 8; 7; 6.5; 6.5; 6 (minutes). Draw a line graph.",
      "a": [
-      "Trục ngang: tuần 1–7; trục đứng: phút.",
-      "Thời gian chạy giảm dần, tức thành tích tốt lên."
+      "Horizontal axis: weeks 1–7; vertical axis: minutes.",
+      "The running time decreases, meaning the performance improves."
      ],
      "f": {
       "line": {
-       "t": "Thành tích chạy 1500 m",
+       "t": "1500 m running times",
        "x": [
         "1",
         "2",
@@ -896,7 +897,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Phút",
+         "Minutes",
          [
           8,
           8,
@@ -908,7 +909,7 @@ BOOK.push({
          ]
         ]
        ],
-       "u": "phút",
+       "u": "minutes",
        "lo": 0,
        "hi": 9
       }
@@ -917,9 +918,9 @@ BOOK.push({
     {
      "n": "Thử thách nhỏ",
      "p": 104,
-     "q": "Hai biểu đồ C và D cùng biểu diễn tuổi thọ trung bình người Việt; D có trục đứng bắt đầu gần 65. Nên dùng biểu đồ nào để thấy rõ tuổi thọ tăng?",
+     "q": "Graphs C and D both show the average life expectancy of Vietnamese people; D's vertical axis starts near 65. Which graph shows the rise in life expectancy more clearly?",
      "a": [
-      "Biểu đồ D: trục đứng chia từ gần giá trị nhỏ nhất nên đường dốc hơn, dễ thấy sự tăng."
+      "Graph D: its vertical axis starts near the smallest value, so the line is steeper and the rise is easier to see."
      ]
     }
    ],
@@ -927,14 +928,14 @@ BOOK.push({
     {
      "n": "5.10",
      "p": 105,
-     "q": "Kỉ lục thế giới chạy 100 m: 1912: 10,6; 1930: 10,3; 1960: 10; 1991: 9,86; 2005: 9,77; 2009: 9,58 (giây). a) Kỉ lục đạt năm 1991? b) Từ 1912 đến 2009 kỉ lục giảm bao nhiêu giây?",
+     "q": "Men's 100 m world records: 1912: 10.6; 1930: 10.3; 1960: 10; 1991: 9.86; 2005: 9.77; 2009: 9.58 (seconds). a) The record set in 1991? b) By how many seconds did the record fall from 1912 to 2009?",
      "a": [
-      "a) 9,86 giây.",
-      "b) $10{,}6 - 9{,}58 = 1{,}02$ (giây)."
+      "a) 9.86 seconds.",
+      "b) $10.6 - 9.58 = 1.02$ (seconds)."
      ],
      "f": {
       "line": {
-       "t": "Kỉ lục thế giới chạy 100 m",
+       "t": "100 m world records",
        "x": [
         "1912",
         "1930",
@@ -945,7 +946,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Giây",
+         "Seconds",
          [
           10.6,
           10.3,
@@ -965,15 +966,15 @@ BOOK.push({
     {
      "n": "5.11",
      "p": 105,
-     "q": "Biểu đồ dân số châu Phi, châu Mỹ, châu Âu 1950–1980. a) Xu hướng mỗi châu; b) châu nào đông nhất, ít nhất; c) châu nào tăng chậm nhất?",
+     "q": "Graph of the populations of Africa, the Americas and Europe 1950–1980. a) Trend of each; b) which has the most and the fewest people; c) which grows most slowly?",
      "a": [
-      "a) Cả ba châu đều tăng.",
-      "b) Đông nhất: châu Âu; ít nhất: châu Phi (trong suốt 1950–1980).",
-      "c) Châu Âu tăng chậm nhất (đường ít dốc nhất)."
+      "a) All three increase.",
+      "b) Most: Europe; fewest: Africa (throughout 1950–1980).",
+      "c) Europe grows most slowly (the least steep line)."
      ],
      "f": {
       "line": {
-       "t": "Dân số ba châu lục (khoảng)",
+       "t": "Population of three continents (approx.)",
        "x": [
         "1950",
         "1955",
@@ -985,7 +986,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Châu Phi",
+         "Africa",
          [
           228,
           253,
@@ -997,7 +998,7 @@ BOOK.push({
          ]
         ],
         [
-         "Châu Mỹ",
+         "America",
          [
           332,
           372,
@@ -1009,7 +1010,7 @@ BOOK.push({
          ]
         ],
         [
-         "Châu Âu",
+         "Europe",
          [
           549,
           577,
@@ -1021,7 +1022,7 @@ BOOK.push({
          ]
         ]
        ],
-       "u": "triệu người",
+       "u": "million people",
        "lo": 0,
        "hi": 800
       }
@@ -1030,13 +1031,13 @@ BOOK.push({
     {
      "n": "5.12",
      "p": 105,
-     "q": "Nhiệt độ Hà Nội một ngày thu: 8 h: 23; 10 h: 25; 12 h: 34; 14 h: 32; 16 h: 26; 18 h: 22; 20 h: 18 (°C). Vẽ biểu đồ đoạn thẳng.",
+     "q": "Hanoi temperature on an autumn day: 8 h: 23; 10 h: 25; 12 h: 34; 14 h: 32; 16 h: 26; 18 h: 22; 20 h: 18 (°C). Draw a line graph.",
      "a": [
-      "Trục ngang: thời điểm; trục đứng: °C. Đánh dấu rồi nối 7 điểm như hình."
+      "Horizontal axis: time of day; vertical axis: °C. Plot and join the 7 points as shown."
      ],
      "f": {
       "line": {
-       "t": "Nhiệt độ Hà Nội trong ngày",
+       "t": "Temperature in Hanoi during the day",
        "x": [
         "8",
         "10",
@@ -1069,14 +1070,14 @@ BOOK.push({
     {
      "n": "5.13",
      "p": 105,
-     "q": "Số trận thắng của một đội bóng 2013–2020: 36; 42; 15; 23; 25; 35; 32; 20. a) Vẽ biểu đồ đoạn thẳng; b) xu hướng tăng hay giảm?",
+     "q": "Number of wins of a football team 2013–2020: 36; 42; 15; 23; 25; 35; 32; 20. a) Draw a line graph; b) is the trend rising or falling?",
      "a": [
-      "a) Như hình.",
-      "b) Lên xuống thất thường, không có xu hướng tăng hay giảm rõ rệt."
+      "a) As shown.",
+      "b) It goes up and down irregularly, with no clear rising or falling trend."
      ],
      "f": {
       "line": {
-       "t": "Số trận thắng",
+       "t": "Number of wins",
        "x": [
         "2013",
         "2014",
@@ -1089,7 +1090,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Trận",
+         "Matches",
          [
           36,
           42,
@@ -1102,7 +1103,7 @@ BOOK.push({
          ]
         ]
        ],
-       "u": "trận",
+       "u": "matches",
        "lo": 0,
        "hi": 50
       }
@@ -1112,47 +1113,47 @@ BOOK.push({
   },
   {
    "id": "c5-lt1",
-   "title": "Luyện tập chung",
+   "title": "Mixed practice",
    "ex": [
     {
      "n": "5.14",
      "p": 107,
-     "q": "Nêu cách thu thập dữ liệu và loại dữ liệu: a) mức độ thường xuyên tập thể dục buổi sáng của các bạn trong lớp; b) phương tiện các bạn dùng để đến trường.",
+     "q": "State how to collect the data and their type: a) how often your classmates do morning exercise; b) the means of transport they use to get to school.",
      "a": [
-      "a) Phỏng vấn hoặc phiếu hỏi; không là số, sắp thứ tự được.",
-      "b) Phỏng vấn hoặc quan sát; không là số, không sắp thứ tự được."
+      "a) Interview or questionnaire; not numbers, can be ordered.",
+      "b) Interview or observation; not numbers, cannot be ordered."
      ]
     },
     {
      "n": "5.15",
      "p": 107,
-     "q": "Có đại diện không? a) Đo sức bật cao khối 7 bằng các bạn câu lạc bộ bóng rổ; b) phát phiếu cho học sinh khối 7 được chọn ngẫu nhiên.",
+     "q": "Are they representative? a) Measuring the jumping ability of grade 7 using members of the basketball club; b) giving forms to grade 7 students chosen at random.",
      "a": [
-      "a) Không, các bạn chơi bóng rổ bật cao hơn mức chung.",
-      "b) Có, vì chọn ngẫu nhiên."
+      "a) No, basketball players jump higher than average.",
+      "b) Yes, because they are chosen at random."
      ]
     },
     {
      "n": "5.16",
      "p": 107,
-     "q": "Báo cáo thể trạng THCS của tỉnh: béo phì 15%, bình thường 75%, còi xương 10%. Trường 1500 học sinh có khoảng bao nhiêu em béo phì?",
+     "q": "A provincial report on lower-secondary students' body condition: obese 15%, normal 75%, stunted 10%. About how many of 1500 students are obese?",
      "a": [
-      "$15\\% \\cdot  1500 = 225$ (học sinh)."
+      "$15\\% \\cdot  1500 = 225$ (students)."
      ],
      "f": {
       "pie": {
-       "t": "Thể trạng học sinh THCS",
+       "t": "Body condition of lower-secondary students",
        "d": [
         [
-         "Béo phì",
+         "Obese",
          15
         ],
         [
-         "Bình thường",
+         "Normal",
          75
         ],
         [
-         "Còi xương",
+         "Stunted",
          10
         ]
        ]
@@ -1162,13 +1163,13 @@ BOOK.push({
     {
      "n": "5.17",
      "p": 107,
-     "q": "Nhiệt độ trung bình Hà Nội 2014–2019: 24,6; 25,3; 25,2; 25,1; 25,1; 25,9 (°C). Vẽ biểu đồ đoạn thẳng.",
+     "q": "Average temperature of Hanoi 2014–2019: 24.6; 25.3; 25.2; 25.1; 25.1; 25.9 (°C). Draw a line graph.",
      "a": [
-      "Đánh dấu 6 điểm và nối lần lượt như hình."
+      "Plot the 6 points and join them in order as shown."
      ],
      "f": {
       "line": {
-       "t": "Nhiệt độ trung bình Hà Nội",
+       "t": "Average temperature in Hanoi",
        "x": [
         "2014",
         "2015",
@@ -1200,29 +1201,29 @@ BOOK.push({
   },
   {
    "id": "c5-cc",
-   "title": "Bài tập cuối chương V",
+   "title": "Chapter V review exercises",
    "ex": [
     {
      "n": "5.18",
      "p": 108,
-     "q": "Mơ ước nghề nghiệp khối 7 (nam: bác sĩ 33%, công an 27%, giáo viên 13%, kĩ sư 20%, khác 7%; nữ: 29%, 8%, 42%, 17%, 4%). a) Lập bảng. b) Nghề nào nữ chọn nhiều hơn nam? c) Trường có 130 nam, 120 nữ, dự đoán số bạn muốn làm giáo viên.",
+     "q": "Career dreams of grade 7 (boys: doctor 33%, police officer 27%, teacher 13%, engineer 20%, other 7%; girls: 29%, 8%, 42%, 17%, 4%). a) Make a table. b) Which career do more girls than boys choose? c) A school has 130 boys and 120 girls; predict how many want to be teachers.",
      "a": [
-      "a) Bảng như đề: hai dòng nam, nữ, năm cột nghề.",
-      "b) Chỉ giáo viên (42% so với 13%).",
-      "c) $13\\% \\cdot  130 + 42\\% \\cdot  120 \\approx 17 + 50 = 67$ bạn."
+      "a) The table as given: two rows (boys, girls) and five career columns.",
+      "b) Only teacher (42% against 13%).",
+      "c) $13\\% \\cdot  130 + 42\\% \\cdot  120 \\approx 17 + 50 = 67$ students."
      ],
      "f": {
       "tab": [
        [
         "",
-        "Bác sĩ",
-        "Công an",
-        "Giáo viên",
-        "Kĩ sư",
-        "Khác"
+        "Doctor",
+        "Police officer",
+        "Teacher",
+        "Engineer",
+        "Other"
        ],
        [
-        "Nam",
+        "Boys",
         "33%",
         "27%",
         "13%",
@@ -1230,7 +1231,7 @@ BOOK.push({
         "7%"
        ],
        [
-        "Nữ",
+        "Girls",
         "29%",
         "8%",
         "42%",
@@ -1243,15 +1244,15 @@ BOOK.push({
     {
      "n": "5.19",
      "p": 108,
-     "q": "Hai biểu đồ: GDP Việt Nam qua các năm (2019: 261 tỉ đô la) và đóng góp của ba khu vực năm 2019 (dịch vụ 45%, nông nghiệp 5%, công nghiệp và xây dựng 50%). a) Mỗi biểu đồ cho biết gì? b) Mỗi khu vực đóng góp bao nhiêu?",
+     "q": "Two charts: Vietnam's GDP over the years (2019: 261 billion dollars) and the contributions of three sectors in 2019 (services 45%, agriculture 5%, industry and construction 50%). a) What does each chart show? b) How much did each sector contribute?",
      "a": [
-      "a) Biểu đồ đoạn thẳng cho biết sự tăng GDP theo năm; biểu đồ quạt cho biết tỉ lệ đóng góp của các khu vực.",
-      "b) Dịch vụ $117{,}45$; công nghiệp và xây dựng $130{,}5$; nông nghiệp $13{,}05$ (tỉ đô la)."
+      "a) The line graph shows the growth of GDP by year; the pie chart shows the share contributed by each sector.",
+      "b) Services $117.45$; industry and construction $130.5$; agriculture $13.05$ (billion dollars)."
      ],
      "f": [
       {
        "line": {
-        "t": "GDP Việt Nam",
+        "t": "Vietnam's GDP",
         "x": [
          "2014",
          "2015",
@@ -1262,7 +1263,7 @@ BOOK.push({
         ],
         "s": [
          [
-          "Tỉ đô la",
+          "Billion dollars",
           [
            186.2,
            193.2,
@@ -1273,25 +1274,25 @@ BOOK.push({
           ]
          ]
         ],
-        "u": "tỉ USD",
+        "u": "billion USD",
         "lo": 150,
         "hi": 270
        }
       },
       {
        "pie": {
-        "t": "Đóng góp vào GDP 2019",
+        "t": "Contribution to GDP, 2019",
         "d": [
          [
-          "Dịch vụ",
+          "Services",
           45
          ],
          [
-          "Nông nghiệp",
+          "Agriculture",
           5
          ],
          [
-          "Công nghiệp, xây dựng",
+          "Industry and construction",
           50
          ]
         ]
@@ -1302,15 +1303,15 @@ BOOK.push({
     {
      "n": "5.20",
      "p": 109,
-     "q": "Dân số Trung Quốc và Ấn Độ đến 2050 (Hình 5.40). a) Năm 2020 nước nào đông hơn? b) Khoảng năm nào bằng nhau? c) Xu thế.",
+     "q": "Populations of China and India up to 2050 (Figure 5.40). a) Which country had more people in 2020? b) In about which year are they equal? c) The trends.",
      "a": [
-      "a) Trung Quốc, khoảng 1,44 tỉ (Ấn Độ khoảng 1,38 tỉ).",
-      "b) Khoảng giữa 2020 và 2030 (chừng 2027).",
-      "c) Ấn Độ tiếp tục tăng; Trung Quốc tăng đến khoảng 2030 rồi giảm."
+      "a) China, about 1.44 billion (India about 1.38 billion).",
+      "b) Around the middle of 2020–2030 (about 2027).",
+      "c) India keeps growing; China grows until about 2030 and then falls."
      ],
      "f": {
       "line": {
-       "t": "Dân số Trung Quốc và Ấn Độ",
+       "t": "Populations of China and India",
        "x": [
         "2000",
         "2010",
@@ -1321,7 +1322,7 @@ BOOK.push({
        ],
        "s": [
         [
-         "Trung Quốc",
+         "China",
          [
           1.29,
           1.37,
@@ -1332,7 +1333,7 @@ BOOK.push({
          ]
         ],
         [
-         "Ấn Độ",
+         "India",
          [
           1.06,
           1.23,
@@ -1343,7 +1344,7 @@ BOOK.push({
          ]
         ]
        ],
-       "u": "tỉ người",
+       "u": "billion people",
        "lo": 1,
        "hi": 1.7
       }
@@ -1352,10 +1353,10 @@ BOOK.push({
     {
      "n": "5.21",
      "p": 109,
-     "q": "Chọn loại biểu đồ: a) tỉ lệ đóng góp vào GDP của các thành phần kinh tế; b) sự thay đổi giá gạo xuất khẩu từ 2010 đến nay.",
+     "q": "Choose the type of chart: a) the shares of economic sectors in GDP; b) the change in the price of exported rice from 2010 to now.",
      "a": [
-      "a) Biểu đồ hình quạt tròn.",
-      "b) Biểu đồ đoạn thẳng."
+      "a) A pie chart.",
+      "b) A line graph."
      ]
     }
    ]
