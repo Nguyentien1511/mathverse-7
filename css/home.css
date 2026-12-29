@@ -251,6 +251,17 @@ body.aiview #p-ai{padding-top:18px}
 /* Bản tiếng Anh: thẻ thuật ngữ không còn từ tiếng Việt nên từ tiếng Anh là tiêu đề thẻ. */
 html[lang=en] .d-card .d-en strong{font-size:1.5em}
 
+/* Nút Đăng ký cạnh nút Đăng nhập; hai lựa chọn trong hộp đăng nhập. */
+#top #register{flex:none;padding:4px 14px;border-radius:14px;border:1.5px solid var(--blue);background:var(--bg);color:var(--blue);font-weight:700}
+#login .roles.modes-in button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+/* Điện thoại hẹp: nút gọn lại để tên trang còn đủ chỗ. */
+@media(max-width:480px){#top{padding:6px 6px;gap:4px}#top #register,#top #account{padding:2px 7px;font-size:12px}#top #account{max-width:92px}#lang span:not(.on){display:none}.brand{gap:4px}.brand b{font-size:13px}}
+@media(max-width:400px){.brand svg{display:none}}
+@media(max-width:340px){#top #register{display:none}}
+
+/* Ô “Ghi nhớ đăng nhập”. */
+#login label.lg-keep{display:flex;align-items:center;gap:8px;min-height:36px;margin:10px 0 0;font-weight:600}#login .lg-keep input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+
 #ai-code{width:min(380px,92vw);padding:20px;border:0;border-radius:18px;background:var(--bg);color:var(--ink)}#ai-code::backdrop{background:#0a102999}
 #ai-code input{width:100%;min-height:44px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
 .ai-note{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--fill)}#ai-report{margin-top:8px;font-size:13px;min-height:36px}

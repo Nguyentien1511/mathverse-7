@@ -151,7 +151,7 @@ const Report = (() => {
   }
   function connect() {
     if (window.claude) return '';
-    if (!Sync.on) return `<section class="r-connect"><p><b>Muốn thấy học sinh học ở máy khác?</b> Nối trang này với một Google Trang tính của thầy cô (làm một lần). Khi đó các em đăng nhập ở đâu, số liệu cũng tự về đây.</p><a class="go" href="huong-dan-thong-ke.html">Xem cách làm</a></section>`;
+    if (!Sync.on) return `<section class="r-connect"><p><b>⚠ Chưa nối Google Trang tính: hiện chỉ đếm học sinh đăng nhập trên chính máy này.</b></p><p>Em nào dùng điện thoại hoặc máy khác sẽ không hiện ở đây. Nối một lần thì số liệu từ mọi máy tự về.</p><a class="go" href="huong-dan-thong-ke.html">Nối ngay</a></section>`;
     const last = Sync.lastPull();
     return `<section class="r-connect">${Sync.code()
       ? `<p><b>Số liệu từ máy học sinh</b> tự cập nhật mỗi phút. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-act="forget">Đổi mã đọc</button></div>`

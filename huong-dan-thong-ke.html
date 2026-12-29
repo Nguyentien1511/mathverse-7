@@ -22,11 +22,11 @@
 <ol>
   <li>Mở <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> bằng Gmail cá nhân (tài khoản của trường có thể không cho chia sẻ), tạo bảng tính trống, đặt tên “Kết quả MATHVERSE 7”.</li>
   <li>Chọn <b>Tiện ích mở rộng → Apps Script</b>.</li>
-  <li>Xoá mã có sẵn, dán toàn bộ mã ở dưới vào.</li>
-  <li>Ở dòng <code>MA_GIAO_VIEN</code>, thay <code>DOI-MA-NAY</code> bằng mã riêng của thầy cô (ít nhất 8 kí tự), rồi bấm <b>Lưu</b>.</li>
+  <li>Trên trang này, kéo xuống ô <b>Mã giáo viên</b>, tự đặt một mã ít nhất 8 kí tự rồi bấm <b>Sao chép mã</b> (mã đã được điền sẵn).</li>
+  <li>Về Apps Script: xoá hết mã có sẵn, dán vào, bấm <b>Lưu</b>.</li>
   <li>Bấm <b>Triển khai → Tuỳ chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>.<br>Thực thi dưới dạng: <b>Tôi</b>. Người có quyền truy cập: <b>Bất kỳ ai</b>. Bấm <b>Triển khai</b>.</li>
   <li>Cấp quyền khi được hỏi. Google có thể báo “chưa xác minh ứng dụng” vì đây là mã thầy cô tự dán: nếu mã đúng là mã ở trang này, chọn <b>Nâng cao</b> rồi tiếp tục.</li>
-  <li>Sao chép <b>URL ứng dụng web</b> (kết thúc bằng <code>/exec</code>) và gửi cho người quản trị trang để gắn vào tệp <code>js/cau-hinh.js</code>. <b>Không gửi mã giáo viên cho ai.</b></li>
+  <li>Sao chép <b>URL ứng dụng web</b> (kết thúc bằng <code>/exec</code>) dán vào ô <b>Kiểm tra địa chỉ</b> bên dưới để thử, rồi gửi địa chỉ đó cho người làm trang để gắn vào. <b>Không gửi mã giáo viên cho ai.</b></li>
   <li>Khi trang đã gắn địa chỉ: thầy cô đăng nhập <b>Giáo viên</b>, mở <b>Thống kê</b>, nhập mã giáo viên ở ô <b>Mã đọc số liệu</b>.</li>
 </ol>
 
@@ -40,16 +40,17 @@
 <ol>
   <li>Open <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> with a personal Gmail account (school accounts may not allow sharing), create a blank spreadsheet and name it “MATHVERSE 7 results”.</li>
   <li>Choose <b>Extensions → Apps Script</b>.</li>
-  <li>Delete the existing code and paste in all of the code below.</li>
-  <li>On the <code>MA_GIAO_VIEN</code> line, replace <code>DOI-MA-NAY</code> with your own teacher code (at least 8 characters), then press <b>Save</b>.</li>
+  <li>On this page, scroll to the <b>Teacher code</b> box, choose a code of at least 8 characters and press <b>Copy the code</b> (your code is filled in for you).</li>
+  <li>Back in Apps Script: delete the existing code, paste, and press <b>Save</b>.</li>
   <li>Press <b>Deploy → New deployment</b> and choose the type <b>Web app</b>.<br>Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Press <b>Deploy</b>.</li>
   <li>Grant access when asked. Google may warn that the app is “unverified” because you pasted the code yourself: if the code is the one on this page, choose <b>Advanced</b> and continue.</li>
-  <li>Copy the <b>Web app URL</b> (it ends with <code>/exec</code>) and send it to whoever maintains the site, to be added to <code>js/cau-hinh.js</code>. <b>Never send your teacher code to anyone.</b></li>
+  <li>Copy the <b>Web app URL</b> (it ends with <code>/exec</code>) paste it into the <b>Check the address</b> box below to test it, then send it to whoever maintains the site. <b>Never send your teacher code to anyone.</b></li>
   <li>Once the address is added: sign in as <b>Teacher</b>, open <b>Statistics</b> and enter your teacher code in the box for reading the data.</li>
 </ol>
 
 </div>
 <h2 data-l="vi">Mã Apps Script</h2><h2 data-l="en" lang="en" hidden>Apps Script code</h2>
+<p><label for="ma"><b><span data-l="vi">Mã giáo viên</span><span data-l="en" lang="en" hidden>Teacher code</span></b></label><br><input id="ma" type="text" maxlength="40" autocomplete="off" spellcheck="false" style="width:min(320px,100%);min-height:44px;box-sizing:border-box;font:inherit;padding:6px 10px;border:1.5px solid #cdd8ee;border-radius:8px"></p>
 <p><button type="button" id="copy"><span data-l="vi">Sao chép mã</span><span data-l="en" lang="en" hidden>Copy the code</span></button> <span id="done" role="status"></span></p>
 <textarea id="code" rows="22" readonly spellcheck="false" aria-label="Mã Apps Script">/** MATHVERSE 7 – gom kết quả học tập vào Google Trang tính này. */
 
@@ -141,6 +142,9 @@ function chu_(v, n) {
 function traLoi_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 </textarea>
 
+<h2><span data-l="vi">Kiểm tra địa chỉ</span><span data-l="en" lang="en" hidden>Check the address</span></h2>
+<p><input id="exec" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;min-height:44px;box-sizing:border-box;font:inherit;padding:6px 10px;border:1.5px solid #cdd8ee;border-radius:8px"></p>
+<p><button type="button" id="test"><span data-l="vi">Kiểm tra</span><span data-l="en" lang="en" hidden>Check</span></button> <span id="result" role="status"></span></p>
 <div data-l="vi">
 <h2>Cần biết</h2>
 <ul>
@@ -168,8 +172,25 @@ if (lang === 'en') {
   document.querySelectorAll('[data-l]').forEach(e => { e.hidden = e.dataset.l !== 'en'; });
   document.documentElement.lang = 'en'; document.title = 'Collect students\u2019 results in a Google Sheet – MATHVERSE 7';
 }
+const box = document.getElementById('code'), GOC = box.value, DONG = "const MA_GIAO_VIEN = 'DOI-MA-NAY';", en = lang === 'en';
+const maHopLe = m => /^[^'\\\n]{8,40}$/.test(m);
+/* Mã thầy cô gõ được điền thẳng vào đoạn mã, khỏi phải sửa tay trong Apps Script. */
+document.getElementById('ma').oninput = e => { const m = e.target.value.trim(); box.value = maHopLe(m) ? GOC.replace(DONG, () => `const MA_GIAO_VIEN = '${m}';`) : GOC; };
+document.getElementById('test').onclick = async () => {
+  const url = document.getElementById('exec').value.trim(), out = document.getElementById('result'), say = (t, ok) => { out.textContent = t; out.style.color = ok ? '#0a7d46' : '#c0262d'; };
+  if (!/^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(url)) return say(en ? 'This is not a web app address. It must start with https://script.google.com and end with /exec.' : 'Chưa phải địa chỉ ứng dụng web. Địa chỉ bắt đầu bằng https://script.google.com và kết thúc bằng /exec.', false);
+  say(en ? 'Checking…' : 'Đang kiểm tra…', true);
+  try {
+    const a = await (await fetch(url)).json();
+    if (!a.ok) throw new Error('sai');
+    say(en ? '✔ It works. Send this address to whoever maintains the site.' : '✔ Địa chỉ đúng. Gửi địa chỉ này cho người làm trang.', true);
+  } catch {
+    say(en ? '✖ No answer yet. In Deploy, set “Who has access” to “Anyone”, deploy again and copy the new address.' : '✖ Chưa được. Khi triển khai, chọn “Người có quyền truy cập: Bất kỳ ai”, triển khai lại rồi chép địa chỉ mới.', false);
+  }
+};
 document.getElementById('copy').onclick = async () => {
-  const box = document.getElementById('code'), say = t => { document.getElementById('done').textContent = t; };
+  const say = t => { document.getElementById('done').textContent = t; };
+  if (!maHopLe(document.getElementById('ma').value.trim())) { document.getElementById('ma').focus(); return say(en ? 'Type your teacher code first (at least 8 characters, no quote marks).' : 'Hãy nhập mã giáo viên trước (ít nhất 8 kí tự, không có dấu nháy).'); }
   try { await navigator.clipboard.writeText(box.value); say(lang === 'en' ? 'Copied.' : 'Đã sao chép.'); }
   catch { box.select(); say(lang === 'en' ? 'Press Ctrl+C to copy.' : 'Hãy bấm Ctrl+C để sao chép.'); }
 };

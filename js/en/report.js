@@ -152,7 +152,7 @@ const Report = (() => {
   }
   function connect() {
     if (window.claude) return '';
-    if (!Sync.on) return `<section class="r-connect"><p><b>Want to see students who study on other devices?</b> Connect this site to a Google Sheet of yours (a one-time step). Then their results arrive here wherever they sign in.</p><a class="go" href="huong-dan-thong-ke.html">How to set it up (Vietnamese)</a></section>`;
+    if (!Sync.on) return `<section class="r-connect"><p><b>⚠ No Google Sheet connected: only students who sign in on this device are counted.</b></p><p>Students using a phone or another computer will not appear here. Connect once and data from every device arrives by itself.</p><a class="go" href="huong-dan-thong-ke.html">Connect now</a></section>`;
     const last = Sync.lastPull();
     return `<section class="r-connect">${Sync.code()
       ? `<p><b>Results from students’ devices</b> update every minute. <span class="r-when">${last ? `Last update: ${date(last)}.` : 'Not loaded yet.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Update now</button><button type="button" data-act="resync">Reload everything</button><button type="button" data-act="forget">Change read code</button></div>`
