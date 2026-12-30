@@ -451,11 +451,14 @@ const VeHinh = (() => {
   }
   function datBuoc(k) { dung(); st.k = Math.max(0, Math.min(ve.buoc.length, k)); st.p = 1; paint(); nut(); }
 
+  /* Hai công cụ trong mục Vẽ hình. */
+  const chonCongCu = dang => `<div class="v-tool" role="group" aria-label="Choose a drawing tool"><a href="#ve-hinh"${dang === 've' ? ' aria-current="page"' : ''}>Ruler, set square, compass</a><a href="#geogebra"${dang === 'ggb' ? ' aria-current="page"' : ''}>GeoGebra</a></div>`;
   function trang() {
     const el = $('extra'); lapHinh();
     const c = hinh.cach[st.cach];
     el.innerHTML = `<div class="p-wrap v-wrap">
       <header class="v-head"><h1>${Art.icon('pen')}How to draw figures</h1><p>Draw step by step with straightedge, set square, protractor and compass. Choose a figure and a tool, then press <b>Next</b>.</p></header>
+      ${chonCongCu('ve')}
       <div class="v-pick" role="group" aria-label="Choose a figure">${HINH.map((h, i) => `<button type="button" data-hinh="${h.id}" aria-pressed="${h.id === hinh.id}"><b>${i + 1}</b><span>${h.ten}</span></button>`).join('')}</div>
       <section class="v-main">
         <div class="v-board">
@@ -498,5 +501,5 @@ const VeHinh = (() => {
   /* Bài học liên quan đến cách vẽ nào. */
   const THEO_BAI = { 'c3-b8': ['tia-phan-giac'], 'c4-b16': ['trung-diem', 'trung-truc'], 'c9-b34': ['trung-tuyen', 'duong-phan-giac'], 'c9-b35': ['trung-truc', 'duong-cao'] };
   const links = bai => (THEO_BAI[bai] || []).map(id => `<a class="go" href="#ve-${id}">How to draw: ${HINH.find(h => h.id === id).ten.toLowerCase()}</a>`).join('');
-  return { open, stop: dung, links, HINH };
+  return { open, stop: dung, links, chonCongCu, HINH };
 })();

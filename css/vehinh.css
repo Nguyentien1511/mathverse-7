@@ -51,3 +51,20 @@
 .v-tc{margin-top:10px;padding:10px 14px;border-radius:14px;background:#e8f7f1;color:#0c3b2e;border:1px solid #b7e4d2}.v-tc h2{margin:0 0 6px;font-size:17px}.v-tc ul{margin:0;padding-left:20px}.v-tc li{margin:0 0 4px;line-height:1.5}
 .v-steps{position:relative;max-height:56vh;overflow:auto}
 #v-svg .phan2{stroke:#e0442b;stroke-width:7}#v-svg .phan1{stroke:#0a93a8;stroke-width:7}#v-svg .do.mau2{fill:#c0321c}#v-svg .do.mau1{fill:#056f80}
+
+/* Chọn công cụ vẽ và trang GeoGebra */
+.v-tool{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin:0 0 12px;border:1.5px solid var(--rule);border-radius:14px;background:var(--bg)}
+.v-tool a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;color:var(--ink);font-weight:700;text-decoration:none}
+.v-tool a[aria-current=page]{background:#155dfc;color:#fff}
+.gg-wrap{max-width:1180px}
+.gg-pick{display:grid;gap:8px;margin-bottom:12px}.gg-pick p{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--soft)}
+.gg-pick>div>div{display:flex;flex-wrap:wrap;gap:6px}
+.gg-pick button{min-height:42px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);font-weight:700}
+.gg-pick button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff}
+.gg-box{min-height:420px;border-radius:12px;background:#fff;color:#14213d;overflow:hidden}
+.gg-tai{margin:0;padding:40px 16px;text-align:center}.gg-tai+.gg-tai{padding-top:0}
+.gg-tai button{min-height:44px;padding:0 18px;border:1.5px solid #155dfc;border-radius:10px;background:#fff;color:#155dfc;font-weight:700}
+.gg-keo{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--fill);line-height:1.5}
+.gg-wrap .v-side h3{margin:0 0 6px;font-size:15px}.gg-buoc{margin:0 0 10px;padding-left:20px}.gg-buoc li{margin:0 0 6px;line-height:1.5}
+.gg-nguon{margin:12px 0 0;font-size:13px;color:var(--soft)}
+.gg-main.full{display:block;overflow:auto;padding:8px;background:var(--bg)}.gg-main.full .v-side{display:none}

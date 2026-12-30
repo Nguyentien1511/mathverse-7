@@ -450,11 +450,14 @@ const VeHinh = (() => {
   }
   function datBuoc(k) { dung(); st.k = Math.max(0, Math.min(ve.buoc.length, k)); st.p = 1; paint(); nut(); }
 
+  /* Hai công cụ trong mục Vẽ hình. */
+  const chonCongCu = dang => `<div class="v-tool" role="group" aria-label="Chọn công cụ vẽ"><a href="#ve-hinh"${dang === 've' ? ' aria-current="page"' : ''}>Thước, êke, compa</a><a href="#geogebra"${dang === 'ggb' ? ' aria-current="page"' : ''}>GeoGebra</a></div>`;
   function trang() {
     const el = $('extra'); lapHinh();
     const c = hinh.cach[st.cach];
     el.innerHTML = `<div class="p-wrap v-wrap">
       <header class="v-head"><h1>${Art.icon('pen')}Hướng dẫn vẽ hình</h1><p>Vẽ từng bước bằng thước thẳng, êke, thước đo góc và compa. Chọn hình, chọn dụng cụ, rồi bấm <b>Tiếp</b>.</p></header>
+      ${chonCongCu('ve')}
       <div class="v-pick" role="group" aria-label="Chọn hình cần vẽ">${HINH.map((h, i) => `<button type="button" data-hinh="${h.id}" aria-pressed="${h.id === hinh.id}"><b>${i + 1}</b><span>${h.ten}</span></button>`).join('')}</div>
       <section class="v-main">
         <div class="v-board">
@@ -497,5 +500,5 @@ const VeHinh = (() => {
   /* Bài học liên quan đến cách vẽ nào. */
   const THEO_BAI = { 'c3-b8': ['tia-phan-giac'], 'c4-b16': ['trung-diem', 'trung-truc'], 'c9-b34': ['trung-tuyen', 'duong-phan-giac'], 'c9-b35': ['trung-truc', 'duong-cao'] };
   const links = bai => (THEO_BAI[bai] || []).map(id => `<a class="go" href="#ve-${id}">Cách vẽ: ${HINH.find(h => h.id === id).ten.toLowerCase()}</a>`).join('');
-  return { open, stop: dung, links, HINH };
+  return { open, stop: dung, links, chonCongCu, HINH };
 })();
