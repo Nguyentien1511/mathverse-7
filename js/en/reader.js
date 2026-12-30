@@ -233,6 +233,9 @@ function figure(src) {
     if (plain && document.body.classList.contains('show')) $('present').click();
     $('homepage').hidden = v !== 'home'; $('app').hidden = v !== 'sim' && v !== 'ai'; $('book').hidden = !reading; $('games').hidden = v !== 'game'; $('report').hidden = v !== 'tk'; $('present').hidden = plain;
     document.body.classList.toggle('aiview', v === 'ai');
+    /* Thống kê mục học sinh xem. Phòng Lab ghi theo từng mô hình; chưa rõ mô hình thì chờ địa chỉ đổi xong. */
+    const moHinh = location.hash.slice(1);
+    Auth.xem(v === 'tk' ? '' : v === 'sim' ? (SIMS.some(m => m.id === moHinh) ? `lab:${moHinh}` : '') : v === 've' ? (id?.startsWith('gg:') ? 'ggb' : 've') : v === 'lib' ? 'hoc' : v);
     if (v === 'game') return Games.open(id);
     Games.stop();
     VeHinh.stop();

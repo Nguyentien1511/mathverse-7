@@ -12,10 +12,19 @@ const Auth = (() => {
   const clean = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ');
   const cleanClass = s => clean(s).replace(/\s/g, '').toLocaleUpperCase('vi');
   const idOf = (name, cls) => `${clean(name).toLocaleLowerCase('vi')}|${cleanClass(cls).toLocaleLowerCase('vi')}`;
+  /* Đưa dấu thanh về cuối mỗi tiếng, để “Hoà” và “Hòa”, “Thuý” và “Thúy” được coi là một. */
+  const chuan = id => id.normalize('NFD').split(/([ |])/).map(t => { const thanh = t.match(/[\u0300\u0301\u0303\u0309\u0323]/g); return thanh ? t.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '') + thanh.join('') : t; }).join('').normalize('NFC');
+  /** Mã của em này trong danh sách đang có: theo đúng chữ, theo tên đã được thầy cô gộp, rồi theo cách viết dấu. */
+  function tim(a, name, cls) {
+    const goc = idOf(name, cls), id = a.alias[goc] || goc;
+    if (a.users[id]) return id;
+    const c = chuan(id);
+    return Object.keys(a.users).find(k => chuan(k) === c) || id;
+  }
   const validName = n => n.length >= 2 && n.length <= 50 && !/[|<>]/.test(n);
   const validClass = c => c.length >= 1 && c.length <= 10 && !/[|<>]/.test(c);
 
-  const accounts = () => { const a = get('acc', {}); return { teacher: a.teacher || null, users: a.users || {} }; };
+  const accounts = () => { const a = get('acc', {}); return { teacher: a.teacher || null, users: a.users || {}, alias: a.alias || {} }; };
   const saveAccounts = a => set('acc', a);
 
   /* ---- Mật khẩu và mã PIN: chỉ lưu dạng băm ---- */
@@ -48,12 +57,32 @@ const Auth = (() => {
   const saveEvents = (id, list) => set('ev.' + id, list.slice(-LIMIT));
   const hoSo = () => ({ id: me.id, name: me.name, cls: me.cls });
   const tell = (name, detail) => dispatchEvent(new CustomEvent(name, { detail }));
+  /* Chưa đăng nhập mà làm bài thì bài không được ghi: nhắc em (chỉ khi thầy cô đang gom kết quả). */
+  let lanNhac = 0;
+  function nhacKhach() {
+    if (typeof Sync === 'undefined' || !Sync.on || Date.now() - lanNhac < 3 * 60000) return;
+    lanNhac = Date.now();
+    document.getElementById('nhac')?.remove();
+    const d = document.createElement('div'); d.id = 'nhac'; d.setAttribute('role', 'alert');
+    d.innerHTML = '<p>You are not signed in, so this work is <b>not recorded for your teacher</b>. Sign in and tick it again.</p><div><button type="button" data-vao>Sign in now</button><button type="button" data-bo>Later</button></div>';
+    d.onclick = e => { if (e.target.closest('[data-vao]')) { d.remove(); open('hs'); } else if (e.target.closest('[data-bo]')) d.remove(); };
+    document.body.append(d);
+  }
   function log(type, a, b) {
+    if (!me && ((type === 'd' && b) || type === 't')) return nhacKhach();
     if (me?.role !== 'hs') return;
     const list = events(me.id);
     list.push(b === undefined ? [Date.now(), type, a] : [Date.now(), type, a, b]);
     saveEvents(me.id, list);
     tell('hh7:log', { who: hoSo(), e: list[list.length - 1] });
+  }
+  /* Mục em đang xem trong app: ghi mỗi mục (mỗi mô hình) một lần trong một lượt truy cập. */
+  let dangXem = '';
+  function xem(muc) {
+    dangXem = muc;
+    if (me?.role !== 'hs' || !muc || events(me.id).some(e => e[1] === 'v' && e[2] === muc && e[0] >= me.start)) return;
+    const list = events(me.id); list.push([Date.now(), 'v', muc]); saveEvents(me.id, list);
+    tell('hh7:log', { who: hoSo(), e: list[list.length - 1], quiet: true }); // gửi cùng đợt sau, khỏi tốn một lần gửi riêng
   }
   /* Thời gian học: chỉ tính lúc trang đang hiện và có thao tác trong 3 phút gần nhất. */
   function count() {
@@ -67,11 +96,12 @@ const Auth = (() => {
     keepSession();
   }
   function begin(who) {
+    document.getElementById('nhac')?.remove();
     if (me) count();
     const now = Date.now();
     me = { ...who, start: now, sec: 0, tick: now, input: now, seen: true };
     if (me.role === 'hs') { const list = events(me.id); list.push([now, 'in', '', 0]); saveEvents(me.id, list); tell('hh7:login', { who: hoSo(), all: list }); }
-    keepSession(); emit();
+    keepSession(); emit(); xem(dangXem);
   }
   /* ---- Ghi nhớ đăng nhập (máy riêng của em): còn đến khi em bấm Đăng xuất ---- */
   const remembered = () => { const r = get('nho', null), u = r && accounts().users[r.id]; return u?.pin ? { role: 'hs', id: r.id, name: u.name, cls: u.cls, keep: true } : null; };
@@ -80,7 +110,7 @@ const Auth = (() => {
     const now = Date.now();
     Object.assign(me, { start: now, sec: 0, tick: now, input: now, seen: true });
     const list = events(me.id); list.push([now, 'in', '', 0]); saveEvents(me.id, list); tell('hh7:login', { who: hoSo(), all: list });
-    keepSession();
+    keepSession(); xem(dangXem);
   }
   /* Mở lại trang trên máy đã ghi nhớ: mở thêm thẻ hay tải lại trong 30 phút không đếm thành lượt mới. */
   function resume(who) {
@@ -105,7 +135,7 @@ const Auth = (() => {
     if (!validClass(cls)) return 'Please enter your class, e.g. 7A.';
     if (!/^\d{4}$/.test(pin)) return 'The PIN is exactly 4 digits.';
     if (wait()) return wait();
-    const a = accounts(), id = idOf(name, cls), u = a.users[id];
+    const a = accounts(), id = tim(a, name, cls), u = a.users[id];
     if (u?.pin) { if (!await opens(u.pin, pin)) return wrong('Wrong PIN. If you forgot it, ask your teacher to reset it.'); }
     else {
       if (!create && !u) return 'new';
@@ -119,7 +149,7 @@ const Auth = (() => {
   /* Đăng ký: tên chưa có mã PIN (mới, hoặc có sẵn trong danh sách lớp) thì tạo tài khoản rồi vào học luôn. */
   async function registerStudent(name, cls, pin, again, keep) {
     const n = clean(name), c = cleanClass(cls);
-    if (validName(n) && validClass(c) && accounts().users[idOf(n, c)]?.pin) return 'This name is already registered in this class. Choose “Sign in”.';
+    if (validName(n) && validClass(c) && (a => a.users[tim(a, n, c)]?.pin)(accounts())) return 'This name is already registered in this class. Choose “Sign in”.';
     if (/^\d{4}$/.test(pin) && pin !== again) return 'The two PINs do not match.';
     const msg = await loginStudent(name, cls, pin, true, keep);
     if (!msg) emit('You are registered. Enjoy your learning!');
@@ -162,7 +192,7 @@ const Auth = (() => {
     const a = accounts();
     let added = 0, had = 0, bad = 0;
     for (const [rawName, rawCls] of list) {
-      const name = clean(rawName), cls = cleanClass(rawCls), id = idOf(name, cls);
+      const name = clean(rawName), cls = cleanClass(rawCls), id = tim(a, name, cls);
       if (!validName(name) || !validClass(cls)) bad++;
       else if (a.users[id]) { a.users[id].ds = 1; had++; }
       else { a.users[id] = { name, cls, created: Date.now(), ds: 1 }; added++; }
@@ -174,8 +204,9 @@ const Auth = (() => {
     if (me?.role !== 'gv') return null;
     name = clean(name); cls = cleanClass(cls);
     if (!validName(name) || !validClass(cls)) return null;
-    const a = accounts(), id = idOf(name, cls);
+    const a = accounts(), id = tim(a, name, cls);
     if (!a.users[id]) { a.users[id] = { name, cls, created: Date.now() }; saveAccounts(a); }
+    else ({ name, cls } = a.users[id]);
     const seen = new Map(events(id).map(e => [`${e[0]}|${e[1]}|${e[2]}`, e]));
     for (const e of list) {
       const k = `${e[0]}|${e[1]}|${e[2]}`, old = seen.get(k);
@@ -183,6 +214,19 @@ const Auth = (() => {
     }
     saveEvents(id, [...seen.values()].sort((x, y) => x[0] - y[0]));
     return { id, name, cls };
+  }
+
+  /* Gộp tài khoản from vào to: việc đã làm dồn lại, sau này kết quả gửi dưới tên cũ cũng vào to. */
+  function gop(from, to) {
+    if (me?.role !== 'gv') return false;
+    const a = accounts();
+    if (from === to || !a.users[from] || !a.users[to]) return false;
+    const seen = new Map();
+    for (const e of [...events(to), ...events(from)]) { const k = `${e[0]}|${e[1]}|${e[2]}`, old = seen.get(k); if (!old || (e[1] === 'in' && (e[3] || 0) > (old[3] || 0))) seen.set(k, e); }
+    if (!saveEvents(to, [...seen.values()].sort((x, y) => x[0] - y[0]))) return false;
+    for (const k of Object.keys(a.alias)) if (a.alias[k] === from) a.alias[k] = to;
+    a.alias[from] = to; delete a.users[from]; saveAccounts(a); del('ev.' + from);
+    return true;
   }
 
   /* ---- Hộp đăng nhập ---- */
@@ -276,6 +320,6 @@ const Auth = (() => {
     user: () => me, isTeacher: () => me?.role === 'gv',
     /* Tiến độ, điểm và kỉ lục tách riêng theo từng người; khách dùng khoá cũ. */
     key: k => me?.role === 'hs' ? `u.${me.id}.${k}` : me?.role === 'gv' ? `gv.${k}` : k,
-    users: () => accounts().users, events, log, open, logout, setTeacher, removeStudent, resetPin, wipe, merge, importRoster, fnv, esc
+    users: () => accounts().users, events, log, open, logout, setTeacher, removeStudent, resetPin, wipe, merge, importRoster, gop, chuan, xem, fnv, esc
   };
 })();

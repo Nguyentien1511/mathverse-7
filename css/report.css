@@ -127,3 +127,17 @@ body.show .r-wrap{font-size:18px}
 /* Nhãn cho em không có trong danh sách lớp */
 .r-ngoai{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:light-dark(#fdf0c4,#4a3800);color:light-dark(#6b4300,#ffdf8a);font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
 @media(max-width:480px){.r-ngoai{display:block;width:max-content;margin:2px 0 0;padding:0 6px;font-size:11px}}
+
+/* Gộp tên trùng */
+.r-gop ul{margin:6px 0 0;padding:0;list-style:none}.r-gop li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--rule)}
+.r-gop button,.r-chon-gop button{min-height:42px;padding:0 16px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.r-chon-gop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.r-chon-gop select{min-height:42px;max-width:100%;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:4px 8px}
+
+/* Nhắc đăng nhập khi làm bài mà chưa đăng nhập */
+#nhac{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;width:min(520px,calc(100% - 24px));display:grid;gap:8px;padding:12px 16px;border:2px solid #f59e0b;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 10px 30px #0004}
+#nhac p{margin:0;line-height:1.5}#nhac div{display:flex;gap:8px;justify-content:flex-end}#nhac button{min-height:42px;padding:0 16px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700}
+#nhac button[data-vao]{border-color:#155dfc;background:#155dfc;color:#fff}
+
+/* Bảng các mục học sinh xem */
+.r-muc [data-t=ds]{margin-top:14px;box-shadow:none;padding:12px 8px}.r-muc .r-prog{min-width:120px}
+@media(max-width:480px){.r-muc{padding:14px 6px}.r-muc .r-prog{min-width:0}.r-wrap .r-muc th,.r-wrap .r-muc td{padding:5px 3px;font-size:12.5px}.r-muc .r-meter{width:64px;min-width:0}.r-muc .r-view{padding:0 8px;min-height:36px}}
