@@ -11,9 +11,18 @@ const CHK = (k, label, v, more = {}) => ({ k, label, check: true, v, ...more });
 const X = () => V(1, 0, 0), Y = () => V(0, 1, 0), N = () => V(0, 0, -1); // N: chiều "lên" của tờ giấy
 const mcq = (q, opts, sol, hint, set) => { const a = opts[0], o = [...opts].sort(() => Math.random() - 0.5); return { q, opts: o, ans: o.indexOf(a), sol, hint, set }; };
 
+/* Tô màu mặt: đáy một màu và mặt bên một màu; mỗi mặt một màu; hoặc tự chạm để tô. */
+const MAU_TO = ['white', 'red', 'yellow', 'blue', 'green', 'purple', 'pink'];
+const mauMat = (s, i, day) => s.to === 'tu' ? MAU_TO[s['m' + i] || 0] : s.to === 'tung' ? ['blue', 'green', 'purple', 'red', 'yellow', 'pink'][i] : day ? 'yellow' : 'blue';
 /** Hình lăng trụ đứng với đáy là đa giác lồi pts (ngược chiều kim đồng hồ), có khai triển và đổ nước. */
-function prism(D, s, pts, names, dims) {
-  const h = s.h, t = s.mo / 100, see = s.xuyen && (t < 0.02 && (s.nuoc > 0 || s.dac) ? 0.14 : 0.5), n = pts.length;
+function prism(D, s, pts, names, dims, set) {
+  const h = s.h, t = s.mo / 100, see = s.to !== 'tu' && s.xuyen && (t < 0.02 && (s.nuoc > 0 || s.dac) ? 0.14 : 0.6), n = pts.length;
+  /* Chế độ tự tô: chạm vào mặt để đổi màu, kéo trên mặt vẫn xoay hình như thường. */
+  const toMat = (f, i) => {
+    if (s.to !== 'tu' || !set) return;
+    D.grab(null, f, () => { const { az, el } = D.goal; return { refit: false, move: g => { D.goal.az = az - g.dx * 0.008; D.goal.el = Math.max(0.06, Math.min(1.569, el + g.dy * 0.008)); D.dirty = true; }, tap: () => set({ ['m' + i]: ((s['m' + i] || 0) + 1) % MAU_TO.length }) }; });
+    D.grabs.at(-1).gan = true;
+  };
   const P2 = pts.map(p => new THREE.Vector2(...p)), d0 = P2[1].clone().sub(P2[0]).normalize(), in0 = new THREE.Vector2(-d0.y, d0.x);
   const loc = P2.map(p => { const q = p.clone().sub(P2[0]); return [q.dot(d0), q.dot(in0)]; });
   const us = loc.map(p => p[0]), depth = Math.max(...loc.map(p => p[1])), ox = -(Math.min(...us) + Math.max(...us)) / 2 * (1 - t) - loc[1][0] / 2 * t, oz = -depth / 2 * (1 - t);
@@ -25,13 +34,13 @@ function prism(D, s, pts, names, dims) {
   for (let i = 1; i <= R; i++) { a += turn(i) * (1 - t); const e = [q[0] + L(i) * Math.cos(a), q[1] + L(i) * Math.sin(a)]; walls[i] = [q, e]; q = e; }
   q = [0, 0]; a = 0;
   for (let i = n - 1; i > R; i--) { a -= turn((i + 1) % n) * (1 - t); const b = [q[0] - L(i) * Math.cos(a), q[1] - L(i) * Math.sin(a)]; walls[i] = [b, q]; q = b; }
-  walls.forEach(([p, r]) => {
-    const f = [W(...p, y0), W(...r, y0), W(...r, y0 + h), W(...p, y0 + h)]; D.face(f, 'red', see);
+  walls.forEach(([p, r], k) => {
+    const f = [W(...p, y0), W(...r, y0), W(...r, y0 + h), W(...p, y0 + h)]; D.face(f, mauMat(s, k, false), see); toMat(f, k);
     f.forEach((v, i) => D.edge(v, f[(i + 1) % 4], see));
   });
   const th = t * Math.PI / 2, lid = up => loc.map(([u, v]) => W(u, v * Math.cos(th), (up ? y0 + h : y0) + (up ? 1 : -1) * v * Math.sin(th)));
   const bot = lid(false), top = lid(true);
-  [bot, top].forEach(b => { D.face(b, 'yellow', see); b.forEach((v, i) => D.edge(v, b[(i + 1) % n], see)); });
+  [bot, top].forEach((b, k) => { D.face(b, mauMat(s, 4 + k, true), see === 0.6 ? 0.85 : see); toMat(b, 4 + k); b.forEach((v, i) => D.edge(v, b[(i + 1) % n], see)); });
   const c = bot.reduce((m, p) => m.add(p), V(0, 0, 0)).divideScalar(n);
   if (t < 0.02) names.forEach((nm, i) => { const o = toward(bot[i], c, -0.45); D.label(o, nm, 'pt'); D.label(o.clone().setY(y0 + h + 0.35), nm + '′', 'pt'); D.grow(o.clone().setY(y0 - 0.45), o.clone().setY(y0 + h + 0.6)); });
   dims.forEach(([i, text]) => {
@@ -43,15 +52,18 @@ function prism(D, s, pts, names, dims) {
   D.net = t > 0.02;
   return { t, W, y0, bot, top };
 }
-const solidParams = more => [P('h', 'Height h', 2, 9, 5), ...more, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show base edges', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true })];
+const toParams = [SEL('to', 'Face colouring', { day: 'Bases and lateral faces', tung: 'A colour for each face', tu: 'Paint them yourself (tap a face)' }, 'day'),
+  ...[0, 1, 2, 3, 4, 5].map(i => ({ k: 'm' + i, v: 0, min: 0, max: 6, hidden: true, label: `Colour of face ${i + 1}` }))];
+const toNote = s => s.to === 'tu' ? 'Tap a face to paint it; tap again to change the colour.' : s.to === 'tung' ? 'A colour for each face: count how many faces there are. Tap Open on the right to unfold.' : 'Bases are yellow, lateral faces are blue. Tap Open on the right to unfold the faces.';
+const solidParams = more => [...toParams, P('h', 'Height h', 2, 9, 5), ...more, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show base edges', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true })];
 const solidRows = (C, S, h, s) => [
   ['Base perimeter', `C = ${cm(C)}`], ['Base area', `S = ${cm2(S)}`],
-  ['Lateral surface area', `C · h = ${n1(C)} · ${n1(h)} = ${cm2(C * h)}`, 'red'],
+  ['Lateral surface area', `C · h = ${n1(C)} · ${n1(h)} = ${cm2(C * h)}`, 'blue'],
   ['Total surface area', `${n1(C * h)} + 2 · ${n1(S)} = ${cm2(C * h + 2 * S)}`],
   ['Volume', `S · h = ${n1(S)} · ${n1(h)} = ${cm3(S * h)}`, 'yellow'],
   ...(s.nuoc > 0 && s.mo < 2 ? [['Water poured', cm3(S * h * s.nuoc / 100), 'teal']] : [])];
 const solidNote = (s, C) => s.mo > 98 ? `The lateral faces make one rectangle: one side is the base perimeter (${cm(C)}), the other is the height (${cm(s.h)}).`
-  : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(s.h * s.nuoc / 100)}. Water volume equals base area times water level.` : 'Tap Open on the right to lay the faces out flat.';
+  : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(s.h * s.nuoc / 100)}. Water volume equals base area times water level.` : toNote(s);
 
 /* Tam giác kéo được trên giấy ô li */
 const TRI = { ax: -1, ay: 3.5, bx: -5, by: -2.5, cx: 4.5, cy: -2.5 };
@@ -125,14 +137,14 @@ const SIMS = [
     id: 'hinh-hop', group: 'Real-world solids', name: 'Cuboid', cam: [-0.55, 0.42], play: 'mo',
     lead: 'Change the length, width and height, then unfold the solid to understand area and volume.',
     keo: 'Side buttons: change the sizes, open the box, show or hide length, width and height.',
-    params: [P('a', 'Length a', 1, 8, 5), P('b', 'Width b', 1, 8, 3), P('h', 'Height h', 1, 8, 4), PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show length', true, { dock: true }), CHK('dr', 'Show width', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true })],
+    params: [P('a', 'Length a', 1, 8, 5), P('b', 'Width b', 1, 8, 3), P('h', 'Height h', 1, 8, 4), ...toParams, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show length', true, { dock: true }), CHK('dr', 'Show width', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true })],
     draw(D, s, set) {
       const { a, b, h } = s;
       const dims = [s.dd && [0, 'length a = ' + cm(a)], s.dr && [1, 'width b = ' + cm(b)]].filter(Boolean);
-      const { t, bot, top } = prism(D, { ...s, ten: true }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], dims);
+      const { t, bot, top } = prism(D, { ...s, ten: true }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], dims, set);
       sizeDock(D, s, set, [['dd', 'Length'], ['dr', 'Width'], ['dc', 'Height']]);
-      /* Cạnh đang đo được tô đậm cùng màu cho dễ chỉ: dài đỏ, rộng xanh, cao vàng. */
-      if (t < 0.02) [[s.dd, bot[0], bot[1], 'red'], [s.dr, bot[1], bot[2], 'teal'], [s.dc, bot[1], top[1], 'yellow']].forEach(([on, p, q, c]) => on && D.line(p, q, c, 0.1));
+      /* Cạnh đang đo được tô đậm cho dễ chỉ: dài đỏ, rộng lục, cao vàng. */
+      if (t < 0.02) [[s.dd, bot[0], bot[1], 'red'], [s.dr, bot[1], bot[2], 'green'], [s.dc, bot[1], top[1], 'yellow']].forEach(([on, p, q, c]) => on && D.line(p, q, c, 0.1));
       lidDock(D, s, set);
       stepDock(D, s, set, [['a', 'Length', [1, 8, 1]], ['b', 'Width', [1, 8, 1]], ['h', 'Height', [1, 8, 1]]]);
       const cube = a === b && b === h;
@@ -149,18 +161,18 @@ const SIMS = [
     id: 'hinh-lap-phuong', group: 'Real-world solids', name: 'Cube', cam: [-0.55, 0.42], play: 'mo',
     lead: 'The six faces are equal squares and all edges have the same length.',
     keo: 'Side buttons: change the edge, open the box, show or hide the edge length.',
-    params: [P('a', 'Edge a', 1, 8, 4), PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show the edge length', true, { dock: true })],
+    params: [P('a', 'Edge a', 1, 8, 4), ...toParams, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show the edge length', true, { dock: true })],
     draw(D, s, set) {
       const a = s.a;
-      const { t, bot, top } = prism(D, { ...s, h: a, dc: false }, [[0, 0], [a, 0], [a, a], [0, a]], ['A', 'B', 'C', 'D'], s.dd ? [[0, 'edge a = ' + cm(a)]] : []);
+      const { t, bot, top } = prism(D, { ...s, h: a, dc: false }, [[0, 0], [a, 0], [a, a], [0, a]], ['A', 'B', 'C', 'D'], s.dd ? [[0, 'edge a = ' + cm(a)]] : [], set);
       sizeDock(D, s, set, [['dd', 'Edge']]);
       /* Ba cạnh chung một đỉnh tô cùng một màu: dài, rộng, cao bằng nhau. */
       if (t < 0.02 && s.dd) [[bot[0], bot[1]], [bot[1], bot[2]], [bot[1], top[1]]].forEach(([p, q]) => D.line(p, q, 'red', 0.1));
       lidDock(D, s, set);
       stepDock(D, s, set, [['a', 'Edge', [1, 8, 1]]]);
-      return { rows: [['Area of one face', `a² = ${cm2(a * a)}`], ['Lateral surface area', `4 · a² = 4 · ${n1(a * a)} = ${cm2(4 * a * a)}`, 'red'], ['Total surface area', `6 · a² = 6 · ${n1(a * a)} = ${cm2(6 * a * a)}`],
+      return { rows: [['Area of one face', `a² = ${cm2(a * a)}`], ['Lateral surface area', `4 · a² = 4 · ${n1(a * a)} = ${cm2(4 * a * a)}`, 'blue'], ['Total surface area', `6 · a² = 6 · ${n1(a * a)} = ${cm2(6 * a * a)}`],
         ['Volume', `a³ = ${n1(a)} · ${n1(a)} · ${n1(a)} = ${cm3(a * a * a)}`, 'yellow'], ...(s.nuoc > 0 && s.mo < 2 ? [['Water poured', cm3(a * a * a * s.nuoc / 100), 'teal']] : [])],
-        note: s.mo > 98 ? `The net consists of 6 equal squares with edge ${cm(a)}.` : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(a * s.nuoc / 100)}. Water volume equals base area times water level.` : 'Tap Open on the right to lay the faces out flat.' };
+        note: s.mo > 98 ? `The net consists of 6 equal squares with edge ${cm(a)}.` : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(a * s.nuoc / 100)}. Water volume equals base area times water level.` : toNote(s) };
     },
     steps: ['Count the faces, vertices and edges of the cube.', 'Unfold the cube, point out the six squares and explain why the total surface area is 6a².', 'Double the edge: how many times larger is the volume?'],
     ask: ['Is a cube also a cuboid?', 'If the edge doubles, how many times larger is the total surface area?'],
@@ -177,13 +189,13 @@ const SIMS = [
       P('a', 'Base edge AB', 2, 8, 4, 0.5), P('b', 'Height of the base to AB', 2, 8, 3, 0.5, 'cm', { if: s => s.day !== 'deu' }), ...solidParams([])],
     draw(D, s, set) {
       const { a, h } = s, b = s.day === 'deu' ? a * Math.sqrt(3) / 2 : s.b, x = s.day === 'vuong' ? 0 : a / 2, AC = Math.hypot(x, b), BC = Math.hypot(a - x, b), C = a + AC + BC, S = a * b / 2;
-      const { t, bot, top } = prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], s.dd ? [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]] : []);
+      const { t, bot, top } = prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], s.dd ? [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]] : [], set);
       sizeDock(D, s, set, [['dd', 'Base'], ['dc', 'Height']]);
       lidDock(D, s, set);
       stepDock(D, s, set, [['a', 'Base', [2, 8, 0.5]], ...(s.day !== 'deu' ? [['b', 'Base ht.', [2, 8, 0.5]]] : []), ['h', 'Height', [2, 9, 1]]]);
       return { rows: solidRows(C, S, h, s), note: solidNote(s, C) };
     },
-    steps: ['How many faces, edges and vertices does the solid have? Rotate it to count.', 'Unfold completely; identify the two bases (yellow) and three lateral faces (red).', 'Change the base shape but keep the height: which quantities change, which formula still holds?'],
+    steps: ['How many faces, edges and vertices does the solid have? Rotate it to count.', 'Unfold completely; identify the two bases (yellow) and three lateral faces (blue).', 'Change the base shape but keep the height: which quantities change, which formula still holds?'],
     ask: ['How is the height of the prism different from the height of the base?', 'Make the model a tent of height 2 units and help me find its volume'],
     quiz: [
       () => { const [a, b, c] = pick([[3, 4, 5], [6, 8, 10]].map(x => x)), h = ri(3, 9); return { q: `A right prism has a right-triangle base with sides ${a} cm, ${b} cm, ${c} cm; height ${h} cm wide. Find its lateral surface area (cm²).`, ans: (a + b + c) * h, unit: 'cm²', hint: 'Sxq = base perimeter · height.', sol: `Sxq = (${a} + ${b} + ${c}) · ${h} = ${(a + b + c) * h} cm².`, set: { day: 'vuong', a, b, h, mo: 100 } }; },
@@ -202,7 +214,7 @@ const SIMS = [
       if (s.day === 'thang') { pts = [[0, 0], [a, 0], [(a + b) / 2, d], [(a - b) / 2, d]]; if (b > a) pts = [[0, 0], [a, 0], [a + (b - a) / 2, d], [-(b - a) / 2, d]]; S = (a + b) * d / 2; }
       else if (s.day === 'binhhanh') { pts = [[0, 0], [a, 0], [a + 1.5, d], [1.5, d]]; S = a * d; } else { pts = [[0, -b / 2], [a / 2, 0], [0, b / 2], [-a / 2, 0]]; S = a * b / 2; }
       const L = pts.map((p, i) => Math.hypot(p[0] - pts[(i + 1) % 4][0], p[1] - pts[(i + 1) % 4][1])), C = L.reduce((x, y) => x + y);
-      const { t, bot, top } = prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.dd && (s.mo > 2 || i < 2 || s.day === 'thang')));
+      const { t, bot, top } = prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.dd && (s.mo > 2 || i < 2 || s.day === 'thang')), set);
       sizeDock(D, s, set, [['dd', 'Base'], ['dc', 'Height']]);
       lidDock(D, s, set);
       stepDock(D, s, set, [['a', s.day === 'thoi' ? 'Diag. 1' : 'Base', [4, 9, 0.5]], ...(s.day !== 'binhhanh' ? [['b', s.day === 'thoi' ? 'Diag. 2' : 'Short base', [2, 7, 0.5]]] : []), ...(s.day !== 'thoi' ? [['hd', 'Base ht.', [2, 6, 0.5]]] : []), ['h', 'Height', [2, 9, 1]]]);
@@ -213,7 +225,7 @@ const SIMS = [
     quiz: [
       () => { const b = ri(2, 5), a = b + 2 * ri(1, 2), d = pick([2, 4, 6]), h = ri(3, 9); return { q: `A log is a right prism whose base is a trapezium with bases ${a} dm, ${b} dm, trapezium height ${d} dm. The log is ${h} dm long. Find its volume (dm³).`, ans: (a + b) * d / 2 * h, unit: 'dm³', hint: 'Trapezium area = (longer base + shorter base) · height : 2.', sol: `S = (${a} + ${b}) · ${d} : 2 = ${(a + b) * d / 2}; V = ${(a + b) * d / 2} · ${h} = ${(a + b) * d / 2 * h} dm³.`, set: { day: 'thang', a, b, hd: d, h, mo: 0, nuoc: 100 } }; },
       () => { const c = ri(3, 8), h = ri(3, 9); return { q: `A right prism has a rhombus base of side ${c} cm, and height ${h} cm wide. Find its lateral surface area (cm²).`, ans: 4 * c * h, unit: 'cm²', hint: 'A rhombus has four equal sides.', sol: `Sxq = 4 · ${c} · ${h} = ${4 * c * h} cm².`, set: {} }; },
-      () => mcq('What shape are the lateral faces of a right quadrilateral prism?', ['Rectangles', 'Trapeziums', 'Rhombus', 'Triangles'], 'Lateral edges are perpendicular to the base, so each lateral face is a rectangle.', 'Unfold the model and look at the red faces.', { mo: 100 })]
+      () => mcq('What shape are the lateral faces of a right quadrilateral prism?', ['Rectangles', 'Trapeziums', 'Rhombus', 'Triangles'], 'Lateral edges are perpendicular to the base, so each lateral face is a rectangle.', 'Unfold the model and look at the blue faces.', { mo: 100 })]
   },
 
   /* ================= GÓC, SONG SONG ================= */
