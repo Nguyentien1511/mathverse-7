@@ -61,6 +61,7 @@
   "> Ghi nhớ đăng nhập trên máy này</label><p class=\"small\">Máy dùng chung với bạn khác thì bỏ dấu tích.</p>\n         <p class=\"small\">": "> Keep me signed in on this device</label><p class=\"small\">Untick this on a device you share with others.</p>\n         <p class=\"small\">",
   "<details><summary>Quên mật khẩu</summary><p class=\"small\">Đặt lại mật khẩu sẽ xoá toàn bộ tài khoản và kết quả học sinh trên máy này. Muốn làm, hãy gõ XOA vào ô dưới.</p><input id=\"lg-xoa\" autocomplete=\"off\" aria-label=\"Gõ XOA để xác nhận\"><button type=\"button\" data-forget>Xoá hết và đặt lại</button></details>": "<details><summary>Forgot the password</summary><p class=\"small\">Resetting the password deletes all student accounts and results on this device. To go ahead, type XOA in the box below.</p><input id=\"lg-xoa\" autocomplete=\"off\" aria-label=\"Type XOA to confirm\"><button type=\"button\" data-forget>Delete everything and reset</button></details>",
   "Đã đăng xuất. Kết quả học của em đã được lưu.": "Signed out. Your results have been saved.",
-  "Chưa xoá gì. Gõ XOA vào ô ngay trên rồi bấm lại.": "Nothing was deleted. Type XOA in the box above and press again."
+  "Chưa xoá gì. Gõ XOA vào ô ngay trên rồi bấm lại.": "Nothing was deleted. Type XOA in the box above and press again.",
+  "<p>Em chưa đăng nhập nên bài vừa làm <b>chưa được ghi cho thầy cô</b>. Đăng nhập rồi đánh dấu lại nhé.</p><div><button type=\"button\" data-vao>Đăng nhập ngay</button><button type=\"button\" data-bo>Để sau</button></div>": "<p>You are not signed in, so this work is <b>not recorded for your teacher</b>. Sign in and tick it again.</p><div><button type=\"button\" data-vao>Sign in now</button><button type=\"button\" data-bo>Later</button></div>"
  }
 }

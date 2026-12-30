@@ -9,7 +9,7 @@ const Report = (() => {
   /* ---- Tổng hợp nhật kí ---- */
   const since = () => range === 'today' ? new Date().setHours(0, 0, 0, 0) : range === 'week' ? Date.now() - 7 * DAY : range === 'month' ? Date.now() - 30 * DAY : 0;
   function sum(list, from = 0) {
-    const s = { logins: 0, sec: 0, last: 0, n: 0, ok: 0, sims: Object.create(null), done: new Map(), sol: new Set(), games: Object.create(null), plays: 0, lessons: new Set(), ins: [], tests: [] };
+    const s = { logins: 0, sec: 0, last: 0, n: 0, ok: 0, sims: Object.create(null), done: new Map(), sol: new Set(), games: Object.create(null), plays: 0, lessons: new Set(), ins: [], tests: [], views: new Map() };
     for (const [t, type, a, b] of [...list].sort((x, y) => x[0] - y[0])) {
       if (type === 'd') { if (b) s.done.set(a, t); else s.done.delete(a); } // bỏ dấu thì không tính nữa
       if (t < from) continue;
@@ -19,6 +19,7 @@ const Report = (() => {
       else if (type === 's') s.sol.add(a);
       else if (type === 'g') { const g = s.games[a] || (s.games[a] = { plays: 0, best: 0 }); g.plays++; g.best = Math.max(g.best, b); s.plays++; }
       else if (type === 'l') s.lessons.add(a);
+      else if (type === 'v') { const v = s.views.get(a) || [0, 0]; s.views.set(a, [v[0] + 1, t]); }
       else if (type === 't' && Number.isFinite(b)) s.tests.push([t, a, b]);
     }
     for (const [k, t] of s.done) if (t < from) s.done.delete(k);
@@ -47,7 +48,8 @@ const Report = (() => {
   /* Đếm trên toàn bộ nhật kí, không theo bộ lọc thời gian: tiến độ là phần đã làm từ trước đến nay. */
   function progress(id) {
     const s = sum(Auth.events(id)), keys = new Set(books().flatMap(p => p.keys));
-    return { done: s.done, ex: [...s.done.keys()].filter(k => keys.has(k)).length, lessons: [...s.lessons].filter(x => section(x)?.goals).length };
+    /* ex: bài tập SGK ở mục Bài tập; inner: mục em làm ngay trong bài học (HĐ, Luyện tập…), mã có dấu “:”. */
+    return { done: s.done, ex: [...s.done.keys()].filter(k => keys.has(k)).length, inner: [...s.done.keys()].filter(k => k.includes(':')).length, lessons: [...s.lessons].filter(x => section(x)?.goals).length };
   }
   const share = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
   const pct = (a, b) => { const v = share(a, b); return v > 0 && v < 1 ? '&lt;1%' : `${Math.round(v)}%`; };
@@ -70,7 +72,8 @@ const Report = (() => {
   const table = (head, rows) => `<div class="r-scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   function detail(s, p) {
     const games = Object.entries(s.games);
-    return `<section><h3>Exercise progress by chapter</h3><p>Completed ${p.ex}/${exTotal()} exercises (${pct(p.ex, exTotal())}) · opened ${p.lessons}/${lessonTotal()} lessons.</p>${chapters(p)}</section><div class="r-cols">
+    return `<section><h3>Exercise progress by chapter</h3><p>Completed ${p.ex}/${exTotal()} textbook exercises (${pct(p.ex, exTotal())}) · ${p.inner} in-lesson items · opened ${p.lessons}/${lessonTotal()} lessons.</p>${chapters(p)}</section><div class="r-cols">
+      <section><h3>Sections viewed</h3>${s.views.size ? `<ul class="r-chips">${MUC.filter(([k]) => cuaMuc(s, k).length).map(([k, name]) => `<li>${name}: ${cuaMuc(s, k).reduce((n, [, v]) => n + v[0], 0)} times</li>`).join('')}</ul>` : '<p class="small">None yet.</p>'}</section>
       <section><h3>Tests (${s.tests.length})</h3>${s.tests.length ? `<ul class="r-logins">${s.tests.slice(-8).reverse().map(([t, id, v]) => `<li>${date(t)} · ${esc(examName(id))}: <b>${mark(v)}</b>/10</li>`).join('')}</ul>` : '<p class="small">No tests taken yet.</p>'}</section>
       <section><h3>Practice by model</h3>${bars(s.sims) || '<p class="small">No questions answered yet.</p>'}</section>
       <section><h3>Games</h3>${games.length ? table(['Game', 'Plays', 'Best', 'Stars'], games.map(([id, g]) => `<tr><th scope="row">${esc(gameName(id))}</th><td>${g.plays}</td><td>${g.best}</td><td>${Games.stars(g.best)}</td></tr>`)) : '<p class="small">No games played yet.</p>'}</section>
@@ -222,9 +225,55 @@ const Report = (() => {
     return `<section class="r-card-box" data-t="hs"><h2>All student accounts (${list.length})</h2><p class="r-lead">${status}</p>
       <div class="btns">${(Sync.reads && Sync.code()) || Sync.bang() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['ID / Registered', 'Full name', 'Class', 'Lessons', 'Exercises', 'Visits', 'Test score', 'Practice', 'Stars', 'Profile'], list.map(({ id, u, s, p, first, lastIn, week, off }) =>
-        `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}${tag({ off })}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> visits<small>7 days: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} attempts</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="View the full record of ${esc(u.name)}">View all</button></td></tr>`))
+        `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}${tag({ off })}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small>${p.inner ? `<small>+ ${p.inner} in-lesson items</small>` : ''}</td><td><b>${s.logins}</b> visits<small>7 days: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} attempts</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="View the full record of ${esc(u.name)}">View all</button></td></tr>`))
         : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or upload your class list at the top of the page.</p>'}</section>
-      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}${tag(chosen)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}`;
+      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}${tag(chosen)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div>${chonGop(chosen.id)}</div>` : ''}`;
+  }
+  /* ---- Học sinh xem mục nào trong app ---- */
+  const MUC = [['home', 'Home'], ['hoc', 'Lessons'], ['bt', 'Exercises'], ['lab', 'Lab 3D'], ['ve', 'Drawing'], ['ggb', 'GeoGebra'], ['stem', 'STEM'], ['game', 'Games'], ['docs', 'Resources'], ['exam', 'Tests'], ['ai', 'AI Tutor']];
+  const tenMuc = k => MUC.find(m => m[0] === k)?.[1] || k;
+  const cuaMuc = (s, k) => [...s.views].filter(([a]) => a === k || a.startsWith(`${k}:`));
+  const luot = (r, k) => cuaMuc(r.s, k).reduce((n, [, v]) => n + v[0], 0);
+  const lanCuoi = (r, k) => Math.max(0, ...cuaMuc(r.s, k).map(([, v]) => v[1]));
+  const rutGon = list => list.length > 4 ? `${list.slice(0, 4).join(', ')} +${list.length - 4}` : list.join(', ');
+  /* Mục Lab, Bài học, Trò chơi kèm tên cụ thể em đã xem. */
+  const chiTiet = { lab: r => rutGon(cuaMuc(r.s, 'lab').map(([a]) => esc(simName(a.slice(4))))), hoc: r => rutGon([...r.s.lessons].map(x => esc(short(x)))), game: r => rutGon(Object.keys(r.s.games).map(g => esc(gameName(g)))) };
+  const mucView = k => ({ title: tenMuc(k), has: r => luot(r, k) > 0, yes: 'Viewed', no: 'Not viewed', sort: most(r => luot(r, k)),
+    cols: [['Times opened', r => luot(r, k)], ['Latest', r => date(lanCuoi(r, k))], ...(chiTiet[k] ? [['What was viewed', chiTiet[k]]] : [])] });
+  function hopMuc(list) {
+    const rows = MUC.map(([k, name]) => [k, name, list.filter(r => luot(r, k) > 0).length, list.reduce((n, r) => n + luot(r, k), 0)]);
+    const max = Math.max(1, ...rows.map(r => r[2]));
+    return `<section class="r-card-box r-muc"><h2>Which sections students view</h2><p class="r-lead">Each section counts once per visit. Press “Who” to see the students’ names.</p>
+      ${table(['Section', 'Students who viewed', 'Opens', 'Details'], rows.map(([k, name, em, n]) => `<tr><th scope="row">${name}</th><td class="r-prog">${meter(em, max)}<small>${em} em</small></td><td>${n}</td><td><button type="button" class="r-view" data-card="muc-${k}" aria-expanded="${card === `muc-${k}`}" aria-label="See who opened ${name}">Xem ai</button></td></tr>`))}
+      ${card?.startsWith('muc-') ? cardList(list) : ''}</section>`;
+  }
+
+  /* ---- Một em hai tên: gợi ý và gộp ---- */
+  const khoaTen = u => `${plain(u.name).toLowerCase()}|${u.cls.toLowerCase()}`;
+  /* Tên không có trong danh sách lớp mà bỏ dấu ra thì trùng một em khác cùng lớp: rất có thể là cùng một em. */
+  function goiY() {
+    const all = Object.entries(Auth.users()), off = offList(), out = [], dau = u => u.name.normalize('NFD').length;
+    const nhom = new Map();
+    for (const [id, u] of all) { const k = khoaTen(u); if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push([id, u]); }
+    for (const g of nhom.values()) {
+      if (g.length < 2) continue;
+      /* giữ em có trong danh sách; nếu không thì tên viết đủ dấu nhất */
+      const [to, tu] = [...g].sort((x, y) => (off.has(x[0]) - off.has(y[0])) || dau(y[1]) - dau(x[1]))[0];
+      for (const [from, u] of g) if (from !== to && !u.ds) out.push({ from, to, tu: u, sang: tu });
+    }
+    return out;
+  }
+  function hopGop() {
+    const list = goiY();
+    if (!list.length) return '';
+    return `<section class="r-connect r-gop"><p><b>There are ${list.length} names may belong to one student</b> (missing accents or spelled differently). Merge them so the figures add up in one place.</p>
+      <ul>${list.slice(0, 20).map(({ from, to, tu, sang }) => `<li><span><b>${esc(tu.name)}</b> (${esc(tu.cls)}) → <b>${esc(sang.name)}</b> (${esc(sang.cls)})</span> <button type="button" data-act="gop" data-from="${esc(from)}" data-to="${esc(to)}">Merge</button></li>`).join('')}</ul></section>`;
+  }
+  /* Trong hồ sơ: chọn em để gộp (khi sai cả tên hoặc sai lớp). */
+  function chonGop(id) {
+    const u = Auth.users()[id], others = Object.entries(Auth.users()).filter(([k]) => k !== id)
+      .sort(([, a], [, b]) => (a.cls !== u.cls) - (b.cls !== u.cls) || byName({ u: a }, { u: b }));
+    return others.length ? `<div class="r-chon-gop"><label for="r-gop">Same person as</label><select id="r-gop">${others.map(([k, x]) => `<option value="${esc(k)}">${esc(x.name)} · ${esc(x.cls)}</option>`).join('')}</select><button type="button" data-act="gop-chon">Merge into the chosen student</button></div>` : '';
   }
   /* ---- Danh sách sau mỗi ô số liệu ---- */
   const VISIT = [['Visits', r => r.s.logins], ['Latest', r => date(r.lastIn)]];
@@ -233,8 +282,8 @@ const Report = (() => {
   const VIEWS = {
     hs: { title: 'Total student accounts', first: 'tat', has: r => r.s.logins > 0, yes: 'Have visited', no: 'Not visited yet', cols: VISIT, sort: byName },
     tc: { title: 'Visits', today: true, has: r => r.s.logins > 0, yes: 'Have visited', no: 'Not visited yet', cols: VISIT, sort: recent },
-    bt: { title: 'Exercises completed', has: r => r.s.done.size > 0, yes: 'Completed some', no: 'Completed none', sort: most(r => r.s.done.size),
-      cols: [['Exercises done', r => r.s.done.size], ['Progress', r => pct(r.p.ex, exTotal())]] },
+    bt: { title: 'Exercises done', has: r => r.s.done.size > 0, yes: 'Have done work', no: 'No work yet', sort: most(r => r.p.ex * 1000 + r.p.inner),
+      cols: [['Textbook exercises', r => r.p.ex], ['In-lesson items', r => r.p.inner], ['Progress', r => pct(r.p.ex, exTotal())]] },
     kt: { title: 'Tests taken', has: r => r.s.tests.length > 0, yes: 'Took a test', no: 'No test yet', sort: most(r => r.s.tests.length),
       cols: [['Tests taken', r => r.s.tests.length], ['Average mark (out of 10)', r => avg(r.s.tests)]] },
     lam: { title: 'Students doing exercises', has: r => worked(r.s), yes: 'Have done work', no: 'No work yet', sort: most(r => r.s.done.size + r.s.n + r.s.tests.length),
@@ -247,7 +296,7 @@ const Report = (() => {
       cols: [['Study time', r => time(r.s.sec)], ['Games played', r => r.s.plays]] },
   };
   function cardList(list) {
-    const v = VIEWS[card];
+    const v = VIEWS[card] || (card?.startsWith('muc-') ? mucView(card.slice(4)) : null);
     if (!v) return '';
     const sets = { co: list.filter(v.has), chua: list.filter(r => !v.has(r)) };
     const chips = [['co', v.yes]];
@@ -263,16 +312,17 @@ const Report = (() => {
   }
   function overview(list) {
     const total = f => list.reduce((n, r) => n + f(r.s), 0), today = byDay(list, 1)[0], tests = list.flatMap(r => r.s.tests);
-    return `<p class="r-lead">Click a figure to see the list of students.</p>${cards([
+    return `${hopGop()}<p class="r-lead">Click a figure to see the list of students.</p>${cards([
       ['Total student accounts', list.length, `${list.filter(r => r.week).length} active · ${new Set(list.map(r => r.u.cls)).size} classes` + (list.some(r => r.off) ? ` · ${list.filter(r => r.off).length} not on the list` : ''), 'hs'],
       ['Visits', total(s => s.logins), `today: ${today.logins}`, 'tc'],
-      ['Exercises completed', total(s => s.done.size), `out of ${exTotal()} textbook exercises`, 'bt'],
+      ['Textbook exercises done', list.reduce((a, r) => a + r.p.ex, 0), `and ${list.reduce((a, r) => a + r.p.inner, 0)} in-lesson items`, 'bt'],
       ['Tests taken', tests.length, `Average score: ${avg(tests)}/10`, 'kt'],
       ['Students doing exercises', list.filter(r => worked(r.s)).length, `today: ${today.work.size} students`, 'lam'],
       ['Average completion', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`, 'td'],
       ['Practice questions correct', total(s => s.ok), `out of ${total(s => s.n)} questions answered`, 'lt'],
       ['Study time', time(total(s => s.sec)), `${total(s => s.plays)} game plays`, 'gio']])}
-      ${cardList(list)}
+      ${card?.startsWith('muc-') ? '' : cardList(list)}
+      ${hopMuc(list)}
       ${accounts(list, list.find(r => r.id === picked))}`;
   }
   function charts(list) {
@@ -340,7 +390,7 @@ const Report = (() => {
     if (window.CompressionStream) { bytes = await pipe(bytes, new CompressionStream('deflate-raw')); tag = 'Z'; }
     return `HH7${tag}.${b64(bytes)}.${fnv(data)}`;
   }
-  const KINDS = ['in', 'q', 'd', 's', 'g', 'l', 't'];
+  const KINDS = ['in', 'q', 'd', 's', 'g', 'l', 't', 'v'];
   // chỉ nhận đúng kiểu dữ liệu, giá trị ngoài khoảng bị bỏ
   const valid = (list, now = Date.now()) => list.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && e[0] > 0 && e[0] < now + DAY && KINDS.includes(e[1]) && typeof e[2] === 'string' && e[2].length <= 80
     && (e[3] === undefined || (Number.isFinite(e[3]) && e[3] >= 0 && e[3] <= (e[1] === 'in' ? 86400 : 100)))).map(e => e.slice(0, 4));
@@ -372,13 +422,13 @@ const Report = (() => {
 
   /* ---- Xuất bảng ---- */
   function sheet() {
-    const head = ['Name', 'Class', 'Sign-ins', 'Last sign-in', 'Study time (minutes)', 'Practice questions correct', 'Practice questions answered', 'Accuracy', 'Items marked done', 'Solutions opened', 'Games played', 'Total stars', 'Tests taken', 'Average test score (out of 10)', `Exercises done (out of ${exTotal()})`, 'Exercise progress (%)', `Lessons opened (out of ${lessonTotal()})`, 'Sign-ins, last 7 days', 'First sign-in', ...Games.list.map(g => `${g.name} (best score)`)];
-    return [head, ...rows().map(({ u, s, p, week, first }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', p.ex, String(share(p.ex, exTotal())), p.lessons, week, date(first), ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
+    const head = ['Name', 'Class', 'Sign-ins', 'Last sign-in', 'Study time (minutes)', 'Practice questions correct', 'Practice questions answered', 'Accuracy', 'Items marked done', 'Solutions opened', 'Games played', 'Total stars', 'Tests taken', 'Average test score (out of 10)', `Exercises done (out of ${exTotal()})`, 'Exercise progress (%)', `Lessons opened (out of ${lessonTotal()})`, 'Sign-ins, last 7 days', 'First sign-in', 'In-lesson items done', ...Games.list.map(g => `${g.name} (best score)`)];
+    return [head, ...rows().map(({ u, s, p, week, first }) => [u.name, u.cls, s.logins, date(s.last), Math.round(s.sec / 60), s.ok, s.n, rate(s.ok, s.n), s.done.size, s.sol.size, s.plays, s.stars, s.tests.length, s.tests.length ? avg(s.tests) : '', p.ex, String(share(p.ex, exTotal())), p.lessons, week, date(first), p.inner, ...Games.list.map(g => s.games[g.id]?.best ?? '')])];
   }
   const safe = v => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // không cho Excel chạy như công thức
   /* Danh sách học sinh đúng như bảng đang xem (theo lớp đã chọn và thứ tự sắp xếp). */
-  const roster = () => [['STT', 'Student ID', 'Registered on', 'Name', 'Class', 'Lessons opened', 'Exercises done', 'Exercise progress (%)', 'Visits', 'Visits in the last 7 days', 'Last visit', 'Tests taken', 'Average test score (out of 10)', 'Note'],
-    ...rows().map(({ id, u, s, p, first, lastIn, week, off }, i) => [i + 1, maHS(id), new Date(first || u.created || Date.now()).toLocaleDateString('en-GB'), u.name, u.cls, p.lessons, p.ex, String(share(p.ex, exTotal())), s.logins, week, date(lastIn), s.tests.length, s.tests.length ? avg(s.tests) : '', off ? 'Not on list' : ''])];
+  const roster = () => [['STT', 'Student ID', 'Registered on', 'Name', 'Class', 'Lessons opened', 'Exercises done', 'Exercise progress (%)', 'Visits', 'Visits in the last 7 days', 'Last visit', 'Tests taken', 'Average test score (out of 10)', 'In-lesson items done', 'Sections viewed in the app', 'Note'],
+    ...rows().map(({ id, u, s, p, first, lastIn, week, off }, i) => [i + 1, maHS(id), new Date(first || u.created || Date.now()).toLocaleDateString('en-GB'), u.name, u.cls, p.lessons, p.ex, String(share(p.ex, exTotal())), s.logins, week, date(lastIn), s.tests.length, s.tests.length ? avg(s.tests) : '', p.inner, MUC.filter(([k]) => cuaMuc(s, k).length).map(m => m[1]).join(', '), off ? 'Not on list' : ''])];
   const toCsv = data => '\uFEFF' + data.map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const csv = () => '\uFEFF' + sheet().map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'hs';
@@ -457,6 +507,10 @@ const Report = (() => {
       else if (act === 'csv') say(await save('thong-ke-hinh-hoc-7.csv', csv()));
       else if (act === 'copy') copy(sheet().map(r => r.map(v => safe(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), 'Table copied. Open Excel and paste.');
       else if (act === 'pin') { if (sure(t)) { Auth.resetPin(picked); redraw('Reset. The student chooses a new PIN at the next sign-in.'); } }
+      else if (act === 'gop' || act === 'gop-chon') {
+        const from = act === 'gop' ? t.dataset.from : picked, to = act === 'gop' ? t.dataset.to : el.querySelector('#r-gop').value;
+        if (sure(t)) { const ok = Auth.gop(from, to); if (ok) picked = null; redraw(ok ? 'Merged. Results sent later under the old name also count for this student.' : 'These two names could not be merged.'); }
+      }
       else if (act === 'remove') { if (sure(t)) { Auth.removeStudent(picked); picked = null; redraw('The student and their results were deleted.'); } }
       else if (act === 'wipe') { if (sure(t)) { Auth.wipe(); picked = null; redraw('All student data on this device was deleted.'); } }
       else if (act === 'pw') say(await Auth.setTeacher(el.querySelector('#r-pw').value, el.querySelector('#r-pw2').value) || 'Password changed.');

@@ -38,6 +38,9 @@ const Sync = (() => {
     if (form && khoa) { clearTimeout(henSan); henSan = setTimeout(() => chuanBi().catch(() => {}), 250); }
     if (soon) later(5000);
   }
+  /* Việc mới được gửi sau ít giây (gom các việc làm liền nhau), không phải chờ 5 phút: em làm ở nhà rồi tắt máy vẫn kịp gửi. */
+  let henGui = 0;
+  const sapGui = () => { clearTimeout(henGui); henGui = setTimeout(() => flush(), 12000); };
   /* ---- Mã hoá: máy học sinh chỉ có khoá công khai, nên không ai đọc được kết quả nếu không có mã xem. ---- */
   const khoa = typeof HH7_KHOA === 'object' && HH7_KHOA && window.crypto?.subtle ? HH7_KHOA : null;
   const b64 = a => { let s = ''; for (const x of new Uint8Array(a)) s += String.fromCharCode(x); return btoa(s); };
@@ -166,20 +169,25 @@ const Sync = (() => {
       try { const d = JSON.parse(await giaiMa(x)); if (d.v === 1 && Array.isArray(d.e)) { give(String(d.n), String(d.c), d.e); dem++; } } catch { /* dòng hỏng: bỏ qua */ }
       da.add(Auth.fnv(x));
     }
-    set('may.roi', [...da].slice(-20000)); set('may.luc', Date.now());
+    set('may.roi', [...da].slice(-60000)); set('may.luc', Date.now());
     return dem;
   }
 
   if (on) {
     /* Gửi vào biểu mẫu thì gom lại rồi mới gửi, để cột câu trả lời không quá dài. */
-    addEventListener('hh7:log', ev => queue(ev.detail.who, [ev.detail.e], script && !ev.detail.quiet));
+    addEventListener('hh7:log', ev => { queue(ev.detail.who, [ev.detail.e], script && !ev.detail.quiet); if (!script && !ev.detail.quiet) sapGui(); });
     /* Lần đầu gửi cả nhật kí đã có trên máy, những lần sau chỉ gửi lượt đăng nhập mới. */
+    /* Biểu mẫu không báo đã nhận (Google có thể từ chối mà máy không biết), nên gửi lại cho chắc:
+       cả nhật kí mỗi 7 ngày, và những việc trong 7 ngày gần đây khi vào học lại sau 6 giờ. Nhận trùng không đếm hai lần. */
     addEventListener('hh7:login', ev => {
-      const { who, all } = ev.detail, had = get('guiDu', {});
-      /* Biểu mẫu không báo đã nhận, nên cứ 7 ngày gửi lại cả nhật kí; nhập trùng không bị đếm hai lần. */
-      const du = !had[who.id] || (!script && Date.now() - had[who.id] > 7 * 864e5);
-      queue(who, du ? all : all.slice(-1), true); if (du) { had[who.id] = Date.now(); set('guiDu', had); }
+      const { who, all } = ev.detail, had = get('guiDu', {}), now = Date.now();
+      let h = had[who.id] || {};
+      if (typeof h === 'number') h = { du: h, gan: h }; // cách ghi cũ
+      const du = !h.du || (!script && now - h.du > 7 * 864e5), gan = !du && !script && now - (h.gan || 0) > 6 * 36e5;
+      queue(who, du ? all : gan ? all.filter(e => e[0] > now - 7 * 864e5) : all.slice(-1), true);
+      if (du || gan) { had[who.id] = { du: du ? now : h.du, gan: now }; set('guiDu', had); }
     });
+    addEventListener('online', () => flush()); // vừa có mạng lại thì gửi ngay
     addEventListener('pagehide', () => flush(true));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true); });
     setInterval(() => flush(), script ? 90000 : 300000); // gửi phần đang chờ
