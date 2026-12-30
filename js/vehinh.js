@@ -29,7 +29,7 @@ const VeHinh = (() => {
   const cung = (c, r, a0, a1, cls = 'cung', f = 1) => {
     if (f <= 0) return '';
     const b = a0 + (a1 - a0) * f, p = polar(c, r, a0), q = polar(c, r, b);
-    return `<path class="${cls}" d="M${f2(p.x)} ${f2(p.y)}A${r} ${r} 0 ${Math.abs(b - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${f2(q.x)} ${f2(q.y)}"/>`;
+    return `<path class="${cls}${cls === 'cung' ? ' tam' : ''}" d="M${f2(p.x)} ${f2(p.y)}A${r} ${r} 0 ${Math.abs(b - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${f2(q.x)} ${f2(q.y)}"/>`;
   };
   const gocVuong = (F, a, b, s = 16) => { const u = polar(F, s, a), v = polar(F, s, b), k = add(u, sub(v, F)); return `<path class="kh" d="M${f2(u.x)} ${f2(u.y)}L${f2(k.x)} ${f2(k.y)}L${f2(v.x)} ${f2(v.y)}"/>`; };
   /** Vạch đánh dấu hai đoạn bằng nhau. */
@@ -41,6 +41,10 @@ const VeHinh = (() => {
   /** Cung đánh dấu góc, kèm số đo đặt theo đường phân giác. */
   const goc = (O, r, a0, a1, ghi, cls = 'goc') => cung(O, r, a0, a1, cls) + (ghi ? chu(polar(O, r + 22, (a0 + a1) / 2), ghi, 'do') : '');
   const ghiChu = (p, s) => chu(p, s, 'do');
+  /** Yếu tố phụ: chỉ cần trong lúc dựng, bước cuối sẽ xoá đi. */
+  const tam = s => s ? `<g class="tam">${s}</g>` : '';
+  /** Kí hiệu hai góc bằng nhau: cùng một bán kính, mỗi cung một vạch. */
+  const gocBang = (O, r, a0, a1, a2, ghi = '') => [[a0, a1], [a1, a2]].map(([x, y]) => goc(O, r, x, y, ghi, 'goc1') + duong(polar(O, r - 7, (x + y) / 2), polar(O, r + 7, (x + y) / 2), 'kh')).join('');
 
   /* ---------------- Dụng cụ ---------------- */
   /** Thước thẳng: vạch 0 đặt tại a, mép vẽ nằm trên đường ab; ben = 1 hoặc -1 là phía thân thước. */
@@ -96,6 +100,8 @@ const VeHinh = (() => {
   /** Chấm một điểm bằng đầu bút. */
   const cham = (M, ten, dx, dy, p) => ({ ink: p > 0.7 ? diem(M, ten, dx, dy, 'do_') : '', tool: but(lerp(add(M, P(60, -90)), M, pha(p, 0, 0.7))) });
   const b = (t, draw) => ({ t, draw: p => ({ ink: '', tool: '', ...draw(p) }) });
+  /** Bước cuối: các yếu tố phụ mờ dần rồi biến mất. */
+  const xoaPhu = t => ({ ...b(t, () => ({})), xoa: true });
 
   /* ---------------- Sáu loại hình ---------------- */
   const TG = {
@@ -107,14 +113,16 @@ const VeHinh = (() => {
   const veAB = (A, B) => duong(A, B) + diem(A, 'A', -14, -22) + diem(B, 'B', 14, -22);
 
   /* Trung điểm và đường trung trực của đoạn thẳng AB, dùng compa. */
-  function compaTrungTruc(A, B, ketLuan) {
+  /* giuDuong: đường trung trực là hình cần vẽ; nếu chỉ tìm trung điểm thì đường ấy cũng là nét phụ. */
+  function compaTrungTruc(A, B, ketLuan, giuDuong, xoa) {
     const d = dai(A, B), r = Math.round(d * 0.64), M = giua(A, B), h = Math.sqrt(r * r - d * d / 4), C = P(M.x, M.y - h), D = P(M.x, M.y + h), a = Math.atan2(h, d / 2) / RAD_;
     return [
-      b('Mở compa với bán kính lớn hơn nửa đoạn thẳng $AB$.', p => ({ tool: compa(A, P(A.x + 30 + (r - 30) * pha(p, 0.15, 0.85), A.y), pha(p, 0, 0.15)), ink: p > 0.85 ? ghiChu(P(A.x, 40), 'bán kính &gt; AB : 2') : '' })),
+      b('Mở compa với bán kính lớn hơn nửa đoạn thẳng $AB$.', p => ({ tool: compa(A, P(A.x + 30 + (r - 30) * pha(p, 0.15, 0.85), A.y), pha(p, 0, 0.15)), ink: p > 0.85 ? tam(ghiChu(P(A.x, 40), 'bán kính &gt; AB : 2')) : '' })),
       b('Đặt mũi nhọn tại $A$, quay một cung ở phía trên và một cung ở phía dưới $AB$.', p => quay(A, r, [[-a - 16, -a + 16], [a - 16, a + 16]], p)),
-      b('Giữ nguyên bán kính, đặt mũi nhọn tại $B$, quay hai cung cắt hai cung trước tại $C$ và $D$.', p => { const q = quay(B, r, [[180 + a + 16, 180 + a - 16], [180 - a + 16, 180 - a - 16]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(C, 'C', -18, -6) + diem(D, 'D', -18, 16) : '') }; }),
-      b('Đặt thước đi qua $C$ và $D$, kẻ đường thẳng $CD$, cắt $AB$ tại $M$.', p => { const tren = P(M.x, C.y - 40), duoi = P(M.x, D.y + 30), k = keThuoc(tren, duoi, p, -1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? diem(M, 'M', -20, 24, 'do_') : '') }; }),
-      b(ketLuan, () => ({ ink: vach(A, M) + vach(M, B) + gocVuong(M, 0, -90) }))
+      b('Giữ nguyên bán kính, đặt mũi nhọn tại $B$, quay hai cung cắt hai cung trước tại $C$ và $D$.', p => { const q = quay(B, r, [[180 + a + 16, 180 + a - 16], [180 - a + 16, 180 - a - 16]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(C, 'C', -18, -6) + diem(D, 'D', -18, 16)) : '') }; }),
+      b('Đặt thước đi qua $C$ và $D$, kẻ đường thẳng $CD$, cắt $AB$ tại $M$.', p => { const tren = P(M.x, C.y - 40), duoi = P(M.x, D.y + 30), k = keThuoc(tren, duoi, p, -1); return { tool: k.tool, ink: (giuDuong ? k.ink : tam(k.ink)) + (p > 0.99 ? diem(M, 'M', -20, 24, 'do_') : '') }; }),
+      b(ketLuan, () => ({ ink: vach(A, M) + vach(M, B) + (giuDuong ? gocVuong(M, 0, -90) + chu(P(M.x - 18, C.y - 32), 'd') : tam(gocVuong(M, 0, -90))) })),
+      xoaPhu(xoa)
     ];
   }
 
@@ -127,12 +135,13 @@ const VeHinh = (() => {
           ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250), M = giua(A, B);
             return { nen: veAB(A, B), buoc: [
               b('Đặt thước dọc theo đoạn $AB$ sao cho vạch $0$ trùng với điểm $A$.', p => ({ tool: thuoc(add(A, P(0, (1 - pha(p, 0, 0.8)) * 120)), add(B, P(0, (1 - pha(p, 0, 0.8)) * 120)), 1, pha(p, 0, 0.5)) })),
-              b(`Đọc vạch trùng với điểm $B$: $AB = ${L}$ cm.`, p => ({ tool: thuoc(A, B) + (p > 0.3 ? `<circle class="nhan" cx="${B.x}" cy="${B.y + 30}" r="${f2(15 + 4 * Math.sin(p * 12))}"/>` : ''), ink: p > 0.6 ? ghiChu(P(M.x, A.y - 46), `AB = ${L} cm`) : '' })),
+              b(`Đọc vạch trùng với điểm $B$: $AB = ${L}$ cm.`, p => ({ tool: thuoc(A, B) + (p > 0.3 ? `<circle class="nhan" cx="${B.x}" cy="${B.y + 30}" r="${f2(15 + 4 * Math.sin(p * 12))}"/>` : ''), ink: p > 0.6 ? tam(ghiChu(P(M.x, A.y - 46), `AB = ${L} cm`)) : '' })),
               b(`Tính một nửa: $${L} : 2 = ${so(L / 2).replace(',', '{,}')}$ (cm). Chấm điểm $M$ trên $AB$ tại vạch $${so(L / 2).replace(',', '{,}')}$ cm.`, p => { const c = cham(M, 'M', 0, -18, p); return { ink: c.ink, tool: thuoc(A, B) + c.tool }; }),
-              b(`Bỏ thước. $M$ là trung điểm của $AB$: $MA = MB = ${so(L / 2).replace(',', '{,}')}$ cm.`, () => ({ ink: vach(A, M) + vach(M, B) + ghiChu(P((A.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) + ghiChu(P((B.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) }))
+              b(`Bỏ thước. $M$ là trung điểm của $AB$: $MA = MB = ${so(L / 2).replace(',', '{,}')}$ cm.`, () => ({ ink: vach(A, M) + vach(M, B) + ghiChu(P((A.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) + ghiChu(P((B.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) })),
+              xoaPhu('Xoá số đo ghi tạm. Hình cuối chỉ còn đoạn $AB$, trung điểm $M$ và kí hiệu $MA = MB$.')
             ] }; } },
         { ten: 'Compa và thước', dc: 'Compa, thước thẳng, bút chì',
-          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, '$M$ là trung điểm của $AB$: $MA = MB$. Không cần đo độ dài.') }; } }
+          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, '$M$ là trung điểm của $AB$: $MA = MB$. Không cần đo độ dài.', false, 'Xoá các cung tròn, hai điểm $C$, $D$ và đường thẳng $CD$. Chỉ còn đoạn $AB$ và trung điểm $M$.') }; } }
       ]
     },
     {
@@ -144,10 +153,11 @@ const VeHinh = (() => {
             const nen = duong(O, X) + duong(O, Y) + diem(O, 'O', -14, 24) + chu(add(X, P(16, 6)), 'x') + chu(polar(O, 410, -al), 'y');
             return { nen, buoc: [
               b('Đặt tâm thước đo góc trùng với đỉnh $O$, vạch $0°$ nằm trên cạnh $Ox$.', p => ({ tool: thuocDo(add(O, P(0, (1 - pha(p, 0, 0.8)) * -90)), 0, -1, pha(p, 0, 0.5)) })),
-              b(`Đọc số đo tại vạch trùng với cạnh $Oy$: $\\widehat{xOy} = ${al}°$.`, p => ({ tool: thuocDo(O, 0, -1, 1, p > 0.3 ? al : null), ink: p > 0.6 ? goc(O, 40, 0, -al, '', 'goc') + ghiChu(P(O.x + 200, O.y + 34), `góc xOy = ${al}°`) : '' })),
-              b(`Tính một nửa: $${al}° : 2 = ${al / 2}°$. Chấm điểm $N$ ngay tại vạch $${al / 2}°$.`, p => { const c = cham(N, 'N', 18, -8, p); return { ink: c.ink, tool: thuocDo(O, 0, -1, 1, al / 2) + c.tool }; }),
+              b(`Đọc số đo tại vạch trùng với cạnh $Oy$: $\\widehat{xOy} = ${al}°$.`, p => ({ tool: thuocDo(O, 0, -1, 1, p > 0.3 ? al : null), ink: p > 0.6 ? tam(goc(O, 40, 0, -al, '', 'goc') + ghiChu(P(O.x + 200, O.y + 34), `góc xOy = ${al}°`)) : '' })),
+              b(`Tính một nửa: $${al}° : 2 = ${al / 2}°$. Chấm điểm $N$ ngay tại vạch $${al / 2}°$.`, p => { const c = cham(N, 'N', 18, -8, p); return { ink: tam(c.ink), tool: thuocDo(O, 0, -1, 1, al / 2) + c.tool }; }),
               b('Bỏ thước đo góc. Dùng thước thẳng kẻ tia $Oz$ đi qua điểm $N$.', p => { const k = keThuoc(O, Z, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? chu(polar(O, 412, -al / 2), 'z') : '') }; }),
-              b(`$Oz$ là tia phân giác của $\\widehat{xOy}$: $\\widehat{xOz} = \\widehat{zOy} = ${al / 2}°$.`, () => ({ ink: goc(O, 70, 0, -al / 2, `${al / 2}°`, 'goc1') + goc(O, 70, -al / 2, -al, `${al / 2}°`, 'goc1') }))
+              b(`$Oz$ là tia phân giác của $\\widehat{xOy}$: $\\widehat{xOz} = \\widehat{zOy} = ${al / 2}°$.`, () => ({ ink: gocBang(O, 70, 0, -al / 2, -al, `${al / 2}°`) })),
+              xoaPhu('Xoá điểm $N$ và số đo ghi tạm. Chỉ còn góc $xOy$, tia phân giác $Oz$ và kí hiệu hai góc bằng nhau.')
             ] }; } },
         { ten: 'Compa và thước', dc: 'Compa, thước thẳng, bút chì',
           ve: al => { const O = P(200, 420), X = P(690, 420), Y = polar(O, 390, -al), r = 190, A = polar(O, r, 0), B = polar(O, r, -al);
@@ -155,11 +165,12 @@ const VeHinh = (() => {
             const aC = huong(A, C), bC = huong(B, C);
             const nen = duong(O, X) + duong(O, Y) + diem(O, 'O', -14, 24) + chu(add(X, P(16, 6)), 'x') + chu(polar(O, 410, -al), 'y');
             return { nen, buoc: [
-              b('Đặt mũi compa tại $O$, quay một cung tròn cắt $Ox$ tại $A$ và cắt $Oy$ tại $B$.', p => { const q = quay(O, r, [[10, -al - 10]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(A, 'A', 6, 24) + diem(B, 'B', -20, -6) : '') }; }),
+              b('Đặt mũi compa tại $O$, quay một cung tròn cắt $Ox$ tại $A$ và cắt $Oy$ tại $B$.', p => { const q = quay(O, r, [[10, -al - 10]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(A, 'A', 6, 24) + diem(B, 'B', -20, -6)) : '') }; }),
               b('Đặt mũi compa tại $A$, quay một cung ở miền trong của góc.', p => quay(A, r2, [[aC + 18, aC - 18]], p)),
-              b('Giữ nguyên bán kính, đặt mũi compa tại $B$, quay cung cắt cung vừa vẽ tại $C$.', p => { const q = quay(B, r2, [[bC - 18, bC + 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(C, 'C', 4, -18, 'do_') : '') }; }),
+              b('Giữ nguyên bán kính, đặt mũi compa tại $B$, quay cung cắt cung vừa vẽ tại $C$.', p => { const q = quay(B, r2, [[bC - 18, bC + 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(C, 'C', 4, -18, 'do_')) : '') }; }),
               b('Dùng thước thẳng kẻ tia $OC$. Đặt tên tia là $Oz$.', p => { const k = keThuoc(O, Z, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? chu(add(Z, P(16, -6)), 'z') : '') }; }),
-              b('$Oz$ là tia phân giác của góc $xOy$, vì $ΔOAC = ΔOBC$ (cạnh – cạnh – cạnh).', () => ({ ink: goc(O, 62, 0, -al / 2, '', 'goc1') + goc(O, 70, -al / 2, -al, '', 'goc1') + vach(O, A) + vach(O, B) + duong(A, C, 'phu') + duong(B, C, 'phu') + vach(A, C, 2) + vach(B, C, 2) }))
+              b('$Oz$ là tia phân giác của góc $xOy$, vì $ΔOAC = ΔOBC$ (cạnh – cạnh – cạnh).', () => ({ ink: gocBang(O, 66, 0, -al / 2, -al) + tam(vach(O, A) + vach(O, B) + duong(A, C, 'phu') + duong(B, C, 'phu') + vach(A, C, 2) + vach(B, C, 2)) })),
+              xoaPhu('Xoá các cung tròn, các điểm $A$, $B$, $C$ và nét đứt. Chỉ còn góc $xOy$ và tia phân giác $Oz$.')
             ] }; } }
       ]
     },
@@ -170,20 +181,22 @@ const VeHinh = (() => {
         { ten: 'Thước thẳng', dc: 'Thước thẳng có chia xăng-ti-mét, bút chì',
           ve: k => { const T = TG[k], { A, B, C } = T, M = giua(B, C), L = dai(B, C) / U, N = giua(C, A), Pt = giua(A, B), G = P((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
             return { nen: veTG(T), buoc: [
-              b('Đặt thước dọc cạnh $BC$, vạch $0$ trùng với $B$, rồi đo $BC$.', p => ({ tool: thuoc(add(B, P(0, (1 - pha(p, 0, 0.7)) * 90)), add(C, P(0, (1 - pha(p, 0, 0.7)) * 90)), 1, pha(p, 0, 0.5)), ink: p > 0.75 ? ghiChu(P(M.x + 90, B.y - 14), `BC = ${so(L)} cm`) : '' })),
+              b('Đặt thước dọc cạnh $BC$, vạch $0$ trùng với $B$, rồi đo $BC$.', p => ({ tool: thuoc(add(B, P(0, (1 - pha(p, 0, 0.7)) * 90)), add(C, P(0, (1 - pha(p, 0, 0.7)) * 90)), 1, pha(p, 0, 0.5)), ink: p > 0.75 ? tam(ghiChu(P(M.x + 90, B.y - 14), `BC = ${so(L)} cm`)) : '' })),
               b(`Chấm trung điểm $M$ của $BC$ tại vạch $${so(L / 2).replace(',', '{,}')}$ cm.`, p => { const c = cham(M, 'M', 0, 28, p); return { ink: c.ink, tool: thuoc(B, C) + c.tool }; }),
               b('Đặt thước đi qua $A$ và $M$, kẻ đoạn thẳng $AM$.', p => keThuoc(A, M, p, -1)),
               b('$AM$ là đường trung tuyến ứng với cạnh $BC$. Đánh dấu $MB = MC$.', () => ({ ink: vach(B, M) + vach(M, C) })),
-              b('Vẽ tương tự $BN$, $CP$: ba đường trung tuyến cùng đi qua trọng tâm $G$, và $AG = \\frac{2}{3}AM$.', p => ({ ink: duong(B, N, 'net2', pha(p, 0, 0.45)) + duong(C, Pt, 'net2', pha(p, 0.35, 0.8)) + (p > 0.45 ? diem(N, 'N', 18, -8) + vach(C, N, 2) + vach(N, A, 2) : '') + (p > 0.8 ? diem(Pt, 'P', -20, -4) + vach(A, Pt, 3) + vach(Pt, B, 3) + diem(G, 'G', 20, -8, 'do_') : '') }))
+              b('Vẽ tương tự $BN$, $CP$: ba đường trung tuyến cùng đi qua trọng tâm $G$, và $AG = \\frac{2}{3}AM$.', p => ({ ink: duong(B, N, 'net2', pha(p, 0, 0.45)) + duong(C, Pt, 'net2', pha(p, 0.35, 0.8)) + (p > 0.45 ? diem(N, 'N', 18, -8) + vach(C, N, 2) + vach(N, A, 2) : '') + (p > 0.8 ? diem(Pt, 'P', -20, -4) + vach(A, Pt, 3) + vach(Pt, B, 3) + diem(G, 'G', 20, -8, 'do_') : '') })),
+              xoaPhu('Xoá số đo ghi tạm. Giữ lại các đường trung tuyến, trọng tâm $G$ và kí hiệu các đoạn bằng nhau.')
             ] }; } },
         { ten: 'Compa và thước', dc: 'Compa, thước thẳng, bút chì',
           ve: k => { /* nâng tam giác lên để hai cung phía dưới BC còn nằm trên giấy */ const nang = q => add(q, P(0, -55)), T = { A: nang(TG[k].A), B: nang(TG[k].B), C: nang(TG[k].C) }, { A, B, C } = T, M = giua(B, C), d = dai(B, C), r = Math.round(d * 0.56), h = Math.sqrt(r * r - d * d / 4), E = P(M.x, M.y - h), F = P(M.x, M.y + h), a = Math.atan2(h, d / 2) / RAD_;
             return { nen: veTG(T), buoc: [
               b('Mở compa lớn hơn nửa cạnh $BC$. Đặt mũi tại $B$, quay một cung phía trên và một cung phía dưới.', p => quay(B, r, [[-a - 9, -a + 9], [a - 9, a + 9]], p)),
               b('Giữ nguyên bán kính, đặt mũi tại $C$, quay hai cung cắt hai cung trước.', p => quay(C, r, [[180 + a + 9, 180 + a - 9], [180 - a + 9, 180 - a - 9]], p)),
-              b('Đặt thước qua hai giao điểm, kẻ nét mờ cắt $BC$ tại trung điểm $M$.', p => { const tren = P(M.x, E.y - 24), duoi = P(M.x, F.y + 20), k_ = keThuoc(tren, duoi, p, 1); return { tool: k_.tool, ink: duong(tren, duoi, 'phu', pha(p, 0.4, 1)) + (p > 0.99 ? diem(M, 'M', -18, 26, 'do_') : '') }; }),
+              b('Đặt thước qua hai giao điểm, kẻ nét mờ cắt $BC$ tại trung điểm $M$.', p => { const tren = P(M.x, E.y - 24), duoi = P(M.x, F.y + 20), k_ = keThuoc(tren, duoi, p, 1); return { tool: k_.tool, ink: tam(duong(tren, duoi, 'phu', pha(p, 0.4, 1))) + (p > 0.99 ? diem(M, 'M', -18, 26, 'do_') : '') }; }),
               b('Kẻ đoạn thẳng $AM$.', p => keThuoc(A, M, p, -1)),
-              b('$AM$ là đường trung tuyến ứng với cạnh $BC$: $MB = MC$.', () => ({ ink: vach(B, M) + vach(M, C) }))
+              b('$AM$ là đường trung tuyến ứng với cạnh $BC$: $MB = MC$.', () => ({ ink: vach(B, M) + vach(M, C) })),
+              xoaPhu('Xoá các cung tròn và nét đứt. Chỉ còn tam giác $ABC$, trung điểm $M$ và trung tuyến $AM$.')
             ] }; } }
       ]
     },
@@ -201,7 +214,7 @@ const VeHinh = (() => {
               b('$d ⊥ AB$ tại trung điểm $M$ nên $d$ là đường trung trực của $AB$.', () => ({ ink: gocVuong(M, 0, -90) + vach(A, M) + vach(M, B) }))
             ] }; } },
         { ten: 'Compa và thước', dc: 'Compa, thước thẳng, bút chì',
-          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, 'Đường thẳng $CD$ vuông góc với $AB$ tại trung điểm $M$: đó là đường trung trực của $AB$.') }; } }
+          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, 'Đường thẳng $CD$ (đặt tên là $d$) vuông góc với $AB$ tại trung điểm $M$: $d$ là đường trung trực của $AB$.', true, 'Xoá các cung tròn và hai điểm $C$, $D$. Chỉ còn đoạn $AB$ và đường trung trực $d$.') }; } }
       ]
     },
     {
@@ -228,20 +241,22 @@ const VeHinh = (() => {
           ve: al => { const T = tgGoc(al), { A, B, C } = T, aC = huong(A, C), D = giaoDuong(A, polar(A, 100, aC + al / 2), B, C), N = polar(A, 158, aC + al / 2), R = 132;
             return { nen: veTG(T), buoc: [
               b('Đặt tâm thước đo góc trùng với đỉnh $A$, vạch $0°$ nằm trên cạnh $AC$.', p => ({ tool: thuocDo(add(A, P(0, (1 - pha(p, 0, 0.8)) * -40)), aC, 1, pha(p, 0, 0.5), null, R) })),
-              b(`Đọc số đo tại vạch trùng với cạnh $AB$: $\\widehat{BAC} = ${al}°$.`, p => ({ tool: thuocDo(A, aC, 1, 1, p > 0.3 ? al : null, R), ink: p > 0.6 ? ghiChu(P(A.x + 190, A.y + 10), `góc A = ${al}°`) : '' })),
-              b(`Tính một nửa: $${al}° : 2 = ${al / 2}°$. Chấm một điểm tại vạch $${al / 2}°$.`, p => { const c = cham(N, '', 0, 0, p); return { ink: c.ink, tool: thuocDo(A, aC, 1, 1, al / 2, R) + c.tool }; }),
+              b(`Đọc số đo tại vạch trùng với cạnh $AB$: $\\widehat{BAC} = ${al}°$.`, p => ({ tool: thuocDo(A, aC, 1, 1, p > 0.3 ? al : null, R), ink: p > 0.6 ? tam(ghiChu(P(A.x + 190, A.y + 10), `góc A = ${al}°`)) : '' })),
+              b(`Tính một nửa: $${al}° : 2 = ${al / 2}°$. Chấm một điểm tại vạch $${al / 2}°$.`, p => { const c = cham(N, '', 0, 0, p); return { ink: tam(c.ink), tool: thuocDo(A, aC, 1, 1, al / 2, R) + c.tool }; }),
               b('Dùng thước thẳng kẻ từ $A$ qua điểm vừa chấm, cắt cạnh $BC$ tại $D$.', p => { const k = keThuoc(A, D, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? diem(D, 'D', 0, 30, 'do_') : '') }; }),
-              b(`$AD$ là đường phân giác của tam giác $ABC$: $\\widehat{BAD} = \\widehat{DAC} = ${al / 2}°$.`, () => ({ ink: goc(A, 46, aC, aC + al / 2, `${al / 2}°`, 'goc1') + goc(A, 54, aC + al / 2, aC + al, `${al / 2}°`, 'goc1') }))
+              b(`$AD$ là đường phân giác của tam giác $ABC$: $\\widehat{BAD} = \\widehat{DAC} = ${al / 2}°$.`, () => ({ ink: gocBang(A, 48, aC, aC + al / 2, aC + al, `${al / 2}°`) })),
+              xoaPhu('Xoá điểm chấm phụ và số đo ghi tạm. Chỉ còn tam giác $ABC$, đường phân giác $AD$ và kí hiệu hai góc bằng nhau.')
             ] }; } },
         { ten: 'Compa và thước', dc: 'Compa, thước thẳng, bút chì',
           ve: al => { const T = tgGoc(al), { A, B, C } = T, aC = huong(A, C), aB = huong(A, B), r = 130, F = polar(A, r, aC), E = polar(A, r, aB);
             const nua = r * Math.sin(al / 2 * RAD_), r2 = Math.round(Math.max(95, nua * 1.18)), ak = r * Math.cos(al / 2 * RAD_) + Math.sqrt(r2 * r2 - nua * nua), K = polar(A, ak, aC + al / 2), D = giaoDuong(A, K, B, C);
             return { nen: veTG(T), buoc: [
-              b('Đặt mũi compa tại $A$, quay một cung cắt cạnh $AB$ tại $E$ và cạnh $AC$ tại $F$.', p => { const q = quay(A, r, [[aC - 12, aB + 12]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(E, 'E', -20, -2) + diem(F, 'F', 20, -2) : '') }; }),
+              b('Đặt mũi compa tại $A$, quay một cung cắt cạnh $AB$ tại $E$ và cạnh $AC$ tại $F$.', p => { const q = quay(A, r, [[aC - 12, aB + 12]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(E, 'E', -20, -2) + diem(F, 'F', 20, -2)) : '') }; }),
               b('Đặt mũi compa tại $F$, quay một cung ở miền trong tam giác.', p => { const h = huong(F, K); return quay(F, r2, [[h - 18, h + 18]], p); }),
-              b('Giữ nguyên bán kính, đặt mũi compa tại $E$, quay cung cắt cung vừa vẽ tại $K$.', p => { const h = huong(E, K), q = quay(E, r2, [[h + 18, h - 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(K, 'K', 20, 4) : '') }; }),
+              b('Giữ nguyên bán kính, đặt mũi compa tại $E$, quay cung cắt cung vừa vẽ tại $K$.', p => { const h = huong(E, K), q = quay(E, r2, [[h + 18, h - 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(K, 'K', 20, 4)) : '') }; }),
               b('Kẻ tia $AK$, cắt cạnh $BC$ tại $D$.', p => { const k = keThuoc(A, D, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? diem(D, 'D', 0, 30, 'do_') : '') }; }),
-              b('$AD$ là đường phân giác của tam giác $ABC$: $\\widehat{BAD} = \\widehat{DAC}$.', () => ({ ink: goc(A, 40, aC, aC + al / 2, '', 'goc1') + goc(A, 48, aC + al / 2, aC + al, '', 'goc1') }))
+              b('$AD$ là đường phân giác của tam giác $ABC$: $\\widehat{BAD} = \\widehat{DAC}$.', () => ({ ink: gocBang(A, 44, aC, aC + al / 2, aC + al) })),
+              xoaPhu('Xoá các cung tròn và các điểm $E$, $F$, $K$. Chỉ còn tam giác $ABC$ và đường phân giác $AD$.')
             ] }; } }
       ]
     }
@@ -274,6 +289,8 @@ const VeHinh = (() => {
     });
     /* Bước vừa xong vẫn giữ dụng cụ để học sinh nhìn cách đặt; bước cuối thì cất hết. */
     if (st.k > 0 && st.p >= 1 && st.k < ve.buoc.length) tool = ve.buoc[st.k - 1].draw(0.9999).tool;
+    const dang = st.k > 0 && ve.buoc[st.k - 1].xoa;
+    svg.style.setProperty('--tam', dang ? f2(1 - muot(st.p)) : 1);
     svg.innerHTML = `<g class="ink">${ink}</g><g class="tools">${tool}</g>`;
   }
   function nut() {

@@ -30,7 +30,7 @@ const VeHinh = (() => {
   const cung = (c, r, a0, a1, cls = 'cung', f = 1) => {
     if (f <= 0) return '';
     const b = a0 + (a1 - a0) * f, p = polar(c, r, a0), q = polar(c, r, b);
-    return `<path class="${cls}" d="M${f2(p.x)} ${f2(p.y)}A${r} ${r} 0 ${Math.abs(b - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${f2(q.x)} ${f2(q.y)}"/>`;
+    return `<path class="${cls}${cls === 'cung' ? ' tam' : ''}" d="M${f2(p.x)} ${f2(p.y)}A${r} ${r} 0 ${Math.abs(b - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${f2(q.x)} ${f2(q.y)}"/>`;
   };
   const gocVuong = (F, a, b, s = 16) => { const u = polar(F, s, a), v = polar(F, s, b), k = add(u, sub(v, F)); return `<path class="kh" d="M${f2(u.x)} ${f2(u.y)}L${f2(k.x)} ${f2(k.y)}L${f2(v.x)} ${f2(v.y)}"/>`; };
   /** Vạch đánh dấu hai đoạn bằng nhau. */
@@ -42,6 +42,10 @@ const VeHinh = (() => {
   /** Cung đánh dấu góc, kèm số đo đặt theo đường phân giác. */
   const goc = (O, r, a0, a1, ghi, cls = 'goc') => cung(O, r, a0, a1, cls) + (ghi ? chu(polar(O, r + 22, (a0 + a1) / 2), ghi, 'do') : '');
   const ghiChu = (p, s) => chu(p, s, 'do');
+  /** Yếu tố phụ: chỉ cần trong lúc dựng, bước cuối sẽ xoá đi. */
+  const tam = s => s ? `<g class="tam">${s}</g>` : '';
+  /** Kí hiệu hai góc bằng nhau: cùng một bán kính, mỗi cung một vạch. */
+  const gocBang = (O, r, a0, a1, a2, ghi = '') => [[a0, a1], [a1, a2]].map(([x, y]) => goc(O, r, x, y, ghi, 'goc1') + duong(polar(O, r - 7, (x + y) / 2), polar(O, r + 7, (x + y) / 2), 'kh')).join('');
 
   /* ---------------- Dụng cụ ---------------- */
   /** Thước thẳng: vạch 0 đặt tại a, mép vẽ nằm trên đường ab; ben = 1 hoặc -1 là phía thân thước. */
@@ -97,6 +101,8 @@ const VeHinh = (() => {
   /** Chấm một điểm bằng đầu bút. */
   const cham = (M, ten, dx, dy, p) => ({ ink: p > 0.7 ? diem(M, ten, dx, dy, 'do_') : '', tool: but(lerp(add(M, P(60, -90)), M, pha(p, 0, 0.7))) });
   const b = (t, draw) => ({ t, draw: p => ({ ink: '', tool: '', ...draw(p) }) });
+  /** Bước cuối: các yếu tố phụ mờ dần rồi biến mất. */
+  const xoaPhu = t => ({ ...b(t, () => ({})), xoa: true });
 
   /* ---------------- Sáu loại hình ---------------- */
   const TG = {
@@ -108,14 +114,16 @@ const VeHinh = (() => {
   const veAB = (A, B) => duong(A, B) + diem(A, 'A', -14, -22) + diem(B, 'B', 14, -22);
 
   /* Trung điểm và đường trung trực của đoạn thẳng AB, dùng compa. */
-  function compaTrungTruc(A, B, ketLuan) {
+  /* giuDuong: đường trung trực là hình cần vẽ; nếu chỉ tìm trung điểm thì đường ấy cũng là nét phụ. */
+  function compaTrungTruc(A, B, ketLuan, giuDuong, xoa) {
     const d = dai(A, B), r = Math.round(d * 0.64), M = giua(A, B), h = Math.sqrt(r * r - d * d / 4), C = P(M.x, M.y - h), D = P(M.x, M.y + h), a = Math.atan2(h, d / 2) / RAD_;
     return [
-      b('Open the compass to a radius greater than half of segment $AB$.', p => ({ tool: compa(A, P(A.x + 30 + (r - 30) * pha(p, 0.15, 0.85), A.y), pha(p, 0, 0.15)), ink: p > 0.85 ? ghiChu(P(A.x, 40), 'radius &gt; AB : 2') : '' })),
+      b('Open the compass to a radius greater than half of segment $AB$.', p => ({ tool: compa(A, P(A.x + 30 + (r - 30) * pha(p, 0.15, 0.85), A.y), pha(p, 0, 0.15)), ink: p > 0.85 ? tam(ghiChu(P(A.x, 40), 'radius &gt; AB : 2')) : '' })),
       b('Put the needle at $A$ and swing one arc above and one arc below $AB$.', p => quay(A, r, [[-a - 16, -a + 16], [a - 16, a + 16]], p)),
-      b('Keep the same radius, put the needle at $B$ and swing two arcs cutting the first two at $C$ and $D$.', p => { const q = quay(B, r, [[180 + a + 16, 180 + a - 16], [180 - a + 16, 180 - a - 16]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(C, 'C', -18, -6) + diem(D, 'D', -18, 16) : '') }; }),
-      b('Place the ruler through $C$ and $D$, draw line $CD$; it cuts $AB$ at $M$.', p => { const tren = P(M.x, C.y - 40), duoi = P(M.x, D.y + 30), k = keThuoc(tren, duoi, p, -1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? diem(M, 'M', -20, 24, 'do_') : '') }; }),
-      b(ketLuan, () => ({ ink: vach(A, M) + vach(M, B) + gocVuong(M, 0, -90) }))
+      b('Keep the same radius, put the needle at $B$ and swing two arcs cutting the first two at $C$ and $D$.', p => { const q = quay(B, r, [[180 + a + 16, 180 + a - 16], [180 - a + 16, 180 - a - 16]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(C, 'C', -18, -6) + diem(D, 'D', -18, 16)) : '') }; }),
+      b('Place the ruler through $C$ and $D$, draw line $CD$; it cuts $AB$ at $M$.', p => { const tren = P(M.x, C.y - 40), duoi = P(M.x, D.y + 30), k = keThuoc(tren, duoi, p, -1); return { tool: k.tool, ink: (giuDuong ? k.ink : tam(k.ink)) + (p > 0.99 ? diem(M, 'M', -20, 24, 'do_') : '') }; }),
+      b(ketLuan, () => ({ ink: vach(A, M) + vach(M, B) + (giuDuong ? gocVuong(M, 0, -90) + chu(P(M.x - 18, C.y - 32), 'd') : tam(gocVuong(M, 0, -90))) })),
+      xoaPhu(xoa)
     ];
   }
 
@@ -128,12 +136,13 @@ const VeHinh = (() => {
           ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250), M = giua(A, B);
             return { nen: veAB(A, B), buoc: [
               b('Lay the ruler along segment $AB$ with the $0$ mark on point $A$.', p => ({ tool: thuoc(add(A, P(0, (1 - pha(p, 0, 0.8)) * 120)), add(B, P(0, (1 - pha(p, 0, 0.8)) * 120)), 1, pha(p, 0, 0.5)) })),
-              b(`Read the mark at point $B$: $AB = ${L}$ cm.`, p => ({ tool: thuoc(A, B) + (p > 0.3 ? `<circle class="nhan" cx="${B.x}" cy="${B.y + 30}" r="${f2(15 + 4 * Math.sin(p * 12))}"/>` : ''), ink: p > 0.6 ? ghiChu(P(M.x, A.y - 46), `AB = ${L} cm`) : '' })),
+              b(`Read the mark at point $B$: $AB = ${L}$ cm.`, p => ({ tool: thuoc(A, B) + (p > 0.3 ? `<circle class="nhan" cx="${B.x}" cy="${B.y + 30}" r="${f2(15 + 4 * Math.sin(p * 12))}"/>` : ''), ink: p > 0.6 ? tam(ghiChu(P(M.x, A.y - 46), `AB = ${L} cm`)) : '' })),
               b(`Take half: $${L} : 2 = ${so(L / 2).replace(',', '.')}$ (cm). Mark point $M$ on $AB$ at the $${so(L / 2).replace(',', '.')}$ cm.`, p => { const c = cham(M, 'M', 0, -18, p); return { ink: c.ink, tool: thuoc(A, B) + c.tool }; }),
-              b(`Remove the ruler. $M$ is the midpoint of $AB$: $MA = MB = ${so(L / 2).replace(',', '.')}$ cm.`, () => ({ ink: vach(A, M) + vach(M, B) + ghiChu(P((A.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) + ghiChu(P((B.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) }))
+              b(`Remove the ruler. $M$ is the midpoint of $AB$: $MA = MB = ${so(L / 2).replace(',', '.')}$ cm.`, () => ({ ink: vach(A, M) + vach(M, B) + ghiChu(P((A.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) + ghiChu(P((B.x + M.x) / 2, A.y + 34), `${so(L / 2)} cm`) })),
+              xoaPhu('Erase the measurement note. Only segment $AB$, its midpoint $M$ and the mark $MA = MB$ remain.')
             ] }; } },
         { ten: 'Compass and ruler', dc: 'Compass, straightedge, pencil',
-          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, '$M$ is the midpoint of $AB$: $MA = MB$. No measuring needed.') }; } }
+          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, '$M$ is the midpoint of $AB$: $MA = MB$. No measuring needed.', false, 'Erase the arcs, points $C$, $D$ and line $CD$. Only segment $AB$ and its midpoint $M$ remain.') }; } }
       ]
     },
     {
@@ -145,10 +154,11 @@ const VeHinh = (() => {
             const nen = duong(O, X) + duong(O, Y) + diem(O, 'O', -14, 24) + chu(add(X, P(16, 6)), 'x') + chu(polar(O, 410, -al), 'y');
             return { nen, buoc: [
               b('Put the centre of the protractor on vertex $O$, with the $0°$ line along side $Ox$.', p => ({ tool: thuocDo(add(O, P(0, (1 - pha(p, 0, 0.8)) * -90)), 0, -1, pha(p, 0, 0.5)) })),
-              b(`Read the measure where side $Oy$ falls: $\\widehat{xOy} = ${al}°$.`, p => ({ tool: thuocDo(O, 0, -1, 1, p > 0.3 ? al : null), ink: p > 0.6 ? goc(O, 40, 0, -al, '', 'goc') + ghiChu(P(O.x + 200, O.y + 34), `angle xOy = ${al}°`) : '' })),
-              b(`Take half: $${al}° : 2 = ${al / 2}°$. Mark point $N$ exactly at the $${al / 2}°$.`, p => { const c = cham(N, 'N', 18, -8, p); return { ink: c.ink, tool: thuocDo(O, 0, -1, 1, al / 2) + c.tool }; }),
+              b(`Read the measure where side $Oy$ falls: $\\widehat{xOy} = ${al}°$.`, p => ({ tool: thuocDo(O, 0, -1, 1, p > 0.3 ? al : null), ink: p > 0.6 ? tam(goc(O, 40, 0, -al, '', 'goc') + ghiChu(P(O.x + 200, O.y + 34), `angle xOy = ${al}°`)) : '' })),
+              b(`Take half: $${al}° : 2 = ${al / 2}°$. Mark point $N$ exactly at the $${al / 2}°$.`, p => { const c = cham(N, 'N', 18, -8, p); return { ink: tam(c.ink), tool: thuocDo(O, 0, -1, 1, al / 2) + c.tool }; }),
               b('Remove the protractor. Use the straightedge to draw ray $Oz$ through point $N$.', p => { const k = keThuoc(O, Z, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? chu(polar(O, 412, -al / 2), 'z') : '') }; }),
-              b(`$Oz$ is the bisector of $\\widehat{xOy}$: $\\widehat{xOz} = \\widehat{zOy} = ${al / 2}°$.`, () => ({ ink: goc(O, 70, 0, -al / 2, `${al / 2}°`, 'goc1') + goc(O, 70, -al / 2, -al, `${al / 2}°`, 'goc1') }))
+              b(`$Oz$ is the bisector of $\\widehat{xOy}$: $\\widehat{xOz} = \\widehat{zOy} = ${al / 2}°$.`, () => ({ ink: gocBang(O, 70, 0, -al / 2, -al, `${al / 2}°`) })),
+              xoaPhu('Erase point $N$ and the measurement notes. Only angle $xOy$, the bisector $Oz$ and the equal-angle marks remain.')
             ] }; } },
         { ten: 'Compass and ruler', dc: 'Compass, straightedge, pencil',
           ve: al => { const O = P(200, 420), X = P(690, 420), Y = polar(O, 390, -al), r = 190, A = polar(O, r, 0), B = polar(O, r, -al);
@@ -156,11 +166,12 @@ const VeHinh = (() => {
             const aC = huong(A, C), bC = huong(B, C);
             const nen = duong(O, X) + duong(O, Y) + diem(O, 'O', -14, 24) + chu(add(X, P(16, 6)), 'x') + chu(polar(O, 410, -al), 'y');
             return { nen, buoc: [
-              b('Put the needle at $O$ and swing an arc cutting $Ox$ at $A$ and $Oy$ at $B$.', p => { const q = quay(O, r, [[10, -al - 10]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(A, 'A', 6, 24) + diem(B, 'B', -20, -6) : '') }; }),
+              b('Put the needle at $O$ and swing an arc cutting $Ox$ at $A$ and $Oy$ at $B$.', p => { const q = quay(O, r, [[10, -al - 10]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(A, 'A', 6, 24) + diem(B, 'B', -20, -6)) : '') }; }),
               b('Put the needle at $A$ and swing an arc inside the angle.', p => quay(A, r2, [[aC + 18, aC - 18]], p)),
-              b('Keep the same radius, put the needle at $B$ and swing an arc cutting the last one at $C$.', p => { const q = quay(B, r2, [[bC - 18, bC + 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(C, 'C', 4, -18, 'do_') : '') }; }),
+              b('Keep the same radius, put the needle at $B$ and swing an arc cutting the last one at $C$.', p => { const q = quay(B, r2, [[bC - 18, bC + 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(C, 'C', 4, -18, 'do_')) : '') }; }),
               b('Use the straightedge to draw ray $OC$. Name it $Oz$.', p => { const k = keThuoc(O, Z, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? chu(add(Z, P(16, -6)), 'z') : '') }; }),
-              b('$Oz$ bisects angle $xOy$, because $ΔOAC = ΔOBC$ (side – side – side).', () => ({ ink: goc(O, 62, 0, -al / 2, '', 'goc1') + goc(O, 70, -al / 2, -al, '', 'goc1') + vach(O, A) + vach(O, B) + duong(A, C, 'phu') + duong(B, C, 'phu') + vach(A, C, 2) + vach(B, C, 2) }))
+              b('$Oz$ bisects angle $xOy$, because $ΔOAC = ΔOBC$ (side – side – side).', () => ({ ink: gocBang(O, 66, 0, -al / 2, -al) + tam(vach(O, A) + vach(O, B) + duong(A, C, 'phu') + duong(B, C, 'phu') + vach(A, C, 2) + vach(B, C, 2)) })),
+              xoaPhu('Erase the arcs, points $A$, $B$, $C$ and the dashed lines. Only angle $xOy$ and the bisector $Oz$ remain.')
             ] }; } }
       ]
     },
@@ -171,20 +182,22 @@ const VeHinh = (() => {
         { ten: 'Straightedge', dc: 'Straightedge with centimetre marks, pencil',
           ve: k => { const T = TG[k], { A, B, C } = T, M = giua(B, C), L = dai(B, C) / U, N = giua(C, A), Pt = giua(A, B), G = P((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
             return { nen: veTG(T), buoc: [
-              b('Lay the ruler along side $BC$ with the $0$ mark on $B$, and measure $BC$.', p => ({ tool: thuoc(add(B, P(0, (1 - pha(p, 0, 0.7)) * 90)), add(C, P(0, (1 - pha(p, 0, 0.7)) * 90)), 1, pha(p, 0, 0.5)), ink: p > 0.75 ? ghiChu(P(M.x + 90, B.y - 14), `BC = ${so(L)} cm`) : '' })),
+              b('Lay the ruler along side $BC$ with the $0$ mark on $B$, and measure $BC$.', p => ({ tool: thuoc(add(B, P(0, (1 - pha(p, 0, 0.7)) * 90)), add(C, P(0, (1 - pha(p, 0, 0.7)) * 90)), 1, pha(p, 0, 0.5)), ink: p > 0.75 ? tam(ghiChu(P(M.x + 90, B.y - 14), `BC = ${so(L)} cm`)) : '' })),
               b(`Mark the midpoint $M$ of $BC$ at the $${so(L / 2).replace(',', '.')}$ cm.`, p => { const c = cham(M, 'M', 0, 28, p); return { ink: c.ink, tool: thuoc(B, C) + c.tool }; }),
               b('Lay the ruler through $A$ and $M$ and draw segment $AM$.', p => keThuoc(A, M, p, -1)),
               b('$AM$ is the median to side $BC$. Mark $MB = MC$.', () => ({ ink: vach(B, M) + vach(M, C) })),
-              b('Draw $BN$, $CP$ the same way: the three medians meet at the centroid $G$, and $AG = \\frac{2}{3}AM$.', p => ({ ink: duong(B, N, 'net2', pha(p, 0, 0.45)) + duong(C, Pt, 'net2', pha(p, 0.35, 0.8)) + (p > 0.45 ? diem(N, 'N', 18, -8) + vach(C, N, 2) + vach(N, A, 2) : '') + (p > 0.8 ? diem(Pt, 'P', -20, -4) + vach(A, Pt, 3) + vach(Pt, B, 3) + diem(G, 'G', 20, -8, 'do_') : '') }))
+              b('Draw $BN$, $CP$ the same way: the three medians meet at the centroid $G$, and $AG = \\frac{2}{3}AM$.', p => ({ ink: duong(B, N, 'net2', pha(p, 0, 0.45)) + duong(C, Pt, 'net2', pha(p, 0.35, 0.8)) + (p > 0.45 ? diem(N, 'N', 18, -8) + vach(C, N, 2) + vach(N, A, 2) : '') + (p > 0.8 ? diem(Pt, 'P', -20, -4) + vach(A, Pt, 3) + vach(Pt, B, 3) + diem(G, 'G', 20, -8, 'do_') : '') })),
+              xoaPhu('Erase the measurement note. Keep the medians, the centroid $G$ and the equal-segment marks.')
             ] }; } },
         { ten: 'Compass and ruler', dc: 'Compass, straightedge, pencil',
           ve: k => { /* nâng tam giác lên để hai cung phía dưới BC còn nằm trên giấy */ const nang = q => add(q, P(0, -55)), T = { A: nang(TG[k].A), B: nang(TG[k].B), C: nang(TG[k].C) }, { A, B, C } = T, M = giua(B, C), d = dai(B, C), r = Math.round(d * 0.56), h = Math.sqrt(r * r - d * d / 4), E = P(M.x, M.y - h), F = P(M.x, M.y + h), a = Math.atan2(h, d / 2) / RAD_;
             return { nen: veTG(T), buoc: [
               b('Open the compass to more than half of side $BC$. Put the needle at $B$ and swing one arc above and one below.', p => quay(B, r, [[-a - 9, -a + 9], [a - 9, a + 9]], p)),
               b('Keep the same radius, put the needle at $C$ and swing two arcs cutting the first two.', p => quay(C, r, [[180 + a + 9, 180 + a - 9], [180 - a + 9, 180 - a - 9]], p)),
-              b('Lay the ruler through the two meeting points and draw a light line cutting $BC$ at the midpoint $M$.', p => { const tren = P(M.x, E.y - 24), duoi = P(M.x, F.y + 20), k_ = keThuoc(tren, duoi, p, 1); return { tool: k_.tool, ink: duong(tren, duoi, 'phu', pha(p, 0.4, 1)) + (p > 0.99 ? diem(M, 'M', -18, 26, 'do_') : '') }; }),
+              b('Lay the ruler through the two meeting points and draw a light line cutting $BC$ at the midpoint $M$.', p => { const tren = P(M.x, E.y - 24), duoi = P(M.x, F.y + 20), k_ = keThuoc(tren, duoi, p, 1); return { tool: k_.tool, ink: tam(duong(tren, duoi, 'phu', pha(p, 0.4, 1))) + (p > 0.99 ? diem(M, 'M', -18, 26, 'do_') : '') }; }),
               b('Draw segment $AM$.', p => keThuoc(A, M, p, -1)),
-              b('$AM$ is the median to side $BC$: $MB = MC$.', () => ({ ink: vach(B, M) + vach(M, C) }))
+              b('$AM$ is the median to side $BC$: $MB = MC$.', () => ({ ink: vach(B, M) + vach(M, C) })),
+              xoaPhu('Erase the arcs and the dashed line. Only triangle $ABC$, the midpoint $M$ and the median $AM$ remain.')
             ] }; } }
       ]
     },
@@ -202,7 +215,7 @@ const VeHinh = (() => {
               b('$d ⊥ AB$ at the midpoint $M$, so $d$ is the perpendicular bisector of $AB$.', () => ({ ink: gocVuong(M, 0, -90) + vach(A, M) + vach(M, B) }))
             ] }; } },
         { ten: 'Compass and ruler', dc: 'Compass, straightedge, pencil',
-          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, 'Line $CD$ is perpendicular to $AB$ at its midpoint $M$: it is the perpendicular bisector of $AB$.') }; } }
+          ve: L => { const A = P(380 - L * U / 2, 250), B = P(380 + L * U / 2, 250); return { nen: veAB(A, B), buoc: compaTrungTruc(A, B, 'Line $CD$ (call it $d$) is perpendicular to $AB$ at its midpoint $M$: $d$ is the perpendicular bisector of $AB$.', true, 'Erase the arcs and points $C$, $D$. Only segment $AB$ and the perpendicular bisector $d$ remain.') }; } }
       ]
     },
     {
@@ -229,20 +242,22 @@ const VeHinh = (() => {
           ve: al => { const T = tgGoc(al), { A, B, C } = T, aC = huong(A, C), D = giaoDuong(A, polar(A, 100, aC + al / 2), B, C), N = polar(A, 158, aC + al / 2), R = 132;
             return { nen: veTG(T), buoc: [
               b('Put the centre of the protractor on vertex $A$, with the $0°$ line along side $AC$.', p => ({ tool: thuocDo(add(A, P(0, (1 - pha(p, 0, 0.8)) * -40)), aC, 1, pha(p, 0, 0.5), null, R) })),
-              b(`Read the measure where side $AB$ falls: $\\widehat{BAC} = ${al}°$.`, p => ({ tool: thuocDo(A, aC, 1, 1, p > 0.3 ? al : null, R), ink: p > 0.6 ? ghiChu(P(A.x + 190, A.y + 10), `angle A = ${al}°`) : '' })),
-              b(`Take half: $${al}° : 2 = ${al / 2}°$. Mark a point at the $${al / 2}°$.`, p => { const c = cham(N, '', 0, 0, p); return { ink: c.ink, tool: thuocDo(A, aC, 1, 1, al / 2, R) + c.tool }; }),
+              b(`Read the measure where side $AB$ falls: $\\widehat{BAC} = ${al}°$.`, p => ({ tool: thuocDo(A, aC, 1, 1, p > 0.3 ? al : null, R), ink: p > 0.6 ? tam(ghiChu(P(A.x + 190, A.y + 10), `angle A = ${al}°`)) : '' })),
+              b(`Take half: $${al}° : 2 = ${al / 2}°$. Mark a point at the $${al / 2}°$.`, p => { const c = cham(N, '', 0, 0, p); return { ink: tam(c.ink), tool: thuocDo(A, aC, 1, 1, al / 2, R) + c.tool }; }),
               b('Use the straightedge to draw from $A$ through that point, cutting side $BC$ at $D$.', p => { const k = keThuoc(A, D, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? diem(D, 'D', 0, 30, 'do_') : '') }; }),
-              b(`$AD$ is an angle bisector of triangle $ABC$: $\\widehat{BAD} = \\widehat{DAC} = ${al / 2}°$.`, () => ({ ink: goc(A, 46, aC, aC + al / 2, `${al / 2}°`, 'goc1') + goc(A, 54, aC + al / 2, aC + al, `${al / 2}°`, 'goc1') }))
+              b(`$AD$ is an angle bisector of triangle $ABC$: $\\widehat{BAD} = \\widehat{DAC} = ${al / 2}°$.`, () => ({ ink: gocBang(A, 48, aC, aC + al / 2, aC + al, `${al / 2}°`) })),
+              xoaPhu('Erase the helper dot and the measurement note. Only triangle $ABC$, the angle bisector $AD$ and the equal-angle marks remain.')
             ] }; } },
         { ten: 'Compass and ruler', dc: 'Compass, straightedge, pencil',
           ve: al => { const T = tgGoc(al), { A, B, C } = T, aC = huong(A, C), aB = huong(A, B), r = 130, F = polar(A, r, aC), E = polar(A, r, aB);
             const nua = r * Math.sin(al / 2 * RAD_), r2 = Math.round(Math.max(95, nua * 1.18)), ak = r * Math.cos(al / 2 * RAD_) + Math.sqrt(r2 * r2 - nua * nua), K = polar(A, ak, aC + al / 2), D = giaoDuong(A, K, B, C);
             return { nen: veTG(T), buoc: [
-              b('Put the needle at $A$ and swing an arc cutting side $AB$ at $E$ and side $AC$ at $F$.', p => { const q = quay(A, r, [[aC - 12, aB + 12]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(E, 'E', -20, -2) + diem(F, 'F', 20, -2) : '') }; }),
+              b('Put the needle at $A$ and swing an arc cutting side $AB$ at $E$ and side $AC$ at $F$.', p => { const q = quay(A, r, [[aC - 12, aB + 12]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(E, 'E', -20, -2) + diem(F, 'F', 20, -2)) : '') }; }),
               b('Put the needle at $F$ and swing an arc inside the triangle.', p => { const h = huong(F, K); return quay(F, r2, [[h - 18, h + 18]], p); }),
-              b('Keep the same radius, put the needle at $E$ and swing an arc cutting the last one at $K$.', p => { const h = huong(E, K), q = quay(E, r2, [[h + 18, h - 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? diem(K, 'K', 20, 4) : '') }; }),
+              b('Keep the same radius, put the needle at $E$ and swing an arc cutting the last one at $K$.', p => { const h = huong(E, K), q = quay(E, r2, [[h + 18, h - 18]], p); return { tool: q.tool, ink: q.ink + (p > 0.98 ? tam(diem(K, 'K', 20, 4)) : '') }; }),
               b('Draw ray $AK$, cutting side $BC$ at $D$.', p => { const k = keThuoc(A, D, p, 1); return { tool: k.tool, ink: k.ink + (p > 0.99 ? diem(D, 'D', 0, 30, 'do_') : '') }; }),
-              b('$AD$ is an angle bisector of triangle $ABC$: $\\widehat{BAD} = \\widehat{DAC}$.', () => ({ ink: goc(A, 40, aC, aC + al / 2, '', 'goc1') + goc(A, 48, aC + al / 2, aC + al, '', 'goc1') }))
+              b('$AD$ is an angle bisector of triangle $ABC$: $\\widehat{BAD} = \\widehat{DAC}$.', () => ({ ink: gocBang(A, 44, aC, aC + al / 2, aC + al) })),
+              xoaPhu('Erase the arcs and points $E$, $F$, $K$. Only triangle $ABC$ and the angle bisector $AD$ remain.')
             ] }; } }
       ]
     }
@@ -275,6 +290,8 @@ const VeHinh = (() => {
     });
     /* Bước vừa xong vẫn giữ dụng cụ để học sinh nhìn cách đặt; bước cuối thì cất hết. */
     if (st.k > 0 && st.p >= 1 && st.k < ve.buoc.length) tool = ve.buoc[st.k - 1].draw(0.9999).tool;
+    const dang = st.k > 0 && ve.buoc[st.k - 1].xoa;
+    svg.style.setProperty('--tam', dang ? f2(1 - muot(st.p)) : 1);
     svg.innerHTML = `<g class="ink">${ink}</g><g class="tools">${tool}</g>`;
   }
   function nut() {

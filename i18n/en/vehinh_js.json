@@ -104,6 +104,16 @@
   "Thoát toàn màn hình": "Exit full screen",
   "Toàn màn hình": "Full screen",
   "\">Cách vẽ: ": "\">How to draw: ",
-  "Nhanh hơn": "Fast"
+  "Nhanh hơn": "Fast",
+  "Xoá số đo ghi tạm. Hình cuối chỉ còn đoạn $AB$, trung điểm $M$ và kí hiệu $MA = MB$.": "Erase the measurement note. Only segment $AB$, its midpoint $M$ and the mark $MA = MB$ remain.",
+  "Xoá các cung tròn, hai điểm $C$, $D$ và đường thẳng $CD$. Chỉ còn đoạn $AB$ và trung điểm $M$.": "Erase the arcs, points $C$, $D$ and line $CD$. Only segment $AB$ and its midpoint $M$ remain.",
+  "Xoá điểm $N$ và số đo ghi tạm. Chỉ còn góc $xOy$, tia phân giác $Oz$ và kí hiệu hai góc bằng nhau.": "Erase point $N$ and the measurement notes. Only angle $xOy$, the bisector $Oz$ and the equal-angle marks remain.",
+  "Xoá các cung tròn, các điểm $A$, $B$, $C$ và nét đứt. Chỉ còn góc $xOy$ và tia phân giác $Oz$.": "Erase the arcs, points $A$, $B$, $C$ and the dashed lines. Only angle $xOy$ and the bisector $Oz$ remain.",
+  "Xoá số đo ghi tạm. Giữ lại các đường trung tuyến, trọng tâm $G$ và kí hiệu các đoạn bằng nhau.": "Erase the measurement note. Keep the medians, the centroid $G$ and the equal-segment marks.",
+  "Xoá các cung tròn và nét đứt. Chỉ còn tam giác $ABC$, trung điểm $M$ và trung tuyến $AM$.": "Erase the arcs and the dashed line. Only triangle $ABC$, the midpoint $M$ and the median $AM$ remain.",
+  "Đường thẳng $CD$ (đặt tên là $d$) vuông góc với $AB$ tại trung điểm $M$: $d$ là đường trung trực của $AB$.": "Line $CD$ (call it $d$) is perpendicular to $AB$ at its midpoint $M$: $d$ is the perpendicular bisector of $AB$.",
+  "Xoá các cung tròn và hai điểm $C$, $D$. Chỉ còn đoạn $AB$ và đường trung trực $d$.": "Erase the arcs and points $C$, $D$. Only segment $AB$ and the perpendicular bisector $d$ remain.",
+  "Xoá điểm chấm phụ và số đo ghi tạm. Chỉ còn tam giác $ABC$, đường phân giác $AD$ và kí hiệu hai góc bằng nhau.": "Erase the helper dot and the measurement note. Only triangle $ABC$, the angle bisector $AD$ and the equal-angle marks remain.",
+  "Xoá các cung tròn và các điểm $E$, $F$, $K$. Chỉ còn tam giác $ABC$ và đường phân giác $AD$.": "Erase the arcs and points $E$, $F$, $K$. Only triangle $ABC$ and the angle bisector $AD$ remain."
  }
 }
