@@ -61,7 +61,7 @@ BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam
   example: ["AM là trung tuyến dài 9 cm, G là trọng tâm. Tính AG, GM.", "AG = 2/3 · 9 = 6 cm.", "GM = 9 − 6 = 3 cm."],
   mistakes: ["Viết GM = 2/3 AM. Đúng là GM = 1/3 AM.", "Nhầm giao điểm ba phân giác cách đều ba đỉnh; nó cách đều ba cạnh."],
   check: [["G là trọng tâm, BG = 8 cm. Trung tuyến BN dài bao nhiêu?", "12 cm."]],
-  sims: [["dong-quy", { loai: "tt" }, "trung tuyến"], ["dong-quy", { loai: "pg" }, "phân giác"]],
+  sims: [["dong-quy", {}, "trung tuyến"], ["phan-giac-tam-giac", {}, "phân giác"]],
   ex: [
     E("9.20", 76, "ΔABC có trung tuyến BN, CP, trọng tâm G. Điền số: BG = ? BN, CG = ? CP; BG = ? GN, CG = ? GP.", ["BG = 2/3 BN; CG = 2/3 CP.", "BG = 2 GN; CG = 2 GP."], "A 80,10; B 10,110; C 170,110; N 125,60 ne; P 45,60 nw; G 86.7,76.7 n; s A B C A; s B N; s C P; p G"),
     E("9.21", 76, "Chứng minh: a) tam giác cân có hai trung tuyến ứng với hai cạnh bên bằng nhau; b) tam giác có hai trung tuyến bằng nhau thì cân.", ["a) ΔABC cân tại A, trung tuyến BM, CN. AM = AN (nửa hai cạnh bằng nhau), AB = AC, góc A chung nên ΔABM = ΔACN (c.g.c), BM = CN.", "b) Cho BM = CN, G là trọng tâm: GB = 2/3 BM = 2/3 CN = GC, GN = GM.", "ΔBGN = ΔCGM (c.g.c, góc đối đỉnh) nên BN = CM, suy ra AB = AC."], "A 80,10; B 20,120; C 140,120; M 110,65 ne; N 50,65 nw; G 80,83.3 n; s A B C A; s B M; s C N"),
@@ -78,7 +78,7 @@ BOOK.push({ name: "Chương IX. Quan hệ giữa các yếu tố trong một tam
   example: ["ΔABC vuông tại A, M là trung điểm BC. Điểm nào cách đều ba đỉnh?", "Kẻ trung trực của AB, nó đi qua M.", "Tương tự với AC, nên MA = MB = MC: M cách đều ba đỉnh."],
   mistakes: ["Nhầm đường cao với trung trực: đường cao đi qua đỉnh, trung trực không nhất thiết.", "Vẽ đường cao của tam giác tù mà không kéo dài cạnh."],
   check: [["Trực tâm của tam giác vuông ở đâu?", "Ở đỉnh góc vuông."]],
-  sims: [["dong-quy", { loai: "tr" }, "trung trực"], ["dong-quy", { loai: "dc", dang: "tu" }, "đường cao"]],
+  sims: [["dong-quy-cao", {}, "trung trực"], ["duong-cao", {}, "đường cao"]],
   ex: [
     E("9.26", 81, "H là trực tâm của ΔABC không vuông. Tìm trực tâm các tam giác HBC, HCA, HAB.", ["Trong ΔHBC: BA ⊥ HC và CA ⊥ HB nên A là trực tâm.", "Tương tự: trực tâm ΔHCA là B, trực tâm ΔHAB là C."], "A 70,10; B 10,110; C 160,110; H 70,56 e; s A B C A; d H A; d H B; d H C"),
     E("9.27", 81, "ΔABC có ^A = 100°, trực tâm H. Tính ^BHC.", ["Vì góc A tù, H nằm ngoài tam giác. Gọi E, F là chân đường cao từ B, C (nằm trên tia đối của AC, AB).", "ΔABE vuông tại E có ^BAE = 80° nên ^ABE = 10°.", "ΔBFH vuông tại F nên ^BHF = 90° − 10° = 80°. Vậy ^BHC = 80°."]),
