@@ -171,10 +171,21 @@ const Report = (() => {
   }
   /* Công thức lọc: chỉ những câu trả lời đã mã hoá mới được đưa sang trang tính công bố. */
   const CONG_THUC = `=FILTER('Form Responses 1'!B:B; LEFT('Form Responses 1'!B:B; 5)="HH7E.")`;
+  /* Lần đọc gần nhất thấy gì trong bảng công bố: để biết số liệu đang tắc ở khâu nào. */
+  function tinhTrang() {
+    const t = Sync.tinhTrang();
+    if (!t) return '';
+    const canh = [];
+    if (t.lo) canh.push('The link publishes the whole response sheet, which can expose student names. Stop publishing, then publish only the XemTrang sheet.');
+    if (t.ct) canh.push('The formula in the XemTrang sheet shows an error. Check the name of the response sheet in the formula.');
+    else if (!t.co) canh.push('The published sheet has no results yet. Open the XemTrang sheet: cell A1 should show rows starting with HH7E. If it shows #N/A, no new result has reached the form.');
+    if (t.hong) canh.push(`There are ${t.hong} results that this view code cannot open.`);
+    return (t.co ? `<p>The published sheet holds <b>${t.co}</b> results sent from student devices.${t.moi ? ` Latest student activity: <b>${date(t.moi)}</b>.` : ''}</p>` : '') + canh.map(c => `<p class="r-canh">⚠ ${c}</p>`).join('');
+  }
   function bieuMau() {
     const last = Sync.lastPull();
-    if (Sync.bang()) return `<section class="r-connect"><p><b>✔ Auto-update is on.</b> The page reads the published sheet every 5 minutes; press Update now to see it straight away. <span class="r-when">${last ? `Last update: ${date(last)}.` : 'Not loaded yet.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Update now</button><button type="button" data-act="resync">Reload everything</button><button type="button" data-act="bang-tat">Turn auto-update off</button></div></section>`;
-    return `<section class="r-connect"><p><b>✔ Collecting results through a Google Form.</b> Turn on auto-update once on this device and the figures appear here by themselves.</p>
+    if (Sync.bang()) return `<section class="r-connect"><p><b>✔ Auto-update is on.</b> The page reads the published sheet every 5 minutes; press Update now to see it straight away. <span class="r-when">${last ? `Last update: ${date(last)}.` : 'Not loaded yet.'}</span></p>${tinhTrang()}<div class="btns"><button type="button" class="main" data-act="sync">Update now</button><button type="button" data-act="resync">Reload everything</button><button type="button" data-act="bang-tat">Turn auto-update off</button></div></section>`;
+    return `<section class="r-connect"><p class="r-canh"><b>⚠ Auto-update is not on for this device, so the figures below only include students who signed in on this device.</b></p><p>Results from other devices are still sent to the Google Form. Turn it on once on this device and the figures appear here by themselves.</p>
       <ol class="r-steps"><li>In your spreadsheet add a new sheet named <b>XemTrang</b> and paste this formula into cell A1: <code>${esc(CONG_THUC)}</code> <button type="button" data-act="bang-ct">Copy the formula</button></li>
       <li>Choose <b>File → Share → Publish to web</b>, pick <b>XemTrang</b> and the <b>.csv</b> format, press <b>Publish</b> and copy the link.</li>
       <li>Paste the link and your view code into the two boxes below.</li></ol>
@@ -194,12 +205,13 @@ const Report = (() => {
       : `<label for="r-code"><b>Read code</b> (the code you set in Apps Script). Enter it only on your own device.</label><div class="r-code"><input type="password" id="r-code" autocomplete="off"><button type="button" class="main" data-act="sync">Load results</button></div>`}</section>`;
   }
   const WHY = { bang: 'Could not read the published sheet. Check the link (the .csv format) and your network.', 'sai-ma-xem': 'The view code is not right.', 'sai-ma': 'Wrong read code.', 'chua-dat-ma': 'The teacher code in Apps Script has not been changed (at least 8 characters).', khoa: 'Too many wrong codes. Wait 10 minutes and try again.' };
-  let pulling = false;
+  let pulling = false, daVe = '';
+  const doiTinhTrang = () => JSON.stringify(Sync.tinhTrang()) !== daVe;
   /* Tải phần mới từ Google Trang tính; chỉ vẽ lại khi giáo viên không đang gõ dở. */
-  async function sync(all = false, quiet = false) {
+  async function sync(all = false, quiet = false, cach = 300000) {
     if (!(Sync.reads ? Sync.code() : Sync.bang()) || pulling || !Auth.isTeacher()) return;
     /* Bảng công bố của Google chỉ đổi vài phút một lần, nên tự tải cách nhau ít nhất 5 phút. */
-    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < 300000) return;
+    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < cach) return;
     pulling = true;
     let msg = '', got = 0;
     if (!quiet) say('Loading results…');
@@ -211,7 +223,7 @@ const Report = (() => {
     pulling = false;
     const el = root(), box = el.querySelector('#r-in'), typing = box?.value || el.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (el.hidden || !Auth.isTeacher()) return;
-    if (quiet && (!got || typing)) { const when = el.querySelector('.r-when'); if (when && Sync.lastPull()) when.textContent = `Last update: ${date(Sync.lastPull())}.`; return; }
+    if (quiet && (!got && !doiTinhTrang() || typing)) { const when = el.querySelector('.r-when'); if (when && Sync.lastPull()) when.textContent = `Last update: ${date(Sync.lastPull())}.`; return; }
     redraw(msg);
   }
 
@@ -280,7 +292,7 @@ const Report = (() => {
   const recent = (a, b) => b.lastIn - a.lastIn || byName(a, b);
   const most = f => (a, b) => f(b) - f(a) || byName(a, b);
   const VIEWS = {
-    hs: { title: 'Total student accounts', first: 'tat', has: r => r.s.logins > 0, yes: 'Have visited', no: 'Not visited yet', cols: VISIT, sort: byName },
+    hs: { title: 'Students signed in', first: 'co', today: true, has: r => r.s.logins > 0, yes: 'Signed in', no: 'Not signed in yet', cols: VISIT, sort: recent },
     tc: { title: 'Visits', today: true, has: r => r.s.logins > 0, yes: 'Have visited', no: 'Not visited yet', cols: VISIT, sort: recent },
     bt: { title: 'Exercises done', has: r => r.s.done.size > 0, yes: 'Have done work', no: 'No work yet', sort: most(r => r.p.ex * 1000 + r.p.inner),
       cols: [['Textbook exercises', r => r.p.ex], ['In-lesson items', r => r.p.inner], ['Progress', r => pct(r.p.ex, exTotal())]] },
@@ -313,7 +325,7 @@ const Report = (() => {
   function overview(list) {
     const total = f => list.reduce((n, r) => n + f(r.s), 0), today = byDay(list, 1)[0], tests = list.flatMap(r => r.s.tests);
     return `${hopGop()}<p class="r-lead">Click a figure to see the list of students.</p>${cards([
-      ['Total student accounts', list.length, `${list.filter(r => r.week).length} active · ${new Set(list.map(r => r.u.cls)).size} classes` + (list.some(r => r.off) ? ` · ${list.filter(r => r.off).length} not on the list` : ''), 'hs'],
+      ['Students signed in', list.filter(r => r.s.logins > 0).length, `today: ${list.filter(r => r.lastIn >= midnight(0)).length} · of ${list.length} accounts` + (list.some(r => r.off) ? ` · ${list.filter(r => r.off).length} not on the list` : ''), 'hs'],
       ['Visits', total(s => s.logins), `today: ${today.logins}`, 'tc'],
       ['Textbook exercises done', list.reduce((a, r) => a + r.p.ex, 0), `and ${list.reduce((a, r) => a + r.p.inner, 0)} in-lesson items`, 'bt'],
       ['Tests taken', tests.length, `Average score: ${avg(tests)}/10`, 'kt'],
@@ -454,9 +466,10 @@ const Report = (() => {
     const me = Auth.user(), el = root();
     el.innerHTML = `<div class="r-wrap">${!me ? '<h1>Statistics</h1><p>Sign in to see learning results.</p><div class="btns"><button type="button" class="main" data-act="login">Sign in</button></div>' : me.role === 'gv' ? teacher() : student(me)}
       <p class="r-msg" role="status"${note ? '' : ' hidden'}>${esc(note)}</p></div>`;
+    daVe = JSON.stringify(Sync.tinhTrang());
     applyFind();
   }
-  const open = () => { note = ''; draw(); sync(false, true); };
+  const open = () => { note = ''; draw(); sync(false, true, 60000); };
   const redraw = msg => { const y = root().scrollTop, x = scrollY; note = msg || ''; draw(); root().scrollTop = y; scrollTo(0, x); };
   /* Nút cần bấm hai lần mới làm, tránh xoá nhầm. */
   const sure = btn => { if (btn.dataset.sure) return true; const was = btn.textContent; btn.dataset.sure = 1; btn.textContent = 'Press again to confirm'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = was; }, 5000); return false; };

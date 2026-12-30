@@ -147,12 +147,12 @@ const Auth = (() => {
     return '';
   }
   /* Đăng ký: tên chưa có mã PIN (mới, hoặc có sẵn trong danh sách lớp) thì tạo tài khoản rồi vào học luôn. */
-  async function registerStudent(name, cls, pin, again, keep) {
+  async function registerStudent(name, cls, pin, again, keep, chao = 'You are registered. Enjoy your learning!') {
     const n = clean(name), c = cleanClass(cls);
     if (validName(n) && validClass(c) && (a => a.users[tim(a, n, c)]?.pin)(accounts())) return 'This name is already registered in this class. Choose “Sign in”.';
     if (/^\d{4}$/.test(pin) && pin !== again) return 'The two PINs do not match.';
     const msg = await loginStudent(name, cls, pin, true, keep);
-    if (!msg) emit('You are registered. Enjoy your learning!');
+    if (!msg) emit(chao);
     return msg;
   }
   async function loginTeacher(pw) {
@@ -230,7 +230,7 @@ const Auth = (() => {
   }
 
   /* ---- Hộp đăng nhập ---- */
-  let role = 'hs', mode = 'in'; // mode: 'in' đăng nhập, 'up' đăng ký
+  let role = 'hs', mode = 'in', lanDau = false; // mode: 'in' đăng nhập, 'up' đăng ký; lanDau: em đăng nhập lần đầu trên máy này
   const field = (id, label, attrs) => `<label for="${id}">${label}</label><input id="${id}" ${attrs}>`;
   function draw() {
     const d = document.getElementById('login'), a = accounts();
@@ -241,18 +241,19 @@ const Auth = (() => {
       return;
     }
     const tabs = `<div class="roles" role="group" aria-label="Role"><button type="button" data-role="hs" aria-pressed="${role === 'hs'}">Student</button><button type="button" data-role="gv" aria-pressed="${role === 'gv'}">Teacher</button></div>`;
-    const modes = role === 'hs' ? `<div class="roles modes-in" role="group" aria-label="Sign in or register"><button type="button" data-mode="in" aria-pressed="${mode === 'in'}">Sign in</button><button type="button" data-mode="up" aria-pressed="${mode === 'up'}">Register</button></div>` : '';
+    const modes = role === 'hs' ? `<div class="roles modes-in" role="group" aria-label="Sign in or register"><button type="button" data-mode="in" aria-pressed="${mode === 'in' || lanDau}">Sign in</button><button type="button" data-mode="up" aria-pressed="${mode === 'up' && !lanDau}">Register</button></div>` : '';
     const pin = (id, label, auto) => field(id, label, `type="password" inputmode="numeric" autocomplete="${auto}" maxlength="4"`);
-    const title = role === 'gv' ? (a.teacher ? 'Sign in' : 'Teacher registration') : mode === 'up' ? 'Register' : 'Sign in';
+    const title = role === 'gv' ? (a.teacher ? 'Sign in' : 'Teacher registration') : mode === 'up' && !lanDau ? 'Register' : 'Sign in';
+    const lan = role === 'hs' && lanDau ? '<p class="lg-lan">This is your first time on this device. Check your name and class, enter your PIN again, then press “Start learning”.</p>' : '';
     const body = role === 'hs'
       ? `${field('lg-name', 'Full name', 'autocomplete="off" maxlength="50"')}${field('lg-class', 'Class', 'autocomplete="off" maxlength="10" placeholder="7A"')}${pin('lg-pin', '4-digit PIN', 'off')}${mode === 'up' ? pin('lg-pin2', 'Repeat the PIN', 'off') : ''}
          <label class="lg-keep"><input type="checkbox" id="lg-keep"${a.teacher ? '' : ' checked'}> Keep me signed in on this device</label><p class="small">Untick this on a device you share with others.</p>
-         <p class="small">${mode === 'up' ? 'Choose your own PIN and remember it for next time.' : 'No account yet? Choose “Register” above.'}</p>${Sync.on ? '<p class="small">Your name, class and study activity (sign-ins, work, scores) are sent to your teacher.</p>' : ''}`
+         <p class="small">${lanDau ? 'Your work still counts under this name.' : mode === 'up' ? 'Choose your own PIN and remember it for next time.' : 'Not registered yet? Choose “Register”. Registered on another device? Just sign in with the same name and class.'}</p>${Sync.on ? '<p class="small">Your name, class and study activity (sign-ins, work, scores) are sent to your teacher.</p>' : ''}`
       : a.teacher
         ? `${field('lg-pw', 'Teacher password', 'type="password" autocomplete="current-password"')}<details><summary>Forgot the password</summary><p class="small">Resetting the password deletes all student accounts and results on this device. To go ahead, type XOA in the box below.</p><input id="lg-xoa" autocomplete="off" aria-label="Type XOA to confirm"><button type="button" data-forget>Delete everything and reset</button></details>`
         : `<p class="small">This device has no teacher password yet. Teachers should create one before students use it.</p>${field('lg-pw', 'New password (at least 6 characters)', 'type="password" autocomplete="new-password"')}${field('lg-pw2', 'Repeat password', 'type="password" autocomplete="new-password"')}`;
-    d.innerHTML = `${head(title)}${tabs}${modes}${body}<p class="err" role="alert"></p>
-      <div class="btns"><button type="button" class="main" data-ok>${role === 'gv' ? (a.teacher ? 'Sign in' : 'Create password') : mode === 'up' ? 'Register' : 'Sign in'}</button><button type="button" data-x>Study without signing in</button></div>`;
+    d.innerHTML = `${head(title)}${tabs}${modes}${lan}${body}<p class="err" role="alert"></p>
+      <div class="btns"><button type="button" class="main" data-ok>${role === 'gv' ? (a.teacher ? 'Sign in' : 'Create password') : lanDau ? 'Start learning' : mode === 'up' ? 'Register' : 'Sign in'}</button><button type="button" data-x>${Sync.on && role === 'hs' ? 'Study without signing in (not counted for your teacher)' : 'Study without signing in'}</button></div>`;
   }
   function open(as, how) {
     let d = document.getElementById('login');
@@ -263,11 +264,11 @@ const Auth = (() => {
       d.addEventListener('click', async e => {
         const t = e.target.closest('button'); if (!t) return;
         if (t.dataset.x !== undefined) d.close();
-        else if (t.dataset.role) { role = t.dataset.role; draw(); d.querySelector('input')?.focus(); }
+        else if (t.dataset.role) { role = t.dataset.role; lanDau = false; draw(); d.querySelector('input')?.focus(); }
         else if (t.dataset.mode) {
           /* Đổi giữa đăng nhập và đăng ký vẫn giữ những gì em vừa gõ. */
           const ids = ['lg-name', 'lg-class', 'lg-pin'], kept = ids.map(val), tich = d.querySelector('#lg-keep')?.checked;
-          mode = t.dataset.mode; draw(); ids.forEach((id, i) => { const f = d.querySelector('#' + id); if (f) f.value = kept[i]; });
+          mode = t.dataset.mode; lanDau = false; draw(); ids.forEach((id, i) => { const f = d.querySelector('#' + id); if (f) f.value = kept[i]; });
           if (tich !== undefined) d.querySelector('#lg-keep').checked = tich;
           (d.querySelector(mode === 'up' && kept.every(Boolean) ? '#lg-pin2' : 'input'))?.focus();
         }
@@ -278,17 +279,22 @@ const Auth = (() => {
           t.disabled = true;
           const keep = !!d.querySelector('#lg-keep')?.checked;
           const msg = role === 'gv' ? (accounts().teacher ? await loginTeacher(val('lg-pw')) : await setTeacher(val('lg-pw'), val('lg-pw2')))
-            : mode === 'up' ? await registerStudent(val('lg-name'), val('lg-class'), val('lg-pin'), val('lg-pin2'), keep)
+            : mode === 'up' ? await registerStudent(val('lg-name'), val('lg-class'), val('lg-pin'), val('lg-pin2'), keep, lanDau ? 'Signed in. Enjoy your learning!' : undefined)
             : await loginStudent(val('lg-name'), val('lg-class'), val('lg-pin'), false, keep);
           t.disabled = false;
-          if (msg === 'new') d.querySelector('.err').textContent = 'This device has no account with that name in that class. Check the name and class; if you have not registered yet, choose “Register” above.';
+          if (msg === 'new') {
+            /* Em đăng nhập ở máy khác (ở nhà…): máy chưa có tài khoản. Không chặn, chỉ hỏi lại mã PIN rồi cho vào học. */
+            const ids = ['lg-name', 'lg-class', 'lg-pin'], kept = ids.map(val);
+            mode = 'up'; lanDau = true; draw(); ids.forEach((id, i) => { d.querySelector('#' + id).value = kept[i]; });
+            d.querySelector('#lg-keep').checked = keep; d.querySelector('#lg-pin2').focus();
+          }
           else if (msg) d.querySelector('.err').textContent = msg;
           else d.close();
         }
       });
     }
     if (as) role = as;
-    mode = how || 'in';
+    mode = how || 'in'; lanDau = false;
     draw();
     if (!d.open) d.showModal();
   }

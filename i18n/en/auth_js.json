@@ -62,6 +62,13 @@
   "<details><summary>Quên mật khẩu</summary><p class=\"small\">Đặt lại mật khẩu sẽ xoá toàn bộ tài khoản và kết quả học sinh trên máy này. Muốn làm, hãy gõ XOA vào ô dưới.</p><input id=\"lg-xoa\" autocomplete=\"off\" aria-label=\"Gõ XOA để xác nhận\"><button type=\"button\" data-forget>Xoá hết và đặt lại</button></details>": "<details><summary>Forgot the password</summary><p class=\"small\">Resetting the password deletes all student accounts and results on this device. To go ahead, type XOA in the box below.</p><input id=\"lg-xoa\" autocomplete=\"off\" aria-label=\"Type XOA to confirm\"><button type=\"button\" data-forget>Delete everything and reset</button></details>",
   "Đã đăng xuất. Kết quả học của em đã được lưu.": "Signed out. Your results have been saved.",
   "Chưa xoá gì. Gõ XOA vào ô ngay trên rồi bấm lại.": "Nothing was deleted. Type XOA in the box above and press again.",
-  "<p>Em chưa đăng nhập nên bài vừa làm <b>chưa được ghi cho thầy cô</b>. Đăng nhập rồi đánh dấu lại nhé.</p><div><button type=\"button\" data-vao>Đăng nhập ngay</button><button type=\"button\" data-bo>Để sau</button></div>": "<p>You are not signed in, so this work is <b>not recorded for your teacher</b>. Sign in and tick it again.</p><div><button type=\"button\" data-vao>Sign in now</button><button type=\"button\" data-bo>Later</button></div>"
+  "<p>Em chưa đăng nhập nên bài vừa làm <b>chưa được ghi cho thầy cô</b>. Đăng nhập rồi đánh dấu lại nhé.</p><div><button type=\"button\" data-vao>Đăng nhập ngay</button><button type=\"button\" data-bo>Để sau</button></div>": "<p>You are not signed in, so this work is <b>not recorded for your teacher</b>. Sign in and tick it again.</p><div><button type=\"button\" data-vao>Sign in now</button><button type=\"button\" data-bo>Later</button></div>",
+  "<p class=\"lg-lan\">Đây là lần đầu em vào học trên máy này. Em kiểm tra lại họ tên, lớp, nhập lại mã PIN rồi bấm “Vào học”.</p>": "<p class=\"lg-lan\">This is your first time on this device. Check your name and class, enter your PIN again, then press “Start learning”.</p>",
+  "Việc học của em vẫn được tính chung dưới tên này.": "Your work still counts under this name.",
+  "Chưa đăng ký thì chọn “Đăng ký”. Đã đăng ký ở máy khác thì cứ đăng nhập đúng họ tên, lớp.": "Not registered yet? Choose “Register”. Registered on another device? Just sign in with the same name and class.",
+  "Vào học": "Start learning",
+  "Học không đăng nhập (không tính cho thầy cô)": "Study without signing in (not counted for your teacher)",
+  "Học không đăng nhập": "Study without signing in",
+  "Đăng nhập thành công. Chúc em học vui!": "Signed in. Enjoy your learning!"
  }
 }

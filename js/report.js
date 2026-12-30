@@ -170,10 +170,21 @@ const Report = (() => {
   }
   /* Công thức lọc: chỉ những câu trả lời đã mã hoá mới được đưa sang trang tính công bố. */
   const CONG_THUC = `=FILTER('Câu trả lời biểu mẫu 1'!B:B; LEFT('Câu trả lời biểu mẫu 1'!B:B; 5)="HH7E.")`;
+  /* Lần đọc gần nhất thấy gì trong bảng công bố: để biết số liệu đang tắc ở khâu nào. */
+  function tinhTrang() {
+    const t = Sync.tinhTrang();
+    if (!t) return '';
+    const canh = [];
+    if (t.lo) canh.push('Đường liên kết đang công bố cả trang câu trả lời, có thể lộ tên học sinh. Hãy ngừng công bố, rồi chỉ công bố trang XemTrang.');
+    if (t.ct) canh.push('Công thức trong trang XemTrang đang báo lỗi. Kiểm tra tên trang chứa câu trả lời trong công thức.');
+    else if (!t.co) canh.push('Bảng công bố chưa có kết quả nào. Mở trang XemTrang: ô A1 phải hiện các dòng bắt đầu bằng HH7E. Nếu hiện #N/A thì chưa có kết quả mới nào tới biểu mẫu.');
+    if (t.hong) canh.push(`Có ${t.hong} kết quả không mở được bằng mã xem này.`);
+    return (t.co ? `<p>Bảng công bố đang có <b>${t.co}</b> kết quả do máy học sinh gửi về.${t.moi ? ` Việc mới nhất của học sinh: <b>${date(t.moi)}</b>.` : ''}</p>` : '') + canh.map(c => `<p class="r-canh">⚠ ${c}</p>`).join('');
+  }
   function bieuMau() {
     const last = Sync.lastPull();
-    if (Sync.bang()) return `<section class="r-connect"><p><b>✔ Tự cập nhật đang bật.</b> Trang tự đọc bảng đã công bố 5 phút một lần; muốn xem ngay thì bấm Cập nhật ngay. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-act="bang-tat">Tắt tự cập nhật</button></div></section>`;
-    return `<section class="r-connect"><p><b>✔ Đang gom kết quả qua Google Biểu mẫu.</b> Bật tự cập nhật một lần trên máy này để số liệu tự hiện ở đây.</p>
+    if (Sync.bang()) return `<section class="r-connect"><p><b>✔ Tự cập nhật đang bật.</b> Trang tự đọc bảng đã công bố 5 phút một lần; muốn xem ngay thì bấm Cập nhật ngay. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p>${tinhTrang()}<div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-act="bang-tat">Tắt tự cập nhật</button></div></section>`;
+    return `<section class="r-connect"><p class="r-canh"><b>⚠ Máy này chưa bật tự cập nhật, nên các số bên dưới chỉ gồm học sinh đăng nhập trên chính máy này.</b></p><p>Kết quả từ máy khác vẫn được gửi vào Google Biểu mẫu. Bật một lần trên máy này để số liệu tự hiện ở đây.</p>
       <ol class="r-steps"><li>Trong bảng tính, thêm một trang tính mới tên <b>XemTrang</b>, dán công thức này vào ô A1: <code>${esc(CONG_THUC)}</code> <button type="button" data-act="bang-ct">Sao chép công thức</button></li>
       <li>Chọn <b>Tệp → Chia sẻ → Công bố lên web</b>, chọn <b>XemTrang</b> và dạng <b>.csv</b>, bấm <b>Công bố</b> rồi sao chép đường liên kết.</li>
       <li>Dán đường liên kết và mã xem vào hai ô dưới đây.</li></ol>
@@ -193,12 +204,13 @@ const Report = (() => {
       : `<label for="r-code"><b>Mã đọc số liệu</b> (mã thầy cô đặt trong Apps Script). Chỉ nhập trên máy của thầy cô.</label><div class="r-code"><input type="password" id="r-code" autocomplete="off"><button type="button" class="main" data-act="sync">Tải số liệu</button></div>`}</section>`;
   }
   const WHY = { bang: 'Chưa đọc được bảng đã công bố. Kiểm tra đường liên kết (dạng .csv) và mạng.', 'sai-ma-xem': 'Mã xem chưa đúng.', 'sai-ma': 'Mã đọc chưa đúng.', 'chua-dat-ma': 'Trong Apps Script, mã giáo viên chưa được đổi (cần ít nhất 8 kí tự).', khoa: 'Nhập sai mã nhiều lần. Chờ 10 phút rồi thử lại.' };
-  let pulling = false;
+  let pulling = false, daVe = '';
+  const doiTinhTrang = () => JSON.stringify(Sync.tinhTrang()) !== daVe;
   /* Tải phần mới từ Google Trang tính; chỉ vẽ lại khi giáo viên không đang gõ dở. */
-  async function sync(all = false, quiet = false) {
+  async function sync(all = false, quiet = false, cach = 300000) {
     if (!(Sync.reads ? Sync.code() : Sync.bang()) || pulling || !Auth.isTeacher()) return;
     /* Bảng công bố của Google chỉ đổi vài phút một lần, nên tự tải cách nhau ít nhất 5 phút. */
-    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < 300000) return;
+    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < cach) return;
     pulling = true;
     let msg = '', got = 0;
     if (!quiet) say('Đang tải số liệu…');
@@ -210,7 +222,7 @@ const Report = (() => {
     pulling = false;
     const el = root(), box = el.querySelector('#r-in'), typing = box?.value || el.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (el.hidden || !Auth.isTeacher()) return;
-    if (quiet && (!got || typing)) { const when = el.querySelector('.r-when'); if (when && Sync.lastPull()) when.textContent = `Lần cuối: ${date(Sync.lastPull())}.`; return; }
+    if (quiet && (!got && !doiTinhTrang() || typing)) { const when = el.querySelector('.r-when'); if (when && Sync.lastPull()) when.textContent = `Lần cuối: ${date(Sync.lastPull())}.`; return; }
     redraw(msg);
   }
 
@@ -279,7 +291,7 @@ const Report = (() => {
   const recent = (a, b) => b.lastIn - a.lastIn || byName(a, b);
   const most = f => (a, b) => f(b) - f(a) || byName(a, b);
   const VIEWS = {
-    hs: { title: 'Tổng tài khoản học sinh', first: 'tat', has: r => r.s.logins > 0, yes: 'Đã truy cập', no: 'Chưa truy cập', cols: VISIT, sort: byName },
+    hs: { title: 'Học sinh đã đăng nhập', first: 'co', today: true, has: r => r.s.logins > 0, yes: 'Đã đăng nhập', no: 'Chưa đăng nhập', cols: VISIT, sort: recent },
     tc: { title: 'Lượt truy cập', today: true, has: r => r.s.logins > 0, yes: 'Đã truy cập', no: 'Chưa truy cập', cols: VISIT, sort: recent },
     bt: { title: 'Bài tập đã làm', has: r => r.s.done.size > 0, yes: 'Đã làm bài', no: 'Chưa làm bài', sort: most(r => r.p.ex * 1000 + r.p.inner),
       cols: [['Bài tập SGK', r => r.p.ex], ['Mục trong bài', r => r.p.inner], ['Tiến độ', r => pct(r.p.ex, exTotal())]] },
@@ -312,7 +324,7 @@ const Report = (() => {
   function overview(list) {
     const total = f => list.reduce((n, r) => n + f(r.s), 0), today = byDay(list, 1)[0], tests = list.flatMap(r => r.s.tests);
     return `${hopGop()}<p class="r-lead">Bấm vào một ô số liệu để xem danh sách học sinh.</p>${cards([
-      ['Tổng tài khoản học sinh', list.length, `${list.filter(r => r.week).length} đang hoạt động · ${new Set(list.map(r => r.u.cls)).size} lớp` + (list.some(r => r.off) ? ` · ${list.filter(r => r.off).length} ngoài danh sách` : ''), 'hs'],
+      ['Học sinh đã đăng nhập', list.filter(r => r.s.logins > 0).length, `hôm nay: ${list.filter(r => r.lastIn >= midnight(0)).length} em · trên ${list.length} tài khoản` + (list.some(r => r.off) ? ` · ${list.filter(r => r.off).length} ngoài danh sách` : ''), 'hs'],
       ['Lượt truy cập', total(s => s.logins), `hôm nay: ${today.logins}`, 'tc'],
       ['Bài tập SGK đã làm', list.reduce((a, r) => a + r.p.ex, 0), `và ${list.reduce((a, r) => a + r.p.inner, 0)} mục trong bài học`, 'bt'],
       ['Bài kiểm tra đã làm', tests.length, `Điểm TB: ${avg(tests)}/10`, 'kt'],
@@ -453,9 +465,10 @@ const Report = (() => {
     const me = Auth.user(), el = root();
     el.innerHTML = `<div class="r-wrap">${!me ? '<h1>Thống kê</h1><p>Đăng nhập để xem kết quả học tập.</p><div class="btns"><button type="button" class="main" data-act="login">Đăng nhập</button></div>' : me.role === 'gv' ? teacher() : student(me)}
       <p class="r-msg" role="status"${note ? '' : ' hidden'}>${esc(note)}</p></div>`;
+    daVe = JSON.stringify(Sync.tinhTrang());
     applyFind();
   }
-  const open = () => { note = ''; draw(); sync(false, true); };
+  const open = () => { note = ''; draw(); sync(false, true, 60000); };
   const redraw = msg => { const y = root().scrollTop, x = scrollY; note = msg || ''; draw(); root().scrollTop = y; scrollTo(0, x); };
   /* Nút cần bấm hai lần mới làm, tránh xoá nhầm. */
   const sure = btn => { if (btn.dataset.sure) return true; const was = btn.textContent; btn.dataset.sure = 1; btn.textContent = 'Bấm lần nữa để xác nhận'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = was; }, 5000); return false; };
