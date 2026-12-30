@@ -62,7 +62,7 @@ BOOK.push({ name: "Chapter IX. Relations between the elements of a triangle", ta
   example: ["AM is a median of length 9 cm, G the centroid. Find AG, GM.", "AG = 2/3 · 9 = 6 cm.", "GM = 9 − 6 = 3 cm."],
   mistakes: ["Writing GM = 2/3 AM. Correct is GM = 1/3 AM.", "Thinking the intersection of the bisectors is equidistant from the vertices; it is equidistant from the sides."],
   check: [["G is the centroid, BG = 8 cm. How long is median BN?", "12 cm."]],
-  sims: [["dong-quy", { loai: "tt" }, "median"], ["dong-quy", { loai: "pg" }, "angle bisector"]],
+  sims: [["dong-quy", {}, "median"], ["phan-giac-tam-giac", {}, "angle bisector"]],
   ex: [
     E("9.20", 76, "ΔABC has medians BN, CP and centroid G. Fill in: BG = ? BN, CG = ? CP; BG = ? GN, CG = ? GP.", ["BG = 2/3 BN; CG = 2/3 CP.", "BG = 2 GN; CG = 2 GP."], "A 80,10; B 10,110; C 170,110; N 125,60 ne; P 45,60 nw; G 86.7,76.7 n; s A B C A; s B N; s C P; p G"),
     E("9.21", 76, "Prove: a) an isosceles triangle has equal medians to its two legs; b) a triangle with two equal medians is isosceles.", ["a) ΔABC is isosceles at A with medians BM, CN. AM = AN (halves of equal sides), AB = AC, angle A common, so ΔABM = ΔACN (SAS), BM = CN.", "b) Given BM = CN and centroid G: GB = 2/3 BM = 2/3 CN = GC, GN = GM.", "ΔBGN = ΔCGM (SAS, vertical angles), so BN = CM, hence AB = AC."], "A 80,10; B 20,120; C 140,120; M 110,65 ne; N 50,65 nw; G 80,83.3 n; s A B C A; s B M; s C N"),
@@ -79,7 +79,7 @@ BOOK.push({ name: "Chapter IX. Relations between the elements of a triangle", ta
   example: ["ΔABC is right-angled at A, M the midpoint of BC. Which point is equidistant from the three vertices?", "Draw the perpendicular bisector of AB; it passes through M.", "Likewise for AC, so MA = MB = MC: M is equidistant from the vertices."],
   mistakes: ["Confusing altitude with perpendicular bisector: an altitude passes through a vertex, a bisector need not.", "Drawing an altitude of an obtuse triangle without extending the side."],
   check: [["Where is the orthocentre of a right triangle?", "At the right-angle vertex."]],
-  sims: [["dong-quy", { loai: "tr" }, "perpendicular bisector"], ["dong-quy", { loai: "dc", dang: "tu" }, "altitude"]],
+  sims: [["dong-quy-cao", {}, "perpendicular bisector"], ["duong-cao", {}, "altitude"]],
   ex: [
     E("9.26", 81, "H is the orthocentre of a non-right ΔABC. Find the orthocentres of triangles HBC, HCA, HAB.", ["In ΔHBC: BA ⊥ HC and CA ⊥ HB, so A is the orthocentre.", "Similarly the orthocentre of ΔHCA is B and of ΔHAB is C."], "A 70,10; B 10,110; C 160,110; H 70,56 e; s A B C A; d H A; d H B; d H C"),
     E("9.27", 81, "ΔABC has ^A = 100°, orthocentre H. Find ^BHC.", ["Angle A is obtuse, so H is outside. Let E, F be the feet of the altitudes from B, C (on the rays opposite AC, AB).", "ΔABE, right-angled at E, has ^BAE = 80°, so ^ABE = 10°.", "ΔBFH is right-angled at F, so ^BHF = 90° − 10° = 80°. Hence ^BHC = 80°."]),

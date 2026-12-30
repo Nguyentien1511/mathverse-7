@@ -143,3 +143,6 @@ body.show .head .where{font-size:18px}
 body.show .dock em{font-size:16px}body.show .dock>div.cols button{width:54px;min-height:44px}
 #stage.tight .dock>div.cols{gap:1px 3px}#stage.tight .dock em{font-size:10.5px}#stage.tight .dock>div.cols button{width:34px;min-height:29px}
 @media(max-height:820px){body.show .dock em{font-size:13.5px}body.show .dock>div.cols button{width:46px;min-height:34px}}
+
+/* Số đếm ô và số đo tô màu trên mô phỏng đồng quy. */
+#labels>.dem{font-size:.8em;font-weight:800}#labels>.red{color:#c92a12}#labels>.teal{color:#056f80}

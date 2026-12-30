@@ -60,7 +60,7 @@ const Speed = (() => {
   function stop() { cancelAnimationFrame(anim); anim = 0; playLabel(); }
   /* asked: học sinh tự bấm chạy, khi đó luôn chạy dần kể cả máy tắt hiệu ứng. */
   function run(p, to, asked) {
-    stop(); const from = S()[p.k], t0 = performance.now(), dur = Speed.ms() * Math.abs(to - from) / (p.max - p.min) || 1;
+    stop(); const from = S()[p.k], t0 = performance.now(), dur = Speed.ms() * (sim.dai || 1) * Math.abs(to - from) / (p.max - p.min) || 1;
     if (D.calm && !asked) { setVal(p, to); return; }
     if (p.k === 'mo' && to > 50) D.look(-0.08, 0.22);
     target = to;

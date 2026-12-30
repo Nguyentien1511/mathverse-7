@@ -146,7 +146,7 @@
     E('Tranh luận', 74, 'Vuông tìm trọng tâm bằng giao điểm của hai đường trung tuyến. Tròn nói còn cách khác. Đó là cách nào?',
       ['Cách 1: lấy giao điểm của hai đường trung tuyến.', 'Cách 2: chỉ vẽ một trung tuyến AM, rồi lấy G trên AM sao cho AG = 2/3 AM.']),
     E('Vận dụng 1', 74, 'Cắt một mảnh bìa hình tam giác, xác định trọng tâm rồi đặt mảnh bìa lên một đầu nhọn tại trọng tâm. Quan sát xem bìa có thăng bằng không.',
-      ['Đo và đánh dấu trung điểm hai cạnh, nối mỗi trung điểm với đỉnh đối diện; giao điểm là trọng tâm G.', 'Đặt G lên đầu bút chì: mảnh bìa (dày đều) nằm thăng bằng.', 'Có thể thử trước trong mô hình 3D “các đường đồng quy”.']),
+      ['Đo và đánh dấu trung điểm hai cạnh, nối mỗi trung điểm với đỉnh đối diện; giao điểm là trọng tâm G.', 'Đặt G lên đầu bút chì: mảnh bìa (dày đều) nằm thăng bằng.', 'Có thể thử trước trong mô phỏng “Ba đường trung tuyến: trọng tâm”.']),
     E('Luyện tập 2', 75, 'ΔABC có hai đường phân giác AM, BN cắt nhau tại I. CI có là đường phân giác của góc C không?',
       ['Ba đường phân giác của một tam giác cùng đi qua một điểm.', 'I là giao điểm của hai đường phân giác nên đường phân giác góc C cũng đi qua I. Vậy CI là đường phân giác của góc C.'],
       'A 80,10 n; B 10,130 sw; C 200,130 se; M 95.5,130 s; N 130.7,60.7 ne; I 89.6,84.3 nw; s A B C A; s A M; s B N; d C I; a B A M •; a M A C •; a A B N ×; a N B C ×'),

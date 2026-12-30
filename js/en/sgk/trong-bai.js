@@ -147,7 +147,7 @@
     E('Tranh luận', 74, 'Vuong finds the centroid where two medians meet. Tron says there is another way. What is it?',
       ['Way 1: take the intersection of two medians.', 'Way 2: draw just one median AM, then take G on AM with AG = 2/3 AM.']),
     E('Vận dụng 1', 74, 'Cut out a triangle from card, locate its centroid and balance it on a point there. See whether it stays level.',
-      ['Measure and mark the midpoints of two sides, join each to the opposite vertex; the intersection is the centroid G.', 'Put G on a pencil tip: the card (of even thickness) stays level.', 'You can try it first in the 3D model “concurrent lines”.']),
+      ['Measure and mark the midpoints of two sides, join each to the opposite vertex; the intersection is the centroid G.', 'Put G on a pencil tip: the card (of even thickness) stays level.', 'You can try it first in the model “Three medians: the centroid”.']),
     E('Luyện tập 2', 75, 'ΔABC has angle bisectors AM, BN meeting at I. Is CI the bisector of angle C?',
       ['The three angle bisectors of a triangle pass through one point.', 'I is where two bisectors meet, so the bisector of angle C also passes through I. So CI bisects angle C.'],
       'A 80,10 n; B 10,130 sw; C 200,130 se; M 95.5,130 s; N 130.7,60.7 ne; I 89.6,84.3 nw; s A B C A; s A M; s B N; d C I; a B A M •; a M A C •; a A B N ×; a N B C ×'),
