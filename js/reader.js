@@ -163,7 +163,7 @@ function figure(src) {
     ${s.inner ? inner(s) : ''}
     <section><h2>Lỗi hay gặp</h2>${list(s.mistakes)}</section>
     <section><h2>Tự kiểm tra</h2>${s.check.map(([q, a]) => reveal(rich(q), `<p>${rich(a)}</p>`)).join('')}</section>
-    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}${VeHinh.links(s.id)}<a class="go" href="#bt-${s.id}">Làm ${range(s)}</a><button type="button" data-kt="${Art.lessonNo(s.id)}">Trắc nghiệm 20 câu</button></div>`;
+    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}${VeHinh.links(s.id)}${Ggb.links(s.id)}<a class="go" href="#bt-${s.id}">Làm ${range(s)}</a><button type="button" data-kt="${Art.lessonNo(s.id)}">Trắc nghiệm 20 câu</button></div>`;
   }
 
   /* Sách đặt tên giống nhau cho các tiết luyện tập nên ghi thêm tiết đó đứng sau bài nào. */
@@ -181,7 +181,7 @@ function figure(src) {
     if (s.gloss) return thuatNgu(s);
     return `<p class="where">${esc(s.ch.name)}${sau(s)}</p><h1>${esc(s.title)}</h1>
     <p>Tự làm trước, sau đó mở lời giải. Đề được tóm tắt, em đọc đề đầy đủ trong sách giáo khoa tập ${s.ch.tap}.</p>
-    <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Xem lại bài học</a>` : ''}${allsol()}${copyall}</div>
+    <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Xem lại bài học</a>` : ''}${s.id === 'tn1-geogebra' ? '<a class="go" href="#geogebra">Mở GeoGebra để thực hành</a>' : ''}${allsol()}${copyall}</div>
     ${s.sims && !s.goals ? `<div class="btns">${s.sims.map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}</div>` : ''}
     ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Bài ${e.n}` : HH7_NAME(e.n), 'h2', e.n)).join('')}
     ${next(s)}`;
@@ -211,7 +211,8 @@ function figure(src) {
     if (v === 'game') return Games.open(id);
     Games.stop();
     VeHinh.stop();
-    if (v === 've') { window.speechSynthesis?.cancel(); return VeHinh.open(id); }
+    Ggb.stop();
+    if (v === 've') { window.speechSynthesis?.cancel(); return id?.startsWith('gg:') ? Ggb.open(id.slice(3)) : VeHinh.open(id); }
     if (extra) return Pages.open(v);
     window.speechSynthesis?.cancel();
     if (v === 'tk') return Report.open();
@@ -226,8 +227,8 @@ function figure(src) {
   /* Địa chỉ của các trang riêng; không trùng mã phần tử nào để trình duyệt khỏi tự cuộn. */
   const PAGES = { '#ai': 'ai', '#tk': 'tk', '#thu-vien': 'lib', '#stem': 'stem', '#tu-lieu': 'docs', '#de-kt': 'exam' };
   function route() {
-    const m = location.hash.match(/^#(hoc|bt)-([\w-]+)$/), g = location.hash.match(/^#game(?:-([\w-]+))?$/), ve = location.hash.match(/^#ve(?:-([\w-]+))?$/);
-    if (m) show(m[1], m[2]); else if (g) show('game', g[1]); else if (ve) show('ve', ve[1]); else if (PAGES[location.hash]) show(PAGES[location.hash]); else if (location.hash.length > 1 && location.hash !== '#home') show('sim'); else show('home');
+    const m = location.hash.match(/^#(hoc|bt)-([\w-]+)$/), g = location.hash.match(/^#game(?:-([\w-]+))?$/), ve = location.hash.match(/^#ve(?:-([\w-]+))?$/), gg = location.hash.match(/^#(?:geogebra|ggb-([\w-]+))$/);
+    if (m) show(m[1], m[2]); else if (g) show('game', g[1]); else if (ve) show('ve', ve[1]); else if (gg) show('ve', `gg:${gg[1] || ''}`); else if (PAGES[location.hash]) show(PAGES[location.hash]); else if (location.hash.length > 1 && location.hash !== '#home') show('sim'); else show('home');
   }
   const goto = h => { if (location.hash === '#' + h) return route(); location.hash = h; };
 

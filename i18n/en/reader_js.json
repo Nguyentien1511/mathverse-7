@@ -47,6 +47,7 @@
   "</h1><p>Bảng do trang biên soạn từ thuật ngữ của các chương; số trang em xem trong sách giáo khoa.</p>": "</h1><p>Compiled for this site from the chapter glossaries; see the textbook for page numbers.</p>",
   "<div class=\"ftab\"><table><tr><th>Thuật ngữ</th><th>Tiếng Anh</th><th>Chương</th></tr>": "<div class=\"ftab\"><table><tr><th>Vietnamese term</th><th>English</th><th>Chapter</th></tr>",
   "<p class=\"tap\">Toán 7 – Tập ": "<p class=\"tap\">Grade 7 Maths – Volume ",
-  "\">Trắc nghiệm 20 câu</button></div>": "\">20-question quiz</button></div>"
+  "\">Trắc nghiệm 20 câu</button></div>": "\">20-question quiz</button></div>",
+  "<a class=\"go\" href=\"#geogebra\">Mở GeoGebra để thực hành</a>": "<a class=\"go\" href=\"#geogebra\">Open GeoGebra to practise</a>"
  }
 }

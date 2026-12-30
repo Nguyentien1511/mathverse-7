@@ -90,7 +90,6 @@
   "Chạy tất cả": "Draw all",
   "Bước ": "Step ",
   "Bấm “Tiếp” để bắt đầu vẽ.": "Press “Next” to start drawing.",
-  "Hướng dẫn vẽ hình</h1><p>Vẽ từng bước bằng thước thẳng, êke, thước đo góc và compa. Chọn hình, chọn dụng cụ, rồi bấm <b>Tiếp</b>.</p></header>\n      <div class=\"v-pick\" role=\"group\" aria-label=\"Chọn hình cần vẽ\">": "How to draw figures</h1><p>Draw step by step with straightedge, set square, protractor and compass. Choose a figure and a tool, then press <b>Next</b>.</p></header>\n      <div class=\"v-pick\" role=\"group\" aria-label=\"Choose a figure\">",
   "</div>\n      <section class=\"v-main\">\n        <div class=\"v-board\">\n          <div class=\"v-bar\"><div role=\"group\" aria-label=\"Chọn dụng cụ\">": "</div>\n      <section class=\"v-main\">\n        <div class=\"v-board\">\n          <div class=\"v-bar\"><div role=\"group\" aria-label=\"Choose the tools\">",
   "</button><button type=\"button\" id=\"v-full\">Toàn màn hình</button></div>\n          <svg id=\"v-svg\" viewBox=\"0 0 760 500\" role=\"img\" aria-label=\"": "</button><button type=\"button\" id=\"v-full\">Full screen</button></div>\n          <svg id=\"v-svg\" viewBox=\"0 0 760 500\" role=\"img\" aria-label=\"",
   "Hình vẽ: ": "Drawing: ",
@@ -171,6 +170,10 @@
   "Điểm $I$ cách đều ba cạnh của tam giác.": "Point $I$ is equally far from the three sides of the triangle.",
   "Trong tam giác đều, trọng tâm, trực tâm, điểm cách đều ba đỉnh và điểm cách đều ba cạnh trùng nhau.": "In an equilateral triangle the centroid, the orthocentre, the point equidistant from the vertices and the point equidistant from the sides coincide.",
   "Vẽ đường phân giác $AD$: quay cung tâm $A$ cắt hai cạnh, rồi quay hai cung cùng bán kính từ hai điểm đó và kẻ qua giao điểm.": "Draw the angle bisector $AD$: swing an arc centred at $A$ across both sides, then two arcs of equal radius from those points, and draw through where they meet.",
-  "</div>\n          <div class=\"v-tc\"><h2>Tính chất: ": "</div>\n          <div class=\"v-tc\"><h2>Properties: "
+  "</div>\n          <div class=\"v-tc\"><h2>Tính chất: ": "</div>\n          <div class=\"v-tc\"><h2>Properties: ",
+  "<div class=\"v-tool\" role=\"group\" aria-label=\"Chọn công cụ vẽ\"><a href=\"#ve-hinh\"": "<div class=\"v-tool\" role=\"group\" aria-label=\"Choose a drawing tool\"><a href=\"#ve-hinh\"",
+  ">Thước, êke, compa</a><a href=\"#geogebra\"": ">Ruler, set square, compass</a><a href=\"#geogebra\"",
+  "Hướng dẫn vẽ hình</h1><p>Vẽ từng bước bằng thước thẳng, êke, thước đo góc và compa. Chọn hình, chọn dụng cụ, rồi bấm <b>Tiếp</b>.</p></header>\n      ": "How to draw figures</h1><p>Draw step by step with straightedge, set square, protractor and compass. Choose a figure and a tool, then press <b>Next</b>.</p></header>\n      ",
+  "\n      <div class=\"v-pick\" role=\"group\" aria-label=\"Chọn hình cần vẽ\">": "\n      <div class=\"v-pick\" role=\"group\" aria-label=\"Choose a figure\">"
  }
 }
