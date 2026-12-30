@@ -47,3 +47,7 @@
 .v-speed{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.v-speed select{min-height:44px;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 8px;font:inherit}
 /* Yếu tố phụ: mờ dần ở bước cuối. */
 #v-svg .tam{opacity:var(--tam,1)}
+#v-svg .tron{fill:none;stroke:#0a93a8;stroke-width:2.4}
+.v-tc{margin-top:10px;padding:10px 14px;border-radius:14px;background:#e8f7f1;color:#0c3b2e;border:1px solid #b7e4d2}.v-tc h2{margin:0 0 6px;font-size:17px}.v-tc ul{margin:0;padding-left:20px}.v-tc li{margin:0 0 4px;line-height:1.5}
+.v-steps{position:relative;max-height:56vh;overflow:auto}
+#v-svg .phan2{stroke:#e0442b;stroke-width:7}#v-svg .phan1{stroke:#0a93a8;stroke-width:7}#v-svg .do.mau2{fill:#c0321c}#v-svg .do.mau1{fill:#056f80}
