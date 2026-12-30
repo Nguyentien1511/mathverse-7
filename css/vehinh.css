@@ -45,3 +45,5 @@
 @media(max-width:1000px){.v-pick{grid-template-columns:repeat(3,minmax(0,1fr))}.v-main,.v-main.full{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.v-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.v-ctl button{min-width:0;flex:1 1 40%}.v-board,.v-side{padding:8px}}
 .v-speed{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.v-speed select{min-height:44px;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 8px;font:inherit}
+/* Yếu tố phụ: mờ dần ở bước cuối. */
+#v-svg .tam{opacity:var(--tam,1)}
