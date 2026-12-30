@@ -163,12 +163,18 @@ const Sync = (() => {
     let text;
     try { const r = await fetch(get('may.link', ''), { cache: 'no-store' }); if (!r.ok) throw new Error(); text = await r.text(); } catch { throw new Error('bang'); }
     if (/^\s*</.test(text)) throw new Error('bang');
-    const da = new Set(all ? [] : get('may.roi', [])), moi = (text.match(/HH7E\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || []).filter(x => !da.has(Auth.fnv(x)));
-    let dem = 0;
-    for (const x of moi) {
-      try { const d = JSON.parse(await giaiMa(x)); if (d.v === 1 && Array.isArray(d.e)) { give(String(d.n), String(d.c), d.e); dem++; } } catch { /* dòng hỏng: bỏ qua */ }
+    const co = [...new Set(text.match(/HH7E\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || [])];
+    const da = new Set(all ? [] : get('may.roi', [])), cu = all ? {} : get('may.tt', {});
+    let dem = 0, hong = cu.hong || 0, moiNhat = cu.moi || 0;
+    for (const x of co.filter(x => !da.has(Auth.fnv(x)))) {
+      try {
+        const d = JSON.parse(await giaiMa(x));
+        if (d.v === 1 && Array.isArray(d.e)) { give(String(d.n), String(d.c), d.e); dem++; for (const e of d.e) if (e[0] > moiNhat && e[0] < Date.now() + 864e5) moiNhat = e[0]; }
+      } catch { hong++; /* dòng hỏng: bỏ qua */ }
       da.add(Auth.fnv(x));
     }
+    /* ct: công thức báo lỗi; lo: đang công bố nhầm trang câu trả lời (có mã chưa mã hoá). */
+    set('may.tt', { co: co.length, hong, moi: moiNhat, ct: /#(REF|NAME|ERROR|VALUE)/.test(text), lo: /HH7J\./.test(text) });
     set('may.roi', [...da].slice(-60000)); set('may.luc', Date.now());
     return dem;
   }
@@ -196,9 +202,9 @@ const Sync = (() => {
 
   return { on, reads, pull, flush, code: () => get('may.ma', ''), setCode: v => set('may.ma', String(v).trim()), lastPull: () => get('may.luc', 0),
     /* Tự cập nhật qua bảng đã công bố (khi gom bằng Biểu mẫu). */
-    coKhoa: !!(on && form && khoa), giaiMa, docBang, chuanLink,
+    coKhoa: !!(on && form && khoa), giaiMa, docBang, chuanLink, tinhTrang: () => get('may.tt', null),
     bang: () => (on && form && khoa && get('may.link', '') && get('may.xem', '') ? get('may.link', '') : ''),
     /* Không có đường liên kết thì chỉ lưu mã xem, để mở các câu trả lời dán tay. */
-    async batBang(link, ma) { const l = chuanLink(link); if (String(link).trim() && !l) throw new Error('lien-ket'); await moKhoa(ma); set('may.link', l); set('may.xem', ma.trim()); set('may.roi', []); return !!l; },
-    tatBang() { set('may.link', ''); set('may.xem', ''); set('may.roi', []); rieng = null; } };
+    async batBang(link, ma) { const l = chuanLink(link); if (String(link).trim() && !l) throw new Error('lien-ket'); await moKhoa(ma); set('may.link', l); set('may.xem', ma.trim()); set('may.roi', []); set('may.tt', null); return !!l; },
+    tatBang() { set('may.link', ''); set('may.xem', ''); set('may.roi', []); set('may.tt', null); rieng = null; } };
 })();
