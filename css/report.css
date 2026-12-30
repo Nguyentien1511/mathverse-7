@@ -19,7 +19,7 @@ dialog#login::backdrop{background:#0b0520b3}
 .r-lead{color:var(--soft);margin:0 0 12px}
 .r-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.r-filters label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}.r-filters select{width:auto;min-width:130px}
 .r-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.r-cards div{display:flex;flex-direction:column;background:var(--fill);border-radius:12px;padding:10px 14px}
+.r-cards div,.r-cards button{display:flex;flex-direction:column;background:var(--fill);border-radius:12px;padding:10px 14px}
 .r-cards span{font-size:13px;color:var(--soft)}.r-cards b{font-size:26px;line-height:1.25;font-variant-numeric:tabular-nums}.r-cards small{font-size:13px;color:var(--soft)}
 .r-weak{margin:14px 0 0;padding:10px 14px;border:1.5px solid var(--red);border-radius:10px}
 .r-scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--rule);border-radius:10px}
@@ -87,7 +87,7 @@ body.show .r-wrap{font-size:18px}
 .r-tabs button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);font-weight:700;box-shadow:0 1px 3px #0f172b14}
 .r-tabs button svg{width:18px;height:18px}.r-tabs button[aria-selected=true]{background:light-dark(#432dd7,#5b47e0);border-color:transparent;color:#fff}
 .r-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.r-cards div{border:1px solid var(--rule);background:var(--bg);border-radius:20px;padding:18px 22px;box-shadow:0 8px 24px #1c398e12}
+.r-cards div,.r-cards button{border:1px solid var(--rule);background:var(--bg);border-radius:20px;padding:18px 22px;box-shadow:0 8px 24px #1c398e12}
 .r-cards span{font-size:14px;font-weight:700}.r-cards b{font-size:34px;font-weight:800;margin:2px 0 4px}.r-cards small{color:light-dark(#432dd7,#b4a9ff);font-weight:600}
 .r-card-box{margin-top:18px;border:1px solid var(--rule);border-radius:22px;padding:18px clamp(12px,2.5vw,30px);box-shadow:0 8px 24px #1c398e12}
 .r-card-box h2{margin:0 0 2px}.r-card-box .btns{margin:0 0 10px}.r-card-box .btns .main{background:var(--act);color:var(--onact)}
@@ -97,7 +97,7 @@ body.show .r-wrap{font-size:18px}
 .r-view{border:0;background:light-dark(#e0f2fe,#1c2752);color:light-dark(#075985,#bae6fd);font-weight:700;border-radius:12px;padding:6px 14px;white-space:nowrap}
 .r-score{color:var(--blue)}
 @media(max-width:900px){.r-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.r-cards{gap:10px}.r-cards div{padding:12px 14px}.r-cards b{font-size:26px}.r-tabs button{padding:0 14px}}
+@media(max-width:480px){.r-cards{gap:10px}.r-cards div,.r-cards button{padding:12px 14px}.r-cards b{font-size:26px}.r-tabs button{padding:0 14px}}
 
 /* Danh sách lớp: đưa lên và tải về, ở đầu trang giáo viên. */
 .r-roster{margin:0 0 14px;padding:14px 16px;border:1.5px solid var(--act);border-radius:16px}.r-roster .btns{margin:0 0 6px}.r-roster p{margin:4px 0}
@@ -109,3 +109,17 @@ body.show .r-wrap{font-size:18px}
 /* Bật tự cập nhật */
 .r-steps{margin:6px 0 10px;padding-left:20px}.r-steps li{margin:0 0 6px;line-height:1.5}.r-steps code{display:block;margin:4px 0;padding:6px 8px;border-radius:8px;background:var(--fill);font-size:13px;word-break:break-all}
 .r-connect .r-code{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.r-connect .r-code input{flex:1 1 220px;min-width:0;min-height:44px;border:1.5px solid var(--rule);border-radius:8px;padding:6px 10px;font-size:15px}
+
+/* Ô số liệu bấm được và danh sách học sinh sau mỗi ô */
+.r-cards button{position:relative;align-items:flex-start;justify-content:flex-start;min-width:0;text-align:left;font:inherit;line-height:inherit;color:inherit;cursor:pointer}
+.r-cards button::after{content:'›';position:absolute;top:8px;right:14px;font-size:24px;line-height:1;color:var(--soft)}
+.r-cards button:hover{border-color:var(--act)}.r-cards button[aria-expanded=true]{border-color:var(--act);box-shadow:0 0 0 2px var(--act)}
+.r-cards button[aria-expanded=true]::after{content:'⌄'}
+.r-ds-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.r-ds-head button,.r-chon button{min-height:44px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:inherit;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.r-chon{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.r-chon button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--onact)}
+.r-wrap [data-t=ds] .r-scroll{max-height:430px;overflow:auto}.r-wrap [data-t=ds] thead th{position:sticky;top:0;background:var(--bg)}
+.r-ten{min-height:36px;border:0;background:none;padding:4px 0;font:inherit;font-weight:700;color:var(--act);text-align:left;text-decoration:underline;cursor:pointer}
+.r-cards button>span{padding-right:14px}
+.r-wrap [data-t=ds] th,.r-wrap [data-t=ds] td{padding:6px 8px;font-size:14px}
+@media(max-width:480px){.r-cards button::after{top:6px;right:9px;font-size:20px}.r-wrap [data-t=ds] th,.r-wrap [data-t=ds] td{padding:5px 4px;font-size:12.5px}.r-card-box[data-t=ds]{padding:14px 8px}}

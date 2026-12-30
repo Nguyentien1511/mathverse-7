@@ -4,7 +4,7 @@ const Report = (() => {
   const root = () => document.getElementById('report');
   const { esc, fnv } = Auth;
   const DAY = 864e5, downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-  let cls = '', range = 'all', picked = null, note = '', order = 'name', find = '', tab = 'tong-quan';
+  let cls = '', range = 'all', picked = null, note = '', order = 'name', find = '', tab = 'tong-quan', card = null, loc = 'co';
 
   /* ---- Tổng hợp nhật kí ---- */
   const since = () => range === 'today' ? new Date().setHours(0, 0, 0, 0) : range === 'week' ? Date.now() - 7 * DAY : range === 'month' ? Date.now() - 30 * DAY : 0;
@@ -61,7 +61,11 @@ const Report = (() => {
   }
 
   /* ---- Mảnh giao diện ---- */
-  const cards = list => `<div class="r-cards">${list.map(([label, value, sub]) => `<div><span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`).join('')}</div>`;
+  /* Ô có mã (phần tử thứ tư) là nút: bấm vào xem danh sách học sinh. */
+  const cards = list => `<div class="r-cards">${list.map(([label, value, sub, key]) => {
+    const inner = `<span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}`;
+    return key ? `<button type="button" data-card="${key}" aria-expanded="${card === key}">${inner}</button>` : `<div>${inner}</div>`;
+  }).join('')}</div>`;
   const bars = sims => Object.entries(sims).map(([id, [ok, n]]) => `<div class="stat"><span>${esc(simName(id))}</span><b><i style="width:${ok / n * 100}%"></i></b><span>${ok}/${n}</span></div>`).join('');
   const table = (head, rows) => `<div class="r-scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   function detail(s, p) {
@@ -210,17 +214,51 @@ const Report = (() => {
         : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or upload your class list at the top of the page.</p>'}</section>
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Reset PIN</button><button type="button" data-act="remove">Delete this student</button></div></div>` : ''}`;
   }
+  /* ---- Danh sách sau mỗi ô số liệu ---- */
+  const VISIT = [['Visits', r => r.s.logins], ['Latest', r => date(r.lastIn)]];
+  const recent = (a, b) => b.lastIn - a.lastIn || byName(a, b);
+  const most = f => (a, b) => f(b) - f(a) || byName(a, b);
+  const VIEWS = {
+    hs: { title: 'Total student accounts', first: 'tat', has: r => r.s.logins > 0, yes: 'Have visited', no: 'Not visited yet', cols: VISIT, sort: byName },
+    tc: { title: 'Visits', today: true, has: r => r.s.logins > 0, yes: 'Have visited', no: 'Not visited yet', cols: VISIT, sort: recent },
+    bt: { title: 'Exercises completed', has: r => r.s.done.size > 0, yes: 'Completed some', no: 'Completed none', sort: most(r => r.s.done.size),
+      cols: [['Exercises done', r => r.s.done.size], ['Progress', r => pct(r.p.ex, exTotal())]] },
+    kt: { title: 'Tests taken', has: r => r.s.tests.length > 0, yes: 'Took a test', no: 'No test yet', sort: most(r => r.s.tests.length),
+      cols: [['Tests taken', r => r.s.tests.length], ['Average mark (out of 10)', r => avg(r.s.tests)]] },
+    lam: { title: 'Students doing exercises', has: r => worked(r.s), yes: 'Have done work', no: 'No work yet', sort: most(r => r.s.done.size + r.s.n + r.s.tests.length),
+      cols: [['Items marked done', r => r.s.done.size], ['Practice questions', r => r.s.n], ['Tests', r => r.s.tests.length]] },
+    td: { title: 'Average completion', first: 'tat', has: r => r.p.ex > 0, yes: 'Has progress', no: 'No progress yet', sort: most(r => r.p.ex),
+      cols: [['Exercises done', r => `${r.p.ex}/${exTotal()}`], ['Progress', r => pct(r.p.ex, exTotal())]] },
+    lt: { title: 'Practice questions correct', has: r => r.s.n > 0, yes: 'Has practised', no: 'Not practised yet', sort: most(r => r.s.ok),
+      cols: [['Correct / answered', r => `${r.s.ok}/${r.s.n}`], ['Accuracy', r => rate(r.s.ok, r.s.n)]] },
+    gio: { title: 'Study time', has: r => r.s.sec > 0 || r.s.plays > 0, yes: 'Has studied', no: 'No study time yet', sort: most(r => r.s.sec),
+      cols: [['Study time', r => time(r.s.sec)], ['Games played', r => r.s.plays]] },
+  };
+  function cardList(list) {
+    const v = VIEWS[card];
+    if (!v) return '';
+    const sets = { co: list.filter(v.has), chua: list.filter(r => !v.has(r)) };
+    const chips = [['co', v.yes]];
+    if (v.today) { sets.nay = list.filter(r => r.lastIn >= midnight(0)); chips.push(['nay', 'Visited today']); }
+    chips.push(['chua', v.no]);
+    if (v.first) { sets.tat = list; chips.unshift(['tat', 'All']); }
+    const shown = [...(sets[loc] || [])].sort(loc === 'chua' ? byName : v.sort);
+    return `<section class="r-card-box" data-t="ds"><div class="r-ds-head"><h2>${v.title}</h2><button type="button" data-card="${card}">Close list</button></div>
+      <div class="r-chon">${chips.map(([k, name]) => `<button type="button" data-loc="${k}" aria-pressed="${k === loc}">${name} (${sets[k].length})</button>`).join('')}</div>
+      ${shown.length ? table(['STT', 'Full name', 'Class', ...v.cols.map(c => c[0])], shown.map((r, i) => `<tr><td>${i + 1}</td><th scope="row"><button type="button" class="r-ten" data-pick="${esc(r.id)}">${esc(r.u.name)}</button></th><td>${esc(r.u.cls)}</td>${v.cols.map(c => `<td>${c[1](r)}</td>`).join('')}</tr>`)) + '<p class="small">Click a name to see that student’s profile.</p>' : '<p class="r-empty">No students in this group.</p>'}</section>`;
+  }
   function overview(list) {
     const total = f => list.reduce((n, r) => n + f(r.s), 0), today = byDay(list, 1)[0], tests = list.flatMap(r => r.s.tests);
-    return `${cards([
-      ['Total student accounts', list.length, `${list.filter(r => r.week).length} active · ${new Set(list.map(r => r.u.cls)).size} classes`],
-      ['Visits', total(s => s.logins), `today: ${today.logins}`],
-      ['Exercises completed', total(s => s.done.size), `out of ${exTotal()} textbook exercises`],
-      ['Tests taken', tests.length, `Average score: ${avg(tests)}/10`],
-      ['Students doing exercises', list.filter(r => worked(r.s)).length, `today: ${today.work.size} students`],
-      ['Average completion', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`],
-      ['Practice questions correct', total(s => s.ok), `out of ${total(s => s.n)} questions answered`],
-      ['Study time', time(total(s => s.sec)), `${total(s => s.plays)} game plays`]])}
+    return `<p class="r-lead">Click a figure to see the list of students.</p>${cards([
+      ['Total student accounts', list.length, `${list.filter(r => r.week).length} active · ${new Set(list.map(r => r.u.cls)).size} classes`, 'hs'],
+      ['Visits', total(s => s.logins), `today: ${today.logins}`, 'tc'],
+      ['Exercises completed', total(s => s.done.size), `out of ${exTotal()} textbook exercises`, 'bt'],
+      ['Tests taken', tests.length, `Average score: ${avg(tests)}/10`, 'kt'],
+      ['Students doing exercises', list.filter(r => worked(r.s)).length, `today: ${today.work.size} students`, 'lam'],
+      ['Average completion', list.length ? pct(list.reduce((a, r) => a + r.p.ex, 0), list.length * exTotal()) : '—', `of ${exTotal()} exercises`, 'td'],
+      ['Practice questions correct', total(s => s.ok), `out of ${total(s => s.n)} questions answered`, 'lt'],
+      ['Study time', time(total(s => s.sec)), `${total(s => s.plays)} game plays`, 'gio']])}
+      ${cardList(list)}
       ${accounts(list, list.find(r => r.id === picked))}`;
   }
   function charts(list) {
@@ -372,6 +410,11 @@ const Report = (() => {
       const t = e.target.closest('button'); if (!t) return;
       const me = Auth.user(), act = t.dataset.act;
       if (t.dataset.tab) { tab = t.dataset.tab; redraw(); el.querySelector(`.r-tabs [data-tab=${tab}]`)?.focus(); }
+      else if (t.dataset.card !== undefined) {
+        card = card === t.dataset.card ? null : t.dataset.card; loc = VIEWS[card]?.first || 'co'; redraw();
+        el.querySelector(`.r-cards [data-card=${t.dataset.card}]`)?.focus({ preventScroll: true }); el.querySelector('[data-t=ds]')?.scrollIntoView({ block: 'nearest' });
+      }
+      else if (t.dataset.loc !== undefined) { loc = t.dataset.loc; redraw(); el.querySelector(`[data-loc=${loc}]`)?.focus({ preventScroll: true }); }
       else if (t.dataset.pick !== undefined) { picked = picked === t.dataset.pick ? null : t.dataset.pick; redraw(); el.querySelector('.r-detail')?.scrollIntoView({ block: 'nearest' }); }
       else if (act === 'login') Auth.open();
       else if (!me) redraw();
@@ -406,7 +449,7 @@ const Report = (() => {
     });
   });
   setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
-  addEventListener('hh7:user', () => { pending = null; typed = ''; picked = null; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+  addEventListener('hh7:user', () => { pending = null; typed = ''; picked = null; card = null; loc = 'co'; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
 })();
