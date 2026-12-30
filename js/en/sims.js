@@ -400,7 +400,7 @@ const SIMS = [
       const T = (f, C, fill, op, m) => {
         const [A, B, Q] = [at(0), at(c), C].map(f), G = A.clone().add(B).add(Q).divideScalar(3); D.paper([A, B, Q], fill, op);
         const e = (p, q, on, col) => D.line(p, q, on ? col : 'ink', on ? 0.085 : 0.045), t = s.th; e(A, B, true, 'red'); e(A, Q, t !== 'gcg', 'teal'); e(B, Q, t === 'ccc', 'yellow'); D.tick(A, B, 1, Q); if (t !== 'gcg') D.tick(A, Q, 2, B); if (t === 'ccc') D.tick(B, Q, 3, A);
-        if (t === 'cgc' || t === 'gcg') { D.wedge(A, B.clone().sub(A), Q.clone().sub(A), 0.55, 'yellow', 0.5); if (k < 0.9 || !m) D.deg(A, B.clone().sub(A), Q.clone().sub(A), 0.55, `${s.gA}°`); } if (t === 'gcg' || t === 'ccg') { D.wedge(B, A.clone().sub(B), Q.clone().sub(B), 0.55, 'yellow', 0.5); if (k < 0.9 || !m) D.deg(B, A.clone().sub(B), Q.clone().sub(B), 0.55, `${s.gB}°`); }
+        if (t === 'cgc' || t === 'gcg') { D.wedge(A, B.clone().sub(A), Q.clone().sub(A), 0.55, 'yellow', 0.5); if (k < 0.9 || !m) D.deg(A, B.clone().sub(A), Q.clone().sub(A), 0.55, `${s.gA}°`); } if (t === 'gcg' || t === 'ccg') { D.wedge(B, A.clone().sub(B), Q.clone().sub(B), 0.55, t === 'gcg' && s.gA !== s.gB ? 'red' : 'yellow', 0.5); if (k < 0.9 || !m) D.deg(B, A.clone().sub(B), Q.clone().sub(B), 0.55, `${s.gB}°`); }
         [[A, 'A'], [B, 'B'], [Q, 'C']].forEach(([p, n]) => D.label(outward(p, G, m && k > 0.8 ? 1.25 : 0.55), n + m, 'pt')); return Q.distanceTo(B);
       };
       const b1 = T(draw(0), C1, 'paper', 1, ''), b2 = T(draw(1), C2, same ? 'teal' : 'red', 0.45, '′'), S = (x, C) => Math.abs(c * C[1]) / 2;

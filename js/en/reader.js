@@ -78,13 +78,37 @@ function figure(src) {
   };
   const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l, l]; };
   names.forEach(n => see(P[n][0], P[n][1]));
-  for (const [k, ...a] of cmds) {
+  /* Kí hiệu góc: góc bằng nhau chung một kí hiệu, khác nhau thì khác kí hiệu: một, hai, ba, bốn cung,
+     rồi cung có một gạch. Góc cần tìm (?, x, y…) vẽ cung nét đứt, không gợi ý nó bằng góc nào.
+     Bằng nhau: cùng số đo ghi trên hình, cùng dấu • ×, hoặc hình đo được lệch không quá 1,2 độ. */
+  const KIEU = [[1, 0], [2, 0], [3, 0], [4, 0], [1, 1], [2, 1]]; // [số cung, số gạch]
+  const BAN_KINH = { 1: [13], 2: [12.5, 16], 3: [11, 14.5, 18], 4: [10, 13, 16, 19] };
+  const mauGoc = new Map(), daBiet = [], canTim = [];
+  for (const c of cmds) {
+    if (c[0] !== 'a' && c[0] !== 'aa') continue;
+    const [A, O, B] = c.slice(1, 4).map(n => P[n]), u = unit(O, A), v = unit(O, B), nhan = c.slice(4).join(' ');
+    const do_ = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))) * 180 / Math.PI;
+    const so = nhan.replace(',', '.').match(/^(\d+(?:\.\d+)?)\s*°$/), an = /^(\?|\d?[a-z]|>.*)$/.test(nhan), dau = /^[•×]$/.test(nhan);
+    const moi = { nhan, so: so ? +so[1] : null, do_, dau }, ds = an ? canTim : daBiet;
+    let i = ds.findIndex(k => an ? k.nhan === nhan && (nhan !== '?' || Math.abs(k.do_ - do_) <= 1.2)
+      : dau || k.dau ? k.nhan === nhan : so && k.so !== null ? k.so === +so[1] : Math.abs(k.do_ - do_) <= 1.2);
+    if (i < 0) i = ds.push(moi) - 1;
+    mauGoc.set(c, { kieu: KIEU[i % KIEU.length], an });
+  }
+  for (const lenh of cmds) {
+    const [k, ...a] = lenh;
     if (k === 's' || k === 'd') out.push(`<polyline points="${a.map(n => P[n][0] + ',' + P[n][1]).join(' ')}" class="${k}"/>`);
     else if (k === 'a' || k === 'aa') {
       const [A, O, B] = a.slice(0, 3).map(n => P[n]), u = unit(O, A), v = unit(O, B), label = a.slice(3).join(' ');
-      const arc = r => `<path d="M${O[0] + u[0] * r} ${O[1] + u[1] * r}A${r} ${r} 0 0 ${u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0} ${O[0] + v[0] * r} ${O[1] + v[1] * r}" class="arc"/>`;
-      out.push(arc(13)); if (k === 'aa') out.push(arc(16));
-      if (label) { let bx = u[0] + v[0], by = u[1] + v[1]; const l = Math.hypot(bx, by) || 1; const ang = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))); const r = Math.max(24, Math.min(40, 11 / Math.sin(ang / 2 || 1))); text(O[0] + bx / l * r, O[1] + by / l * r, label, 'm'); }
+      const { kieu: [soCung, soGach], an } = mauGoc.get(lenh), lop = an ? 'arc an' : 'arc', bk = BAN_KINH[soCung];
+      const arc = r => `<path d="M${O[0] + u[0] * r} ${O[1] + u[1] * r}A${r} ${r} 0 0 ${u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0} ${O[0] + v[0] * r} ${O[1] + v[1] * r}" class="${lop}"/>`;
+      bk.forEach(r => out.push(arc(r)));
+      if (soGach) { // gạch ngắn cắt ngang cung, đặt giữa góc
+        let gx = u[0] + v[0], gy = u[1] + v[1]; if (Math.hypot(gx, gy) < 1e-6) { gx = -u[1]; gy = u[0]; }
+        const giua = Math.atan2(gy, gx);
+        for (let j = 0; j < soGach; j++) { const t = giua + (j - (soGach - 1) / 2) * 0.24, x = Math.cos(t), y = Math.sin(t), r0 = bk[0] - 3.5, r1 = bk.at(-1) + 3.5; out.push(`<path d="M${O[0] + x * r0} ${O[1] + y * r0}L${O[0] + x * r1} ${O[1] + y * r1}" class="arc"/>`); }
+      }
+      if (label) { let bx = u[0] + v[0], by = u[1] + v[1]; const l = Math.hypot(bx, by) || 1; const ang = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))); const r = Math.max(bk.at(-1) > 17 ? 28 : 24, Math.min(40, 11 / Math.sin(ang / 2 || 1))); text(O[0] + bx / l * r, O[1] + by / l * r, label, 'm'); }
     } else if (k === 'r') {
       const [A, O, B] = a.map(n => P[n]), u = unit(O, A), v = unit(O, B), s = 8;
       out.push(`<polyline points="${O[0] + u[0] * s},${O[1] + u[1] * s} ${O[0] + (u[0] + v[0]) * s},${O[1] + (u[1] + v[1]) * s} ${O[0] + v[0] * s},${O[1] + v[1] * s}" class="arc"/>`);

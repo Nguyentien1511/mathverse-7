@@ -43,8 +43,11 @@ const VeHinh = (() => {
   const ghiChu = (p, s) => chu(p, s, 'do');
   /** Yếu tố phụ: chỉ cần trong lúc dựng, bước cuối sẽ xoá đi. */
   const tam = s => s ? `<g class="tam">${s}</g>` : '';
-  /** Kí hiệu hai góc bằng nhau: cùng một bán kính, mỗi cung một vạch. */
-  const gocBang = (O, r, a0, a1, a2, ghi = '') => [[a0, a1], [a1, a2]].map(([x, y]) => goc(O, r, x, y, ghi, 'goc1') + duong(polar(O, r - 7, (x + y) / 2), polar(O, r + 7, (x + y) / 2), 'kh')).join('');
+  /** Kí hiệu hai góc bằng nhau. Kiểu 1: cung có một gạch; kiểu 2: hai cung; kiểu 3: ba cung.
+      Góc ở các đỉnh khác nhau không bằng nhau nên dùng kiểu khác nhau. */
+  const gocBang = (O, r, a0, a1, a2, ghi = '', kieu = 1) => [[a0, a1], [a1, a2]].map(([x, y]) => goc(O, r, x, y, ghi, 'goc1')
+    + Array.from({ length: kieu - 1 }, (_, i) => cung(O, r - 5 * (i + 1), x, y, 'goc1')).join('')
+    + (kieu === 1 ? duong(polar(O, r - 7, (x + y) / 2), polar(O, r + 7, (x + y) / 2), 'kh') : '')).join('');
 
   /* ---------------- Dụng cụ ---------------- */
   /** Thước thẳng: vạch 0 đặt tại a, mép vẽ nằm trên đường ab; ben = 1 hoặc -1 là phía thân thước. */

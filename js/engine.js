@@ -86,7 +86,7 @@ class Engine {
   begin() {
     this.root.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
     this.root.clear();
-    this.inst = {}; this.labels = []; this.handles = []; this.grabs = []; this.bounds = new THREE.Box3(); this.segs = []; this.spots = []; this.docks = { left: [], right: [] }; this.net = false;
+    this.inst = {}; this.labels = []; this.handles = []; this.grabs = []; this.bounds = new THREE.Box3(); this.segs = []; this.spots = []; this.docks = { left: [], right: [] }; this.net = false; this.kinds = [];
   }
   end(refit) {
     for (const { geo, mat, order, list, cast } of Object.values(this.inst)) {
@@ -234,7 +234,7 @@ class Engine {
     const N = Math.max(3, Math.ceil(ang / 0.09)), pts = [o.clone()];
     for (let i = 0; i <= N; i++) pts.push(at(ang * i / N, r));
     this.mesh(this.geo(pts), this.mat('W' + c + opacity, () => new THREE.MeshBasicMaterial({ color: this.col(c), side: THREE.DoubleSide, transparent: true, opacity, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 })), 7);
-    if (arc) for (let i = 1; i < pts.length - 1; i++) this.stroke(pts[i], pts[i + 1], c, 0.035);
+    if (arc) { for (let i = 1; i < pts.length - 1; i++) this.stroke(pts[i], pts[i + 1], c, 0.035); this.kiHieu(at, ang, r, c); }
     return at(ang / 2, r + 0.6);
   }
   /** Cung tròn từ hướng u đến hướng w (đánh dấu góc bằng nhau). */
@@ -242,6 +242,17 @@ class Engine {
     u = u.clone().normalize(); w = w.clone().normalize();
     const ang = u.angleTo(w), n = w.addScaledVector(u, -u.dot(w)).normalize(), at = t => o.clone().addScaledVector(u, r * Math.cos(t)).addScaledVector(n, r * Math.sin(t));
     for (let i = 0; i < 14; i++) this.stroke(at(ang * i / 14), at(ang * (i + 1) / 14), c, 0.035);
+    this.kiHieu((t, k) => o.clone().addScaledVector(u, k * Math.cos(t)).addScaledVector(n, k * Math.sin(t)), ang, r, c);
+  }
+  /** Góc bằng nhau cùng kí hiệu, khác nhau thì khác: một, hai, ba, bốn cung, rồi cung có gạch.
+      Cung ngoài cùng đã vẽ ở nơi gọi; ở đây thêm các cung bên trong và gạch. Loại góc theo thứ tự vẽ trong mỗi lần dựng. */
+  kiHieu(at, ang, r, c) {
+    const do_ = ang * 180 / Math.PI;
+    let i = (this.kinds ||= []).findIndex(k => Math.abs(k - do_) < 0.5);
+    if (i < 0) i = this.kinds.push(do_) - 1;
+    const [soCung, soGach] = [[1, 0], [2, 0], [3, 0], [4, 0], [1, 1], [2, 1]][i % 6], buoc = Math.min(0.11, r / 6), N = Math.max(8, Math.ceil(ang / 0.12));
+    for (let j = 1; j < soCung; j++) for (let q = 0; q < N; q++) this.stroke(at(ang * q / N, r - j * buoc), at(ang * (q + 1) / N, r - j * buoc), c, 0.03);
+    if (soGach) this.stroke(at(ang / 2, r - (soCung - 1) * buoc - 0.13), at(ang / 2, r + 0.13), c, 0.035);
   }
   right(o, u, w, s = 0.45, c = 'ink') {
     const a = toward(o, o.clone().add(u), s), b = toward(o, o.clone().add(w), s), k = a.clone().add(b).sub(o);
