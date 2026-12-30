@@ -296,6 +296,10 @@
   "<p class=\"small\">Bấm vào tên để xem hồ sơ của em đó.</p>": "<p class=\"small\">Click a name to see that student’s profile.</p>",
   "<p class=\"r-empty\">Không có em nào trong mục này.</p>": "<p class=\"r-empty\">No students in this group.</p>",
   "<p class=\"r-lead\">Bấm vào một ô số liệu để xem danh sách học sinh.</p>": "<p class=\"r-lead\">Click a figure to see the list of students.</p>",
-  "Số lượt": "Visits"
+  "Số lượt": "Visits",
+  " <span class=\"r-ngoai\">Ngoài danh sách</span>": " <span class=\"r-ngoai\">Not on list</span>",
+  "Ngoài danh sách": "Not on list",
+  " ngoài danh sách": " not on the list",
+  "Ghi chú": "Note"
  }
 }

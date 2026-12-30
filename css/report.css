@@ -123,3 +123,7 @@ body.show .r-wrap{font-size:18px}
 .r-cards button>span{padding-right:14px}
 .r-wrap [data-t=ds] th,.r-wrap [data-t=ds] td{padding:6px 8px;font-size:14px}
 @media(max-width:480px){.r-cards button::after{top:6px;right:9px;font-size:20px}.r-wrap [data-t=ds] th,.r-wrap [data-t=ds] td{padding:5px 4px;font-size:12.5px}.r-card-box[data-t=ds]{padding:14px 8px}}
+
+/* Nhãn cho em không có trong danh sách lớp */
+.r-ngoai{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:light-dark(#fdf0c4,#4a3800);color:light-dark(#6b4300,#ffdf8a);font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
+@media(max-width:480px){.r-ngoai{display:block;width:max-content;margin:2px 0 0;padding:0 6px;font-size:11px}}

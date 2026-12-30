@@ -109,7 +109,7 @@ const Auth = (() => {
     if (u?.pin) { if (!await opens(u.pin, pin)) return wrong('Wrong PIN. If you forgot it, ask your teacher to reset it.'); }
     else {
       if (!create && !u) return 'new';
-      a.users[id] = { name: u?.name || name, cls: u?.cls || cls, pin: await seal(pin), created: u?.created || Date.now() };
+      a.users[id] = { ...u, name: u?.name || name, cls: u?.cls || cls, pin: await seal(pin), created: u?.created || Date.now() };
       if (!saveAccounts(a)) return 'The browser is blocking storage, so you cannot sign in.';
     }
     if (keep) set('nho', { id }); else del('nho');
@@ -164,8 +164,8 @@ const Auth = (() => {
     for (const [rawName, rawCls] of list) {
       const name = clean(rawName), cls = cleanClass(rawCls), id = idOf(name, cls);
       if (!validName(name) || !validClass(cls)) bad++;
-      else if (a.users[id]) had++;
-      else { a.users[id] = { name, cls, created: Date.now() }; added++; }
+      else if (a.users[id]) { a.users[id].ds = 1; had++; }
+      else { a.users[id] = { name, cls, created: Date.now(), ds: 1 }; added++; }
     }
     return saveAccounts(a) ? { added, had, bad } : null;
   }

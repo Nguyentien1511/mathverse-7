@@ -108,7 +108,7 @@ const Auth = (() => {
     if (u?.pin) { if (!await opens(u.pin, pin)) return wrong('Mã PIN không đúng. Nếu quên, em nhờ thầy cô đặt lại.'); }
     else {
       if (!create && !u) return 'new';
-      a.users[id] = { name: u?.name || name, cls: u?.cls || cls, pin: await seal(pin), created: u?.created || Date.now() };
+      a.users[id] = { ...u, name: u?.name || name, cls: u?.cls || cls, pin: await seal(pin), created: u?.created || Date.now() };
       if (!saveAccounts(a)) return 'Trình duyệt đang chặn lưu dữ liệu nên chưa đăng nhập được.';
     }
     if (keep) set('nho', { id }); else del('nho');
@@ -163,8 +163,8 @@ const Auth = (() => {
     for (const [rawName, rawCls] of list) {
       const name = clean(rawName), cls = cleanClass(rawCls), id = idOf(name, cls);
       if (!validName(name) || !validClass(cls)) bad++;
-      else if (a.users[id]) had++;
-      else { a.users[id] = { name, cls, created: Date.now() }; added++; }
+      else if (a.users[id]) { a.users[id].ds = 1; had++; }
+      else { a.users[id] = { name, cls, created: Date.now(), ds: 1 }; added++; }
     }
     return saveAccounts(a) ? { added, had, bad } : null;
   }
