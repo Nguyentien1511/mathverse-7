@@ -24,6 +24,15 @@ const Speed = (() => {
     if ($('grabtip').dataset.sim !== sim.id) { $('grabtip').dataset.sim = sim.id; M.set($('grabtip'), sim.keo || ''); $('grabtip').hidden = !sim.keo; }
     $('rows').replaceChildren(...out.rows.map(([k, v, c]) => { const dd = el('dd'); if (c) { const i = el('i'); i.style.background = D.col(c); dd.append(i); } dd.append(M.set(el('span'), v)); return el('div', {}, M.set(el('dt'), k), dd); }));
     playLabel();
+    toMau();
+  }
+  /* Nút tô màu mặt trên hàng nút, chỉ hiện với mô hình hình khối; để ở đây thì không che hình. */
+  const bangMau = el('span', { className: 'paintbar', role: 'group', ariaLabel: 'Face colouring', hidden: true }, el('b', { textContent: 'Colour:' }),
+    ...[['day', '2-tone'], ['tung', 'Each face'], ['tu', 'Paint']].map(([to, textContent]) => { const b = el('button', { type: 'button', textContent }); b.dataset.to = to; b.onclick = () => { stop(); setVal(sim.params.find(p => p.k === 'to'), to); }; return b; }));
+  document.querySelector('.views').append(bangMau);
+  function toMau() {
+    bangMau.hidden = !sim.params.some(p => p.k === 'to');
+    for (const b of bangMau.querySelectorAll('button')) b.setAttribute('aria-pressed', S().to === b.dataset.to);
   }
   const visible = p => !p.hidden && (!p.if || p.if(S()));
   function setVal(p, v) { const before = sim.params.filter(visible).length; S()[p.k] = v; p.apply?.(S()); if (p.look && v) D.look(...p.look); if (sim.params.filter(visible).length !== before) controls(); else sync(); redraw(); }

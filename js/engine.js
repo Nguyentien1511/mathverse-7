@@ -8,12 +8,13 @@ const mid = (a, b) => a.clone().add(b).multiplyScalar(0.5);
 const toward = (a, b, d) => a.clone().add(b.clone().sub(a).normalize().multiplyScalar(d));
 
 const PALETTES = {
-  light: { bg: '#e6f0ff', sheet: '#ffffff', grid: '#d8e6fb', grid5: '#b8cff5', margin: '#f0503a', ink: '#1b2a68', red: '#f2553d', yellow: '#ffc12e', teal: '#0a93a8', paper: '#fff3cf' },
-  dark: { bg: '#0b1126', sheet: '#18234a', grid: '#2a3866', grid5: '#40539a', margin: '#f2674f', ink: '#e9eeff', red: '#ff6d55', yellow: '#ffc93f', teal: '#3cc3d6', paper: '#4b3a7d' }
+  light: { bg: '#e6f0ff', sheet: '#ffffff', grid: '#d8e6fb', grid5: '#b8cff5', margin: '#f0503a', ink: '#1b2a68', red: '#f2553d', yellow: '#ffc12e', teal: '#0a93a8', paper: '#fff3cf', blue: '#2f74f5', green: '#23a455', purple: '#8a52d6', pink: '#e8529f', white: '#ffffff' },
+  dark: { bg: '#0b1126', sheet: '#18234a', grid: '#2a3866', grid5: '#40539a', margin: '#f2674f', ink: '#e9eeff', red: '#ff6d55', yellow: '#ffc93f', teal: '#3cc3d6', paper: '#4b3a7d', blue: '#5b97ff', green: '#4fce84', purple: '#b08bff', pink: '#ff7cc0', white: '#cfd8f5' }
 };
 
 /* Hình trên các nút ở cạnh khung: xoay, lật, gấp, số đo. */
 const ICONS = {
+  paint: '<path d="M14 4l6 6-8.5 8.5a2.8 2.8 0 0 1-4 0l-2-2a2.8 2.8 0 0 1 0-4zM6 12h11M4 21c-.9 0-1.6-.7-1.6-1.6C2.4 18 4 16.4 4 16.4s1.6 1.6 1.6 3A1.6 1.6 0 0 1 4 21z"/>',
   turn: '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19 3.5v4h-4"/>',
   flip: '<path d="M12 3v3m0 4v4m0 4v3M9 12H3m0 0 3.5-3.5M3 12l3.5 3.5M15 12h6m0 0-3.5-3.5M21 12l-3.5 3.5"/>',
   fold: '<path d="M5 4h14v9l-6 7H5zM19 13h-6v7"/>',
@@ -212,9 +213,10 @@ class Engine {
   mesh(g, m, order, cast) { const o = new THREE.Mesh(g, m); o.renderOrder = order; o.castShadow = !!cast; o.userData.own = true; this.root.add(o); return o; }
   /** Mặt của hình khối (đa giác lồi). see: nhìn xuyên được. */
   face(pts, c, see) {
-    this.grow(...pts); const g = this.geo(pts);
-    this.mesh(g, this.mat('pre', () => new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })), 5, true);
-    this.mesh(g, this.mat('F' + c + see, () => new THREE.MeshLambertMaterial({ color: this.col(c), side: THREE.DoubleSide, transparent: true, opacity: see ? see : 1, depthWrite: false, depthFunc: see ? THREE.AlwaysDepth : THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })), 6);
+    this.grow(...pts); const g = this.geo(pts), tam = pts.reduce((m, p) => m.add(p), V(0, 0, 0)).divideScalar(pts.length);
+    g.translate(-tam.x, -tam.y, -tam.z);
+    this.mesh(g, this.mat('pre', () => new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })), 5, true).position.copy(tam);
+    this.mesh(g, this.mat('F' + c + see, () => new THREE.MeshLambertMaterial({ color: this.col(c), side: THREE.DoubleSide, transparent: true, opacity: see ? see : 1, depthWrite: false, depthFunc: see ? THREE.AlwaysDepth : THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 })), 6).position.copy(tam);
   }
   /** Khối đặc (nước) với đáy là đa giác lồi. */
   solid(bottom, h, c) {
@@ -324,6 +326,11 @@ class Engine {
       wall: (z = 0) => { const q = hit(new THREE.Plane(V(0, 0, 1), -z)); return q && { x: q.x, y: q.y }; }
     };
   }
+  /** Khoảng cách từ mắt đến mặt phẳng chứa đa giác, theo tia qua điểm p trên khung. */
+  depthAt(poly, p) {
+    const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(p.x / this.w * 2 - 1, 1 - p.y / this.h * 2), this.cam);
+    return ray.ray.distanceToPlane(new THREE.Plane().setFromCoplanarPoints(poly[0], poly[1], poly[2])) ?? Infinity;
+  }
   /* Vật nằm dưới con trỏ: ưu tiên chấm gần nhất, sau đó là mảnh nhỏ nhất chứa con trỏ. */
   under(p, reach = 28) {
     const gap = q => { const s = this.screen(q); return Math.hypot(s.x - p.x, s.y - p.y); };
@@ -338,9 +345,9 @@ class Engine {
         if ((s[i].y > p.y) !== (s[j].y > p.y) && p.x < (s[j].x - s[i].x) * (p.y - s[i].y) / (s[j].y - s[i].y) + s[i].x) inside = !inside;
         area += s[j].x * s[i].y - s[i].x * s[j].y;
       }
-      if (inside) hits.push({ g, area: Math.abs(area) });
+      if (inside) hits.push({ g, area: Math.abs(area), xa: g.gan ? this.depthAt(g.poly, p) : 0 });
     }
-    return hits.sort((a, b) => a.area - b.area)[0];
+    return hits.sort((a, b) => a.xa - b.xa || a.area - b.area)[0];
   }
 
   /* ---- Camera ---- */
@@ -354,7 +361,13 @@ class Engine {
   measure() {
     const stage = this.canvas.parentElement, views = stage.querySelector('.views'), foot = stage.querySelector('.foot'), gap = document.body.classList.contains('show') ? 24 : 18;
     const top = (views ? views.offsetTop + views.offsetHeight : 0) + gap, bottom = (foot ? this.h - foot.offsetTop : 0) + gap, side = e => e.firstChild ? e.offsetWidth + 14 : 0;
-    for (const e of Object.values(this.dockEl)) { e.style.top = top - gap + 6 + 'px'; e.style.bottom = bottom - gap + 6 + 'px'; }
+    for (const [side, e] of Object.entries(this.dockEl)) {
+      e.style.top = top - gap + 6 + 'px'; e.style.bottom = bottom - gap + 6 + 'px';
+      /* Khung thấp mà cột nút dài (lăng trụ có nhiều kích thước): thu cả cột lại cho vừa, không đè lên ô ghi chú. */
+      e.style.transform = '';
+      const co = e.clientHeight, can = e.scrollHeight;
+      if (co > 0 && can > co + 1) { e.style.transformOrigin = `${side} top`; e.style.transform = `scale(${Math.max(0.68, co / can)})`; }
+    }
     this.pad = { top, bottom, left: side(this.dockEl.left), right: side(this.dockEl.right) };
   }
   target(flat) {
@@ -380,7 +393,7 @@ class Engine {
   }
   resize() {
     const b = this.canvas.parentElement; this.w = b.clientWidth; this.h = b.clientHeight; if (!this.w || !this.h) return;
-    b.classList.toggle('tight', this.h < 440 || this.w < 520);
+    b.classList.toggle('tight', this.h < 500 || this.w < 520);
     this.r.setSize(this.w, this.h, false); this.cam.aspect = this.w / this.h; this.cam.updateProjectionMatrix(); this.dirty = true;
   }
   frame() {

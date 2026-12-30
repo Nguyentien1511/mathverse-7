@@ -64,7 +64,6 @@
   "Cạnh đáy AB": "Base edge AB",
   "Chiều cao của đáy ứng với AB": "Height of the base to AB",
   "Hỏi: hình có mấy mặt, mấy cạnh, mấy đỉnh? Xoay hình để đếm.": "How many faces, edges and vertices does the solid have? Rotate it to count.",
-  "Khai triển hết cỡ, chỉ ra hai đáy (vàng) và ba mặt bên (đỏ).": "Unfold completely; identify the two bases (yellow) and three lateral faces (red).",
   "Đổi dạng đáy, giữ nguyên chiều cao: đại lượng nào thay đổi, công thức nào vẫn đúng?": "Change the base shape but keep the height: which quantities change, which formula still holds?",
   "Cách phân biệt chiều cao lăng trụ với chiều cao của đáy?": "How is the height of the prism different from the height of the base?",
   "Đặt mô hình thành một chiếc lều cao 2 đơn vị rồi tính thể tích giúp em": "Make the model a tent of height 2 units and help me find its volume",
@@ -108,7 +107,6 @@
   "Hình thang": "Trapeziums",
   "Tam giác": "Triangles",
   "Cạnh bên vuông góc với đáy nên mỗi mặt bên là hình chữ nhật.": "Lateral edges are perpendicular to the base, so each lateral face is a rectangle.",
-  "Khai triển mô hình rồi nhìn các mặt màu đỏ.": "Unfold the model and look at the red faces.",
   "Góc và đường thẳng song song": "Angles and parallel lines",
   "Góc kề bù, góc đối đỉnh": "Adjacent supplementary and vertical angles",
   "Xoay một góc nửa vòng quanh O xem nó có trùng khít góc đối đỉnh.": "Turn an angle half a turn about O and see whether it matches the vertical angle.",
@@ -527,6 +525,16 @@
   "Chéo 2": "Diag. 2",
   "Đáy nhỏ": "Short base",
   "Giảm ": "Decrease ",
-  "Tăng ": "Increase "
+  "Tăng ": "Increase ",
+  "Tô màu mặt": "Face colouring",
+  "Đáy và mặt bên": "Bases and lateral faces",
+  "Mỗi mặt một màu": "A colour for each face",
+  "Tự tô (chạm vào mặt)": "Paint them yourself (tap a face)",
+  "Màu mặt ": "Colour of face ",
+  "Chạm vào một mặt để tô màu, chạm tiếp để đổi màu.": "Tap a face to paint it; tap again to change the colour.",
+  "Mỗi mặt một màu: đếm xem hình có mấy mặt. Chạm nút Mở bên phải để trải ra.": "A colour for each face: count how many faces there are. Tap Open on the right to unfold.",
+  "Mặt đáy màu vàng, mặt bên màu xanh. Chạm nút Mở bên phải để trải các mặt ra.": "Bases are yellow, lateral faces are blue. Tap Open on the right to unfold the faces.",
+  "Khai triển hết cỡ, chỉ ra hai đáy (vàng) và ba mặt bên (xanh).": "Unfold completely; identify the two bases (yellow) and three lateral faces (blue).",
+  "Khai triển mô hình rồi nhìn các mặt màu xanh.": "Unfold the model and look at the blue faces."
  }
 }

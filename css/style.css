@@ -146,3 +146,7 @@ body.show .dock em{font-size:16px}body.show .dock>div.cols button{width:54px;min
 
 /* Số đếm ô và số đo tô màu trên mô phỏng đồng quy. */
 #labels>.dem{font-size:.8em;font-weight:800}#labels>.red{color:#c92a12}#labels>.teal{color:#056f80}
+
+.paintbar{display:inline-flex;align-items:center;gap:4px;pointer-events:auto;padding:0 4px 0 8px;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}.paintbar[hidden]{display:none}
+.paintbar b{font-size:13px;white-space:nowrap}.views .paintbar button{min-height:34px;padding:2px 9px;font-size:13px;white-space:nowrap}
+body.show .paintbar b{font-size:17px}body.show .views .paintbar button{min-height:48px;padding:6px 14px;font-size:17px}#stage.tight .paintbar{gap:2px;padding:0 2px 0 6px}#stage.tight .paintbar b{font-size:11.5px}#stage.tight .views .paintbar button{min-height:28px;padding:1px 6px;font-size:11.5px}
