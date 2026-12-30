@@ -48,7 +48,7 @@ const Home = (() => {
     <div id="h-found" role="status"></div></section>`;
 
   const tiles = () => `<ul class="h-tiles">${[
-    ['thu-vien', 'play', `Thư viện ${lessons().length} Bài học`, 'a'], ['hinh-hop', 'cube', 'Thí nghiệm Toán 3D', 'b'], ['stem', 'chip', 'Dự án STEM thực tiễn', 'c'],
+    ['thu-vien', 'play', `Thư viện ${lessons().length} Bài học`, 'a'], ['hinh-hop', 'cube', 'Thí nghiệm Toán 3D', 'b'], ['ve-hinh', 'pen', 'Hướng dẫn vẽ hình', 'h'], ['stem', 'chip', 'Dự án STEM thực tiễn', 'c'],
     ['tu-lieu', 'book', 'Kho học liệu Việt – Anh', 'd'], ['game', 'game', 'Trò chơi học tập', 'e'], ['de-kt', 'test', 'Luyện tập – Đánh giá', 'f'], ['ai', 'bot', 'Trợ lí AI Toán học', 'g']
   ].map(([hash, ic, name, tone]) => `<li><a href="#${hash}"><span class="h-icon ${tone}">${Art.icon(ic)}</span><b>${name}</b></a></li>`).join('')}</ul>`;
 
@@ -125,7 +125,7 @@ const Home = (() => {
   /* Menu trượt bên trái: các khu chính và mục lục bài học. */
   function drawer() {
     const d = $('drawer');
-    const links = [['home', 'home', 'Trang chủ'], ['thu-vien', 'book', 'Thư viện bài học'], ['bt-c3-b8', 'pen', `Bài tập (${exercises()} bài)`], ['hinh-hop', 'cube', 'Phòng Lab 3D'], ['stem', 'chip', 'Dự án STEM thực tiễn'], ['game', 'game', `Trò chơi Toán học (${Games.list.length})`], ['de-kt', 'test', 'Luyện tập – Kiểm tra'], ['tu-lieu', 'folder', 'Kho học liệu Việt – Anh'], ['ai', 'bot', 'Trợ lí AI (Socratic)'], ['tk', 'chart', 'Thành tích và tiến độ']];
+    const links = [['home', 'home', 'Trang chủ'], ['thu-vien', 'book', 'Thư viện bài học'], ['bt-c3-b8', 'pen', `Bài tập (${exercises()} bài)`], ['hinh-hop', 'cube', 'Phòng Lab 3D'], ['ve-hinh', 'pen', 'Hướng dẫn vẽ hình'], ['stem', 'chip', 'Dự án STEM thực tiễn'], ['game', 'game', `Trò chơi Toán học (${Games.list.length})`], ['de-kt', 'test', 'Luyện tập – Kiểm tra'], ['tu-lieu', 'folder', 'Kho học liệu Việt – Anh'], ['ai', 'bot', 'Trợ lí AI (Socratic)'], ['tk', 'chart', 'Thành tích và tiến độ']];
     d.innerHTML = `<div class="d-head"><p><b>Mục lục Toán 7</b><small>${NOIDUNG.chapters.length} chương • ${lessons().length} bài học</small></p><button type="button" class="d-close" aria-label="Đóng menu">×</button></div>
       <nav aria-label="Các khu">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>SGK Toán 7 – Kết nối tri thức</h2>
       ${BOOK.map((c, i) => `${c.tap !== BOOK[i - 1]?.tap ? `<h2>Tập ${c.tap}</h2>` : ''}<details><summary>${esc(c.name)}<i>${c.sections.length}</i></summary>${c.sections.map(s => `<a href="#${s.goals ? 'hoc' : 'bt'}-${s.id}">${esc(s.title)}</a>`).join('')}</details>`).join('')}`;

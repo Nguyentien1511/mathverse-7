@@ -49,7 +49,7 @@ const Home = (() => {
     <div id="h-found" role="status"></div></section>`;
 
   const tiles = () => `<ul class="h-tiles">${[
-    ['thu-vien', 'play', `Library of ${lessons().length} lessons`, 'a'], ['hinh-hop', 'cube', '3D math lab', 'b'], ['stem', 'chip', 'Real-world STEM projects', 'c'],
+    ['thu-vien', 'play', `Library of ${lessons().length} lessons`, 'a'], ['hinh-hop', 'cube', '3D math lab', 'b'], ['ve-hinh', 'pen', 'How to draw figures', 'h'], ['stem', 'chip', 'Real-world STEM projects', 'c'],
     ['tu-lieu', 'book', 'Study resources', 'd'], ['game', 'game', 'Learning games', 'e'], ['de-kt', 'test', 'Practice and tests', 'f'], ['ai', 'bot', 'AI math tutor', 'g']
   ].map(([hash, ic, name, tone]) => `<li><a href="#${hash}"><span class="h-icon ${tone}">${Art.icon(ic)}</span><b>${name}</b></a></li>`).join('')}</ul>`;
 
@@ -126,7 +126,7 @@ const Home = (() => {
   /* Menu trượt bên trái: các khu chính và mục lục bài học. */
   function drawer() {
     const d = $('drawer');
-    const links = [['home', 'home', 'Home'], ['thu-vien', 'book', 'Lesson library'], ['bt-c3-b8', 'pen', `Exercises (${exercises()})`], ['hinh-hop', 'cube', '3D Lab'], ['stem', 'chip', 'Real-world STEM projects'], ['game', 'game', `Math games (${Games.list.length})`], ['de-kt', 'test', 'Practice – Tests'], ['tu-lieu', 'folder', 'Study resources'], ['ai', 'bot', 'AI tutor (Socratic)'], ['tk', 'chart', 'Achievements and progress']];
+    const links = [['home', 'home', 'Home'], ['thu-vien', 'book', 'Lesson library'], ['bt-c3-b8', 'pen', `Exercises (${exercises()})`], ['hinh-hop', 'cube', '3D Lab'], ['ve-hinh', 'pen', 'How to draw figures'], ['stem', 'chip', 'Real-world STEM projects'], ['game', 'game', `Math games (${Games.list.length})`], ['de-kt', 'test', 'Practice – Tests'], ['tu-lieu', 'folder', 'Study resources'], ['ai', 'bot', 'AI tutor (Socratic)'], ['tk', 'chart', 'Achievements and progress']];
     d.innerHTML = `<div class="d-head"><p><b>Grade 7 Maths contents</b><small>${NOIDUNG.chapters.length} chapters • ${lessons().length} lessons</small></p><button type="button" class="d-close" aria-label="Close menu">×</button></div>
       <nav aria-label="Sections">${links.filter(([h]) => h !== 'tk' || Auth.user()).map(([h, ic, n]) => `<a href="#${h}">${Art.icon(ic)}${n}</a>`).join('')}</nav><h2>Textbook: Connecting Knowledge</h2>
       ${BOOK.map((c, i) => `${c.tap !== BOOK[i - 1]?.tap ? `<h2>Volume ${c.tap}</h2>` : ''}<details><summary>${esc(c.name)}<i>${c.sections.length}</i></summary>${c.sections.map(s => `<a href="#${s.goals ? 'hoc' : 'bt'}-${s.id}">${esc(s.title)}</a>`).join('')}</details>`).join('')}`;
