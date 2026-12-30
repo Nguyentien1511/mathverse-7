@@ -120,6 +120,17 @@ const Ggb = (() => {
       a.evalXML(xml.replace('</element>', `<angleStyle val="1"/><arcSize val="${cung}"/></element>`));
     }
   }
+  /* Góc bằng nhau thì cùng kí hiệu, khác nhau thì khác kí hiệu (một, hai, ba cung).
+     Tính lại mỗi khi hình đổi, so theo số đo đang hiện trên hình. */
+  let kieuCu = '', henGoc = 0;
+  function kiHieuGoc(a) {
+    const ten = ['α', 'β', 'γ'].filter(x => a.exists(x) && a.getObjectType(x) === 'angle' && a.isDefined(x)), gt = [];
+    const kieu = ten.map(x => { const v = Math.round(a.getValue(x) * 1800 / Math.PI); const i = gt.indexOf(v); return i < 0 ? gt.push(v) - 1 : i; });
+    const moi = ten.map((x, i) => x + kieu[i]).join();
+    if (moi === kieuCu) return;
+    kieuCu = moi;
+    ten.forEach((x, i) => a.evalCommand(`SetDecoration(${x}, ${kieu[i]})`));
+  }
   function dung(a) {
     const h = hinh();
     loi.length = 0;
@@ -132,6 +143,8 @@ const Ggb = (() => {
       else chinh(a, c);
     }
     gocTrong(a);
+    kieuCu = ''; kiHieuGoc(a);
+    a.registerUpdateListener?.(() => { clearTimeout(henGoc); henGoc = setTimeout(() => { if (api === a) kiHieuGoc(a); }, 60); });
   }
 
   const bao = (chu, nutLai) => { const b = $('gg-box'); if (b) b.innerHTML = `<p class="gg-tai" role="status">${chu}</p>${nutLai ? '<p class="gg-tai"><button type="button" id="gg-lai2">Try again</button></p>' : ''}`; };
