@@ -164,7 +164,7 @@ function figure(src) {
     ${s.inner ? inner(s) : ''}
     <section><h2>Common mistakes</h2>${list(s.mistakes)}</section>
     <section><h2>Self-check</h2>${s.check.map(([q, a]) => reveal(rich(q), `<p>${rich(a)}</p>`)).join('')}</section>
-    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open simulation: ${esc(m[2])}</button>`).join('')}<a class="go" href="#bt-${s.id}">Do ${range(s)}</a><button type="button" data-kt="${Art.lessonNo(s.id)}">20-question quiz</button></div>`;
+    <div class="btns">${(s.sims || []).map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open simulation: ${esc(m[2])}</button>`).join('')}${VeHinh.links(s.id)}<a class="go" href="#bt-${s.id}">Do ${range(s)}</a><button type="button" data-kt="${Art.lessonNo(s.id)}">20-question quiz</button></div>`;
   }
 
   /* Sách đặt tên giống nhau cho các tiết luyện tập nên ghi thêm tiết đó đứng sau bài nào. */
@@ -204,13 +204,15 @@ function figure(src) {
     if (v !== view) scrollTo(0, 0); // đổi khu thì bắt đầu từ đầu trang
     view = v; document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (v === 'hoc' ? 'lib' : v)));
     const nav = $('modes'), on = nav.querySelector('[aria-pressed=true]'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
-    const reading = v === 'hoc' || v === 'bt', extra = ['lib', 'stem', 'docs', 'exam'].includes(v), plain = reading || extra || v === 'tk' || v === 'home' || v === 'ai';
+    const reading = v === 'hoc' || v === 'bt', extra = ['lib', 'stem', 'docs', 'exam', 've'].includes(v), plain = reading || extra || v === 'tk' || v === 'home' || v === 'ai';
     $('extra').hidden = !extra; $('fab').hidden = !(extra || v === 'home'); // trang đọc bài đã có mục lục ở góc trái
     if (plain && document.body.classList.contains('show')) $('present').click();
     $('homepage').hidden = v !== 'home'; $('app').hidden = v !== 'sim' && v !== 'ai'; $('book').hidden = !reading; $('games').hidden = v !== 'game'; $('report').hidden = v !== 'tk'; $('present').hidden = plain;
     document.body.classList.toggle('aiview', v === 'ai');
     if (v === 'game') return Games.open(id);
     Games.stop();
+    VeHinh.stop();
+    if (v === 've') { window.speechSynthesis?.cancel(); return VeHinh.open(id); }
     if (extra) return Pages.open(v);
     window.speechSynthesis?.cancel();
     if (v === 'tk') return Report.open();
@@ -225,12 +227,12 @@ function figure(src) {
   /* Địa chỉ của các trang riêng; không trùng mã phần tử nào để trình duyệt khỏi tự cuộn. */
   const PAGES = { '#ai': 'ai', '#tk': 'tk', '#thu-vien': 'lib', '#stem': 'stem', '#tu-lieu': 'docs', '#de-kt': 'exam' };
   function route() {
-    const m = location.hash.match(/^#(hoc|bt)-([\w-]+)$/), g = location.hash.match(/^#game(?:-([\w-]+))?$/);
-    if (m) show(m[1], m[2]); else if (g) show('game', g[1]); else if (PAGES[location.hash]) show(PAGES[location.hash]); else if (location.hash.length > 1 && location.hash !== '#home') show('sim'); else show('home');
+    const m = location.hash.match(/^#(hoc|bt)-([\w-]+)$/), g = location.hash.match(/^#game(?:-([\w-]+))?$/), ve = location.hash.match(/^#ve(?:-([\w-]+))?$/);
+    if (m) show(m[1], m[2]); else if (g) show('game', g[1]); else if (ve) show('ve', ve[1]); else if (PAGES[location.hash]) show(PAGES[location.hash]); else if (location.hash.length > 1 && location.hash !== '#home') show('sim'); else show('home');
   }
   const goto = h => { if (location.hash === '#' + h) return route(); location.hash = h; };
 
-  $('modes').onclick = e => { const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; const hash = { home: 'home', ai: 'ai', lib: 'thu-vien', stem: 'stem', docs: 'tu-lieu', exam: 'de-kt' }[m]; if (hash) return goto(hash); if (m === 'sim') { show('sim'); const id = window.lab?.now().sim.id; if (id) try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } else if (m === 'game' || m === 'tk') goto(m); else goto(`${m}-${cur || all()[0].id}`); };
+  $('modes').onclick = e => { const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; const hash = { home: 'home', ai: 'ai', lib: 'thu-vien', stem: 'stem', docs: 'tu-lieu', exam: 'de-kt', ve: 've-hinh' }[m]; if (hash) return goto(hash); if (m === 'sim') { show('sim'); const id = window.lab?.now().sim.id; if (id) try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } else if (m === 'game' || m === 'tk') goto(m); else goto(`${m}-${cur || all()[0].id}`); };
   $('pickpage').onchange = e => goto(e.target.value);
   $('page').addEventListener('change', e => { const n = e.target.dataset.done; if (!n) return; if (e.target.checked) done[n] = 1; else delete done[n]; Auth.log('d', n, e.target.checked ? 1 : 0);
     try { localStorage.setItem('hh7.' + Auth.key('done'), JSON.stringify(done)); } catch { /* trình duyệt chặn lưu */ } toc(); });
