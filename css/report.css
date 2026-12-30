@@ -105,3 +105,7 @@ body.show .r-wrap{font-size:18px}
 .r-defcls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;font-size:14px}.r-defcls input{width:110px;min-height:40px;padding:4px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
 .r-roster textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:8px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.5 inherit}
 .r-preview{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+
+/* Bật tự cập nhật */
+.r-steps{margin:6px 0 10px;padding-left:20px}.r-steps li{margin:0 0 6px;line-height:1.5}.r-steps code{display:block;margin:4px 0;padding:6px 8px;border-radius:8px;background:var(--fill);font-size:13px;word-break:break-all}
+.r-connect .r-code{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.r-connect .r-code input{flex:1 1 220px;min-width:0;min-height:44px;border:1.5px solid var(--rule);border-radius:8px;padding:6px 10px;font-size:15px}

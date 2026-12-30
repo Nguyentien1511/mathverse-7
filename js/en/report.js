@@ -150,25 +150,43 @@ const Report = (() => {
     const want = find.trim() ? plain(find).toLowerCase() : '';
     root().querySelectorAll('[data-t=hs] tbody tr').forEach(tr => { tr.hidden = !!want && !plain(tr.querySelector('th').textContent).toLowerCase().includes(want); });
   }
+  /* Công thức lọc: chỉ những câu trả lời đã mã hoá mới được đưa sang trang tính công bố. */
+  const CONG_THUC = `=FILTER('Form Responses 1'!B:B; LEFT('Form Responses 1'!B:B; 5)="HH7E.")`;
+  function bieuMau() {
+    const last = Sync.lastPull();
+    if (Sync.bang()) return `<section class="r-connect"><p><b>✔ Auto-update is on.</b> The page reads the published sheet every 5 minutes; press Update now to see it straight away. <span class="r-when">${last ? `Last update: ${date(last)}.` : 'Not loaded yet.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Update now</button><button type="button" data-act="resync">Reload everything</button><button type="button" data-act="bang-tat">Turn auto-update off</button></div></section>`;
+    return `<section class="r-connect"><p><b>✔ Collecting results through a Google Form.</b> Turn on auto-update once on this device and the figures appear here by themselves.</p>
+      <ol class="r-steps"><li>In your spreadsheet add a new sheet named <b>XemTrang</b> and paste this formula into cell A1: <code>${esc(CONG_THUC)}</code> <button type="button" data-act="bang-ct">Copy the formula</button></li>
+      <li>Choose <b>File → Share → Publish to web</b>, pick <b>XemTrang</b> and the <b>.csv</b> format, press <b>Publish</b> and copy the link.</li>
+      <li>Paste the link and your view code into the two boxes below.</li></ol>
+      <label for="r-link"><b>Published link</b></label><div class="r-code"><input type="url" id="r-link" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?…"></div>
+      <label for="r-xem"><b>View code</b> (only the teacher keeps it)</label><div class="r-code"><input type="password" id="r-xem" autocomplete="off"><button type="button" class="main" data-act="bang-bat">Turn auto-update on</button></div>
+      <p class="small">If the formula shows an error, change ; to a comma and type the exact name of the sheet that holds the answers.</p>
+      <p class="small">No “Publish to web” item? Enter just the view code and turn it on, then paste the answers under Export &amp; manage.</p></section>`;
+  }
   function connect() {
     if (window.claude) return '';
     if (!Sync.on) return `<section class="r-connect"><p><b>⚠ No Google Sheet connected: only students who sign in on this device are counted.</b></p><p>Students using a phone or another computer will not appear here. Connect once and data from every device arrives by itself.</p><a class="go" href="huong-dan-thong-ke.html">Connect now</a></section>`;
+    if (!Sync.reads && Sync.coKhoa) return bieuMau();
     if (!Sync.reads) return `<section class="r-connect"><p><b>✔ Collecting results through a Google Form.</b> Whatever device a student uses, their results are sent to your form automatically.</p><p>To see them here: open the form → <b>Responses</b> → <b>Link to Sheets</b>. In the sheet, click the letter <b>B</b> at the top of the column, press Ctrl+C, then paste into the code box.</p><button type="button" class="main" data-tab="xuat">Paste responses</button></section>`;
     const last = Sync.lastPull();
     return `<section class="r-connect">${Sync.code()
       ? `<p><b>Results from students’ devices</b> update every minute. <span class="r-when">${last ? `Last update: ${date(last)}.` : 'Not loaded yet.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Update now</button><button type="button" data-act="resync">Reload everything</button><button type="button" data-act="forget">Change read code</button></div>`
       : `<label for="r-code"><b>Read code</b> (the code you set in Apps Script). Enter it only on your own device.</label><div class="r-code"><input type="password" id="r-code" autocomplete="off"><button type="button" class="main" data-act="sync">Load results</button></div>`}</section>`;
   }
-  const WHY = { 'sai-ma': 'Wrong read code.', 'chua-dat-ma': 'The teacher code in Apps Script has not been changed (at least 8 characters).', khoa: 'Too many wrong codes. Wait 10 minutes and try again.' };
+  const WHY = { bang: 'Could not read the published sheet. Check the link (the .csv format) and your network.', 'sai-ma-xem': 'The view code is not right.', 'sai-ma': 'Wrong read code.', 'chua-dat-ma': 'The teacher code in Apps Script has not been changed (at least 8 characters).', khoa: 'Too many wrong codes. Wait 10 minutes and try again.' };
   let pulling = false;
   /* Tải phần mới từ Google Trang tính; chỉ vẽ lại khi giáo viên không đang gõ dở. */
   async function sync(all = false, quiet = false) {
-    if (!Sync.reads || !Sync.code() || pulling || !Auth.isTeacher()) return;
+    if (!(Sync.reads ? Sync.code() : Sync.bang()) || pulling || !Auth.isTeacher()) return;
+    /* Bảng công bố của Google chỉ đổi vài phút một lần, nên tự tải cách nhau ít nhất 5 phút. */
+    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < 300000) return;
     pulling = true;
     let msg = '', got = 0;
     if (!quiet) say('Loading results…');
     try {
-      got = await Sync.pull(all, (n, c, e) => Auth.merge(n, c, valid(e)));
+      const nhan = (n, c, e) => Auth.merge(n, c, valid(e));
+      got = Sync.reads ? await Sync.pull(all, nhan) : await Sync.docBang(all, nhan);
       msg = got ? `Received ${got} new records.` : 'No new results.';
     } catch (e) { msg = WHY[e.message] || 'Could not reach the Google Sheet. Check the network and the deployment (who has access: Anyone).'; }
     pulling = false;
@@ -184,9 +202,9 @@ const Report = (() => {
   const maHS = id => `HS7-${String(parseInt(fnv(id), 16) % 10000).padStart(4, '0')}`;
   const joined = t => t ? `${new Date(t).toLocaleTimeString('en-GB')}<br>${new Date(t).toLocaleDateString('en-GB')}` : '—';
   function accounts(list, chosen) {
-    const status = Sync.reads ? 'Includes students who signed in on this device and on every device that reports to your Google Sheet.' : 'Currently includes students who signed in on this device and the result codes you have imported.';
+    const status = Sync.reads || Sync.bang() ? 'Includes students who signed in on this device and on every device that reports to your Google Sheet.' : 'Currently includes students who signed in on this device and the result codes you have imported.';
     return `<section class="r-card-box" data-t="hs"><h2>All student accounts (${list.length})</h2><p class="r-lead">${status}</p>
-      <div class="btns">${Sync.reads && Sync.code() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
+      <div class="btns">${(Sync.reads && Sync.code()) || Sync.bang() ? '<button type="button" class="main" data-act="sync">Update data</button>' : ''}<button type="button" data-tab="bieu-do">Detailed charts</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Search by name…" aria-label="Search students by name" autocomplete="off" value="${esc(find)}">` + table(['ID / Registered', 'Full name', 'Class', 'Lessons', 'Exercises', 'Visits', 'Test score', 'Practice', 'Stars', 'Profile'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> visits<small>7 days: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} attempts</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="View the full record of ${esc(u.name)}">View all</button></td></tr>`))
         : '<p class="r-empty">No students yet. Students press “Sign in” on this device, or upload your class list at the top of the page.</p>'}</section>
@@ -277,20 +295,25 @@ const Report = (() => {
   async function unpack(code) {
     if (code.length > 2e6) throw new Error('the code is too long');
     const [head, body, check] = code.split('.');
-    let bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
-    if (head === 'HH7Z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
-    const data = new TextDecoder().decode(bytes);
-    if (fnv(data) !== check) throw new Error('the code was altered or is incomplete');
+    let data;
+    if (head === 'HH7E') data = await Sync.giaiMa(code); // mã đã mã hoá: cần mã xem
+    else {
+      let bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
+      if (head === 'HH7Z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+      data = new TextDecoder().decode(bytes);
+      if (fnv(data) !== check) throw new Error('the code was altered or is incomplete');
+    }
     const o = JSON.parse(data), now = Date.now();
     if (o.v !== 1 || typeof o.n !== 'string' || typeof o.c !== 'string' || !Array.isArray(o.e) || o.e.length > 20000) throw new Error('the code has the wrong format');
     return { n: o.n, c: o.c, e: valid(o.e, now) };
   }
   async function receive(text) {
-    const flat = text.replace(/\s+/g, ''), codes = flat.match(/HH7[ZJ]\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || [];
+    const flat = text.replace(/\s+/g, ''), codes = flat.match(/HH7[ZJ]\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}|HH7E\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || [];
     if (!codes.length) return flat.includes('HH7') ? 'The code is incomplete. Copy the whole code again.' : 'No result code found.';
     const got = []; let bad = 0;
     for (const code of codes) {
-      try { const d = await unpack(code), who = Auth.merge(d.n, d.c, d.e); if (who) got.push(`${who.name} (${who.cls})`); else bad++; } catch { bad++; }
+      try { const d = await unpack(code), who = Auth.merge(d.n, d.c, d.e); if (who) got.push(`${who.name} (${who.cls})`); else bad++; }
+      catch (e) { if (e.message === 'chua-co-ma-xem') return 'These codes are encrypted. Turn on auto-update with your view code, then import again.'; bad++; }
     }
     return `${got.length ? `Imported results for ${[...new Set(got)].join(', ')}.` : ''}${bad ? ` There were ${bad} damaged codes that could not be imported.` : ''}`.trim();
   }
@@ -365,6 +388,14 @@ const Report = (() => {
       }
       else if (act === 'sync' || act === 'resync') { const input = el.querySelector('#r-code'); if (input) { if (!input.value.trim()) return say('Please enter the read code.'); Sync.setCode(input.value); redraw(); } sync(act === 'resync'); }
       else if (act === 'forget') { Sync.setCode(''); redraw(); }
+      else if (act === 'bang-ct') copy(CONG_THUC, 'Formula copied.');
+      else if (act === 'bang-tat') { Sync.tatBang(); redraw('Auto-update turned off.'); }
+      else if (act === 'bang-bat') {
+        const link = el.querySelector('#r-link').value, ma = el.querySelector('#r-xem').value;
+        if (!ma.trim()) return say('Enter the view code.');
+        try { if (await Sync.batBang(link, ma)) { redraw('Auto-update is on.'); sync(true); } else redraw('View code saved. You can now paste the answers under Export & manage.'); }
+        catch (e) { say(e.message === 'lien-ket' ? 'That link is not right. Paste the link from “Publish to web”.' : 'The view code is not right.'); }
+      }
       else if (act === 'import') { const text = el.querySelector('#r-in').value; redraw(await receive(text)); }
       else if (act === 'csv') say(await save('thong-ke-hinh-hoc-7.csv', csv()));
       else if (act === 'copy') copy(sheet().map(r => r.map(v => safe(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), 'Table copied. Open Excel and paste.');

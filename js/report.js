@@ -149,25 +149,43 @@ const Report = (() => {
     const want = find.trim() ? plain(find).toLowerCase() : '';
     root().querySelectorAll('[data-t=hs] tbody tr').forEach(tr => { tr.hidden = !!want && !plain(tr.querySelector('th').textContent).toLowerCase().includes(want); });
   }
+  /* Công thức lọc: chỉ những câu trả lời đã mã hoá mới được đưa sang trang tính công bố. */
+  const CONG_THUC = `=FILTER('Câu trả lời biểu mẫu 1'!B:B; LEFT('Câu trả lời biểu mẫu 1'!B:B; 5)="HH7E.")`;
+  function bieuMau() {
+    const last = Sync.lastPull();
+    if (Sync.bang()) return `<section class="r-connect"><p><b>✔ Tự cập nhật đang bật.</b> Trang tự đọc bảng đã công bố 5 phút một lần; muốn xem ngay thì bấm Cập nhật ngay. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-act="bang-tat">Tắt tự cập nhật</button></div></section>`;
+    return `<section class="r-connect"><p><b>✔ Đang gom kết quả qua Google Biểu mẫu.</b> Bật tự cập nhật một lần trên máy này để số liệu tự hiện ở đây.</p>
+      <ol class="r-steps"><li>Trong bảng tính, thêm một trang tính mới tên <b>XemTrang</b>, dán công thức này vào ô A1: <code>${esc(CONG_THUC)}</code> <button type="button" data-act="bang-ct">Sao chép công thức</button></li>
+      <li>Chọn <b>Tệp → Chia sẻ → Công bố lên web</b>, chọn <b>XemTrang</b> và dạng <b>.csv</b>, bấm <b>Công bố</b> rồi sao chép đường liên kết.</li>
+      <li>Dán đường liên kết và mã xem vào hai ô dưới đây.</li></ol>
+      <label for="r-link"><b>Đường liên kết đã công bố</b></label><div class="r-code"><input type="url" id="r-link" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?…"></div>
+      <label for="r-xem"><b>Mã xem</b> (chỉ thầy cô giữ)</label><div class="r-code"><input type="password" id="r-xem" autocomplete="off"><button type="button" class="main" data-act="bang-bat">Bật tự cập nhật</button></div>
+      <p class="small">Công thức báo lỗi thì đổi dấu ; thành dấu phẩy, và gõ đúng tên trang tính chứa câu trả lời.</p>
+      <p class="small">Không thấy mục “Công bố lên web”? Chỉ nhập mã xem rồi bấm Bật, sau đó dán câu trả lời ở thẻ Xuất &amp; quản lí.</p></section>`;
+  }
   function connect() {
     if (window.claude) return '';
     if (!Sync.on) return `<section class="r-connect"><p><b>⚠ Chưa nối Google Trang tính: hiện chỉ đếm học sinh đăng nhập trên chính máy này.</b></p><p>Em nào dùng điện thoại hoặc máy khác sẽ không hiện ở đây. Nối một lần thì số liệu từ mọi máy tự về.</p><a class="go" href="huong-dan-thong-ke.html">Nối ngay</a></section>`;
+    if (!Sync.reads && Sync.coKhoa) return bieuMau();
     if (!Sync.reads) return `<section class="r-connect"><p><b>✔ Đang gom kết quả qua Google Biểu mẫu.</b> Học sinh đăng nhập và làm bài trên máy nào, kết quả cũng tự gửi vào biểu mẫu của thầy cô.</p><p>Để xem ở đây: mở biểu mẫu → <b>Câu trả lời</b> → <b>Liên kết với Trang tính</b>. Trong trang tính, bấm chữ <b>B</b> ở đầu cột, nhấn Ctrl+C, rồi dán vào ô nhập mã.</p><button type="button" class="main" data-tab="xuat">Dán câu trả lời</button></section>`;
     const last = Sync.lastPull();
     return `<section class="r-connect">${Sync.code()
       ? `<p><b>Số liệu từ máy học sinh</b> tự cập nhật mỗi phút. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-act="forget">Đổi mã đọc</button></div>`
       : `<label for="r-code"><b>Mã đọc số liệu</b> (mã thầy cô đặt trong Apps Script). Chỉ nhập trên máy của thầy cô.</label><div class="r-code"><input type="password" id="r-code" autocomplete="off"><button type="button" class="main" data-act="sync">Tải số liệu</button></div>`}</section>`;
   }
-  const WHY = { 'sai-ma': 'Mã đọc chưa đúng.', 'chua-dat-ma': 'Trong Apps Script, mã giáo viên chưa được đổi (cần ít nhất 8 kí tự).', khoa: 'Nhập sai mã nhiều lần. Chờ 10 phút rồi thử lại.' };
+  const WHY = { bang: 'Chưa đọc được bảng đã công bố. Kiểm tra đường liên kết (dạng .csv) và mạng.', 'sai-ma-xem': 'Mã xem chưa đúng.', 'sai-ma': 'Mã đọc chưa đúng.', 'chua-dat-ma': 'Trong Apps Script, mã giáo viên chưa được đổi (cần ít nhất 8 kí tự).', khoa: 'Nhập sai mã nhiều lần. Chờ 10 phút rồi thử lại.' };
   let pulling = false;
   /* Tải phần mới từ Google Trang tính; chỉ vẽ lại khi giáo viên không đang gõ dở. */
   async function sync(all = false, quiet = false) {
-    if (!Sync.reads || !Sync.code() || pulling || !Auth.isTeacher()) return;
+    if (!(Sync.reads ? Sync.code() : Sync.bang()) || pulling || !Auth.isTeacher()) return;
+    /* Bảng công bố của Google chỉ đổi vài phút một lần, nên tự tải cách nhau ít nhất 5 phút. */
+    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < 300000) return;
     pulling = true;
     let msg = '', got = 0;
     if (!quiet) say('Đang tải số liệu…');
     try {
-      got = await Sync.pull(all, (n, c, e) => Auth.merge(n, c, valid(e)));
+      const nhan = (n, c, e) => Auth.merge(n, c, valid(e));
+      got = Sync.reads ? await Sync.pull(all, nhan) : await Sync.docBang(all, nhan);
       msg = got ? `Đã nhận ${got} mục mới.` : 'Chưa có số liệu mới.';
     } catch (e) { msg = WHY[e.message] || 'Chưa kết nối được Google Trang tính. Kiểm tra mạng và cách triển khai (người có quyền truy cập: Bất kỳ ai).'; }
     pulling = false;
@@ -183,9 +201,9 @@ const Report = (() => {
   const maHS = id => `HS7-${String(parseInt(fnv(id), 16) % 10000).padStart(4, '0')}`;
   const joined = t => t ? `${new Date(t).toLocaleTimeString('vi-VN')}<br>${new Date(t).toLocaleDateString('vi-VN')}` : '—';
   function accounts(list, chosen) {
-    const status = Sync.reads ? 'Gồm học sinh đăng nhập trên máy này và trên mọi máy đã gửi về Google Trang tính của thầy cô.' : 'Hiện gồm học sinh đăng nhập trên máy này và các mã kết quả thầy cô đã nhập.';
+    const status = Sync.reads || Sync.bang() ? 'Gồm học sinh đăng nhập trên máy này và trên mọi máy đã gửi về Google Trang tính của thầy cô.' : 'Hiện gồm học sinh đăng nhập trên máy này và các mã kết quả thầy cô đã nhập.';
     return `<section class="r-card-box" data-t="hs"><h2>Toàn bộ tài khoản học sinh (${list.length})</h2><p class="r-lead">${status}</p>
-      <div class="btns">${Sync.reads && Sync.code() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
+      <div class="btns">${(Sync.reads && Sync.code()) || Sync.bang() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Mã HS / Ngày ĐK', 'Họ và tên', 'Lớp', 'Bài học', 'Bài tập', 'Truy cập', 'Điểm KT', 'Luyện tập', 'Sao', 'Hồ sơ'], list.map(({ id, u, s, p, first, lastIn, week }) =>
         `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small></td><td><b>${s.logins}</b> lượt<small>7 ngày: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} lượt</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="Xem đủ hồ sơ ${esc(u.name)}">Xem đủ</button></td></tr>`))
         : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô tải danh sách lớp lên ở đầu trang.</p>'}</section>
@@ -276,20 +294,25 @@ const Report = (() => {
   async function unpack(code) {
     if (code.length > 2e6) throw new Error('mã quá dài');
     const [head, body, check] = code.split('.');
-    let bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
-    if (head === 'HH7Z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
-    const data = new TextDecoder().decode(bytes);
-    if (fnv(data) !== check) throw new Error('mã bị sửa hoặc thiếu');
+    let data;
+    if (head === 'HH7E') data = await Sync.giaiMa(code); // mã đã mã hoá: cần mã xem
+    else {
+      let bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
+      if (head === 'HH7Z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+      data = new TextDecoder().decode(bytes);
+      if (fnv(data) !== check) throw new Error('mã bị sửa hoặc thiếu');
+    }
     const o = JSON.parse(data), now = Date.now();
     if (o.v !== 1 || typeof o.n !== 'string' || typeof o.c !== 'string' || !Array.isArray(o.e) || o.e.length > 20000) throw new Error('mã không đúng dạng');
     return { n: o.n, c: o.c, e: valid(o.e, now) };
   }
   async function receive(text) {
-    const flat = text.replace(/\s+/g, ''), codes = flat.match(/HH7[ZJ]\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || [];
+    const flat = text.replace(/\s+/g, ''), codes = flat.match(/HH7[ZJ]\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}|HH7E\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || [];
     if (!codes.length) return flat.includes('HH7') ? 'Mã bị thiếu. Hãy sao chép lại toàn bộ mã.' : 'Không thấy mã kết quả nào.';
     const got = []; let bad = 0;
     for (const code of codes) {
-      try { const d = await unpack(code), who = Auth.merge(d.n, d.c, d.e); if (who) got.push(`${who.name} (${who.cls})`); else bad++; } catch { bad++; }
+      try { const d = await unpack(code), who = Auth.merge(d.n, d.c, d.e); if (who) got.push(`${who.name} (${who.cls})`); else bad++; }
+      catch (e) { if (e.message === 'chua-co-ma-xem') return 'Các mã này đã được mã hoá. Hãy bật tự cập nhật bằng mã xem, rồi nhập lại.'; bad++; }
     }
     return `${got.length ? `Đã nhập kết quả của ${[...new Set(got)].join(', ')}.` : ''}${bad ? ` Có ${bad} mã bị hỏng, không nhập được.` : ''}`.trim();
   }
@@ -364,6 +387,14 @@ const Report = (() => {
       }
       else if (act === 'sync' || act === 'resync') { const input = el.querySelector('#r-code'); if (input) { if (!input.value.trim()) return say('Hãy nhập mã đọc số liệu.'); Sync.setCode(input.value); redraw(); } sync(act === 'resync'); }
       else if (act === 'forget') { Sync.setCode(''); redraw(); }
+      else if (act === 'bang-ct') copy(CONG_THUC, 'Đã sao chép công thức.');
+      else if (act === 'bang-tat') { Sync.tatBang(); redraw('Đã tắt tự cập nhật.'); }
+      else if (act === 'bang-bat') {
+        const link = el.querySelector('#r-link').value, ma = el.querySelector('#r-xem').value;
+        if (!ma.trim()) return say('Hãy nhập mã xem.');
+        try { if (await Sync.batBang(link, ma)) { redraw('Đã bật tự cập nhật.'); sync(true); } else redraw('Đã lưu mã xem. Giờ dán được câu trả lời ở thẻ Xuất & quản lí.'); }
+        catch (e) { say(e.message === 'lien-ket' ? 'Đường liên kết chưa đúng. Dán đường liên kết lấy từ “Công bố lên web”.' : 'Mã xem chưa đúng.'); }
+      }
       else if (act === 'import') { const text = el.querySelector('#r-in').value; redraw(await receive(text)); }
       else if (act === 'csv') say(await save('thong-ke-hinh-hoc-7.csv', csv()));
       else if (act === 'copy') copy(sheet().map(r => r.map(v => safe(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), 'Đã sao chép bảng. Mở Excel rồi dán.');

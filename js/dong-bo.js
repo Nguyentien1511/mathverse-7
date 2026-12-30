@@ -35,32 +35,66 @@ const Sync = (() => {
     const keys = Object.keys(box);
     for (const k of keys.slice(0, Math.max(0, keys.length - 4000))) delete box[k];
     set('gui', box);
+    if (form && khoa) { clearTimeout(henSan); henSan = setTimeout(() => chuanBi().catch(() => {}), 250); }
     if (soon) later(5000);
   }
-  /* Biểu mẫu nhận mỗi em một “mã kết quả” (cùng dạng HH7J như khi học sinh tự gửi), chia nhỏ cho vừa một ô.
-     Trình duyệt không cho đọc câu trả lời của Google, nên chỉ biết là đã gửi đi được hay mất mạng. */
-  async function post(list, keepalive) {
-    for (const h of list) for (let i = 0; i < h.e.length; i += 40) {
-      const data = JSON.stringify({ v: 1, n: h.n, c: h.c, e: h.e.slice(i, i + 40) });
-      let bin = ''; for (const x of new TextEncoder().encode(data)) bin += String.fromCharCode(x);
-      try { await fetch(form.url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [form.field]: `HH7J.${btoa(bin)}.${Auth.fnv(data)}` }), keepalive }); }
-      catch { throw new Error('mang'); }
-    }
+  /* ---- Mã hoá: máy học sinh chỉ có khoá công khai, nên không ai đọc được kết quả nếu không có mã xem. ---- */
+  const khoa = typeof HH7_KHOA === 'object' && HH7_KHOA && window.crypto?.subtle ? HH7_KHOA : null;
+  const b64 = a => { let s = ''; for (const x of new Uint8Array(a)) s += String.fromCharCode(x); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const EC = { name: 'ECDH', namedCurve: 'P-256' };
+  const thuong = data => `HH7J.${b64(new TextEncoder().encode(data))}.${Auth.fnv(data)}`;
+  const aesTu = async (rieng, cong, dung) => crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', await crypto.subtle.deriveBits({ name: 'ECDH', public: cong }, rieng, 256)), 'AES-GCM', false, [dung]);
+  let phien = null; // khoá tạm của máy này, tạo một lần cho mỗi lần mở trang
+  async function niemPhong(data) {
+    phien ??= (async () => {
+      const k = await crypto.subtle.generateKey(EC, false, ['deriveBits']), cong = await crypto.subtle.importKey('raw', unb64(khoa.cong), EC, false, []);
+      return { eph: b64(await crypto.subtle.exportKey('raw', k.publicKey)), aes: await aesTu(k.privateKey, cong, 'encrypt') };
+    })();
+    const { eph, aes } = await phien, iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, new TextEncoder().encode(data));
+    const goi = new Uint8Array(12 + ct.byteLength); goi.set(iv); goi.set(new Uint8Array(ct), 12);
+    const than = `${eph}.${b64(goi)}`;
+    return `HH7E.${than}.${Auth.fnv(than)}`;
   }
-  async function flush(keepalive = false) {
-    if (!on || (busy && !keepalive)) return;
-    const box = get('gui', {}), keys = Object.keys(box).slice(0, 200);
-    if (!keys.length) return;
-    const sent = keys.map(k => [k, JSON.stringify(box[k])]), by = new Map();
+  /* Mỗi em một gói, tối đa 40 việc; lượt đăng nhập (hay đổi thời lượng) để riêng gói. */
+  const chia = list => list.flatMap(h => [h.e.filter(x => x[1] !== 'in'), h.e.filter(x => x[1] === 'in')].flatMap(phan =>
+    Array.from({ length: Math.ceil(phan.length / 40) }, (_, i) => JSON.stringify({ v: 1, n: h.n, c: h.c, e: phan.slice(i * 40, i * 40 + 40) }))));
+  /* Mã hoá sẵn phần đang chờ, để lúc đóng trang gửi được ngay. */
+  const san = new Map();
+  let henSan = 0;
+  async function chuanBi() {
+    for (const data of chia(gom().list)) if (!san.has(data)) san.set(data, await niemPhong(data));
+    for (const k of [...san.keys()].slice(0, Math.max(0, san.size - 200))) san.delete(k);
+  }
+  /* Biểu mẫu nhận từng “mã kết quả”. Trình duyệt không cho đọc câu trả lời của Google,
+     nên chỉ biết là đã gửi đi được hay mất mạng. */
+  async function post(list, keepalive) {
+    const gui = ma => fetch(form.url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [form.field]: ma }), keepalive });
+    const viec = chia(list).map(data => {
+      const ma = khoa ? san.get(data) : thuong(data);
+      return ma ? gui(ma) : niemPhong(data).then(x => { san.set(data, x); return gui(x); });
+    });
+    try { await Promise.all(viec); } catch { throw new Error('mang'); }
+  }
+  /** Những việc đang chờ gửi, gộp theo từng em. */
+  function gom() {
+    const box = get('gui', {}), keys = Object.keys(box).slice(0, 200), by = new Map();
     for (const k of keys) {
       const [n, c, e] = box[k], id = `${n}|${c}`;
       if (!by.has(id)) by.set(id, { n, c, e: [] });
       by.get(id).e.push(e);
     }
+    return { box, keys, list: [...by.values()] };
+  }
+  async function flush(keepalive = false) {
+    if (!on || (busy && !keepalive)) return;
+    const { box, keys, list } = gom();
+    if (!keys.length) return;
+    const sent = keys.map(k => [k, JSON.stringify(box[k])]);
     busy = true;
     try {
-      if (script) await call({ act: 'ghi', l: [...by.values()] }, keepalive);
-      else await post([...by.values()], keepalive);
+      if (script) await call({ act: 'ghi', l: list }, keepalive);
+      else await post(list, keepalive);
       const now = get('gui', {});
       for (const [k, v] of sent) if (JSON.stringify(now[k]) === v) delete now[k];
       set('gui', now);
@@ -89,6 +123,53 @@ const Sync = (() => {
     return total;
   }
 
+  /* Đường liên kết “Công bố lên web” của bảng tính; chấp nhận cả dạng trang web lẫn CSV. */
+  const chuanLink = s => {
+    const m = String(s).trim().match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/([\w-]+)\/pub(?:html)?(\?[^#\s]*)?/);
+    if (!m) return '';
+    const q = new URLSearchParams(m[2] || ''), gid = /^\d+$/.test(q.get('gid') || '') ? `gid=${q.get('gid')}&single=true&` : '';
+    return `https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?${gid}output=csv`;
+  };
+  let rieng = null, maDaMo = '';
+  /** Mở khoá riêng bằng mã xem; sai mã thì báo lỗi. */
+  async function moKhoa(ma) {
+    const chuan = String(ma).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (rieng && chuan === maDaMo) return rieng;
+    try {
+      const goc = await crypto.subtle.importKey('raw', new TextEncoder().encode(chuan), 'PBKDF2', false, ['deriveKey']);
+      const boc = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(khoa.muoi), iterations: 310000 }, goc, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const pk = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(khoa.iv) }, boc, unb64(khoa.rieng));
+      rieng = await crypto.subtle.importKey('pkcs8', pk, EC, false, ['deriveBits']); maDaMo = chuan; phienDoc.clear();
+      return rieng;
+    } catch { throw new Error('sai-ma-xem'); }
+  }
+  const phienDoc = new Map();
+  /** Nội dung của một mã HH7E (cần mã xem đã lưu trên máy này). */
+  async function giaiMa(maKQ) {
+    const [, eph, goi, kiem] = maKQ.split('.');
+    if (Auth.fnv(`${eph}.${goi}`) !== kiem) throw new Error('mã bị sửa hoặc thiếu');
+    if (!khoa || !get('may.xem', '')) throw new Error('chua-co-ma-xem');
+    const k = await moKhoa(get('may.xem', ''));
+    if (!phienDoc.has(eph)) phienDoc.set(eph, await aesTu(k, await crypto.subtle.importKey('raw', unb64(eph), EC, false, []), 'decrypt'));
+    const du = unb64(goi);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: du.subarray(0, 12) }, phienDoc.get(eph), du.subarray(12)));
+  }
+  /** Đọc bảng đã công bố, mở từng mã mới và đưa cho give(tên, lớp, việc). Trả về số mã mới đã đọc. */
+  async function docBang(all, give) {
+    await moKhoa(get('may.xem', ''));
+    let text;
+    try { const r = await fetch(get('may.link', ''), { cache: 'no-store' }); if (!r.ok) throw new Error(); text = await r.text(); } catch { throw new Error('bang'); }
+    if (/^\s*</.test(text)) throw new Error('bang');
+    const da = new Set(all ? [] : get('may.roi', [])), moi = (text.match(/HH7E\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g) || []).filter(x => !da.has(Auth.fnv(x)));
+    let dem = 0;
+    for (const x of moi) {
+      try { const d = JSON.parse(await giaiMa(x)); if (d.v === 1 && Array.isArray(d.e)) { give(String(d.n), String(d.c), d.e); dem++; } } catch { /* dòng hỏng: bỏ qua */ }
+      da.add(Auth.fnv(x));
+    }
+    set('may.roi', [...da].slice(-20000)); set('may.luc', Date.now());
+    return dem;
+  }
+
   if (on) {
     /* Gửi vào biểu mẫu thì gom lại rồi mới gửi, để cột câu trả lời không quá dài. */
     addEventListener('hh7:log', ev => queue(ev.detail.who, [ev.detail.e], script && !ev.detail.quiet));
@@ -105,5 +186,11 @@ const Sync = (() => {
     later(3000); // phần còn đọng từ lần trước
   }
 
-  return { on, reads, pull, flush, code: () => get('may.ma', ''), setCode: v => set('may.ma', String(v).trim()), lastPull: () => get('may.luc', 0) };
+  return { on, reads, pull, flush, code: () => get('may.ma', ''), setCode: v => set('may.ma', String(v).trim()), lastPull: () => get('may.luc', 0),
+    /* Tự cập nhật qua bảng đã công bố (khi gom bằng Biểu mẫu). */
+    coKhoa: !!(on && form && khoa), giaiMa, docBang, chuanLink,
+    bang: () => (on && form && khoa && get('may.link', '') && get('may.xem', '') ? get('may.link', '') : ''),
+    /* Không có đường liên kết thì chỉ lưu mã xem, để mở các câu trả lời dán tay. */
+    async batBang(link, ma) { const l = chuanLink(link); if (String(link).trim() && !l) throw new Error('lien-ket'); await moKhoa(ma); set('may.link', l); set('may.xem', ma.trim()); set('may.roi', []); return !!l; },
+    tatBang() { set('may.link', ''); set('may.xem', ''); set('may.roi', []); rieng = null; } };
 })();
