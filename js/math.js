@@ -149,7 +149,7 @@ const M = (() => {
       if (n.tagName.toLowerCase() === 'svg') return EN ? '\n[Figure]\n' : '\n[Hình vẽ]\n';
       if (n.classList.contains('katex') || n.classList.contains('katex-display')) { const a = n.querySelector('annotation'); return a ? `$${a.textContent}$` : ''; }
       const t = [...n.childNodes].map(walk).join('');
-      return BLOCK.test(n.tagName) ? `\n${n.tagName === 'LI' ? '- ' : ''}${t}\n` : t;
+      return BLOCK.test(n.tagName) || n.classList.contains('ytach') ? `\n${n.tagName === 'LI' ? '- ' : ''}${t}\n` : t;
     };
     return walk(root).replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n').trim();
   }
