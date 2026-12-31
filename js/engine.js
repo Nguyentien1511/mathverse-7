@@ -22,7 +22,9 @@ const ICONS = {
   prev: '<path d="M15 5l-7 7 7 7"/>',
   ruler: '<path d="M3 16 16 3l5 5L8 21zM7 12l2.5 2.5M10 9l2.5 2.5M13 6l2.5 2.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  minus: '<path d="M5 12h14"/>'
+  minus: '<path d="M5 12h14"/>',
+  cheo: '<path d="M3 8h13v13H3zM3 8l5-5h13v13l-5 5M16 8l5-5M3 21 21 3"/>',
+  cheomat: '<path d="M5 5h14v14H5zM5 19 19 5"/>'
 };
 class Engine {
   constructor(canvas, labelBox) {

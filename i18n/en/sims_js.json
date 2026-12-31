@@ -535,6 +535,20 @@
   "Mỗi mặt một màu: đếm xem hình có mấy mặt. Chạm nút Mở bên phải để trải ra.": "A colour for each face: count how many faces there are. Tap Open on the right to unfold.",
   "Mặt đáy màu vàng, mặt bên màu xanh. Chạm nút Mở bên phải để trải các mặt ra.": "Bases are yellow, lateral faces are blue. Tap Open on the right to unfold the faces.",
   "Khai triển hết cỡ, chỉ ra hai đáy (vàng) và ba mặt bên (xanh).": "Unfold completely; identify the two bases (yellow) and three lateral faces (blue).",
-  "Khai triển mô hình rồi nhìn các mặt màu xanh.": "Unfold the model and look at the blue faces."
+  "Khai triển mô hình rồi nhìn các mặt màu xanh.": "Unfold the model and look at the blue faces.",
+  "Hiện đường chéo của hình": "Show the space diagonals",
+  "Hiện đường chéo các mặt": "Show the face diagonals",
+  "Đường chéo": "Diagonals",
+  "Hình": "Solid",
+  "Đường chéo của hình": "Space diagonals",
+  "Mặt": "Face",
+  "Đường chéo các mặt": "Face diagonals",
+  "4 đường: AC′, BD′, CA′, DB′": "4: AC′, BD′, CA′, DB′",
+  "Đường chéo các mặt bên": "Diagonals of the lateral faces",
+  "3 mặt, mỗi mặt 2 đường: 6 đường": "3 faces, 2 on each: 6",
+  "Lăng trụ đứng tam giác không có đường chéo của hình. Mỗi mặt bên là hình chữ nhật, có 2 đường chéo.": "A triangular prism has no space diagonals. Each lateral face is a rectangle with 2 diagonals.",
+  "Đường chéo của hình nối hai đỉnh không cùng thuộc một mặt: AC′, BD′, CA′, DB′.": "A space diagonal joins two vertices that are not on the same face: AC′, BD′, CA′, DB′.",
+  "Mỗi mặt có 2 đường chéo, 6 mặt có 12 đường chéo mặt.": "Each face has 2 diagonals, so the 6 faces have 12 face diagonals.",
+  "Đếm số mặt, số đỉnh, số cạnh và số đường chéo của hình lập phương.": "Count the faces, vertices, edges and diagonals of a cube."
  }
 }

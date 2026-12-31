@@ -108,7 +108,7 @@ const Speed = (() => {
     if (v === 'full') return full(!document.body.classList.contains('full'));
     if (v === 'left' || v === 'right') { spin(false); return D.turn(v === 'left' ? -30 : 30); }
     if (v === 'iso' || v === 'front' || v === 'top') spin(false);
-    ({ iso: () => D.look(-0.55, 0.5), front: () => D.look(0, 0.08), top: () => D.look(0, 1.569), in: () => D.zoom(1.2), out: () => D.zoom(1 / 1.2) })[v]?.();
+    ({ iso: () => D.look(...(sim.iso || [-0.55, 0.5])), front: () => D.look(0, 0.08), top: () => D.look(0, 1.569), in: () => D.zoom(1.2), out: () => D.zoom(1 / 1.2) })[v]?.();
   };
   function present(on) { if (!on) mark(false); document.body.classList.toggle('show', on); $('present').setAttribute('aria-pressed', on); $('present').textContent = on ? 'Exit presentation' : 'Present'; D.big = on || matchMedia('(pointer: coarse)').matches; tvbar(); redraw(true); if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); }
   $('present').onclick = () => present(!document.body.classList.contains('show'));
