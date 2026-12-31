@@ -162,7 +162,8 @@ function figure(src) {
     const cho = [...an.matchAll(/([.;:?!]|Chứng minh|vì sao|Prove|why)(\s*)[a-h]\)(?!\s*(?:[,.;]|$|và |and ))/g)].map(m => m.index + m[1].length + m[2].length);
     if (!cho.length) return rich(t);
     const doan = [t.slice(0, cho[0]), ...cho.map((i, k) => t.slice(i, cho[k + 1]))];
-    return doan.map((d, k) => k ? `<span class="ytach">${rich(d.trim())}</span>` : rich(d.trim())).join('');
+    const coDe = !/^\s*[a-h]\)/.test(doan[0]); // các ý đứng sau phần đề: cách xa đề, thụt vào một chút
+    return doan.map((d, k) => k ? `<span class="ytach${coDe ? (k === 1 ? ' co-de sau-de' : ' co-de') : ''}">${rich(d.trim())}</span>` : rich(d.trim())).join('');
   };
 
   /* Một bài tập hoặc một mục trong bài. key dùng để lưu trạng thái đã làm. */
