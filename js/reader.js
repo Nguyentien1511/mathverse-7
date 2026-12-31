@@ -156,12 +156,20 @@ function figure(src) {
   const range = s => s.ex.length > 1 ? `bài ${s.ex[0].n} đến ${s.ex.at(-1).n}` : `bài ${s.ex[0].n}`;
   const list = (items, tag = 'ul') => `<${tag}>${items.map(i => `<li>${rich(i)}</li>`).join('')}</${tag}>`;
   const reveal = (sum, body, cls = '') => `<details class="${cls}"><summary>${sum}</summary>${body}</details>`;
+  /* Bài có nhiều ý a), b), c): mỗi ý một dòng cho dễ nhìn. Chỗ chỉ nhắc lại (“từ a)”, “Hình b)”, “a), c)”) để nguyên. */
+  const tachY = s => {
+    const t = String(s ?? ''), an = t.replace(/\$\$[^$]+\$\$|\$[^$\n]+\$/g, m => '§'.repeat(m.length)); // không tách trong công thức
+    const cho = [...an.matchAll(/([.;:?!]|Chứng minh|vì sao|Prove|why)(\s*)[a-h]\)(?!\s*(?:[,.;]|$|và |and ))/g)].map(m => m.index + m[1].length + m[2].length);
+    if (!cho.length) return rich(t);
+    const doan = [t.slice(0, cho[0]), ...cho.map((i, k) => t.slice(i, cho[k + 1]))];
+    return doan.map((d, k) => k ? `<span class="ytach">${rich(d.trim())}</span>` : rich(d.trim())).join('');
+  };
 
   /* Một bài tập hoặc một mục trong bài. key dùng để lưu trạng thái đã làm. */
   const item = (e, title, tag, key) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>${e.p ? `SGK trang ${e.p}` : 'Trang biên soạn'}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> Đã làm được</label></header>
-    <p class="q">${rich(e.q)}</p>${e.f ? [].concat(e.f).map(figure).join('') : ''}
-    ${e.h ? reveal('Gợi ý', `<p>${rich(e.h)}</p>`) : ''}
-    ${reveal('Lời giải', list(e.a), 'sol')}
+    <p class="q">${tachY(e.q)}</p>${e.f ? [].concat(e.f).map(figure).join('') : ''}
+    ${e.h ? reveal('Gợi ý', `<p>${tachY(e.h)}</p>`) : ''}
+    ${reveal('Lời giải', `<ul>${e.a.map(i => `<li>${tachY(i)}</li>`).join('')}</ul>`, 'sol')}
     <button type="button" class="ask" data-ask="${esc(e.n)}" data-p="${e.p}">Hỏi AI về ${/^\d/.test(e.n) ? 'bài' : 'mục'} này</button> <button type="button" class="copy">Sao chép mã $ $</button></article>`;
   const allsol = () => `<button type="button" id="allsol" aria-pressed="${openAll}">${openAll ? 'Đóng tất cả lời giải' : 'Mở tất cả lời giải'}</button>`;
   const copyall = '<button type="button" class="copy" data-all>Sao chép cả bài (mã $ $)</button>';

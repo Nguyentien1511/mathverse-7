@@ -101,6 +101,8 @@ details>summary{cursor:pointer;padding:7px 0;font-weight:600;color:var(--teal)}d
 .go{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--act);border-radius:8px;padding:6px 14px;background:var(--act);color:var(--onact);font-weight:600;font-size:15px;text-decoration:none}
 .ex{border-top:1px solid var(--rule);padding:18px 0 14px;margin-top:18px}.ex header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}#page .ex h2,#page .ex h3{margin:0}.ex h3{font-size:18px}.jumps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.jumps button{padding:4px 10px;min-height:32px;font-size:14px}.ex header>span{font-size:14px;color:var(--soft)}
 .ex header label{margin-left:auto;white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}.q{font-size:17px;margin:8px 0}
+/* mỗi ý a), b), c) của bài tập một dòng */
+.ex .ytach{display:block;margin-top:8px}
 .ask,.copy{border-color:var(--rule);min-height:36px;font-size:14px;margin-top:4px}
 .katex{font-size:1.1em}.nb{white-space:nowrap}.katex-display{overflow-x:auto;overflow-y:hidden;margin:.5em 0}#labels .katex{font-size:1.04em}#labels .ang{color:var(--ink)}
 textarea.copybox{margin-top:8px;font:13px/1.5 ui-monospace,monospace}
