@@ -226,7 +226,7 @@ function figure(src) {
 
   function show(v, id) {
     if (v !== view) scrollTo(0, 0); // đổi khu thì bắt đầu từ đầu trang
-    view = v; document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (v === 'hoc' ? 'lib' : v)));
+    view = v; MayTinh.trang(v); document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (v === 'hoc' ? 'lib' : v)));
     const nav = $('modes'), on = nav.querySelector('[aria-pressed=true]'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
     const reading = v === 'hoc' || v === 'bt', extra = ['lib', 'stem', 'docs', 'exam', 've'].includes(v), plain = reading || extra || v === 'tk' || v === 'home' || v === 'ai';
     $('extra').hidden = !extra; $('fab').hidden = !(extra || v === 'home'); // trang đọc bài đã có mục lục ở góc trái
