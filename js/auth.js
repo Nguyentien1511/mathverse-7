@@ -103,7 +103,7 @@ const Auth = (() => {
     keepSession(); emit(); xem(dangXem);
   }
   /* ---- Ghi nhớ đăng nhập (máy riêng của em): còn đến khi em bấm Đăng xuất ---- */
-  const remembered = () => { const r = get('nho', null), u = r && accounts().users[r.id]; return u?.pin ? { role: 'hs', id: r.id, name: u.name, cls: u.cls, keep: true } : null; };
+  const remembered = () => { const r = get('nho', null), u = r && accounts().users[r.id]; return u && (coTK() ? u.tk && TaiKhoan.cua(r.id) : u.pin) ? { role: 'hs', id: r.id, name: u.name, cls: u.cls, keep: true } : null; };
   /* Quay lại sau hơn 30 phút là một lượt truy cập mới; không vẽ lại trang đang làm dở. */
   function visit() {
     const now = Date.now();
@@ -126,6 +126,37 @@ const Auth = (() => {
   setInterval(tick, 10000);
   for (const t of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(t, () => { if (!me) return; if (me.keep && Date.now() - me.input > IDLE) visit(); else me.input = Date.now(); }, { capture: true, passive: true });
   addEventListener('pagehide', tick); document.addEventListener('visibilitychange', tick);
+
+  /* ---- Tài khoản thầy cô cấp (Google Firebase) ---- */
+  const coTK = () => typeof TaiKhoan !== 'undefined' && TaiKhoan.on;
+  const loiTK = (m, gv) => {
+    const sai = gv ? 'Email hoặc mật khẩu không đúng.' : 'Tài khoản hoặc mật khẩu không đúng.';
+    const chuaBat = 'Chưa bật đăng nhập bằng Email/Password trong Firebase.';
+    return ({ INVALID_LOGIN_CREDENTIALS: sai, INVALID_PASSWORD: sai, EMAIL_NOT_FOUND: sai, INVALID_EMAIL: sai, MISSING_PASSWORD: sai, USER_DISABLED: 'Tài khoản này đã bị khoá.',
+      TOO_MANY_ATTEMPTS_TRY_LATER: 'Thử sai nhiều lần. Chờ vài phút rồi thử lại.', mang: 'Không kết nối được. Kiểm tra mạng rồi thử lại.', OPERATION_NOT_ALLOWED: chuaBat, PASSWORD_LOGIN_DISABLED: chuaBat, CONFIGURATION_NOT_FOUND: chuaBat,
+      NOT_FOUND: gv ? 'Chưa tạo cơ sở dữ liệu Firestore trong Firebase.' : 'Tài khoản này chưa có hồ sơ. Em báo thầy cô.',
+      PERMISSION_DENIED: gv ? 'Tài khoản này chưa được đặt làm giáo viên trong luật bảo mật.' : 'Tài khoản này chưa được phép. Em báo thầy cô.' })[m] || `Chưa đăng nhập được (${m}).`;
+  };
+  async function loginTaiKhoan(code, pw, keep) {
+    const ma = String(code).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!ma) return 'Em hãy nhập tài khoản, ví dụ 7A01.';
+    if (!pw.trim()) return 'Em hãy nhập mật khẩu.';
+    let s;
+    try { s = await TaiKhoan.vaoHocSinh(ma, pw.trim().toLowerCase()); } catch (e) { return loiTK(e.message); }
+    const name = clean(s.name), cls = cleanClass(s.cls), a = accounts(), id = tim(a, name, cls);
+    a.users[id] = { ...a.users[id], name, cls, tk: s.code, created: a.users[id]?.created || Date.now() };
+    if (!saveAccounts(a)) return 'Trình duyệt đang chặn lưu dữ liệu nên chưa đăng nhập được.';
+    TaiKhoan.giu(id, s);
+    if (keep) set('nho', { id }); else del('nho');
+    begin({ role: 'hs', id, name, cls, keep });
+    return '';
+  }
+  async function loginGiaoVienTK(email, pw) {
+    const em = String(email).trim().toLowerCase();
+    if (!em || !pw) return 'Thầy cô hãy nhập email và mật khẩu.';
+    try { await TaiKhoan.vaoGiaoVien(em, pw); } catch (e) { return loiTK(e.message, true); }
+    del('nho'); begin({ role: 'gv' }); return '';
+  }
 
   /* ---- Đăng nhập ---- */
   async function loginStudent(name, cls, pin, create = false, keep = false) {
@@ -182,7 +213,7 @@ const Auth = (() => {
     const a = accounts(); if (a.users[id]) { delete a.users[id].pin; saveAccounts(a); }
   }
   const wipeStudents = () => { const a = accounts(); a.users = {}; saveAccounts(a); wipeKeys('ev.'); wipeKeys('u.'); del('nho'); };
-  function wipe() { if (me?.role === 'gv') wipeStudents(); }
+  function wipe() { if (me?.role === 'gv') { wipeStudents(); if (coTK()) TaiKhoan.quenMoc(); } }
   /* Quên mật khẩu: chỉ đặt lại được khi xoá luôn dữ liệu học sinh trên máy. */
   function forgetTeacher() { wipeStudents(); const a = accounts(); a.teacher = null; saveAccounts(a); logout(); }
   /* Danh sách lớp thầy cô đưa lên: tạo sẵn tài khoản chưa có mã PIN; em nào đã có thì giữ nguyên. */
@@ -240,11 +271,17 @@ const Auth = (() => {
       return;
     }
     const tabs = `<div class="roles" role="group" aria-label="Vai trò"><button type="button" data-role="hs" aria-pressed="${role === 'hs'}">Học sinh</button><button type="button" data-role="gv" aria-pressed="${role === 'gv'}">Giáo viên</button></div>`;
-    const modes = role === 'hs' ? `<div class="roles modes-in" role="group" aria-label="Đăng nhập hay đăng ký"><button type="button" data-mode="in" aria-pressed="${mode === 'in' || lanDau}">Đăng nhập</button><button type="button" data-mode="up" aria-pressed="${mode === 'up' && !lanDau}">Đăng ký</button></div>` : '';
+    const tk = coTK();
+    const modes = role === 'hs' && !tk ? `<div class="roles modes-in" role="group" aria-label="Đăng nhập hay đăng ký"><button type="button" data-mode="in" aria-pressed="${mode === 'in' || lanDau}">Đăng nhập</button><button type="button" data-mode="up" aria-pressed="${mode === 'up' && !lanDau}">Đăng ký</button></div>` : '';
     const pin = (id, label, auto) => field(id, label, `type="password" inputmode="numeric" autocomplete="${auto}" maxlength="4"`);
-    const title = role === 'gv' ? (a.teacher ? 'Đăng nhập' : 'Đăng ký giáo viên') : mode === 'up' && !lanDau ? 'Đăng ký' : 'Đăng nhập';
+    const title = tk ? 'Đăng nhập' : role === 'gv' ? (a.teacher ? 'Đăng nhập' : 'Đăng ký giáo viên') : mode === 'up' && !lanDau ? 'Đăng ký' : 'Đăng nhập';
     const lan = role === 'hs' && lanDau ? '<p class="lg-lan">Đây là lần đầu em vào học trên máy này. Em kiểm tra lại họ tên, lớp, nhập lại mã PIN rồi bấm “Vào học”.</p>' : '';
-    const body = role === 'hs'
+    const ghiNho = `<label class="lg-keep"><input type="checkbox" id="lg-keep"${a.teacher ? '' : ' checked'}> Ghi nhớ đăng nhập trên máy này</label><p class="small">Máy dùng chung với bạn khác thì bỏ dấu tích.</p>`;
+    const capSan = () => role === 'hs'
+      ? `${field('lg-tk', 'Tài khoản', 'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="7A01"')}${field('lg-mk', 'Mật khẩu', 'type="password" autocomplete="current-password" autocapitalize="none" maxlength="40"')}
+         ${ghiNho}<p class="small">Thầy cô phát tài khoản và mật khẩu cho từng em. Quên thì hỏi lại thầy cô.</p><p class="small">Họ tên, lớp và việc học của em (đăng nhập, bài làm, điểm) được gửi về cho thầy cô.</p>`
+      : `${field('lg-em', 'Email giáo viên', 'type="email" autocomplete="username" autocapitalize="none"')}${field('lg-pw', 'Mật khẩu', 'type="password" autocomplete="current-password"')}<button type="button" class="lg-quen" data-quen>Quên mật khẩu? Gửi email đặt lại</button>`;
+    const body = tk ? capSan() : role === 'hs'
       ? `${field('lg-name', 'Họ và tên', 'autocomplete="off" maxlength="50"')}${field('lg-class', 'Lớp', 'autocomplete="off" maxlength="10" placeholder="7A"')}${pin('lg-pin', 'Mã PIN 4 chữ số', 'off')}${mode === 'up' ? pin('lg-pin2', 'Nhập lại mã PIN', 'off') : ''}
          <label class="lg-keep"><input type="checkbox" id="lg-keep"${a.teacher ? '' : ' checked'}> Ghi nhớ đăng nhập trên máy này</label><p class="small">Máy dùng chung với bạn khác thì bỏ dấu tích.</p>
          <p class="small">${lanDau ? 'Việc học của em vẫn được tính chung dưới tên này.' : mode === 'up' ? 'Em tự đặt mã PIN và nhớ kĩ để lần sau đăng nhập.' : 'Chưa đăng ký thì chọn “Đăng ký”. Đã đăng ký ở máy khác thì cứ đăng nhập đúng họ tên, lớp.'}</p>${Sync.on ? '<p class="small">Họ tên, lớp và việc học của em (đăng nhập, bài làm, điểm) được gửi về cho thầy cô.</p>' : ''}`
@@ -252,7 +289,7 @@ const Auth = (() => {
         ? `${field('lg-pw', 'Mật khẩu giáo viên', 'type="password" autocomplete="current-password"')}<details><summary>Quên mật khẩu</summary><p class="small">Đặt lại mật khẩu sẽ xoá toàn bộ tài khoản và kết quả học sinh trên máy này. Muốn làm, hãy gõ XOA vào ô dưới.</p><input id="lg-xoa" autocomplete="off" aria-label="Gõ XOA để xác nhận"><button type="button" data-forget>Xoá hết và đặt lại</button></details>`
         : `<p class="small">Máy này chưa có mật khẩu giáo viên. Thầy cô tạo trước khi cho học sinh dùng máy.</p>${field('lg-pw', 'Mật khẩu mới (ít nhất 6 kí tự)', 'type="password" autocomplete="new-password"')}${field('lg-pw2', 'Nhập lại mật khẩu', 'type="password" autocomplete="new-password"')}`;
     d.innerHTML = `${head(title)}${tabs}${modes}${lan}${body}<p class="err" role="alert"></p>
-      <div class="btns"><button type="button" class="main" data-ok>${role === 'gv' ? (a.teacher ? 'Đăng nhập' : 'Tạo mật khẩu') : lanDau ? 'Vào học' : mode === 'up' ? 'Đăng ký' : 'Đăng nhập'}</button><button type="button" data-x>${Sync.on && role === 'hs' ? 'Học không đăng nhập (không tính cho thầy cô)' : 'Học không đăng nhập'}</button></div>`;
+      <div class="btns"><button type="button" class="main" data-ok>${tk ? 'Đăng nhập' : role === 'gv' ? (a.teacher ? 'Đăng nhập' : 'Tạo mật khẩu') : lanDau ? 'Vào học' : mode === 'up' ? 'Đăng ký' : 'Đăng nhập'}</button><button type="button" data-x>${Sync.on && role === 'hs' ? 'Học không đăng nhập (không tính cho thầy cô)' : 'Học không đăng nhập'}</button></div>`;
   }
   function open(as, how) {
     let d = document.getElementById('login');
@@ -271,16 +308,25 @@ const Auth = (() => {
           if (tich !== undefined) d.querySelector('#lg-keep').checked = tich;
           (d.querySelector(mode === 'up' && kept.every(Boolean) ? '#lg-pin2' : 'input'))?.focus();
         }
-        else if (t.dataset.out !== undefined) { d.close(); const hs = me?.role === 'hs'; if (hs) del('nho'); role = 'hs'; logout(hs ? 'Đã đăng xuất. Kết quả học của em đã được lưu.' : undefined); }
+        else if (t.dataset.out !== undefined) { d.close(); const hs = me?.role === 'hs'; if (hs) del('nho'); else if (coTK()) TaiKhoan.bo(); role = 'hs'; logout(hs ? 'Đã đăng xuất. Kết quả học của em đã được lưu.' : undefined); }
         else if (t.dataset.go) { d.close(); location.hash = 'tk'; }
         else if (t.dataset.forget !== undefined) { if (/^x[oó]a$/i.test(val('lg-xoa').trim())) { forgetTeacher(); draw(); } else d.querySelector('.err').textContent = 'Chưa xoá gì. Gõ XOA vào ô ngay trên rồi bấm lại.'; }
+        else if (t.dataset.quen !== undefined) {
+          const em = val('lg-em').trim().toLowerCase(), bao = d.querySelector('.err');
+          if (!em) { bao.textContent = 'Nhập email trước rồi bấm lại.'; return; }
+          try { await TaiKhoan.quenMatKhau(em); bao.textContent = 'Nếu email này là tài khoản giáo viên, thư đặt lại mật khẩu đã được gửi.'; }
+          catch (e) { bao.textContent = loiTK(e.message, true); }
+        }
         else if (t.dataset.ok !== undefined) {
+          if (t.disabled) return;
           t.disabled = true;
-          const keep = !!d.querySelector('#lg-keep')?.checked;
-          const msg = role === 'gv' ? (accounts().teacher ? await loginTeacher(val('lg-pw')) : await setTeacher(val('lg-pw'), val('lg-pw2')))
+          const keep = !!d.querySelector('#lg-keep')?.checked, chu = t.textContent;
+          if (coTK()) t.textContent = 'Đang đăng nhập…';
+          const msg = coTK() ? (role === 'gv' ? await loginGiaoVienTK(val('lg-em'), val('lg-pw')) : await loginTaiKhoan(val('lg-tk'), val('lg-mk'), keep))
+            : role === 'gv' ? (accounts().teacher ? await loginTeacher(val('lg-pw')) : await setTeacher(val('lg-pw'), val('lg-pw2')))
             : mode === 'up' ? await registerStudent(val('lg-name'), val('lg-class'), val('lg-pin'), val('lg-pin2'), keep, lanDau ? 'Đăng nhập thành công. Chúc em học vui!' : undefined)
             : await loginStudent(val('lg-name'), val('lg-class'), val('lg-pin'), false, keep);
-          t.disabled = false;
+          t.disabled = false; t.textContent = chu;
           if (msg === 'new') {
             /* Em đăng nhập ở máy khác (ở nhà…): máy chưa có tài khoản. Không chặn, chỉ hỏi lại mã PIN rồi cho vào học. */
             const ids = ['lg-name', 'lg-class', 'lg-pin'], kept = ids.map(val);
@@ -304,7 +350,7 @@ const Auth = (() => {
     b.textContent = !me ? 'Đăng nhập' : me.role === 'gv' ? 'Giáo viên' : me.name.split(' ').slice(-2).join(' ');
     b.title = !me ? 'Đăng nhập học sinh hoặc giáo viên' : me.role === 'gv' ? 'Đang đăng nhập giáo viên' : `${me.name}, lớp ${me.cls}`;
     b.classList.toggle('on', !!me);
-    document.getElementById('register').hidden = !!me;
+    document.getElementById('register').hidden = !!me || coTK();
     tk.hidden = !me; tk.querySelector('span').textContent = me?.role === 'gv' ? 'Thống kê' : 'Kết quả';
     if (msg) { const n = document.getElementById('toast'); n.textContent = msg; n.hidden = false; setTimeout(() => n.hidden = true, 6000); }
   }

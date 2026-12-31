@@ -15,3 +15,6 @@ const HH7_KHOA = {
   iv: 'R3w0dSE66eIAxzTr',
   rieng: 'qciM8LQEvGS4kLGvXugJcE42fdRwfEMmUJAsBodSuTes4i5V4vgRVzEbIGldGYSa4KLIWIVNki1igxnTSDDhLSshqaxgglA15UkvK6axlBugLaRTW7QsMA+pJwmZUExFhax/r4W5XNja1swkN5WvMuH2B+NTh6H1nobE63aJuBV5RJGCcKwacvjzydhOmHelBUZ0l5cWW6Ud/g=='
 };
+/* Tài khoản học sinh do thầy cô cấp (Google Firebase). Để null thì học sinh tự đăng ký như trước.
+   Điền dạng: { apiKey: '…', projectId: '…' } (mã công khai của Firebase, quyền đọc ghi do luật bảo mật quyết định). */
+const HH7_FIREBASE = null;

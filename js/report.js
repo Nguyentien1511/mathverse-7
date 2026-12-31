@@ -195,6 +195,10 @@ const Report = (() => {
   }
   function connect() {
     if (window.claude) return '';
+    if (Sync.fb) {
+      const last = Sync.lastPull();
+      return `<section class="r-connect"><p><b>✔ Học sinh đăng nhập bằng tài khoản được cấp.</b> Số liệu từ mọi máy tự về mỗi phút. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-tab="tai-khoan">Tạo, in tài khoản</button><button type="button" data-act="list">Tải danh sách về</button></div></section>`;
+    }
     if (!Sync.on) return `<section class="r-connect"><p><b>⚠ Chưa nối Google Trang tính: hiện chỉ đếm học sinh đăng nhập trên chính máy này.</b></p><p>Em nào dùng điện thoại hoặc máy khác sẽ không hiện ở đây. Nối một lần thì số liệu từ mọi máy tự về.</p><a class="go" href="huong-dan-thong-ke.html">Nối ngay</a></section>`;
     if (!Sync.reads && Sync.coKhoa) return bieuMau();
     if (!Sync.reads) return `<section class="r-connect"><p><b>✔ Đang gom kết quả qua Google Biểu mẫu.</b> Học sinh đăng nhập và làm bài trên máy nào, kết quả cũng tự gửi vào biểu mẫu của thầy cô.</p><p>Để xem ở đây: mở biểu mẫu → <b>Câu trả lời</b> → <b>Liên kết với Trang tính</b>. Trong trang tính, bấm chữ <b>B</b> ở đầu cột, nhấn Ctrl+C, rồi dán vào ô nhập mã.</p><button type="button" class="main" data-tab="xuat">Dán câu trả lời</button></section>`;
@@ -203,22 +207,26 @@ const Report = (() => {
       ? `<p><b>Số liệu từ máy học sinh</b> tự cập nhật mỗi phút. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-act="forget">Đổi mã đọc</button></div>`
       : `<label for="r-code"><b>Mã đọc số liệu</b> (mã thầy cô đặt trong Apps Script). Chỉ nhập trên máy của thầy cô.</label><div class="r-code"><input type="password" id="r-code" autocomplete="off"><button type="button" class="main" data-act="sync">Tải số liệu</button></div>`}</section>`;
   }
-  const WHY = { bang: 'Chưa đọc được bảng đã công bố. Kiểm tra đường liên kết (dạng .csv) và mạng.', 'sai-ma-xem': 'Mã xem chưa đúng.', 'sai-ma': 'Mã đọc chưa đúng.', 'chua-dat-ma': 'Trong Apps Script, mã giáo viên chưa được đổi (cần ít nhất 8 kí tự).', khoa: 'Nhập sai mã nhiều lần. Chờ 10 phút rồi thử lại.' };
+  const WHY = { PERMISSION_DENIED: 'Google không cho đọc: kiểm tra email giáo viên trong luật bảo mật của Firestore.', 'chua-dang-nhap': 'Thầy cô đăng xuất rồi đăng nhập lại.', TOKEN_EXPIRED: 'Thầy cô đăng xuất rồi đăng nhập lại.', INVALID_REFRESH_TOKEN: 'Thầy cô đăng xuất rồi đăng nhập lại.', mang: 'Không kết nối được. Kiểm tra mạng.',
+    bang: 'Chưa đọc được bảng đã công bố. Kiểm tra đường liên kết (dạng .csv) và mạng.', 'sai-ma-xem': 'Mã xem chưa đúng.', 'sai-ma': 'Mã đọc chưa đúng.', 'chua-dat-ma': 'Trong Apps Script, mã giáo viên chưa được đổi (cần ít nhất 8 kí tự).', khoa: 'Nhập sai mã nhiều lần. Chờ 10 phút rồi thử lại.' };
   let pulling = false, daVe = '';
   const doiTinhTrang = () => JSON.stringify(Sync.tinhTrang()) !== daVe;
   /* Tải phần mới từ Google Trang tính; chỉ vẽ lại khi giáo viên không đang gõ dở. */
   async function sync(all = false, quiet = false, cach = 300000) {
-    if (!(Sync.reads ? Sync.code() : Sync.bang()) || pulling || !Auth.isTeacher()) return;
+    if (!(Sync.fb || (Sync.reads ? Sync.code() : Sync.bang())) || pulling || !Auth.isTeacher()) return;
+    /* Tài khoản được cấp: số liệu về ngay, nên tự tải mỗi phút. */
+    const nghi = Sync.fb ? (cach < 300000 ? 10000 : 55000) : cach;
     /* Bảng công bố của Google chỉ đổi vài phút một lần, nên tự tải cách nhau ít nhất 5 phút. */
-    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < cach) return;
+    if (quiet && !Sync.reads && Date.now() - Sync.lastPull() < nghi) return;
     pulling = true;
     let msg = '', got = 0;
     if (!quiet) say('Đang tải số liệu…');
     try {
       const nhan = (n, c, e) => Auth.merge(n, c, valid(e));
-      got = Sync.reads ? await Sync.pull(all, nhan) : await Sync.docBang(all, nhan);
+      if (Sync.fb) { const r = await Sync.keo(all, nhan); got = r.so; Auth.importRoster(r.hoSo.map(u => [u.name, u.cls])); }
+      else got = Sync.reads ? await Sync.pull(all, nhan) : await Sync.docBang(all, nhan);
       msg = got ? `Đã nhận ${got} mục mới.` : 'Chưa có số liệu mới.';
-    } catch (e) { msg = WHY[e.message] || 'Chưa kết nối được Google Trang tính. Kiểm tra mạng và cách triển khai (người có quyền truy cập: Bất kỳ ai).'; }
+    } catch (e) { msg = WHY[e.message] || (Sync.fb ? `Chưa lấy được số liệu (${e.message}).` : 'Chưa kết nối được Google Trang tính. Kiểm tra mạng và cách triển khai (người có quyền truy cập: Bất kỳ ai).'); }
     pulling = false;
     const el = root(), box = el.querySelector('#r-in'), typing = box?.value || el.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (el.hidden || !Auth.isTeacher()) return;
@@ -228,17 +236,18 @@ const Report = (() => {
 
   /* Bố cục theo trang quản trị mẫu: thẻ chọn mục, tám ô số liệu, rồi bảng tài khoản học sinh. */
   const TABS = [['tong-quan', 'Tổng quan', 'home'], ['bieu-do', 'Biểu đồ', 'chart'], ['xuat', 'Xuất & quản lí', 'folder']];
+  const cacThe = () => Sync.fb ? [...TABS, ['tai-khoan', 'Tài khoản', 'pen']] : TABS;
   /* Mã học sinh suy từ tên và lớp nên máy nào cũng ra như nhau. */
   const maHS = id => `HS7-${String(parseInt(fnv(id), 16) % 10000).padStart(4, '0')}`;
   const joined = t => t ? `${new Date(t).toLocaleTimeString('vi-VN')}<br>${new Date(t).toLocaleDateString('vi-VN')}` : '—';
   function accounts(list, chosen) {
-    const status = Sync.reads || Sync.bang() ? 'Gồm học sinh đăng nhập trên máy này và trên mọi máy đã gửi về Google Trang tính của thầy cô.' : 'Hiện gồm học sinh đăng nhập trên máy này và các mã kết quả thầy cô đã nhập.';
+    const status = Sync.fb ? 'Gồm mọi học sinh có tài khoản, đăng nhập ở bất cứ máy nào.' : Sync.reads || Sync.bang() ? 'Gồm học sinh đăng nhập trên máy này và trên mọi máy đã gửi về Google Trang tính của thầy cô.' : 'Hiện gồm học sinh đăng nhập trên máy này và các mã kết quả thầy cô đã nhập.';
     return `<section class="r-card-box" data-t="hs"><h2>Toàn bộ tài khoản học sinh (${list.length})</h2><p class="r-lead">${status}</p>
-      <div class="btns">${(Sync.reads && Sync.code()) || Sync.bang() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
+      <div class="btns">${Sync.fb || (Sync.reads && Sync.code()) || Sync.bang() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Mã HS / Ngày ĐK', 'Họ và tên', 'Lớp', 'Bài học', 'Bài tập', 'Truy cập', 'Điểm KT', 'Luyện tập', 'Sao', 'Hồ sơ'], list.map(({ id, u, s, p, first, lastIn, week, off }) =>
         `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}${tag({ off })}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small>${p.inner ? `<small>+ ${p.inner} mục trong bài</small>` : ''}</td><td><b>${s.logins}</b> lượt<small>7 ngày: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} lượt</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="Xem đủ hồ sơ ${esc(u.name)}">Xem đủ</button></td></tr>`))
         : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô tải danh sách lớp lên ở đầu trang.</p>'}</section>
-      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}${tag(chosen)}</h2>${detail(chosen.s, chosen.p)}<div class="btns"><button type="button" data-act="pin">Đặt lại mã PIN</button><button type="button" data-act="remove">Xoá học sinh này</button></div>${chonGop(chosen.id)}</div>` : ''}`;
+      ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}${tag(chosen)}</h2>${detail(chosen.s, chosen.p)}<div class="btns">${Sync.fb ? '' : '<button type="button" data-act="pin">Đặt lại mã PIN</button>'}<button type="button" data-act="remove">Xoá học sinh này</button></div>${chonGop(chosen.id)}</div>` : ''}`;
   }
   /* ---- Học sinh xem mục nào trong app ---- */
   const MUC = [['home', 'Trang chủ'], ['hoc', 'Bài học'], ['bt', 'Bài tập'], ['lab', 'Lab 3D'], ['ve', 'Vẽ hình'], ['ggb', 'GeoGebra'], ['stem', 'STEM'], ['game', 'Trò chơi'], ['docs', 'Học liệu'], ['exam', 'Kiểm tra'], ['ai', 'Trợ lí AI']];
@@ -348,7 +357,7 @@ const Report = (() => {
     return `<section class="r-box">${Sync.reads ? '<details><summary>Nhập mã kết quả (khi máy học sinh không tự gửi được)</summary>' : '<h2>Nhận kết quả từ máy khác</h2>'}<label for="r-in">Dán mã học sinh gửi (dán được nhiều mã cùng lúc)</label><textarea id="r-in" rows="3" placeholder="HH7Z.…"></textarea>
         <div class="btns"><button type="button" class="main" data-act="import">Nhập mã</button><label class="filebtn">Chọn tệp kết quả<input type="file" id="r-files" accept=".txt,.csv,text/plain,text/csv" multiple></label></div>${Sync.reads ? '</details>' : ''}</section>
       <section class="r-box"><h2>Xuất và quản lí</h2><div class="btns"><button type="button" data-act="csv">Tải bảng điểm (CSV)</button><button type="button" data-act="copy">Sao chép bảng để dán vào Excel</button><button type="button" data-act="wipe">Xoá toàn bộ dữ liệu học sinh</button></div>
-        <details class="r-pwbox"><summary>Đổi mật khẩu giáo viên</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Nhập lại" aria-label="Nhập lại mật khẩu" autocomplete="new-password"><button type="button" data-act="pw">Đổi</button></div></details></section>`;
+        <details class="r-pwbox"${Sync.fb ? ' hidden' : ''}><summary>Đổi mật khẩu giáo viên</summary><div class="r-pw"><input type="password" id="r-pw" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" autocomplete="new-password"><input type="password" id="r-pw2" placeholder="Nhập lại" aria-label="Nhập lại mật khẩu" autocomplete="new-password"><button type="button" data-act="pw">Đổi</button></div></details></section>`;
   }
   /* ---- Danh sách lớp: đưa lên từ Excel, tải về ---- */
   let pending = null, typed = ''; // danh sách vừa đọc, chờ thầy cô bấm Thêm; lớp gõ tay
@@ -357,7 +366,7 @@ const Report = (() => {
     return `<div class="r-preview"><p><b>Đọc được ${list.length} học sinh</b> · lớp ${esc(classes.join(', '))}. Thầy cô xem lại rồi bấm Thêm.</p>
       ${table(['STT', 'Họ và tên', 'Lớp'], list.slice(0, 10).map(([name, c], i) => `<tr><td>${i + 1}</td><th scope="row">${esc(name)}</th><td>${esc(c)}</td></tr>`))}
       ${list.length > 10 ? `<p class="small">Còn ${list.length - 10} em nữa trong danh sách.</p>` : ''}${skipped ? `<p class="small">Bỏ qua ${skipped} dòng không phải họ tên.</p>` : ''}${noClass ? `<p class="small">Còn ${noClass} em chưa biết lớp: nhập ô Lớp rồi chọn tệp lại.</p>` : ''}
-      <div class="btns"><button type="button" class="main" data-act="roster-ok">Thêm ${list.length} học sinh</button><button type="button" data-act="roster-no">Huỷ</button></div></div>`;
+      <div class="btns"><button type="button" class="main" data-act="roster-ok">${Sync.fb ? `Tạo tài khoản cho ${list.length} học sinh` : `Thêm ${list.length} học sinh`}</button><button type="button" data-act="roster-no">Huỷ</button></div></div>`;
   }
   function rosterBox(list) {
     return `<section class="r-roster"><div class="btns"><label class="filebtn main">Tải danh sách học sinh lên<input type="file" id="r-roster" accept=".xlsx,.xls,.csv,.txt"></label>${list.length ? '<button type="button" data-act="list">Tải danh sách về</button>' : ''}</div>
@@ -373,13 +382,66 @@ const Report = (() => {
   }
   const rosterError = e => e?.message === 'xls' ? 'Đây là tệp Excel kiểu cũ (.xls). Hãy mở tệp, chọn Lưu thành .xlsx rồi tải lên.' : e?.message === 'to' ? 'Tệp quá lớn. Hãy chỉ để lại danh sách học sinh.' : 'Không đọc được tệp này. Hãy lưu thành CSV, hoặc chép các ô trong Excel rồi dán vào ô bên dưới.';
 
+  /* ---- Tài khoản thầy cô cấp ---- */
+  let dsTK = null, dangTai = false, dangTao = false;
+  const theoLop = (a, b) => a.cls.localeCompare(b.cls, 'vi') || a.code.localeCompare(b.code, 'vi', { numeric: true });
+  const locTK = () => (dsTK || []).filter(a => !cls || a.cls === cls).sort(theoLop);
+  async function taiDS() {
+    if (dangTai) return;
+    dangTai = true;
+    let loi = '';
+    try { dsTK = await TaiKhoan.danhSach(); Auth.importRoster(dsTK.map(a => [a.name, a.cls])); }
+    catch (e) { dsTK = []; loi = WHY[e.message] || 'Không lấy được danh sách tài khoản. Kiểm tra mạng.'; }
+    dangTai = false;
+    if (!root().hidden && Auth.isTeacher()) redraw(loi || note); // giữ lời báo đang hiện (đã tạo bao nhiêu tài khoản…)
+  }
+  function theTaiKhoan() {
+    if (!dsTK) taiDS();
+    const ds = locTK(), lop = [...new Set((dsTK || []).map(a => a.cls))].sort();
+    return `${rosterBox([])}
+      <section class="r-card-box" data-t="tk"><h2>Tài khoản đã cấp${dsTK ? ` (${dsTK.length})` : ''}</h2>
+      <p class="r-lead">Mỗi em đăng nhập bằng tài khoản và mật khẩu này trên bất cứ máy nào. Chỉ tài khoản giáo viên xem được danh sách.</p>
+      <div class="btns"><button type="button" class="main" data-act="tk-in">In phiếu phát cho học sinh</button><button type="button" data-act="tk-csv">Tải danh sách tài khoản (Excel)</button><button type="button" data-act="tk-tai">Tải lại danh sách</button></div>
+      <div class="r-filters"><label>Lớp <select data-f="cls"><option value="">Tất cả</option>${lop.map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
+      ${!dsTK ? '<p class="r-empty">Đang tải danh sách…</p>' : ds.length ? table(['Tài khoản', 'Mật khẩu', 'Họ và tên', 'Lớp', 'Quản lí'], ds.map(a => `<tr><td><b>${esc(a.code.toUpperCase())}</b></td><td><code>${esc(a.pw)}</code></td><th scope="row">${esc(a.name)}</th><td>${esc(a.cls)}</td><td class="r-nut"><button type="button" data-act="tk-mk" data-uid="${esc(a.uid)}">Đổi mật khẩu</button><button type="button" data-act="tk-xoa" data-uid="${esc(a.uid)}">Xoá</button></td></tr>`)) : '<p class="r-empty">Chưa có tài khoản nào. Tải danh sách lớp ở trên để tạo.</p>'}</section>`;
+  }
+  async function taoTK() {
+    if (!pending || dangTao) return;
+    const ds = pending.list, khoa = (n, c) => Auth.chuan(`${n.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi')}|${c.toLocaleLowerCase('vi')}`);
+    dangTao = true;
+    say(`Đang tạo tài khoản… 0/${ds.length}`);
+    let tin;
+    try {
+      const r = await TaiKhoan.taoTaiKhoan(ds, khoa, n => say(`Đang tạo tài khoản… ${n}/${ds.length}`));
+      pending = null;
+      tin = `Đã tạo ${r.tao} tài khoản.${r.boQua ? ` ${r.boQua} em đã có tài khoản.` : ''}`;
+    } catch (e) {
+      tin = `Đã tạo ${e.tao || 0} tài khoản rồi dừng. ` + (/TOO_MANY|QUOTA/.test(e.message) ? 'Google chỉ cho tạo khoảng 100 tài khoản mỗi giờ. Chờ một giờ rồi bấm tạo lại, các em đã có sẽ được bỏ qua.' : WHY[e.message] || `Bấm tạo lại, các em đã có sẽ được bỏ qua (${e.message}).`);
+    }
+    dangTao = false; dsTK = null;
+    Auth.importRoster(ds);
+    redraw(tin);
+  }
+  /* Phiếu phát cho học sinh: in hai cột, cắt theo đường đứt. */
+  function inPhieu() {
+    const ds = locTK();
+    if (!ds.length) return say('Chưa có tài khoản để in.');
+    let p = document.getElementById('r-phieu');
+    if (!p) { p = document.createElement('div'); p.id = 'r-phieu'; document.body.append(p); }
+    const trang = location.origin + location.pathname.replace(/index\.html$/, '');
+    p.innerHTML = ds.map(a => `<article><h3>MATHVERSE 7</h3><p><b>${esc(a.name)}</b> · Lớp ${esc(a.cls)}</p><dl><dt>Tài khoản</dt><dd>${esc(a.code.toUpperCase())}</dd><dt>Mật khẩu</dt><dd>${esc(a.pw)}</dd></dl><p class="r-web">${esc(trang)}</p><p>Giữ kín phiếu này.</p></article>`).join('');
+    document.body.classList.add('in-phieu');
+    addEventListener('afterprint', () => document.body.classList.remove('in-phieu'), { once: true });
+    window.print();
+  }
+
   function teacher() {
     const list = rows();
     return `<h1>Quản lí học sinh và thống kê học tập</h1>
-      ${rosterBox(list)}
+      ${Sync.fb ? '' : rosterBox(list)}
       ${connect()}
-      <div class="r-tabs" role="tablist" aria-label="Mục quản trị">${TABS.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${Art.icon(ic)}${name}</button>`).join('')}</div>
-      ${tab === 'xuat' ? manage() : filters(true) + (tab === 'bieu-do' ? charts(list) : overview(list))}`;
+      <div class="r-tabs" role="tablist" aria-label="Mục quản trị">${cacThe().map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${Art.icon(ic)}${name}</button>`).join('')}</div>
+      ${tab === 'tai-khoan' && Sync.fb ? theTaiKhoan() : tab === 'xuat' ? manage() : filters(true) + (tab === 'bieu-do' ? charts(list) : overview(list))}`;
   }
 
   /* ---- Trang học sinh ---- */
@@ -500,7 +562,20 @@ const Report = (() => {
       else if (act === 'list') say(await save(`danh-sach-hoc-sinh${cls ? '-' + plain(cls) : ''}.csv`, toCsv(roster())));
       else if (act === 'paste') takeRoster(Roster.fromText(el.querySelector('#r-paste').value, typed));
       else if (act === 'roster-no') { pending = null; redraw(); }
+      else if (act === 'tk-tai') { dsTK = null; redraw(); }
+      else if (act === 'tk-in') inPhieu();
+      else if (act === 'tk-csv') say(await save('tai-khoan-mathverse7.csv', toCsv([['Họ và tên', 'Lớp', 'Tài khoản', 'Mật khẩu'], ...locTK().map(a => [a.name, a.cls, a.code.toUpperCase(), a.pw])])));
+      else if (act === 'tk-mk' || act === 'tk-xoa') {
+        const a = (dsTK || []).find(x => x.uid === t.dataset.uid);
+        if (!a || !sure(t)) return;
+        t.disabled = true;
+        try {
+          if (act === 'tk-mk') { a.pw = await TaiKhoan.datLaiMatKhau(a); redraw(`Đã đổi mật khẩu cho ${a.name}: ${a.pw}`); }
+          else { await TaiKhoan.xoaTaiKhoan(a.uid); dsTK = dsTK.filter(x => x !== a); redraw(`Đã xoá tài khoản ${a.code.toUpperCase()}. Kết quả đã thu vẫn còn trong thống kê.`); }
+        } catch (e) { t.disabled = false; say(WHY[e.message] || `Chưa làm được (${e.message}).`); }
+      }
       else if (act === 'roster-ok') {
+        if (Sync.fb) return taoTK();
         const r = pending && Auth.importRoster(pending.list);
         if (!r) return say('Không lưu được danh sách trên trình duyệt này.');
         pending = null; redraw(`Đã thêm ${r.added} học sinh vào danh sách.${r.had ? ` ${r.had} em đã có sẵn.` : ''}${r.bad ? ` ${r.bad} dòng không hợp lệ.` : ''}`);
@@ -529,7 +604,7 @@ const Report = (() => {
     });
   });
   setInterval(() => { const el = root(); if (el && !el.hidden && document.visibilityState === 'visible') sync(false, true); }, 60000);
-  addEventListener('hh7:user', () => { pending = null; typed = ''; picked = null; card = null; loc = 'co'; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
+  addEventListener('hh7:user', () => { dsTK = null; pending = null; typed = ''; picked = null; card = null; loc = 'co'; cls = ''; range = 'all'; order = 'name'; find = ''; tab = 'tong-quan'; note = ''; const el = root(); if (el && !el.hidden) draw(); else if (el) el.innerHTML = ''; });
 
   return { open, sum };
 })();
