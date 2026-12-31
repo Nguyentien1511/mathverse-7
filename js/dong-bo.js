@@ -1,16 +1,19 @@
-/* Gom kết quả học tập từ nhiều máy về Google Trang tính của giáo viên. Chỉ chạy khi cau-hinh.js có địa chỉ.
+/* Gom kết quả học tập từ nhiều máy: vào Firebase (khi dùng tài khoản thầy cô cấp), hoặc Google Trang tính của giáo viên.
+   Chỉ chạy khi cau-hinh.js có địa chỉ.
    Tệp này chỉ lo gửi và nhận; chữ hiển thị nằm ở report.js. */
 const Sync = (() => {
-  const url = typeof HH7_MAY_CHU === 'string' ? HH7_MAY_CHU.trim() : '';
+  /* Có tài khoản thầy cô cấp thì chỉ gửi vào Firebase, bỏ hai cách cũ. */
+  const fb = typeof TaiKhoan !== 'undefined' && TaiKhoan.on;
+  const url = !fb && typeof HH7_MAY_CHU === 'string' ? HH7_MAY_CHU.trim() : '';
   const script = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(url);
   /* Google Biểu mẫu: lấy nơi nhận và mã ô từ đường liên kết được điền sẵn. */
   const form = (() => {
-    const s = typeof HH7_BIEU_MAU === 'string' ? HH7_BIEU_MAU.trim() : '';
+    const s = !fb && typeof HH7_BIEU_MAU === 'string' ? HH7_BIEU_MAU.trim() : '';
     const m = s.match(/^https:\/\/docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/e\/([\w-]+)\/viewform\?(?:[^#]*&)?entry\.(\d+)=/);
     return m && { url: `https://docs.google.com/forms/d/e/${m[1]}/formResponse`, field: `entry.${m[2]}` };
   })();
   /* Chỉ nhận hai loại địa chỉ trên. Trang claude.ai không cho gọi ra ngoài nên tắt. */
-  const on = (script || !!form) && !window.claude;
+  const on = fb || ((script || !!form) && !window.claude);
   const reads = on && script; // chỉ Apps Script cho trang tự đọc số liệu về
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem('hh7.' + k)) ?? d; } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem('hh7.' + k, JSON.stringify(v)); } catch { /* đầy hoặc bị chặn */ } };
@@ -31,7 +34,7 @@ const Sync = (() => {
   const later = ms => { if (!timer) timer = setTimeout(() => { timer = 0; flush(); }, ms); };
   function queue(who, list, soon) {
     const box = get('gui', {});
-    for (const e of list) box[`${who.id}|${e[0]}|${e[1]}|${e[2]}`] = [who.name, who.cls, e];
+    for (const e of list) box[`${who.id}|${e[0]}|${e[1]}|${e[2]}`] = [who.name, who.cls, e, who.id];
     const keys = Object.keys(box);
     for (const k of keys.slice(0, Math.max(0, keys.length - 4000))) delete box[k];
     set('gui', box);
@@ -79,12 +82,14 @@ const Sync = (() => {
     });
     try { await Promise.all(viec); } catch { throw new Error('mang'); }
   }
+  /* Em nào gửi bị từ chối (đổi mật khẩu, bị xoá tài khoản) thì để dành, không chặn các em khác; đăng nhập lại là gửi tiếp. */
+  const tamNgung = new Set();
   /** Những việc đang chờ gửi, gộp theo từng em. */
   function gom() {
-    const box = get('gui', {}), keys = Object.keys(box).slice(0, 200), by = new Map();
+    const box = get('gui', {}), keys = Object.keys(box).filter(k => !tamNgung.has(box[k][3])).slice(0, 200), by = new Map();
     for (const k of keys) {
-      const [n, c, e] = box[k], id = `${n}|${c}`;
-      if (!by.has(id)) by.set(id, { n, c, e: [] });
+      const [n, c, e, ma = `${n}|${c}`.toLocaleLowerCase('vi')] = box[k], id = `${n}|${c}`;
+      if (!by.has(id)) by.set(id, { n, c, ma, e: [] });
       by.get(id).e.push(e);
     }
     return { box, keys, list: [...by.values()] };
@@ -95,15 +100,28 @@ const Sync = (() => {
     if (!keys.length) return;
     const sent = keys.map(k => [k, JSON.stringify(box[k])]);
     busy = true;
+    const hong = new Set();
     try {
-      if (script) await call({ act: 'ghi', l: list }, keepalive);
+      /* Chưa có thẻ đăng nhập của em trên máy (hay bị từ chối) thì để dành, không coi là đã gửi. */
+      if (fb) for (const h of list) {
+        const duoc = await TaiKhoan.gui(h.ma, h.e, keepalive).catch(e => { if (e.message === 'mang') throw e; return false; });
+        if (!duoc) { hong.add(h.ma); tamNgung.add(h.ma); }
+      }
+      else if (script) await call({ act: 'ghi', l: list }, keepalive);
       else await post(list, keepalive);
       const now = get('gui', {});
-      for (const [k, v] of sent) if (JSON.stringify(now[k]) === v) delete now[k];
+      for (const [k, v] of sent) if (!hong.has(box[k][3]) && JSON.stringify(now[k]) === v) delete now[k];
       set('gui', now);
+      if (fb) donThe();
       if (keys.length === 200) later(2000);
     } catch { later(60000); }
     finally { busy = false; }
+  }
+
+  /* Máy dùng chung: em đã thoát và đã gửi xong thì bỏ thẻ đăng nhập của em khỏi máy. */
+  function donThe() {
+    const con = new Set(Object.values(get('gui', {})).map(x => x[3])), giu = new Set([Auth.user()?.id, get('nho', null)?.id]);
+    for (const id of TaiKhoan.cacEm()) if (!giu.has(id) && !con.has(id)) TaiKhoan.bo(id);
   }
 
   /* ---- Máy giáo viên: đọc phần mới kể từ lần trước ---- */
@@ -187,20 +205,24 @@ const Sync = (() => {
        cả nhật kí mỗi 7 ngày, và những việc trong 7 ngày gần đây khi vào học lại sau 6 giờ. Nhận trùng không đếm hai lần. */
     addEventListener('hh7:login', ev => {
       const { who, all } = ev.detail, had = get('guiDu', {}), now = Date.now();
+      tamNgung.delete(who.id);
       let h = had[who.id] || {};
       if (typeof h === 'number') h = { du: h, gan: h }; // cách ghi cũ
-      const du = !h.du || (!script && now - h.du > 7 * 864e5), gan = !du && !script && now - (h.gan || 0) > 6 * 36e5;
+      const laBieuMau = !script && !fb, du = !h.du || (laBieuMau && now - h.du > 7 * 864e5), gan = !du && laBieuMau && now - (h.gan || 0) > 6 * 36e5;
       queue(who, du ? all : gan ? all.filter(e => e[0] > now - 7 * 864e5) : all.slice(-1), true);
       if (du || gan) { had[who.id] = { du: du ? now : h.du, gan: now }; set('guiDu', had); }
     });
     addEventListener('online', () => flush()); // vừa có mạng lại thì gửi ngay
+    if (fb) addEventListener('hh7:user', () => { if (!Auth.user()) flush().then(donThe); });
     addEventListener('pagehide', () => flush(true));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true); });
     setInterval(() => flush(), script ? 90000 : 300000); // gửi phần đang chờ
     later(3000); // phần còn đọng từ lần trước
   }
 
-  return { on, reads, pull, flush, code: () => get('may.ma', ''), setCode: v => set('may.ma', String(v).trim()), lastPull: () => get('may.luc', 0),
+  return { on, reads, fb, pull, flush, code: () => get('may.ma', ''), setCode: v => set('may.ma', String(v).trim()), lastPull: () => get('may.luc', 0),
+    /* Tài khoản được cấp: lấy phần nhật kí mới từ Firebase. */
+    async keo(all, give) { const r = await TaiKhoan.keo(all, give); set('may.luc', Date.now()); return r; },
     /* Tự cập nhật qua bảng đã công bố (khi gom bằng Biểu mẫu). */
     coKhoa: !!(on && form && khoa), giaiMa, docBang, chuanLink, tinhTrang: () => get('may.tt', null),
     bang: () => (on && form && khoa && get('may.link', '') && get('may.xem', '') ? get('may.link', '') : ''),

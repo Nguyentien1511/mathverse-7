@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cấp tài khoản cho học sinh – MATHVERSE 7</title>
+<style>
+  body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px 16px 60px;color:#14213d;background:#fff}
+  h1{font-size:24px;line-height:1.3}h2{font-size:19px;margin-top:28px}li{margin-bottom:8px}
+  input,textarea{width:100%;box-sizing:border-box;border:1.5px solid #cdd8ee;border-radius:8px;padding:10px;font:inherit}
+  textarea{font:13px/1.45 ui-monospace,monospace}
+  button{font:inherit;font-weight:700;background:#155dfc;color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+  code{background:#eef3ff;border-radius:4px;padding:0 4px}
+  #ket{list-style:none;padding:0}#ket li{font-weight:600}
+  .dong{border:1.5px solid #155dfc;border-radius:8px;padding:10px;background:#f4f8ff;word-break:break-all;font:13px/1.45 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<p><a href="./#tk"><span data-l="vi">← Về trang Thống kê</span><span data-l="en" lang="en" hidden>← Back to Statistics</span></a></p>
+<div data-l="vi">
+<h1>Cấp tài khoản cho học sinh</h1>
+<p>Dành cho thầy cô, làm một lần trên máy tính bằng Gmail cá nhân. Xong, mỗi em có một tài khoản và mật khẩu, đăng nhập ở máy nào số liệu cũng tự về trang <b>Thống kê</b>. Dịch vụ dùng là Google Firebase, gói miễn phí.</p>
+<h2>1. Tạo dự án</h2>
+<ol><li>Mở <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> và đăng nhập Gmail.</li>
+<li>Bấm <b>Create a project</b> (Tạo dự án), đặt tên <b>mathverse7</b>, tắt Google Analytics, bấm <b>Create project</b>.</li></ol>
+<h2>2. Bật đăng nhập bằng mật khẩu</h2>
+<ol><li>Ở menu bên trái, mở <b>Authentication</b> (mục Security), bấm <b>Get started</b>.</li>
+<li>Thẻ <b>Sign-in method</b> → <b>Email/Password</b> → bật <b>Enable</b> → <b>Save</b>.</li></ol>
+<h2>3. Tạo tài khoản giáo viên</h2>
+<ol><li>Vẫn trong Authentication, thẻ <b>Users</b> → <b>Add user</b>.</li>
+<li>Nhập Gmail của thầy cô và một <b>mật khẩu mới</b> (ít nhất 6 kí tự, không dùng mật khẩu Gmail). Ghi nhớ mật khẩu này.</li></ol>
+<h2>4. Tạo nơi lưu số liệu</h2>
+<ol><li>Menu bên trái → <b>Firestore</b> (mục Databases &amp; Storage) → <b>Create database</b>.</li>
+<li>Chọn <b>Standard edition</b>, giữ tên <code>(default)</code>, vị trí <b>asia-southeast1 (Singapore)</b>, chọn <b>Start in production mode</b>, bấm <b>Create</b>.</li></ol>
+<h2>5. Dán luật bảo mật</h2>
+<p>Luật này để học sinh chỉ đọc được hồ sơ của mình và ghi thêm việc học của mình; chỉ Gmail giáo viên đọc được số liệu.</p>
+</div>
+<div data-l="en" lang="en" hidden>
+<h1>Issue accounts to students</h1>
+<p>For teachers, done once on a computer with a personal Gmail. Afterwards every student has an account and password, and results from any device appear on the <b>Statistics</b> page. It uses Google Firebase on the free plan.</p>
+<h2>1. Create a project</h2>
+<ol><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> and sign in with Gmail.</li>
+<li>Press <b>Create a project</b>, name it <b>mathverse7</b>, turn Google Analytics off, press <b>Create project</b>.</li></ol>
+<h2>2. Turn on password sign-in</h2>
+<ol><li>In the left menu open <b>Authentication</b> (under Security) and press <b>Get started</b>.</li>
+<li><b>Sign-in method</b> tab → <b>Email/Password</b> → <b>Enable</b> → <b>Save</b>.</li></ol>
+<h2>3. Create the teacher account</h2>
+<ol><li>Still in Authentication, <b>Users</b> tab → <b>Add user</b>.</li>
+<li>Enter your Gmail and a <b>new password</b> (at least 6 characters, not your Gmail password). Keep it.</li></ol>
+<h2>4. Create the database</h2>
+<ol><li>Left menu → <b>Firestore</b> (under Databases &amp; Storage) → <b>Create database</b>.</li>
+<li>Choose <b>Standard edition</b>, keep the name <code>(default)</code>, location <b>asia-southeast1 (Singapore)</b>, choose <b>Start in production mode</b>, press <b>Create</b>.</li></ol>
+<h2>5. Paste the security rules</h2>
+<p>These rules let a student read only their own profile and add only their own work; only the teacher’s Gmail can read the results.</p>
+</div>
+<p><label for="mail"><b><span data-l="vi">Gmail giáo viên (đúng Gmail ở bước 3)</span><span data-l="en" lang="en" hidden>Teacher’s Gmail (the one from step 3)</span></b></label><br><input id="mail" type="email" autocomplete="off" spellcheck="false" placeholder="thayco@gmail.com"></p>
+<textarea id="luat" rows="16" readonly aria-label="Luật bảo mật"></textarea>
+<p><button type="button" id="chep"><span data-l="vi">Sao chép luật</span><span data-l="en" lang="en" hidden>Copy the rules</span></button> <span id="done" role="status"></span></p>
+<p data-l="vi">Trong Firebase: <b>Firestore</b> → thẻ <b>Rules</b> → xoá hết nội dung cũ → dán → <b>Publish</b>.</p>
+<p data-l="en" lang="en" hidden>In Firebase: <b>Firestore</b> → <b>Rules</b> tab → delete everything → paste → <b>Publish</b>.</p>
+
+<h2><span data-l="vi">6. Lấy đoạn cấu hình</span><span data-l="en" lang="en" hidden>6. Get the configuration</span></h2>
+<ol data-l="vi"><li>Bấm bánh răng ⚙ → <b>Project settings</b> → thẻ <b>General</b>, kéo xuống <b>Your apps</b>.</li>
+<li>Bấm biểu tượng <b>&lt;/&gt;</b> (Web), đặt tên <b>web</b>, bấm <b>Register app</b>.</li>
+<li>Chép đoạn <code>const firebaseConfig = { … };</code> rồi dán vào ô dưới.</li></ol>
+<ol data-l="en" lang="en" hidden><li>Press the ⚙ gear → <b>Project settings</b> → <b>General</b> tab, scroll to <b>Your apps</b>.</li>
+<li>Press the <b>&lt;/&gt;</b> (Web) icon, name it <b>web</b>, press <b>Register app</b>.</li>
+<li>Copy the <code>const firebaseConfig = { … };</code> block and paste it below.</li></ol>
+
+<h2><span data-l="vi">7. Kiểm tra</span><span data-l="en" lang="en" hidden>7. Check</span></h2>
+<p><textarea id="cauhinh" rows="7" aria-label="firebaseConfig" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, … };"></textarea></p>
+<p data-l="vi">Muốn thử luôn tài khoản giáo viên thì nhập mật khẩu ở bước 3 (chỉ gửi tới Google, trang không lưu).</p>
+<p data-l="en" lang="en" hidden>To also test the teacher account, enter the password from step 3 (sent only to Google, never stored).</p>
+<p><input id="mk" type="password" autocomplete="off" aria-label="Mật khẩu giáo viên / teacher password"></p>
+<p><button type="button" id="kt"><span data-l="vi">Kiểm tra</span><span data-l="en" lang="en" hidden>Check</span></button></p>
+<ul id="ket" aria-live="polite"></ul>
+<div id="gui" hidden>
+<p data-l="vi"><b>Mọi thứ đã đúng.</b> Gửi dòng dưới đây cho người làm trang để bật tài khoản học sinh. Đây là mã công khai của dự án, không phải mật khẩu.</p>
+<p data-l="en" lang="en" hidden><b>Everything is set.</b> Send the line below to whoever maintains the site to turn accounts on. It is the project’s public identifier, not a password.</p>
+<div class="dong" id="dong"></div>
+</div>
+
+<h2><span data-l="vi">Nên biết</span><span data-l="en" lang="en" hidden>Good to know</span></h2>
+<ul data-l="vi"><li>Họ tên, lớp, mật khẩu đã cấp và bài làm của học sinh lưu trong dự án Google của thầy cô. Nên báo phụ huynh.</li>
+<li>Google cho tạo khoảng 100 tài khoản mỗi giờ; gói miễn phí đủ cho vài lớp.</li>
+<li>Không gửi mật khẩu cho ai, kể cả người làm trang.</li></ul>
+<ul data-l="en" lang="en" hidden><li>Students’ names, classes, issued passwords and work are stored in your Google project. Tell parents.</li>
+<li>Google allows about 100 new accounts per hour; the free plan is enough for a few classes.</li>
+<li>Never send a password to anyone, including the site maintainer.</li></ul>
+
+<script type="text/plain" id="mau">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function giaoVien() {
+      return request.auth != null && request.auth.token.email == 'EMAIL_GIAO_VIEN';
+    }
+    function cuaEm(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function ghiCuaEm(ten) {
+      return request.auth != null
+        && ten.matches(request.auth.uid + '_[0-9]{4}-[0-9]{2}')
+        && request.resource.data.uid == request.auth.uid
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    // Hồ sơ học sinh: giáo viên tạo, học sinh chỉ đọc hồ sơ của mình
+    match /users/{uid} {
+      allow read: if giaoVien() || cuaEm(uid);
+      allow write: if giaoVien();
+    }
+    // Mật khẩu đã cấp: chỉ giáo viên xem
+    match /matkhau/{uid} {
+      allow read, write: if giaoVien();
+    }
+    // Nhật kí học tập theo tháng: học sinh chỉ ghi thêm vào nhật kí của mình
+    match /nhatki/{ten} {
+      allow read: if giaoVien();
+      allow create: if ghiCuaEm(ten);
+      allow update: if ghiCuaEm(ten) && request.resource.data.e.hasAll(resource.data.e);
+    }
+  }
+}
+</script>
+<script>
+/* Tiếng Anh khi trang chính đang để EN, hoặc địa chỉ có ?lang=en. */
+let lang = new URLSearchParams(location.search).get('lang');
+try { lang = lang || localStorage.getItem('hh7.lang'); } catch { /* trình duyệt chặn */ }
+const en = lang === 'en';
+if (en) {
+  document.querySelectorAll('[data-l]').forEach(e => { e.hidden = e.dataset.l !== 'en'; });
+  document.documentElement.lang = 'en'; document.title = 'Issue accounts to students – MATHVERSE 7';
+}
+const $ = id => document.getElementById(id), MAU = $('mau').textContent;
+const veLuat = () => { const m = $('mail').value.trim().toLowerCase(); $('luat').value = /^[^\s'\\@]+@[^\s'\\@]+\.[a-z]{2,}$/.test(m) ? MAU.replace('EMAIL_GIAO_VIEN', m) : MAU; };
+$('mail').addEventListener('input', () => { $('done').textContent = ''; veLuat(); }); veLuat();
+$('chep').onclick = async () => {
+  if ($('luat').value.includes('EMAIL_GIAO_VIEN')) { $('done').textContent = en ? 'Type the teacher’s Gmail first.' : 'Nhập Gmail giáo viên trước.'; return $('mail').focus(); }
+  try { await navigator.clipboard.writeText($('luat').value); $('done').textContent = en ? 'Copied.' : 'Đã sao chép.'; }
+  catch { $('luat').select(); $('done').textContent = en ? 'Press Ctrl+C to copy.' : 'Hãy bấm Ctrl+C để sao chép.'; }
+};
+/* Kiểm tra từng bước bằng cách hỏi thẳng Google. */
+const goi = async (url, opt) => { const r = await fetch(url, opt); const j = await r.json().catch(() => ({})); return { ok: r.ok, st: r.status, loi: (j.error || {}), j }; };
+const ma = loi => String(loi.message || '').split(' ')[0];
+$('kt').onclick = async () => {
+  const s = $('cauhinh').value, lay = k => (s.match(new RegExp(k + '["\']?\\s*:\\s*["\']([^"\']+)["\']')) || [])[1];
+  const apiKey = lay('apiKey'), projectId = lay('projectId'), ket = $('ket');
+  ket.textContent = ''; $('gui').hidden = true;
+  let dung = true;
+  const bao = (ok, vi, e) => { const li = document.createElement('li'); li.textContent = (ok ? '✔ ' : '✖ ') + (en ? e : vi); ket.append(li); if (!ok) dung = false; };
+  if (!apiKey || !projectId) return bao(false, 'Chưa thấy apiKey và projectId. Chép lại cả đoạn firebaseConfig (bước 6).', 'apiKey and projectId not found. Copy the whole firebaseConfig block again (step 6).');
+  $('kt').disabled = true;
+  try {
+    const signIn = (email, password) => goi(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, returnSecureToken: true }) });
+    const KHO = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/users?pageSize=1`;
+    const a = await signIn('kiemtra@hs.mathverse7.example.com', '000000'), m = ma(a.loi);
+    if (['INVALID_LOGIN_CREDENTIALS', 'EMAIL_NOT_FOUND', 'INVALID_PASSWORD'].includes(m)) bao(true, 'Đăng nhập Email/Password đã bật.', 'Email/Password sign-in is on.');
+    else if (['OPERATION_NOT_ALLOWED', 'PASSWORD_LOGIN_DISABLED', 'CONFIGURATION_NOT_FOUND'].includes(m)) bao(false, 'Chưa bật Email/Password (bước 2).', 'Email/Password is not enabled (step 2).');
+    else bao(false, `Đoạn cấu hình chưa đúng (${a.loi.message || a.st}).`, `The configuration looks wrong (${a.loi.message || a.st}).`);
+    const b = await goi(KHO + `&key=${encodeURIComponent(apiKey)}`);
+    if (b.st === 404 || /has not been used|is disabled/i.test(b.loi.message || '')) bao(false, 'Chưa tạo cơ sở dữ liệu Firestore (bước 4).', 'The Firestore database has not been created (step 4).');
+    else if (b.ok) bao(false, 'Người lạ đang đọc được dữ liệu: dán lại luật bảo mật (bước 5).', 'Strangers can read the data: paste the security rules again (step 5).');
+    else if (b.st === 403) bao(true, 'Đã có cơ sở dữ liệu, người lạ không đọc được.', 'The database exists and strangers cannot read it.');
+    else bao(false, `Chưa đọc được cơ sở dữ liệu (${b.loi.message || b.st}).`, `Could not reach the database (${b.loi.message || b.st}).`);
+    const email = $('mail').value.trim().toLowerCase(), mk = $('mk').value;
+    if (email && mk) {
+      const g = await signIn(email, mk);
+      if (!g.ok) bao(false, 'Email hoặc mật khẩu giáo viên chưa đúng (bước 3).', 'The teacher email or password is wrong (step 3).');
+      else {
+        const c = await goi(KHO, { headers: { Authorization: `Bearer ${g.j.idToken}` } });
+        if (c.ok) bao(true, 'Tài khoản giáo viên đọc được số liệu.', 'The teacher account can read the results.');
+        else bao(false, 'Gmail trong luật bảo mật chưa khớp với tài khoản giáo viên (bước 5).', 'The Gmail in the rules does not match the teacher account (step 5).');
+      }
+    }
+    if (dung) { $('dong').textContent = `{ apiKey: '${apiKey}', projectId: '${projectId}' }`; $('gui').hidden = false; }
+  } catch { bao(false, 'Không kết nối được tới Google. Kiểm tra mạng rồi thử lại.', 'Could not reach Google. Check the network and try again.'); }
+  $('kt').disabled = false;
+};
+</script>
+</body>
+</html>

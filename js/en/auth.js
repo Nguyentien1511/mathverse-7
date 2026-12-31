@@ -104,7 +104,7 @@ const Auth = (() => {
     keepSession(); emit(); xem(dangXem);
   }
   /* ---- Ghi nhớ đăng nhập (máy riêng của em): còn đến khi em bấm Đăng xuất ---- */
-  const remembered = () => { const r = get('nho', null), u = r && accounts().users[r.id]; return u?.pin ? { role: 'hs', id: r.id, name: u.name, cls: u.cls, keep: true } : null; };
+  const remembered = () => { const r = get('nho', null), u = r && accounts().users[r.id]; return u && (coTK() ? u.tk && TaiKhoan.cua(r.id) : u.pin) ? { role: 'hs', id: r.id, name: u.name, cls: u.cls, keep: true } : null; };
   /* Quay lại sau hơn 30 phút là một lượt truy cập mới; không vẽ lại trang đang làm dở. */
   function visit() {
     const now = Date.now();
@@ -127,6 +127,37 @@ const Auth = (() => {
   setInterval(tick, 10000);
   for (const t of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(t, () => { if (!me) return; if (me.keep && Date.now() - me.input > IDLE) visit(); else me.input = Date.now(); }, { capture: true, passive: true });
   addEventListener('pagehide', tick); document.addEventListener('visibilitychange', tick);
+
+  /* ---- Tài khoản thầy cô cấp (Google Firebase) ---- */
+  const coTK = () => typeof TaiKhoan !== 'undefined' && TaiKhoan.on;
+  const loiTK = (m, gv) => {
+    const sai = gv ? 'Wrong email or password.' : 'Wrong account or password.';
+    const chuaBat = 'Email/Password sign-in is not enabled in Firebase.';
+    return ({ INVALID_LOGIN_CREDENTIALS: sai, INVALID_PASSWORD: sai, EMAIL_NOT_FOUND: sai, INVALID_EMAIL: sai, MISSING_PASSWORD: sai, USER_DISABLED: 'This account has been disabled.',
+      TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many attempts. Wait a few minutes and try again.', mang: 'Could not connect. Check the network and try again.', OPERATION_NOT_ALLOWED: chuaBat, PASSWORD_LOGIN_DISABLED: chuaBat, CONFIGURATION_NOT_FOUND: chuaBat,
+      NOT_FOUND: gv ? 'The Firestore database has not been created in Firebase.' : 'This account has no profile. Tell your teacher.',
+      PERMISSION_DENIED: gv ? 'This account is not set as the teacher in the security rules.' : 'This account is not allowed yet. Tell your teacher.' })[m] || `Could not sign in (${m}).`;
+  };
+  async function loginTaiKhoan(code, pw, keep) {
+    const ma = String(code).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!ma) return 'Enter your account, for example 7A01.';
+    if (!pw.trim()) return 'Enter your password.';
+    let s;
+    try { s = await TaiKhoan.vaoHocSinh(ma, pw.trim().toLowerCase()); } catch (e) { return loiTK(e.message); }
+    const name = clean(s.name), cls = cleanClass(s.cls), a = accounts(), id = tim(a, name, cls);
+    a.users[id] = { ...a.users[id], name, cls, tk: s.code, created: a.users[id]?.created || Date.now() };
+    if (!saveAccounts(a)) return 'The browser is blocking storage, so you cannot sign in.';
+    TaiKhoan.giu(id, s);
+    if (keep) set('nho', { id }); else del('nho');
+    begin({ role: 'hs', id, name, cls, keep });
+    return '';
+  }
+  async function loginGiaoVienTK(email, pw) {
+    const em = String(email).trim().toLowerCase();
+    if (!em || !pw) return 'Enter your email and password.';
+    try { await TaiKhoan.vaoGiaoVien(em, pw); } catch (e) { return loiTK(e.message, true); }
+    del('nho'); begin({ role: 'gv' }); return '';
+  }
 
   /* ---- Đăng nhập ---- */
   async function loginStudent(name, cls, pin, create = false, keep = false) {
@@ -183,7 +214,7 @@ const Auth = (() => {
     const a = accounts(); if (a.users[id]) { delete a.users[id].pin; saveAccounts(a); }
   }
   const wipeStudents = () => { const a = accounts(); a.users = {}; saveAccounts(a); wipeKeys('ev.'); wipeKeys('u.'); del('nho'); };
-  function wipe() { if (me?.role === 'gv') wipeStudents(); }
+  function wipe() { if (me?.role === 'gv') { wipeStudents(); if (coTK()) TaiKhoan.quenMoc(); } }
   /* Quên mật khẩu: chỉ đặt lại được khi xoá luôn dữ liệu học sinh trên máy. */
   function forgetTeacher() { wipeStudents(); const a = accounts(); a.teacher = null; saveAccounts(a); logout(); }
   /* Danh sách lớp thầy cô đưa lên: tạo sẵn tài khoản chưa có mã PIN; em nào đã có thì giữ nguyên. */
@@ -241,11 +272,17 @@ const Auth = (() => {
       return;
     }
     const tabs = `<div class="roles" role="group" aria-label="Role"><button type="button" data-role="hs" aria-pressed="${role === 'hs'}">Student</button><button type="button" data-role="gv" aria-pressed="${role === 'gv'}">Teacher</button></div>`;
-    const modes = role === 'hs' ? `<div class="roles modes-in" role="group" aria-label="Sign in or register"><button type="button" data-mode="in" aria-pressed="${mode === 'in' || lanDau}">Sign in</button><button type="button" data-mode="up" aria-pressed="${mode === 'up' && !lanDau}">Register</button></div>` : '';
+    const tk = coTK();
+    const modes = role === 'hs' && !tk ? `<div class="roles modes-in" role="group" aria-label="Sign in or register"><button type="button" data-mode="in" aria-pressed="${mode === 'in' || lanDau}">Sign in</button><button type="button" data-mode="up" aria-pressed="${mode === 'up' && !lanDau}">Register</button></div>` : '';
     const pin = (id, label, auto) => field(id, label, `type="password" inputmode="numeric" autocomplete="${auto}" maxlength="4"`);
-    const title = role === 'gv' ? (a.teacher ? 'Sign in' : 'Teacher registration') : mode === 'up' && !lanDau ? 'Register' : 'Sign in';
+    const title = tk ? 'Sign in' : role === 'gv' ? (a.teacher ? 'Sign in' : 'Teacher registration') : mode === 'up' && !lanDau ? 'Register' : 'Sign in';
     const lan = role === 'hs' && lanDau ? '<p class="lg-lan">This is your first time on this device. Check your name and class, enter your PIN again, then press “Start learning”.</p>' : '';
-    const body = role === 'hs'
+    const ghiNho = `<label class="lg-keep"><input type="checkbox" id="lg-keep"${a.teacher ? '' : ' checked'}> Keep me signed in on this device</label><p class="small">On a shared device, untick this.</p>`;
+    const capSan = () => role === 'hs'
+      ? `${field('lg-tk', 'Account', 'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="7A01"')}${field('lg-mk', 'Password', 'type="password" autocomplete="current-password" autocapitalize="none" maxlength="40"')}
+         ${ghiNho}<p class="small">Your teacher gives each student an account and password. If you forget them, ask your teacher.</p><p class="small">Your name, class and learning activity (sign-ins, work, scores) are sent to your teacher.</p>`
+      : `${field('lg-em', 'Teacher email', 'type="email" autocomplete="username" autocapitalize="none"')}${field('lg-pw', 'Password', 'type="password" autocomplete="current-password"')}<button type="button" class="lg-quen" data-quen>Forgot the password? Send a reset email</button>`;
+    const body = tk ? capSan() : role === 'hs'
       ? `${field('lg-name', 'Full name', 'autocomplete="off" maxlength="50"')}${field('lg-class', 'Class', 'autocomplete="off" maxlength="10" placeholder="7A"')}${pin('lg-pin', '4-digit PIN', 'off')}${mode === 'up' ? pin('lg-pin2', 'Repeat the PIN', 'off') : ''}
          <label class="lg-keep"><input type="checkbox" id="lg-keep"${a.teacher ? '' : ' checked'}> Keep me signed in on this device</label><p class="small">Untick this on a device you share with others.</p>
          <p class="small">${lanDau ? 'Your work still counts under this name.' : mode === 'up' ? 'Choose your own PIN and remember it for next time.' : 'Not registered yet? Choose “Register”. Registered on another device? Just sign in with the same name and class.'}</p>${Sync.on ? '<p class="small">Your name, class and study activity (sign-ins, work, scores) are sent to your teacher.</p>' : ''}`
@@ -253,7 +290,7 @@ const Auth = (() => {
         ? `${field('lg-pw', 'Teacher password', 'type="password" autocomplete="current-password"')}<details><summary>Forgot the password</summary><p class="small">Resetting the password deletes all student accounts and results on this device. To go ahead, type XOA in the box below.</p><input id="lg-xoa" autocomplete="off" aria-label="Type XOA to confirm"><button type="button" data-forget>Delete everything and reset</button></details>`
         : `<p class="small">This device has no teacher password yet. Teachers should create one before students use it.</p>${field('lg-pw', 'New password (at least 6 characters)', 'type="password" autocomplete="new-password"')}${field('lg-pw2', 'Repeat password', 'type="password" autocomplete="new-password"')}`;
     d.innerHTML = `${head(title)}${tabs}${modes}${lan}${body}<p class="err" role="alert"></p>
-      <div class="btns"><button type="button" class="main" data-ok>${role === 'gv' ? (a.teacher ? 'Sign in' : 'Create password') : lanDau ? 'Start learning' : mode === 'up' ? 'Register' : 'Sign in'}</button><button type="button" data-x>${Sync.on && role === 'hs' ? 'Study without signing in (not counted for your teacher)' : 'Study without signing in'}</button></div>`;
+      <div class="btns"><button type="button" class="main" data-ok>${tk ? 'Sign in' : role === 'gv' ? (a.teacher ? 'Sign in' : 'Create password') : lanDau ? 'Start learning' : mode === 'up' ? 'Register' : 'Sign in'}</button><button type="button" data-x>${Sync.on && role === 'hs' ? 'Study without signing in (not counted for your teacher)' : 'Study without signing in'}</button></div>`;
   }
   function open(as, how) {
     let d = document.getElementById('login');
@@ -272,16 +309,25 @@ const Auth = (() => {
           if (tich !== undefined) d.querySelector('#lg-keep').checked = tich;
           (d.querySelector(mode === 'up' && kept.every(Boolean) ? '#lg-pin2' : 'input'))?.focus();
         }
-        else if (t.dataset.out !== undefined) { d.close(); const hs = me?.role === 'hs'; if (hs) del('nho'); role = 'hs'; logout(hs ? 'Signed out. Your results have been saved.' : undefined); }
+        else if (t.dataset.out !== undefined) { d.close(); const hs = me?.role === 'hs'; if (hs) del('nho'); else if (coTK()) TaiKhoan.bo(); role = 'hs'; logout(hs ? 'Signed out. Your results have been saved.' : undefined); }
         else if (t.dataset.go) { d.close(); location.hash = 'tk'; }
         else if (t.dataset.forget !== undefined) { if (/^x[oó]a$/i.test(val('lg-xoa').trim())) { forgetTeacher(); draw(); } else d.querySelector('.err').textContent = 'Nothing was deleted. Type XOA in the box above and press again.'; }
+        else if (t.dataset.quen !== undefined) {
+          const em = val('lg-em').trim().toLowerCase(), bao = d.querySelector('.err');
+          if (!em) { bao.textContent = 'Enter the email first, then press again.'; return; }
+          try { await TaiKhoan.quenMatKhau(em); bao.textContent = 'If this email is the teacher account, a password reset email has been sent.'; }
+          catch (e) { bao.textContent = loiTK(e.message, true); }
+        }
         else if (t.dataset.ok !== undefined) {
+          if (t.disabled) return;
           t.disabled = true;
-          const keep = !!d.querySelector('#lg-keep')?.checked;
-          const msg = role === 'gv' ? (accounts().teacher ? await loginTeacher(val('lg-pw')) : await setTeacher(val('lg-pw'), val('lg-pw2')))
+          const keep = !!d.querySelector('#lg-keep')?.checked, chu = t.textContent;
+          if (coTK()) t.textContent = 'Signing in…';
+          const msg = coTK() ? (role === 'gv' ? await loginGiaoVienTK(val('lg-em'), val('lg-pw')) : await loginTaiKhoan(val('lg-tk'), val('lg-mk'), keep))
+            : role === 'gv' ? (accounts().teacher ? await loginTeacher(val('lg-pw')) : await setTeacher(val('lg-pw'), val('lg-pw2')))
             : mode === 'up' ? await registerStudent(val('lg-name'), val('lg-class'), val('lg-pin'), val('lg-pin2'), keep, lanDau ? 'Signed in. Enjoy your learning!' : undefined)
             : await loginStudent(val('lg-name'), val('lg-class'), val('lg-pin'), false, keep);
-          t.disabled = false;
+          t.disabled = false; t.textContent = chu;
           if (msg === 'new') {
             /* Em đăng nhập ở máy khác (ở nhà…): máy chưa có tài khoản. Không chặn, chỉ hỏi lại mã PIN rồi cho vào học. */
             const ids = ['lg-name', 'lg-class', 'lg-pin'], kept = ids.map(val);
@@ -305,7 +351,7 @@ const Auth = (() => {
     b.textContent = !me ? 'Sign in' : me.role === 'gv' ? 'Teacher' : me.name.split(' ').slice(-2).join(' ');
     b.title = !me ? 'Sign in as student or teacher' : me.role === 'gv' ? 'Signed in as teacher' : `${me.name}, class ${me.cls}`;
     b.classList.toggle('on', !!me);
-    document.getElementById('register').hidden = !!me;
+    document.getElementById('register').hidden = !!me || coTK();
     tk.hidden = !me; tk.querySelector('span').textContent = me?.role === 'gv' ? 'Statistics' : 'Results';
     if (msg) { const n = document.getElementById('toast'); n.textContent = msg; n.hidden = false; setTimeout(() => n.hidden = true, 6000); }
   }
