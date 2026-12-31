@@ -34,13 +34,19 @@ function prism(D, s, pts, names, dims, set) {
   for (let i = 1; i <= R; i++) { a += turn(i) * (1 - t); const e = [q[0] + L(i) * Math.cos(a), q[1] + L(i) * Math.sin(a)]; walls[i] = [q, e]; q = e; }
   q = [0, 0]; a = 0;
   for (let i = n - 1; i > R; i--) { a -= turn((i + 1) % n) * (1 - t); const b = [q[0] - L(i) * Math.cos(a), q[1] - L(i) * Math.sin(a)]; walls[i] = [b, q]; q = b; }
+  const tuGiac = []; // các mặt có 4 đỉnh: mỗi mặt 2 đường chéo
   walls.forEach(([p, r], k) => {
     const f = [W(...p, y0), W(...r, y0), W(...r, y0 + h), W(...p, y0 + h)]; D.face(f, mauMat(s, k, false), see); toMat(f, k);
-    f.forEach((v, i) => D.edge(v, f[(i + 1) % 4], see));
+    f.forEach((v, i) => D.edge(v, f[(i + 1) % 4], see)); tuGiac.push(f);
   });
   const th = t * Math.PI / 2, lid = up => loc.map(([u, v]) => W(u, v * Math.cos(th), (up ? y0 + h : y0) + (up ? 1 : -1) * v * Math.sin(th)));
   const bot = lid(false), top = lid(true);
   [bot, top].forEach((b, k) => { D.face(b, mauMat(s, 4 + k, true), see === 0.6 ? 0.85 : see); toMat(b, 4 + k); b.forEach((v, i) => D.edge(v, b[(i + 1) % n], see)); });
+  if (n === 4) tuGiac.push(bot, top);
+  const mauMatCheo = n === 3 ? 'red' : 'ink';
+  if (s.cheomat) tuGiac.forEach(f => [[f[0], f[2]], [f[1], f[3]]].forEach(([p, q]) => { D.line(p, q, mauMatCheo, n === 3 ? 0.034 : 0.026); if (see) D.dash(p, q, mauMatCheo, n === 3 ? 0.032 : 0.024, true); }));
+  /* Đường chéo của hình nằm bên trong nên luôn vẽ cả nét đứt cho phần bị che: AC′, BD′, CA′, DB′. */
+  if (s.cheo && n === 4 && t < 0.02) MAU_CHEO.forEach((mau, i) => { const p = bot[i], q = top[(i + 2) % 4]; D.line(p, q, mau, 0.05); D.dash(p, q, mau, 0.055, true); });
   const c = bot.reduce((m, p) => m.add(p), V(0, 0, 0)).divideScalar(n);
   if (t < 0.02) names.forEach((nm, i) => { const o = toward(bot[i], c, -0.45); D.label(o, nm, 'pt'); D.label(o.clone().setY(y0 + h + 0.35), nm + '′', 'pt'); D.grow(o.clone().setY(y0 - 0.45), o.clone().setY(y0 + h + 0.6)); });
   dims.forEach(([i, text]) => {
@@ -52,6 +58,18 @@ function prism(D, s, pts, names, dims, set) {
   D.net = t > 0.02;
   return { t, W, y0, bot, top };
 }
+const MAU_CHEO = ['red', 'purple', 'green', 'pink'];
+const GOC_CHEO = [-0.24, 0.57]; // góc nhìn gần như hình vẽ trong sách: bốn đường chéo tách nhau và không đường nào bị co ngắn
+/** Công tắc đường chéo: trong bảng bên phải và hai nút ở cạnh trái. Lăng trụ tam giác không có đường chéo của hình. */
+const cheoParams = (khoi, mat) => [...(khoi ? [CHK('cheo', 'Show the space diagonals', true, { dock: true })] : []), CHK('cheomat', 'Show the face diagonals', mat, { dock: true })];
+const cheoDock = (D, s, set, list) => D.dock('left', { title: 'Diagonals', tone: 'gon', items: list.map(([k, label, aria]) => ({ icon: k, label, aria, pressed: s[k], tap: () => set({ [k]: !s[k] }) })) });
+const CHEO_KHOI = [['cheo', 'Solid', 'Space diagonals'], ['cheomat', 'Face', 'Face diagonals']];
+/** Dòng ghi trong bảng số đo và lời giải thích dưới hình (n: số cạnh của đáy). */
+const cheoRow = n => n === 4 ? ['Space diagonals', '4: AC′, BD′, CA′, DB′'] : ['Diagonals of the lateral faces', '3 faces, 2 on each: 6'];
+const cheoNote = (s, n) => s.to !== 'day' || s.mo > 98 || (s.nuoc > 0 && s.mo < 2) ? null
+  : n === 3 ? (s.cheomat ? 'A triangular prism has no space diagonals. Each lateral face is a rectangle with 2 diagonals.' : null)
+  : s.cheo && s.mo < 2 ? 'A space diagonal joins two vertices that are not on the same face: AC′, BD′, CA′, DB′.'
+  : s.cheomat ? 'Each face has 2 diagonals, so the 6 faces have 12 face diagonals.' : null;
 const toParams = [SEL('to', 'Face colouring', { day: 'Bases and lateral faces', tung: 'A colour for each face', tu: 'Paint them yourself (tap a face)' }, 'day'),
   ...[0, 1, 2, 3, 4, 5].map(i => ({ k: 'm' + i, v: 0, min: 0, max: 6, hidden: true, label: `Colour of face ${i + 1}` }))];
 const toNote = s => s.to === 'tu' ? 'Tap a face to paint it; tap again to change the colour.' : s.to === 'tung' ? 'A colour for each face: count how many faces there are. Tap Open on the right to unfold.' : 'Bases are yellow, lateral faces are blue. Tap Open on the right to unfold the faces.';
@@ -119,10 +137,10 @@ const slideGrab = (D, s, set, at, poly, key, from, to, snap) => D.grab(at, poly,
 /** Nút Mở/Gấp ở cạnh phải: chạm là mở hẳn hoặc gấp lại, kéo xuống để mở từ từ. */
 /** Kéo nút Xoay: sang phải hay lên thì giá trị tăng, k đơn vị cho mỗi điểm ảnh. */
 const turnBy = (s, set, key, k, min, max, step = 1) => () => { const v0 = s[key]; return { move: (dx, dy) => set({ [key]: within(v0 + (dx - dy) * k, min, max, step) }) }; };
-const lidDock = (D, s, set) => D.dock('right', { items: [{
+const lidDock = (D, s, set, goc = [-0.55, 0.5]) => D.dock('right', { items: [{
   icon: 'fold', label: s.mo > 50 ? 'Fold' : 'Open', refit: true,
   /* Mở thì quay mặt khai triển ra trước, gấp lại thì về góc nhìn phối cảnh. */
-  tap: () => { const open = s.mo <= 50; D.look(...(open ? [-0.08, 0.22] : [-0.55, 0.5])); glide(s, set, 'mo', open ? 100 : 0, 1, 1200, () => D.ondrop?.(true)); },
+  tap: () => { const open = s.mo <= 50; D.look(...(open ? [-0.08, 0.22] : goc)); glide(s, set, 'mo', open ? 100 : 0, 1, 1200, () => D.ondrop?.(true)); },
   drag: () => { if (s.mo <= 50) D.look(-0.08, 0.22); const v0 = s.mo; return { move: (dx, dy) => set({ mo: within(v0 + dy / 1.6, 0, 100) }), drop: () => set({ mo: s.mo > 80 ? 100 : s.mo < 20 ? 0 : s.mo }) }; }
 }] });
 /** Nhóm nút ẩn, hiện số đo ở cạnh trái. list: [[khoá, nhãn]]. */
@@ -134,21 +152,22 @@ const stepDock = (D, s, set, list) => D.dock('right', { cols: true, items: list.
 const SIMS = [
   /* ================= HÌNH KHỐI ================= */
   {
-    id: 'hinh-hop', group: 'Real-world solids', name: 'Cuboid', cam: [-0.55, 0.42], play: 'mo',
+    id: 'hinh-hop', group: 'Real-world solids', name: 'Cuboid', cam: GOC_CHEO, iso: GOC_CHEO, play: 'mo',
     lead: 'Change the length, width and height, then unfold the solid to understand area and volume.',
     keo: 'Side buttons: change the sizes, open the box, show or hide length, width and height.',
-    params: [P('a', 'Length a', 1, 8, 5), P('b', 'Width b', 1, 8, 3), P('h', 'Height h', 1, 8, 4), ...toParams, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show length', true, { dock: true }), CHK('dr', 'Show width', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true })],
+    params: [P('a', 'Length a', 1, 8, 5), P('b', 'Width b', 1, 8, 3), P('h', 'Height h', 1, 8, 4), ...toParams, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show length', true, { dock: true }), CHK('dr', 'Show width', true, { dock: true }), CHK('dc', 'Show height', true, { dock: true }), ...cheoParams(true, false)],
     draw(D, s, set) {
       const { a, b, h } = s;
       const dims = [s.dd && [0, 'length a = ' + cm(a)], s.dr && [1, 'width b = ' + cm(b)]].filter(Boolean);
       const { t, bot, top } = prism(D, { ...s, ten: true }, [[0, 0], [a, 0], [a, b], [0, b]], ['A', 'B', 'C', 'D'], dims, set);
       sizeDock(D, s, set, [['dd', 'Length'], ['dr', 'Width'], ['dc', 'Height']]);
+      cheoDock(D, s, set, CHEO_KHOI);
       /* Cạnh đang đo được tô đậm cho dễ chỉ: dài đỏ, rộng lục, cao vàng. */
       if (t < 0.02) [[s.dd, bot[0], bot[1], 'red'], [s.dr, bot[1], bot[2], 'green'], [s.dc, bot[1], top[1], 'yellow']].forEach(([on, p, q, c]) => on && D.line(p, q, c, 0.1));
-      lidDock(D, s, set);
+      lidDock(D, s, set, GOC_CHEO);
       stepDock(D, s, set, [['a', 'Length', [1, 8, 1]], ['b', 'Width', [1, 8, 1]], ['h', 'Height', [1, 8, 1]]]);
       const cube = a === b && b === h;
-      return { rows: solidRows(2 * (a + b), a * b, h, s), note: cube ? `All three dimensions are equal: this is a cube of edge ${cm(a)}.` : solidNote(s, 2 * (a + b)) };
+      return { rows: [...solidRows(2 * (a + b), a * b, h, s), cheoRow(4)], note: cube ? `All three dimensions are equal: this is a cube of edge ${cm(a)}.` : cheoNote(s, 4) || solidNote(s, 2 * (a + b)) };
     },
     steps: ['Count the faces, vertices, edges and space diagonals of the cuboid.', 'Increase the height by 1 cm: how much does the volume grow? Why?', 'Unfold the box, find the rectangle made by the four lateral faces and explain why Sxq = 2(a + b)·h.'],
     ask: ['Why is the volume the product of the three dimensions?', 'If every dimension doubles, how many times bigger is the volume?'],
@@ -158,23 +177,24 @@ const SIMS = [
       () => mcq('How many edges does a cuboid have?', ['12 edges', '8 edges', '6 edges', '10 edges'], '4 edges on each base and 4 lateral edges: 4 + 4 + 4 = 12.', 'Count the edges of each base, then the lateral edges.', { mo: 0, nuoc: 0 })]
   },
   {
-    id: 'hinh-lap-phuong', group: 'Real-world solids', name: 'Cube', cam: [-0.55, 0.42], play: 'mo',
+    id: 'hinh-lap-phuong', group: 'Real-world solids', name: 'Cube', cam: GOC_CHEO, iso: GOC_CHEO, play: 'mo',
     lead: 'The six faces are equal squares and all edges have the same length.',
     keo: 'Side buttons: change the edge, open the box, show or hide the edge length.',
-    params: [P('a', 'Edge a', 1, 8, 4), ...toParams, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show the edge length', true, { dock: true })],
+    params: [P('a', 'Edge a', 1, 8, 4), ...toParams, PC('mo', 'Unfold the solid'), PC('nuoc', 'Pour water in', 0, { if: s => s.mo < 2 }), CHK('xuyen', 'See-through', true), CHK('dd', 'Show the edge length', true, { dock: true }), ...cheoParams(true, false)],
     draw(D, s, set) {
       const a = s.a;
       const { t, bot, top } = prism(D, { ...s, h: a, dc: false }, [[0, 0], [a, 0], [a, a], [0, a]], ['A', 'B', 'C', 'D'], s.dd ? [[0, 'edge a = ' + cm(a)]] : [], set);
       sizeDock(D, s, set, [['dd', 'Edge']]);
+      cheoDock(D, s, set, CHEO_KHOI);
       /* Ba cạnh chung một đỉnh tô cùng một màu: dài, rộng, cao bằng nhau. */
       if (t < 0.02 && s.dd) [[bot[0], bot[1]], [bot[1], bot[2]], [bot[1], top[1]]].forEach(([p, q]) => D.line(p, q, 'red', 0.1));
-      lidDock(D, s, set);
+      lidDock(D, s, set, GOC_CHEO);
       stepDock(D, s, set, [['a', 'Edge', [1, 8, 1]]]);
       return { rows: [['Area of one face', `a² = ${cm2(a * a)}`], ['Lateral surface area', `4 · a² = 4 · ${n1(a * a)} = ${cm2(4 * a * a)}`, 'blue'], ['Total surface area', `6 · a² = 6 · ${n1(a * a)} = ${cm2(6 * a * a)}`],
-        ['Volume', `a³ = ${n1(a)} · ${n1(a)} · ${n1(a)} = ${cm3(a * a * a)}`, 'yellow'], ...(s.nuoc > 0 && s.mo < 2 ? [['Water poured', cm3(a * a * a * s.nuoc / 100), 'teal']] : [])],
-        note: s.mo > 98 ? `The net consists of 6 equal squares with edge ${cm(a)}.` : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(a * s.nuoc / 100)}. Water volume equals base area times water level.` : toNote(s) };
+        ['Volume', `a³ = ${n1(a)} · ${n1(a)} · ${n1(a)} = ${cm3(a * a * a)}`, 'yellow'], ...(s.nuoc > 0 && s.mo < 2 ? [['Water poured', cm3(a * a * a * s.nuoc / 100), 'teal']] : []), cheoRow(4)],
+        note: s.mo > 98 ? `The net consists of 6 equal squares with edge ${cm(a)}.` : s.nuoc > 0 && s.mo < 2 ? `Water level ${cm(a * s.nuoc / 100)}. Water volume equals base area times water level.` : cheoNote(s, 4) || toNote(s) };
     },
-    steps: ['Count the faces, vertices and edges of the cube.', 'Unfold the cube, point out the six squares and explain why the total surface area is 6a².', 'Double the edge: how many times larger is the volume?'],
+    steps: ['Count the faces, vertices, edges and diagonals of a cube.', 'Unfold the cube, point out the six squares and explain why the total surface area is 6a².', 'Double the edge: how many times larger is the volume?'],
     ask: ['Is a cube also a cuboid?', 'If the edge doubles, how many times larger is the total surface area?'],
     quiz: [
       () => { const a = ri(2, 8); return { q: `A cube with edge ${a} cm. Find its volume (cm³).`, ans: a ** 3, unit: 'cm³', hint: 'V = a · a · a.', sol: `V = ${a}³ = ${a ** 3} cm³.`, set: { a, mo: 0, nuoc: 100 } }; },
@@ -186,14 +206,15 @@ const SIMS = [
     lead: 'Tents, cake boxes, cheese wedges: two congruent triangular bases and rectangular lateral faces.',
     keo: 'Side buttons: change the sizes, open the solid, show or hide measurements.',
     params: [SEL('day', 'Base shape', { vuong: 'Right triangle', can: 'Isosceles triangle', deu: 'Equilateral triangle' }, 'vuong'),
-      P('a', 'Base edge AB', 2, 8, 4, 0.5), P('b', 'Height of the base to AB', 2, 8, 3, 0.5, 'cm', { if: s => s.day !== 'deu' }), ...solidParams([])],
+      P('a', 'Base edge AB', 2, 8, 4, 0.5), P('b', 'Height of the base to AB', 2, 8, 3, 0.5, 'cm', { if: s => s.day !== 'deu' }), ...solidParams([]), ...cheoParams(false, true)],
     draw(D, s, set) {
       const { a, h } = s, b = s.day === 'deu' ? a * Math.sqrt(3) / 2 : s.b, x = s.day === 'vuong' ? 0 : a / 2, AC = Math.hypot(x, b), BC = Math.hypot(a - x, b), C = a + AC + BC, S = a * b / 2;
       const { t, bot, top } = prism(D, s, [[0, 0], [a, 0], [x, b]], ['A', 'B', 'C'], s.dd ? [[0, cm(a)], [1, cm(BC)], [2, cm(AC)]] : [], set);
       sizeDock(D, s, set, [['dd', 'Base'], ['dc', 'Height']]);
+      cheoDock(D, s, set, [CHEO_KHOI[1]]);
       lidDock(D, s, set);
       stepDock(D, s, set, [['a', 'Base', [2, 8, 0.5]], ...(s.day !== 'deu' ? [['b', 'Base ht.', [2, 8, 0.5]]] : []), ['h', 'Height', [2, 9, 1]]]);
-      return { rows: solidRows(C, S, h, s), note: solidNote(s, C) };
+      return { rows: [...solidRows(C, S, h, s), cheoRow(3)], note: cheoNote(s, 3) || solidNote(s, C) };
     },
     steps: ['How many faces, edges and vertices does the solid have? Rotate it to count.', 'Unfold completely; identify the two bases (yellow) and three lateral faces (blue).', 'Change the base shape but keep the height: which quantities change, which formula still holds?'],
     ask: ['How is the height of the prism different from the height of the base?', 'Make the model a tent of height 2 units and help me find its volume'],
@@ -203,12 +224,12 @@ const SIMS = [
       () => mcq('How many edges does a right triangular prism have?', ['9 edges', '6 edges', '12 edges', '5 edges'], '3 edges on each base and 3 lateral edges: 3 + 3 + 3 = 9.', 'Count the edges of each base, then the lateral edges.', { mo: 0, nuoc: 0 })]
   },
   {
-    id: 'lang-tru-tu-giac', group: 'Real-world solids', name: 'Right quadrilateral prism', cam: [-0.5, 0.45], play: 'mo',
+    id: 'lang-tru-tu-giac', group: 'Real-world solids', name: 'Right quadrilateral prism', cam: GOC_CHEO, iso: GOC_CHEO, play: 'mo',
     lead: 'Change the base to a trapezium, parallelogram or rhombus to see that the formula stays the same.',
     keo: 'Side buttons: change the sizes, open the solid, show or hide measurements.',
     params: [SEL('day', 'Base shape', { thang: 'Isosceles trapezium', binhhanh: 'Parallelogram', thoi: 'Rhombus' }, 'thang'),
       P('a', 'Longer base / base edge / diagonal 1', 4, 9, 7, 0.5), P('b', 'Shorter base / diagonal 2', 2, 7, 4, 0.5, 'cm', { if: s => s.day !== 'binhhanh' }),
-      P('hd', 'Height of the base', 2, 6, 3, 0.5, 'cm', { if: s => s.day !== 'thoi' }), ...solidParams([])],
+      P('hd', 'Height of the base', 2, 6, 3, 0.5, 'cm', { if: s => s.day !== 'thoi' }), ...solidParams([]), ...cheoParams(true, false)],
     draw(D, s, set) {
       const { a, h } = s, b = s.b, d = s.hd; let pts, S;
       if (s.day === 'thang') { pts = [[0, 0], [a, 0], [(a + b) / 2, d], [(a - b) / 2, d]]; if (b > a) pts = [[0, 0], [a, 0], [a + (b - a) / 2, d], [-(b - a) / 2, d]]; S = (a + b) * d / 2; }
@@ -216,9 +237,10 @@ const SIMS = [
       const L = pts.map((p, i) => Math.hypot(p[0] - pts[(i + 1) % 4][0], p[1] - pts[(i + 1) % 4][1])), C = L.reduce((x, y) => x + y);
       const { t, bot, top } = prism(D, s, pts, ['A', 'B', 'C', 'D'], L.map((l, i) => [i, cm(l)]).filter(([i]) => s.dd && (s.mo > 2 || i < 2 || s.day === 'thang')), set);
       sizeDock(D, s, set, [['dd', 'Base'], ['dc', 'Height']]);
-      lidDock(D, s, set);
+      cheoDock(D, s, set, CHEO_KHOI);
+      lidDock(D, s, set, GOC_CHEO);
       stepDock(D, s, set, [['a', s.day === 'thoi' ? 'Diag. 1' : 'Base', [4, 9, 0.5]], ...(s.day !== 'binhhanh' ? [['b', s.day === 'thoi' ? 'Diag. 2' : 'Short base', [2, 7, 0.5]]] : []), ...(s.day !== 'thoi' ? [['hd', 'Base ht.', [2, 6, 0.5]]] : []), ['h', 'Height', [2, 9, 1]]]);
-      return { rows: solidRows(C, S, h, s), note: solidNote(s, C) };
+      return { rows: [...solidRows(C, S, h, s), cheoRow(4)], note: cheoNote(s, 4) || solidNote(s, C) };
     },
     steps: ['Observe: is a cuboid a right quadrilateral prism?', 'Change the base shape and record perimeter, base area and volume in a table.', 'State the general formulas for every right prism.'],
     ask: ['Find the soil needed for a stretch of dyke with a trapezium cross-section', 'Do two prisms with the same volume have the same lateral area?'],
