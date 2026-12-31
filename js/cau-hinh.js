@@ -17,4 +17,4 @@ const HH7_KHOA = {
 };
 /* Tài khoản học sinh do thầy cô cấp (Google Firebase). Để null thì học sinh tự đăng ký như trước.
    Điền dạng: { apiKey: '…', projectId: '…' } (mã công khai của Firebase, quyền đọc ghi do luật bảo mật quyết định). */
-const HH7_FIREBASE = null;
+const HH7_FIREBASE = { apiKey: 'AIzaSyCM_w6sIY7_ac2_uiNJith5FQ2ZnUjErc4', projectId: 'mathverse7-cbb3c' };
