@@ -168,9 +168,10 @@ function figure(src) {
   };
 
   /* Một bài tập hoặc một mục trong bài. key dùng để lưu trạng thái đã làm. */
-  const item = (e, title, tag, key) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>${e.p ? `SGK trang ${e.p}` : 'Written for this site'}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> I can do it</label></header>
+  const item = (e, title, tag, key, bl) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>${e.p ? `SGK trang ${e.p}` : 'Written for this site'}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> I can do it</label></header>
     <p class="q">${tachY(e.q)}</p>${e.f ? [].concat(e.f).map(figure).join('') : ''}
     ${e.h ? reveal('Hint', `<p>${tachY(e.h)}</p>`) : ''}
+    ${typeof BaiLam === 'undefined' ? '' : BaiLam.khung(bl, tag === 'h2', title)}
     ${reveal('Solution', `<ul>${e.a.map(i => `<li>${tachY(i)}</li>`).join('')}</ul>`, 'sol')}
     <button type="button" class="ask" data-ask="${esc(e.n)}" data-p="${e.p}">Ask AI about this ${/^\d/.test(e.n) ? 'exercise' : 'item'}</button> <button type="button" class="copy">Copy $ $ code</button></article>`;
   const allsol = () => `<button type="button" id="allsol" aria-pressed="${openAll}">${openAll ? 'Close all solutions' : 'Open all solutions'}</button>`;
@@ -186,7 +187,7 @@ function figure(src) {
   const twice = (s, e) => s.inner.filter(x => x.n === e.n).length > 1;
   const inner = s => `<section id="inner"><h2>Solutions to in-lesson items</h2><p>Activities, Questions, Practice, Application, Tasks and puzzles, in lesson order. Prompts are summarised and figures redrawn; read the full prompt in the textbook, volume ${s.ch.tap}.</p>
     <nav class="jumps" aria-label="Items in this lesson">${s.inner.map((e, i) => `<button type="button" data-go="${i}">${esc(HH7_NAME(e.n))}${twice(s, e) ? ` (tr. ${e.p})` : ''}</button>`).join('')}</nav>
-    <div class="btns">${allsol()}${copyall}</div>${s.inner.map(e => item(e, HH7_NAME(e.n), 'h3', `${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`)).join('')}</section>`;
+    <div class="btns">${allsol()}${copyall}</div>${s.inner.map(e => item(e, HH7_NAME(e.n), 'h3', `${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`, `m:${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`)).join('')}</section>`;
 
   function lesson(s) {
     return `<div class="banner"><img src="${Art.cover(Art.lessonNo(s.id))}" alt=""></div><p class="where">${esc(s.ch.name)}</p><h1>${esc(s.title)}</h1>
@@ -217,7 +218,7 @@ function figure(src) {
     <p>Try it yourself first, then open the solution. Prompts are summarised; read the full prompt in the textbook, volume ${s.ch.tap}.</p>
     <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Back to the lesson</a>` : ''}${s.id === 'tn1-geogebra' ? '<a class="go" href="#geogebra">Open GeoGebra to practise</a>' : ''}${allsol()}${copyall}</div>
     ${s.sims && !s.goals ? `<div class="btns">${s.sims.map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Open simulation: ${esc(m[2])}</button>`).join('')}</div>` : ''}
-    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Exercise ${e.n}` : HH7_NAME(e.n), 'h2', e.n)).join('')}
+    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Exercise ${e.n}` : HH7_NAME(e.n), 'h2', e.n, `${s.id}:${e.n}`)).join('')}
     ${next(s)}`;
   }
   const next = s => { const l = all(), n = l[l.findIndex(x => x.id === s.id) + 1]; return n ? `<div class="btns"><a class="go" href="#${n.goals ? 'hoc' : 'bt'}-${n.id}">Next: ${esc(n.title)}</a></div>` : ''; };
@@ -234,6 +235,7 @@ function figure(src) {
   }
 
   function show(v, id) {
+    if (typeof BaiLam !== 'undefined') BaiLam.dong(); // lưu bài đang gõ, cất bàn phím toán
     if (v !== view) scrollTo(0, 0); // đổi khu thì bắt đầu từ đầu trang
     view = v; MayTinh.trang(v); document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (v === 'hoc' ? 'lib' : v)));
     const nav = $('modes'), on = nav.querySelector('[aria-pressed=true]'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
