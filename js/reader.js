@@ -167,9 +167,10 @@ function figure(src) {
   };
 
   /* Một bài tập hoặc một mục trong bài. key dùng để lưu trạng thái đã làm. */
-  const item = (e, title, tag, key) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>${e.p ? `SGK trang ${e.p}` : 'Trang biên soạn'}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> Đã làm được</label></header>
+  const item = (e, title, tag, key, bl) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>${e.p ? `SGK trang ${e.p}` : 'Trang biên soạn'}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> Đã làm được</label></header>
     <p class="q">${tachY(e.q)}</p>${e.f ? [].concat(e.f).map(figure).join('') : ''}
     ${e.h ? reveal('Gợi ý', `<p>${tachY(e.h)}</p>`) : ''}
+    ${typeof BaiLam === 'undefined' ? '' : BaiLam.khung(bl, tag === 'h2', title)}
     ${reveal('Lời giải', `<ul>${e.a.map(i => `<li>${tachY(i)}</li>`).join('')}</ul>`, 'sol')}
     <button type="button" class="ask" data-ask="${esc(e.n)}" data-p="${e.p}">Hỏi AI về ${/^\d/.test(e.n) ? 'bài' : 'mục'} này</button> <button type="button" class="copy">Sao chép mã $ $</button></article>`;
   const allsol = () => `<button type="button" id="allsol" aria-pressed="${openAll}">${openAll ? 'Đóng tất cả lời giải' : 'Mở tất cả lời giải'}</button>`;
@@ -185,7 +186,7 @@ function figure(src) {
   const twice = (s, e) => s.inner.filter(x => x.n === e.n).length > 1;
   const inner = s => `<section id="inner"><h2>Giải mục trong sách giáo khoa</h2><p>Hoạt động, Câu hỏi, Luyện tập, Vận dụng, Thực hành và các câu đố, xếp theo thứ tự trong bài. Đề được tóm tắt, hình được vẽ lại; em đọc đề đầy đủ trong sách giáo khoa tập ${s.ch.tap}.</p>
     <nav class="jumps" aria-label="Các mục trong bài">${s.inner.map((e, i) => `<button type="button" data-go="${i}">${esc(HH7_NAME(e.n))}${twice(s, e) ? ` (tr. ${e.p})` : ''}</button>`).join('')}</nav>
-    <div class="btns">${allsol()}${copyall}</div>${s.inner.map(e => item(e, HH7_NAME(e.n), 'h3', `${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`)).join('')}</section>`;
+    <div class="btns">${allsol()}${copyall}</div>${s.inner.map(e => item(e, HH7_NAME(e.n), 'h3', `${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`, `m:${s.id}:${e.n}${twice(s, e) ? ':' + e.p : ''}`)).join('')}</section>`;
 
   function lesson(s) {
     return `<div class="banner"><img src="${Art.cover(Art.lessonNo(s.id))}" alt=""></div><p class="where">${esc(s.ch.name)}</p><h1>${esc(s.title)}</h1>
@@ -216,7 +217,7 @@ function figure(src) {
     <p>Tự làm trước, sau đó mở lời giải. Đề được tóm tắt, em đọc đề đầy đủ trong sách giáo khoa tập ${s.ch.tap}.</p>
     <div class="btns">${s.goals ? `<a class="go" href="#hoc-${s.id}">Xem lại bài học</a>` : ''}${s.id === 'tn1-geogebra' ? '<a class="go" href="#geogebra">Mở GeoGebra để thực hành</a>' : ''}${allsol()}${copyall}</div>
     ${s.sims && !s.goals ? `<div class="btns">${s.sims.map((m, i) => `<button type="button" data-sim="${s.id}:${i}">Mở mô phỏng: ${esc(m[2])}</button>`).join('')}</div>` : ''}
-    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Bài ${e.n}` : HH7_NAME(e.n), 'h2', e.n)).join('')}
+    ${s.ex.map(e => item(e, /^\d/.test(e.n) ? `Bài ${e.n}` : HH7_NAME(e.n), 'h2', e.n, `${s.id}:${e.n}`)).join('')}
     ${next(s)}`;
   }
   const next = s => { const l = all(), n = l[l.findIndex(x => x.id === s.id) + 1]; return n ? `<div class="btns"><a class="go" href="#${n.goals ? 'hoc' : 'bt'}-${n.id}">Tiếp theo: ${esc(n.title)}</a></div>` : ''; };
@@ -233,6 +234,7 @@ function figure(src) {
   }
 
   function show(v, id) {
+    if (typeof BaiLam !== 'undefined') BaiLam.dong(); // lưu bài đang gõ, cất bàn phím toán
     if (v !== view) scrollTo(0, 0); // đổi khu thì bắt đầu từ đầu trang
     view = v; MayTinh.trang(v); document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (v === 'hoc' ? 'lib' : v)));
     const nav = $('modes'), on = nav.querySelector('[aria-pressed=true]'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;

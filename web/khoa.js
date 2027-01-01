@@ -19,7 +19,7 @@
 
   const giaoVien = () => typeof Auth !== 'undefined' && Auth.user()?.role === 'gv';
   /* Ô nhập liệu luôn dùng bình thường (gõ tên, dán danh sách, chép mã kết quả khi trình duyệt chặn tự chép). */
-  const oNhap = t => (t?.nodeType === 3 ? t.parentElement : t)?.closest?.('input, textarea, select, [contenteditable]');
+  const oNhap = t => (t?.nodeType === 3 ? t.parentElement : t)?.closest?.('input, textarea, select, [contenteditable], math-field');
   for (const loai of ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart']) addEventListener(loai, e => { if (!oNhap(e.target) && !giaoVien()) e.preventDefault(); }, true);
   addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['s', 'u'].includes(String(e.key).toLowerCase()) && !giaoVien()) e.preventDefault(); }, true);
 

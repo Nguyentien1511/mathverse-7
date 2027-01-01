@@ -1,0 +1,30 @@
+{
+ "file": "js/bai-lam.js",
+ "map": {
+  "Bài làm của em": "Your work",
+  "✏️ Làm bài tại đây": "✏️ Work on it here",
+  "Bấm vào đây để gõ lời giải của em…": "Tap here and type your solution…",
+  "Xoá bài làm": "Clear my work",
+  "Bấm lần nữa để xoá": "Tap again to clear",
+  "Đã lưu trên máy này": "Saved on this device",
+  "Không lưu được vì trình duyệt đang chặn lưu": "Not saved: the browser is blocking storage",
+  "∑ Gõ công thức toán": "∑ Type a formula",
+  "Bấm để sửa công thức": "Tap to edit the formula",
+  "Công cụ gõ toán": "Maths typing tools",
+  "Ô gõ công thức": "Formula box",
+  "Gõ / để viết phân số, ^ để viết số mũ, sqrt để viết căn; phím → để ra khỏi ô. Bấm Enter để đưa vào bài.": "Type / for a fraction, ^ for a power, sqrt for a root; press → to leave a box. Press Enter to add it to your work.",
+  "Đưa vào bài": "Add to my work",
+  "Cập nhật": "Update",
+  "Xoá công thức": "Delete formula",
+  "Bàn phím toán": "Maths keyboard",
+  "Đóng": "Close",
+  "Đang mở bộ gõ toán…": "Opening the formula editor…",
+  "Không mở được bộ gõ toán. Em kiểm tra mạng rồi thử lại.": "The formula editor did not open. Check your connection and try again.",
+  "Hình, tập hợp": "Shapes, sets",
+  "Phân số": "Fraction",
+  "Luỹ thừa": "Power",
+  "Căn bậc hai": "Square root",
+  "Giá trị tuyệt đối": "Absolute value",
+  "Kí hiệu góc": "Angle symbol"
+ }
+}
