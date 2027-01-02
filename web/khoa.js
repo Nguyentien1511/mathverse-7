@@ -3,9 +3,9 @@
    2. Người xem không bôi đen, chép, bấm chuột phải hay lưu trang được; giáo viên đăng nhập thì không bị chặn.
    Đây là rào chắn, không phải bảo mật tuyệt đối: trình duyệt phải tải mã về mới chạy được. */
 (() => {
-  const CHINH = 'https://nguyentien1511.github.io/mathverse-7/';
+  const CHINH = 'https://hesinhthaihoctaptoan7cva.github.io/';
   /* Địa chỉ được phép. Chuỗi rỗng là mở tệp trên máy (phòng tin học); IP nội bộ là mạng trong trường. */
-  const HOP_LE = ['nguyentien1511.github.io', 'mathverse-toan7.github.io', 'khohoclieusotoan7.netlify.app', 'localhost', '127.0.0.1', ''];
+  const HOP_LE = ['hesinhthaihoctaptoan7cva.github.io', 'nguyentien1511.github.io', 'mathverse-toan7.github.io', 'khohoclieusotoan7.netlify.app', 'localhost', '127.0.0.1', ''];
   const host = location.hostname, noiBo = /^(192\.168|10\.\d+|172\.(1[6-9]|2\d|3[01]))\.\d+\.\d+$/.test(host) || /\.local$/.test(host);
   if (!HOP_LE.includes(host) && !noiBo) {
     window.stop();
