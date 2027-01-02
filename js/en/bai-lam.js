@@ -26,8 +26,9 @@ const BaiLam = (() => {
   const chuan = t => t.replace(/\\placeholder(\[[^\]]*\])?(\{[^}]*\})?/g, '\\square ').replace(/\\mleft/g, '\\left').replace(/\\mright/g, '\\right')
     .replace(/\\differentialD/g, '{d}').replace(/\\exponentialE/g, '{e}').replace(/\\imaginaryI/g, '{i}');
   const katexHTML = t => typeof katex === 'undefined' ? esc(t) : katex.renderToString(chuan(t), { throwOnError: false, strict: 'ignore' });
-  const chipHTML = t => `<span class="bl-ct" contenteditable="false" data-tex="${esc(t)}" title="${T.suaCT}">${katexHTML('\\displaystyle ' + t)}</span>`;
-  const sangHTML = d => d.map(x => typeof x === 'string' ? esc(x).replace(/\n/g, '<br>') : chipHTML(String(x.m || ''))).join('') + (d.length && typeof d.at(-1) !== 'string' ? '&#8203;' : '');
+  const chipHTML = (t, xem) => `<span class="bl-ct" contenteditable="false" data-tex="${esc(t)}"${xem ? '' : ` title="${T.suaCT}"`}>${katexHTML('\\displaystyle ' + t)}</span>`;
+  const chuoi = (d, xem) => (Array.isArray(d) ? d : []).map(x => typeof x === 'string' ? esc(x).replace(/\n/g, '<br>') : chipHTML(String(x?.m || ''), xem)).join('');
+  const sangHTML = d => chuoi(d) + (Array.isArray(d) && d.length && typeof d.at(-1) !== 'string' ? '&#8203;' : '');
 
   /* Đọc nội dung ô viết thành mảng để lưu. */
   function noiDung(vo) {
@@ -46,13 +47,16 @@ const BaiLam = (() => {
     return ra;
   }
 
-  const khung = (key, mo, ten) => {
-    const d = docKho(kho())[key] || [], an = !mo && !d.length;
+  /* opt.dau: tên ô; opt.init: nội dung điền sẵn khi chưa gõ gì; opt.goi: dòng gợi ý. */
+  const khung = (key, mo, ten, opt = {}) => {
+    const nhap = docKho(kho())[key], d = nhap || opt.init || [], an = !mo && !d.length, dau = opt.dau || T.tieuDe;
     return `<div class="bl${an ? ' dong' : ''}" data-bl="${esc(key)}">${an ? `<button type="button" class="bl-mo">${T.lamBai}</button>` : ''}<div class="bl-than">
-      <div class="bl-dau"><b>${T.tieuDe}</b><span class="bl-tt" aria-live="polite"></span><button type="button" class="bl-xoa"${d.length ? '' : ' hidden'}>${T.xoa}</button></div>
-      <div class="bl-vo" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${T.tieuDe}: ${esc(ten)}" data-goi="${T.goi}" spellcheck="false">${sangHTML(d)}</div>
+      <div class="bl-dau"><b>${dau}</b><span class="bl-tt" aria-live="polite"></span><button type="button" class="bl-xoa"${nhap ? '' : ' hidden'}>${T.xoa}</button></div>
+      <div class="bl-vo" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${dau}: ${esc(ten)}" data-goi="${opt.goi || T.goi}" spellcheck="false">${sangHTML(d)}</div>
       <div class="bl-nut"><button type="button" class="bl-ct-moi">${T.goCT}</button></div></div></div>`;
   };
+  const ve = d => `<div class="bl-xem">${chuoi(d, true)}</div>`;
+  const xoaNhap = key => { const k = kho(), tat = docKho(k); if (key in tat) { delete tat[key]; try { localStorage.setItem(k, JSON.stringify(tat)); } catch { /* trình duyệt chặn */ } } };
 
   /* ---- Lưu ---- */
   let cho = null, hen = 0;
@@ -184,7 +188,10 @@ const BaiLam = (() => {
     vo.innerHTML = ''; chon = null; luu(vo); luuNgay();
   }
 
+  const daGan = new WeakSet();
   function gan(page) {
+    if (!page || daGan.has(page)) return;
+    daGan.add(page);
     const oViet = e => e.target.closest?.('.bl-vo');
     page.addEventListener('focusin', e => { const vo = oViet(e); if (vo) thanhCongCu(vo.closest('.bl')); });
     page.addEventListener('focusout', e => { if (oViet(e)) luuNgay(); });
@@ -226,5 +233,5 @@ const BaiLam = (() => {
     addEventListener('pagehide', luuNgay);
   }
 
-  return { khung, dong: () => { luuNgay(); dongBang(); } };
+  return { khung, ve, gan, xoaNhap, noiDung: box => noiDung(box.querySelector('.bl-vo')), dong: () => { luuNgay(); dongBang(); } };
 })();

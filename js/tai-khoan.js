@@ -35,7 +35,7 @@ const TaiKhoan = (() => {
 
   /* ---- Dữ liệu Firestore ---- */
   const maHoa = v => typeof v === 'number' ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) };
-  const giai = f => f.stringValue ?? (f.integerValue !== undefined ? Number(f.integerValue) : f.timestampValue ?? (f.arrayValue ? (f.arrayValue.values || []).map(giai) : null));
+  const giai = f => f.stringValue ?? (f.integerValue !== undefined ? Number(f.integerValue) : f.doubleValue ?? f.booleanValue ?? f.timestampValue ?? f.bytesValue ?? (f.arrayValue ? (f.arrayValue.values || []).map(giai) : f.mapValue ? phang(f.mapValue) : null));
   const phang = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, giai(v)]));
   const xem = async (duong, t) => phang(await goi(`${KHO}/${duong}`, { headers: dau(t) }));
   const ghi = (duong, o, t) => goi(`${KHO}/${duong}`, { ...json({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, maHoa(v)])) }, dau(t)), method: 'PATCH' });
@@ -184,6 +184,79 @@ const TaiKhoan = (() => {
   }
   const batDangKy = async mo => ghi('caidat/dangky', { mo: mo ? 1 : 0 }, await theGV());
 
+  /* ---- Đề kiểm tra, bài nộp, điểm chấm và tệp thầy cô gửi ----
+     de: đề (không có đáp án); dapan: đáp án, chỉ giáo viên đọc; nop: bài học sinh nộp, mỗi em một bản cho mỗi bài;
+     cham: điểm và lời sửa của giáo viên; dinhkem: tệp gắn với bài học, bài tập;
+     tep: nội dung tệp, cắt thành các phần dưới 1 MB; ai được xem: '*' (mọi tài khoản) hoặc mã của một học sinh. */
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const mh = v => v === null || v === undefined ? { nullValue: null }
+    : typeof v === 'boolean' ? { booleanValue: v }
+    : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
+    : v instanceof Uint8Array ? { bytesValue: b64(v) }
+    : Array.isArray(v) ? { arrayValue: { values: v.map(mh) } }
+    : typeof v === 'object' ? { mapValue: { fields: truong(v) } }
+    : { stringValue: String(v) };
+  const truong = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, mh(v)]));
+  const theAi = ai => ai === 'gv' ? theGV() : cua(ai) ? the(cua(ai).rt) : Promise.reject(new Error('chua-dang-nhap'));
+  const uidCua = ai => ai === 'gv' ? doc().gv?.uid : cua(ai)?.uid;
+  const datGhi = (duong, o) => ({ update: { name: `${GOC}/${duong}`, fields: truong(o) } });
+  const datXoa = duong => ({ delete: `${GOC}/${duong}` });
+  const gioMay = [{ fieldPath: 'luc', setToServerValue: 'REQUEST_TIME' }];
+  async function ghiNhieu(ai, writes) {
+    const t = dau(await theAi(ai));
+    for (let i = 0; i < writes.length; i += 400) await goi(`${KHO}:commit`, json({ writes: writes.slice(i, i + 400) }, t));
+  }
+  /* loc: [tên trường, phép so, giá trị]. Chỉ lọc một trường để không phải tạo chỉ mục riêng. */
+  async function tim(ai, cot, loc) {
+    const q = { from: [{ collectionId: cot }] };
+    if (loc) q.where = { fieldFilter: { field: { fieldPath: loc[0] }, op: loc[1], value: mh(loc[2]) } };
+    const j = await goi(`${KHO}:runQuery`, json({ structuredQuery: q }, dau(await theAi(ai))));
+    return j.filter(x => x.document).map(x => ({ ...phang(x.document), _id: x.document.name.split('/').pop() }));
+  }
+  const mot = async (ai, duong) => { try { return await xem(duong, await theAi(ai)); } catch (e) { if (e.message === 'NOT_FOUND') return null; throw e; } };
+
+  const dsDe = ai => tim(ai, 'de', ai === 'gv' ? null : ['cong', 'EQUAL', true]);
+  const dapAn = id => mot('gv', `dapan/${id}`);
+  const luuDe = (id, de, da) => ghiNhieu('gv', [datGhi(`de/${id}`, de), ...(da ? [datGhi(`dapan/${id}`, da)] : [])]);
+  const datCong = (id, cong) => ghiNhieu('gv', [{ update: { name: `${GOC}/de/${id}`, fields: { cong: mh(cong) } }, updateMask: { fieldPaths: ['cong'] } }]);
+  const cacPhan = m => Array.from({ length: m.so }, (_, i) => datXoa(`tep/${m.id}_${i}`));
+  /* nop: tên các bài nộp của đề; tep: các tệp của đề và của bài chấm. */
+  const xoaDe = (id, nop = [], tep = []) => ghiNhieu('gv', [...nop.flatMap(n => [datXoa(`nop/${n}`), datXoa(`cham/${n}`)]), ...tep.flatMap(cacPhan), datXoa(`dapan/${id}`), datXoa(`de/${id}`)]);
+
+  /* Giáo viên lọc tuỳ ý; học sinh chỉ lấy được bài của mình. */
+  const cuaToi = (ai, loc) => ai === 'gv' ? loc : ['uid', 'EQUAL', uidCua(ai) || ''];
+  const baiNop = (ai, loc) => tim(ai, 'nop', cuaToi(ai, loc));
+  const diemCham = (ai, loc) => tim(ai, 'cham', cuaToi(ai, loc));
+  async function nopBai(ai, o) {
+    const uid = uidCua(ai);
+    if (!uid) throw new Error('chua-dang-nhap');
+    const ten = `${uid}_${o.loai}_${o.id}`;
+    await ghiNhieu(ai, [{ ...datGhi(`nop/${ten}`, { ...o, uid, cham: false }), updateTransforms: gioMay }]);
+    return ten;
+  }
+  /* n: bài nộp. Ghi điểm rồi đánh dấu bài nộp là đã chấm. */
+  const luuCham = (n, o) => ghiNhieu('gv', [
+    { ...datGhi(`cham/${n._id}`, { ...o, uid: n.uid, loai: n.loai, id: n.id }), updateTransforms: gioMay },
+    { update: { name: `${GOC}/nop/${n._id}`, fields: { cham: mh(true) } }, updateMask: { fieldPaths: ['cham'] }, currentDocument: { exists: true } },
+  ]);
+  const xoaNop = (ten, tep = []) => ghiNhieu('gv', [datXoa(`nop/${ten}`), datXoa(`cham/${ten}`), ...tep.flatMap(cacPhan)]);
+
+  const dinhKem = ai => tim(ai, 'dinhkem');
+  const luuDinhKem = (ten, tep) => ghiNhieu('gv', [tep.length ? datGhi(`dinhkem/${ten}`, { tep }) : datXoa(`dinhkem/${ten}`)]);
+  const PHAN = 900000;
+  /* u8: nội dung tệp; moTa: { id, ten, kieu }. Gửi từng phần, trả về mô tả đầy đủ. */
+  async function taiLen(u8, moTa, ai) {
+    const so = Math.max(1, Math.ceil(u8.length / PHAN));
+    for (let i = 0; i < so; i++) await ghiNhieu('gv', [datGhi(`tep/${moTa.id}_${i}`, { ai, b: u8.subarray(i * PHAN, (i + 1) * PHAN) })]);
+    return { ...moTa, kich: u8.length, so };
+  }
+  async function taiVe(aiXem, moTa) {
+    const t = await theAi(aiXem);
+    const phan = await Promise.all(Array.from({ length: moTa.so }, (_, i) => xem(`tep/${moTa.id}_${i}`, t)));
+    return phan.map(p => Uint8Array.from(atob(p.b), c => c.charCodeAt(0)));
+  }
+  const xoaTep = moTa => ghiNhieu('gv', cacPhan(moTa));
+
   let hoSo = null;
   const MOC = 'hh7.may.fbtu';
   const quenMoc = () => { try { localStorage.removeItem(MOC); } catch { /* trình duyệt chặn */ } hoSo = null; };
@@ -207,5 +280,5 @@ const TaiKhoan = (() => {
     return { so, hoSo };
   }
 
-  return { on, vaoHocSinh, dangKy, dangKyMo, batDangKy, giu, bo, cua, cacEm, gui, vaoGiaoVien, quenMatKhau, danhSach, taoTaiKhoan, datLaiMatKhau, xoaTaiKhoan, keo, quenMoc };
+  return { on, dsDe, dapAn, luuDe, datCong, xoaDe, baiNop, diemCham, nopBai, luuCham, xoaNop, dinhKem, luuDinhKem, taiLen, taiVe, xoaTep, vaoHocSinh, dangKy, dangKyMo, batDangKy, giu, bo, cua, cacEm, gui, vaoGiaoVien, quenMatKhau, danhSach, taoTaiKhoan, datLaiMatKhau, xoaTaiKhoan, keo, quenMoc };
 })();

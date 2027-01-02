@@ -515,7 +515,7 @@ const MayTinh = (() => {
   const PHIM_GO = { '.': 'dot', ',': 'dot', '+': 'add', '-': 'sub', '*': 'mul', ':': 'div', '/': 'frac', '(': 'lp', ')': 'rp', '^': 'pow', x: 'x', s: 'sqrt', Enter: 'eq', '=': 'eq', Backspace: 'del', Delete: 'ac', Escape: 'ac', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 
   /* ---- Ô máy tính trên trang ---- */
-  const TRANG = ['hoc', 'bt', 'exam'];
+  const TRANG = ['hoc', 'bt', 'exam', 'kttx'];
   let trangNay = '';
   const chon = () => { try { return localStorage.getItem('hh7.mt.mo'); } catch { return null; } };
   const nho = v => { try { localStorage.setItem('hh7.mt.mo', v); } catch { /* trình duyệt chặn */ } };
@@ -557,6 +557,11 @@ const MayTinh = (() => {
   /* Chừa chỗ cho máy để không che đề bài: màn rộng chừa bên phải, màn hẹp chừa phía dưới. */
   function xepCho() {
     const m = document.getElementById('mt'), mo = m && !m.hidden, rong = innerWidth >= 1000 || (innerHeight <= 500 && innerWidth > innerHeight);
+    if (mo && !m.classList.contains('doi-cho')) { // đặt máy dưới thanh đầu trang để không che menu
+      const duoi = rong && innerHeight >= 700 ? (document.getElementById('top')?.offsetHeight || 0) + 8 : 0;
+      m.style.top = duoi > 72 ? `${duoi}px` : '';
+      m.style.maxHeight = duoi > 72 ? `calc(100dvh - ${duoi + 10}px)` : '';
+    }
     document.body.classList.toggle('mt-ben', !!mo && rong && !m.classList.contains('doi-cho'));
     document.body.classList.toggle('mt-duoi', !!mo && !rong);
     document.body.classList.toggle('mt-co-nut', !!m && !document.getElementById('mt-nut').hidden);

@@ -31,3 +31,6 @@ body.bl-kb #reader{padding-bottom:calc(var(--kb,0px) + 24px)}
   .bl-cc{gap:5px}.bl-cc button{min-width:38px;padding:2px 6px}
   .bl-meo{display:none}
 }
+/* bài đã nộp, chỉ để đọc */
+.bl-xem{padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:16px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.bl-xem:empty::before{content:'…';color:var(--soft)}.bl-xem .bl-ct{cursor:auto}.bl-xem .bl-ct:hover{background:none;box-shadow:none}

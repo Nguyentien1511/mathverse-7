@@ -166,6 +166,7 @@ function figure(src) {
     const coDe = !/^\s*[a-h]\)/.test(doan[0]); // các ý đứng sau phần đề: cách xa đề, thụt vào một chút
     return doan.map((d, k) => k ? `<span class="ytach${coDe ? (k === 1 ? ' co-de sau-de' : ' co-de') : ''}">${rich(d.trim())}</span>` : rich(d.trim())).join('');
   };
+  window.HH7_TACHY = tachY; // trang Kiểm tra thường xuyên dùng lại
 
   /* Một bài tập hoặc một mục trong bài. key dùng để lưu trạng thái đã làm. */
   const item = (e, title, tag, key, bl) => `<article class="ex"><header><${tag}>${esc(title)}</${tag}><span>${e.p ? `SGK trang ${e.p}` : 'Written for this site'}</span><label><input type="checkbox" data-done="${esc(key)}" ${tag === 'h2' ? `id="done-${key}"` : ''} ${done[key] ? 'checked' : ''}> I can do it</label></header>
@@ -239,7 +240,7 @@ function figure(src) {
     if (v !== view) scrollTo(0, 0); // đổi khu thì bắt đầu từ đầu trang
     view = v; MayTinh.trang(v); document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === (v === 'hoc' ? 'lib' : v)));
     const nav = $('modes'), on = nav.querySelector('[aria-pressed=true]'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
-    const reading = v === 'hoc' || v === 'bt', extra = ['lib', 'stem', 'docs', 'exam', 've'].includes(v), plain = reading || extra || v === 'tk' || v === 'home' || v === 'ai';
+    const reading = v === 'hoc' || v === 'bt', extra = ['lib', 'stem', 'docs', 'exam', 've', 'kttx'].includes(v), plain = reading || extra || v === 'tk' || v === 'home' || v === 'ai';
     $('extra').hidden = !extra; $('fab').hidden = !(extra || v === 'home'); // trang đọc bài đã có mục lục ở góc trái
     if (plain && document.body.classList.contains('show')) $('present').click();
     $('homepage').hidden = v !== 'home'; $('app').hidden = v !== 'sim' && v !== 'ai'; $('book').hidden = !reading; $('games').hidden = v !== 'game'; $('report').hidden = v !== 'tk'; $('present').hidden = plain;
@@ -251,6 +252,8 @@ function figure(src) {
     Games.stop();
     VeHinh.stop();
     Ggb.stop();
+    if (v === 'kttx') { window.speechSynthesis?.cancel(); return KiemTra.open(id); }
+    if (typeof KiemTra !== 'undefined') KiemTra.stop();
     if (v === 've') { window.speechSynthesis?.cancel(); return id?.startsWith('gg:') ? Ggb.open(id.slice(3)) : VeHinh.open(id); }
     if (extra) return Pages.open(v);
     window.speechSynthesis?.cancel();
@@ -261,17 +264,18 @@ function figure(src) {
     let s = find(id) || find(cur) || all()[0]; if (v === 'hoc' && !s.goals) { const l = all(); s = l.slice(0, l.findIndex(x => x.id === s.id)).reverse().find(x => x.goals) || l[0]; }
     const fresh = cur !== s.id || $('page').dataset.view !== v; cur = s.id; if (fresh) openAll = false;
     $('page').dataset.view = v; $('page').innerHTML = v === 'hoc' ? lesson(s) : exercises(s); toc();
+    if (typeof NopBai !== 'undefined') NopBai.gan($('page'));
     if (fresh) { $('reader').scrollTop = 0; scrollTo(0, 0); if (v === 'hoc') Auth.log('l', s.id); }
   }
   /* Địa chỉ của các trang riêng; không trùng mã phần tử nào để trình duyệt khỏi tự cuộn. */
-  const PAGES = { '#ai': 'ai', '#tk': 'tk', '#thu-vien': 'lib', '#stem': 'stem', '#tu-lieu': 'docs', '#de-kt': 'exam' };
+  const PAGES = { '#ai': 'ai', '#tk': 'tk', '#thu-vien': 'lib', '#stem': 'stem', '#tu-lieu': 'docs', '#de-kt': 'exam', '#kttx': 'kttx' };
   function route() {
-    const m = location.hash.match(/^#(hoc|bt)-([\w-]+)$/), g = location.hash.match(/^#game(?:-([\w-]+))?$/), ve = location.hash.match(/^#ve(?:-([\w-]+))?$/), gg = location.hash.match(/^#(?:geogebra|ggb-([\w-]+))$/);
-    if (m) show(m[1], m[2]); else if (g) show('game', g[1]); else if (ve) show('ve', ve[1]); else if (gg) show('ve', `gg:${gg[1] || ''}`); else if (PAGES[location.hash]) show(PAGES[location.hash]); else if (location.hash.length > 1 && location.hash !== '#home') show('sim'); else show('home');
+    const m = location.hash.match(/^#(hoc|bt)-([\w-]+)$/), g = location.hash.match(/^#game(?:-([\w-]+))?$/), ve = location.hash.match(/^#ve(?:-([\w-]+))?$/), gg = location.hash.match(/^#(?:geogebra|ggb-([\w-]+))$/), kt = location.hash.match(/^#kttx-([\w-]+)$/);
+    if (m) show(m[1], m[2]); else if (kt) show('kttx', kt[1]); else if (g) show('game', g[1]); else if (ve) show('ve', ve[1]); else if (gg) show('ve', `gg:${gg[1] || ''}`); else if (PAGES[location.hash]) show(PAGES[location.hash]); else if (location.hash.length > 1 && location.hash !== '#home') show('sim'); else show('home');
   }
   const goto = h => { if (location.hash === '#' + h) return route(); location.hash = h; };
 
-  $('modes').onclick = e => { const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; const hash = { home: 'home', ai: 'ai', lib: 'thu-vien', stem: 'stem', docs: 'tu-lieu', exam: 'de-kt', ve: 've-hinh' }[m]; if (hash) return goto(hash); if (m === 'sim') { show('sim'); const id = window.lab?.now().sim.id; if (id) try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } else if (m === 'game' || m === 'tk') goto(m); else goto(`${m}-${cur || all()[0].id}`); };
+  $('modes').onclick = e => { const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return; const hash = { home: 'home', ai: 'ai', lib: 'thu-vien', stem: 'stem', docs: 'tu-lieu', exam: 'de-kt', ve: 've-hinh', kttx: 'kttx' }[m]; if (hash) return goto(hash); if (m === 'sim') { show('sim'); const id = window.lab?.now().sim.id; if (id) try { history.replaceState(null, '', '#' + id); } catch { /* khung nhúng chặn */ } } else if (m === 'game' || m === 'tk') goto(m); else goto(`${m}-${cur || all()[0].id}`); };
   $('pickpage').onchange = e => goto(e.target.value);
   $('page').addEventListener('change', e => { const n = e.target.dataset.done; if (!n) return; if (e.target.checked) done[n] = 1; else delete done[n]; Auth.log('d', n, e.target.checked ? 1 : 0);
     try { localStorage.setItem('hh7.' + Auth.key('done'), JSON.stringify(done)); } catch { /* trình duyệt chặn lưu */ } toc(); });

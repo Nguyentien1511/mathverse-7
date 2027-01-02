@@ -2,7 +2,7 @@
    GeoGebra được tải từ geogebra.org khi mở trang này (dùng phi thương mại, ghi nguồn ở cuối trang). */
 const Ggb = (() => {
   const NGUON = 'https://www.geogebra.org/apps/deployggb.js';
-  const LINK_DAY = 'https://nguyentien1511.github.io/mathverse-7/#geogebra';
+  const LINK_DAY = 'https://hesinhthaihoctaptoan7cva.github.io/#geogebra';
   const $ = id => document.getElementById(id);
 
   const TG = ['A = (-1, 3)', 'B = (-4, -2)', 'C = (4, -2)', 't1 = Polygon(B, C, A)'];
