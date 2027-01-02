@@ -19,6 +19,7 @@
 <p><a href="./#tk"><span data-l="vi">← Về trang Thống kê</span><span data-l="en" lang="en" hidden>← Back to Statistics</span></a></p>
 <div data-l="vi">
 <h1>Cấp tài khoản cho học sinh</h1>
+<p class="dong" style="font:inherit"><b>Đã cài đặt trước đây?</b> Muốn người dùng tự đăng ký được, chỉ cần làm lại <a href="#buoc5">bước 5</a>: dán luật mới rồi bấm Publish.</p>
 <p>Dành cho thầy cô, làm một lần trên máy tính bằng Gmail cá nhân. Xong, mỗi em có một tài khoản và mật khẩu, đăng nhập ở máy nào số liệu cũng tự về trang <b>Thống kê</b>. Dịch vụ dùng là Google Firebase, gói miễn phí.</p>
 <h2>1. Tạo dự án</h2>
 <ol><li>Mở <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> và đăng nhập Gmail.</li>
@@ -33,10 +34,11 @@
 <ol><li>Menu bên trái → <b>Firestore</b> (mục Databases &amp; Storage) → <b>Create database</b>.</li>
 <li>Chọn <b>Standard edition</b>, giữ tên <code>(default)</code>, vị trí <b>asia-southeast1 (Singapore)</b>, chọn <b>Start in production mode</b>, bấm <b>Create</b>.</li></ol>
 <h2>5. Dán luật bảo mật</h2>
-<p>Luật này để học sinh chỉ đọc được hồ sơ của mình và ghi thêm việc học của mình; chỉ Gmail giáo viên đọc được số liệu.</p>
+<p>Luật này để mỗi người chỉ đọc được hồ sơ của mình và ghi thêm việc học của mình; chỉ Gmail giáo viên đọc được số liệu và mật khẩu. Người tự đăng ký chỉ tạo được hồ sơ của chính mình.</p>
 </div>
 <div data-l="en" lang="en" hidden>
 <h1>Issue accounts to students</h1>
+<p class="dong" style="font:inherit"><b>Already set up?</b> To let people sign up themselves, just repeat <a href="#buoc5">step 5</a>: paste the new rules and press Publish.</p>
 <p>For teachers, done once on a computer with a personal Gmail. Afterwards every student has an account and password, and results from any device appear on the <b>Statistics</b> page. It uses Google Firebase on the free plan.</p>
 <h2>1. Create a project</h2>
 <ol><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> and sign in with Gmail.</li>
@@ -51,9 +53,9 @@
 <ol><li>Left menu → <b>Firestore</b> (under Databases &amp; Storage) → <b>Create database</b>.</li>
 <li>Choose <b>Standard edition</b>, keep the name <code>(default)</code>, location <b>asia-southeast1 (Singapore)</b>, choose <b>Start in production mode</b>, press <b>Create</b>.</li></ol>
 <h2>5. Paste the security rules</h2>
-<p>These rules let a student read only their own profile and add only their own work; only the teacher’s Gmail can read the results.</p>
+<p>These rules let each person read only their own profile and add only their own work; only the teacher’s Gmail can read results and passwords. People who sign up can create only their own profile.</p>
 </div>
-<p><label for="mail"><b><span data-l="vi">Gmail giáo viên (đúng Gmail ở bước 3)</span><span data-l="en" lang="en" hidden>Teacher’s Gmail (the one from step 3)</span></b></label><br><input id="mail" type="email" autocomplete="off" spellcheck="false" placeholder="thayco@gmail.com"></p>
+<p id="buoc5"><label for="mail"><b><span data-l="vi">Gmail giáo viên (đúng Gmail ở bước 3)</span><span data-l="en" lang="en" hidden>Teacher’s Gmail (the one from step 3)</span></b></label><br><input id="mail" type="email" autocomplete="off" spellcheck="false" placeholder="thayco@gmail.com"></p>
 <textarea id="luat" rows="16" readonly aria-label="Luật bảo mật"></textarea>
 <p><button type="button" id="chep"><span data-l="vi">Sao chép luật</span><span data-l="en" lang="en" hidden>Copy the rules</span></button> <span id="done" role="status"></span></p>
 <p data-l="vi">Trong Firebase: <b>Firestore</b> → thẻ <b>Rules</b> → xoá hết nội dung cũ → dán → <b>Publish</b>.</p>
@@ -81,10 +83,12 @@
 </div>
 
 <h2><span data-l="vi">Nên biết</span><span data-l="en" lang="en" hidden>Good to know</span></h2>
-<ul data-l="vi"><li>Họ tên, lớp, mật khẩu đã cấp và bài làm của học sinh lưu trong dự án Google của thầy cô. Nên báo phụ huynh.</li>
+<ul data-l="vi"><li>Họ tên, lớp, mật khẩu (được cấp hoặc tự đặt) và bài làm của học sinh lưu trong dự án Google của thầy cô. Nên báo phụ huynh.</li>
+<li>Khi mở đăng ký, ai mở trang cũng tạo được tài khoản. Đủ người rồi thì tắt ở <b>Thống kê</b> → <b>Tài khoản</b>.</li>
 <li>Google cho tạo khoảng 100 tài khoản mỗi giờ; gói miễn phí đủ cho vài lớp.</li>
 <li>Không gửi mật khẩu cho ai, kể cả người làm trang.</li></ul>
-<ul data-l="en" lang="en" hidden><li>Students’ names, classes, issued passwords and work are stored in your Google project. Tell parents.</li>
+<ul data-l="en" lang="en" hidden><li>Students’ names, classes, passwords (issued or chosen) and work are stored in your Google project. Tell parents.</li>
+<li>While sign-up is open, anyone who opens the site can create an account. Turn it off under <b>Statistics</b> → <b>Accounts</b> once everyone has one.</li>
 <li>Google allows about 100 new accounts per hour; the free plan is enough for a few classes.</li>
 <li>Never send a password to anyone, including the site maintainer.</li></ul>
 
@@ -103,14 +107,42 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
-    // Hồ sơ học sinh: giáo viên tạo, học sinh chỉ đọc hồ sơ của mình
+    // Tự đăng ký: mở, trừ khi giáo viên tắt công tắc ở trang Thống kê
+    function moDangKy() {
+      return !exists(/databases/$(database)/documents/caidat/dangky)
+        || get(/databases/$(database)/documents/caidat/dangky).data.mo != 0;
+    }
+    function chu(v, dai) {
+      return v is string && v.size() >= 1 && v.size() <= dai;
+    }
+    // Tên đăng nhập ghi trong hồ sơ phải đúng là tài khoản đang đăng nhập
+    function dungTen(code) {
+      return request.auth.token.email == code + '@hs.mathverse7.example.com';
+    }
+    function hoSoTuDangKy() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'cls', 'code', 'tu'])
+        && chu(d.name, 50) && chu(d.cls, 10) && chu(d.code, 20) && d.tu == 1 && dungTen(d.code);
+    }
+    function matKhauTuDangKy() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['code', 'pw']) && chu(d.code, 20) && chu(d.pw, 40) && dungTen(d.code);
+    }
+    // Hồ sơ: giáo viên quản lí; người tự đăng ký chỉ tạo được hồ sơ của mình, không sửa được
     match /users/{uid} {
       allow read: if giaoVien() || cuaEm(uid);
       allow write: if giaoVien();
+      allow create: if cuaEm(uid) && moDangKy() && hoSoTuDangKy();
     }
-    // Mật khẩu đã cấp: chỉ giáo viên xem
+    // Mật khẩu: chỉ giáo viên xem
     match /matkhau/{uid} {
       allow read, write: if giaoVien();
+      allow create: if cuaEm(uid) && moDangKy() && matKhauTuDangKy();
+    }
+    // Công tắc cho tự đăng ký: trang đọc để biết có hiện mục Đăng ký, chỉ giáo viên đổi
+    match /caidat/{ten} {
+      allow read: if true;
+      allow write: if giaoVien();
     }
     // Nhật kí học tập theo tháng: học sinh chỉ ghi thêm vào nhật kí của mình
     match /nhatki/{ten} {
@@ -161,6 +193,9 @@ $('kt').onclick = async () => {
     else if (b.ok) bao(false, 'Người lạ đang đọc được dữ liệu: dán lại luật bảo mật (bước 5).', 'Strangers can read the data: paste the security rules again (step 5).');
     else if (b.st === 403) bao(true, 'Đã có cơ sở dữ liệu, người lạ không đọc được.', 'The database exists and strangers cannot read it.');
     else bao(false, `Chưa đọc được cơ sở dữ liệu (${b.loi.message || b.st}).`, `Could not reach the database (${b.loi.message || b.st}).`);
+    const c2 = await goi(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/caidat/dangky?key=${encodeURIComponent(apiKey)}`);
+    if (c2.st === 403) bao(false, 'Luật bảo mật đang là bản cũ: dán lại luật (bước 5) để mở đăng ký.', 'These are the old rules: paste the rules again (step 5) to open sign-up.');
+    else if (c2.ok || c2.st === 404) bao(true, 'Luật bảo mật mới: người dùng tự đăng ký được.', 'New rules in place: people can sign up.');
     const email = $('mail').value.trim().toLowerCase(), mk = $('mk').value;
     if (email && mk) {
       const g = await signIn(email, mk);

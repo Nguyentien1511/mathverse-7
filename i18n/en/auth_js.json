@@ -91,6 +91,21 @@
   "<button type=\"button\" class=\"lg-quen\" data-quen>Quên mật khẩu? Gửi email đặt lại</button>": "<button type=\"button\" class=\"lg-quen\" data-quen>Forgot the password? Send a reset email</button>",
   "Nhập email trước rồi bấm lại.": "Enter the email first, then press again.",
   "Nếu email này là tài khoản giáo viên, thư đặt lại mật khẩu đã được gửi.": "If this email is the teacher account, a password reset email has been sent.",
-  "Đang đăng nhập…": "Signing in…"
+  "Đang đăng nhập…": "Signing in…",
+  "Em hãy nhập họ và tên (không quá 40 kí tự).": "Enter your full name (40 characters at most).",
+  "Tên lớp dài quá. Ví dụ đúng: 7A.": "The class name is too long. Example: 7A.",
+  "Tên đăng nhập dài 3 đến 20 kí tự, gồm chữ không dấu, số, dấu chấm hoặc gạch.": "A username has 3 to 20 characters: letters without accents, digits, dots or dashes.",
+  "Hai lần nhập mật khẩu chưa giống nhau.": "The two passwords do not match.",
+  "Tên đăng nhập này đã có người dùng. Em chọn tên khác.": "This username is taken. Choose another one.",
+  "Chưa mở đăng ký tài khoản mới. Em báo thầy cô.": "Registration is not open. Tell your teacher.",
+  "Nhiều người đăng ký cùng lúc quá. Chờ ít phút rồi thử lại.": "Too many registrations at once. Wait a few minutes and try again.",
+  "<p class=\"small\">Chưa mở đăng ký tài khoản mới. Em dùng tài khoản được phát hoặc báo thầy cô.</p>": "<p class=\"small\">Registration is not open. Use an issued account or tell your teacher.</p>",
+  "Lớp (không học lớp nào thì bỏ trống)": "Class (leave empty if none)",
+  "Tên đăng nhập (chữ không dấu, số)": "Username (letters without accents, digits)",
+  "Mật khẩu (ít nhất 6 kí tự)": "Password (at least 6 characters)",
+  "Tên đăng nhập hoặc tài khoản được phát": "Username or issued account",
+  "<p class=\"small\">Dùng tài khoản thầy cô phát, hoặc tài khoản em đã đăng ký. Quên mật khẩu thì hỏi thầy cô.</p><p class=\"small\">Họ tên, lớp và việc học của em (đăng nhập, bài làm, điểm) được gửi về cho thầy cô.</p>": "<p class=\"small\">Use the account your teacher issued, or one you registered yourself. Forgot the password? Ask your teacher.</p><p class=\"small\">Your name, class and learning activity (sign-ins, work, scores) are sent to your teacher.</p>",
+  "Đang đăng ký…": "Registering…",
+  "<p class=\"small\"><b>Thầy cô xem được mật khẩu này</b> và việc học của em. Đừng dùng mật khẩu Facebook, trò chơi…</p>\n         ": "<p class=\"small\"><b>Your teacher can see this password</b> and your learning activity. Do not use your Facebook or game password.</p>\n         "
  }
 }

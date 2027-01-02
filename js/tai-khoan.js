@@ -4,6 +4,7 @@ const TaiKhoan = (() => {
   const cf = typeof HH7_FIREBASE === 'object' && HH7_FIREBASE && HH7_FIREBASE.apiKey && HH7_FIREBASE.projectId ? HH7_FIREBASE : null;
   const on = !!cf && !window.claude; // trang claude.ai không cho gọi ra ngoài
   const DUOI = '@hs.mathverse7.example.com'; // tên miền dành riêng: không ai nhận được thư gửi tới đây
+  const KHAC_LOP = 'KHÁC'; // người không học lớp nào (đặt ở đây để bản tiếng Anh không dịch, mọi máy ghi giống nhau)
   const GOC = cf ? `projects/${cf.projectId}/databases/(default)/documents` : '';
   const KHO = `https://firestore.googleapis.com/v1/${GOC}`;
 
@@ -44,10 +45,22 @@ const TaiKhoan = (() => {
     let trang = '';
     do {
       const j = await goi(`${KHO}/${cot}?pageSize=300${trang && `&pageToken=${encodeURIComponent(trang)}`}`, { headers: dau(t) });
-      for (const d of j.documents || []) ra.push({ uid: d.name.split('/').pop(), ...phang(d) });
+      for (const d of j.documents || []) ra.push({ uid: d.name.split('/').pop(), ...phang(d), taoLuc: d.createTime });
       trang = j.nextPageToken || '';
     } while (trang);
     return ra;
+  }
+
+  /* Hai người tự đăng ký trùng cả họ tên lẫn lớp: người đăng ký sau được ghi kèm tên đăng nhập, để thống kê không gộp nhầm.
+     (Trùng với tài khoản được cấp thì coi là cùng một em.) */
+  function datTen(ds) {
+    const co = new Set();
+    for (const u of ds.filter(x => x.tu).sort((a, b) => String(a.taoLuc).localeCompare(String(b.taoLuc)))) {
+      const k = `${u.name}|${u.cls}`.normalize('NFC').toLocaleLowerCase('vi'), duoi = ` (${u.code})`;
+      if (co.has(k)) u.name = u.name.slice(0, 50 - duoi.length) + duoi;
+      co.add(k);
+    }
+    return ds;
   }
 
   /* ---- Học sinh ---- */
@@ -56,6 +69,26 @@ const TaiKhoan = (() => {
     nho(j.refreshToken, j.idToken, j.expiresIn);
     const hs = await xem(`users/${j.localId}`, j.idToken);
     return { uid: j.localId, rt: j.refreshToken, name: hs.name, cls: hs.cls, code: hs.code };
+  }
+  /* Tự đăng ký: tạo tài khoản, rồi ghi một lượt cả hồ sơ lẫn mật khẩu (chỉ giáo viên đọc được).
+     Không ghi được (giáo viên chưa mở) thì bỏ tài khoản vừa tạo, để tên đăng nhập không bị giữ. */
+  async function dangKy({ tk, password, name, cls }) {
+    const j = await auth('signUp', { email: tk + DUOI, password, returnSecureToken: true });
+    const lop = cls || KHAC_LOP;
+    const moi = (duong, o) => ({ update: { name: `${GOC}/${duong}`, fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, maHoa(v)])) }, currentDocument: { exists: false } });
+    try {
+      await goi(`${KHO}:commit`, json({ writes: [moi(`users/${j.localId}`, { name, cls: lop, code: tk, tu: 1 }), moi(`matkhau/${j.localId}`, { code: tk, pw: password })] }, dau(j.idToken)));
+    } catch (e) {
+      await auth('delete', { idToken: j.idToken }).catch(() => {});
+      throw e;
+    }
+    nho(j.refreshToken, j.idToken, j.expiresIn);
+    return { uid: j.localId, rt: j.refreshToken, name, cls: lop, code: tk };
+  }
+  /* Giáo viên có đang cho tự đăng ký không: true, false, hoặc 'luat-cu' (chưa dán luật bảo mật mới). */
+  async function dangKyMo() {
+    try { return phang(await goi(`${KHO}/caidat/dangky?key=${cf.apiKey}`)).mo !== 0; }
+    catch (e) { return e.message === 'PERMISSION_DENIED' ? 'luat-cu' : true; }
   }
   /* id: mã học sinh trên máy này. */
   const giu = (id, s) => { const o = doc(); (o.hs ||= {})[id] = { uid: s.uid, rt: s.rt }; luu(o); };
@@ -95,11 +128,11 @@ const TaiKhoan = (() => {
   async function danhSach() {
     const t = await theGV(), [hs, mk] = await Promise.all([liet('users', t), liet('matkhau', t)]);
     const pw = new Map(mk.map(x => [x.uid, x.pw]));
-    return hs.map(u => ({ uid: u.uid, name: u.name, cls: u.cls, code: u.code, pw: pw.get(u.uid) || '' }));
+    return datTen(hs).map(u => ({ uid: u.uid, name: u.name, cls: u.cls, code: u.code, tu: u.tu, pw: pw.get(u.uid) || '' }));
   }
   /* ds: [[tên, lớp]]; khoa(tên, lớp) cho biết hai dòng có phải cùng một em. */
   async function taoTaiKhoan(ds, khoa, tienDo) {
-    const co = await danhSach(), daCo = new Set(co.map(u => khoa(u.name, u.cls))), maDung = new Set(co.map(u => u.code));
+    const co = await danhSach(), daCo = new Set(co.filter(u => !u.tu).map(u => khoa(u.name, u.cls))), maDung = new Set(co.map(u => u.code));
     let tao = 0, boQua = 0;
     try {
       for (const [name, cls] of ds) {
@@ -149,17 +182,19 @@ const TaiKhoan = (() => {
       tu = ds.at(-1).luc;
     }
   }
+  const batDangKy = async mo => ghi('caidat/dangky', { mo: mo ? 1 : 0 }, await theGV());
+
   let hoSo = null;
   const MOC = 'hh7.may.fbtu';
   const quenMoc = () => { try { localStorage.removeItem(MOC); } catch { /* trình duyệt chặn */ } hoSo = null; };
   /* Lấy hồ sơ và phần nhật kí mới; give(tên, lớp, việc) cho từng tài liệu. */
   async function keo(all, give) {
     if (all) quenMoc();
-    if (!hoSo) hoSo = await liet('users', await theGV());
+    if (!hoSo) hoSo = datTen(await liet('users', await theGV()));
     let tu = '1970-01-01T00:00:00Z';
     try { tu = localStorage.getItem(MOC) || tu; } catch { /* trình duyệt chặn */ }
     const ds = await nhatKiMoi(tu);
-    if (ds.some(d => !hoSo.some(u => u.uid === d.uid))) hoSo = await liet('users', await theGV());
+    if (ds.some(d => !hoSo.some(u => u.uid === d.uid))) hoSo = datTen(await liet('users', await theGV()));
     const theoUid = new Map(hoSo.map(u => [u.uid, u]));
     let so = 0;
     for (const d of ds) {
@@ -172,5 +207,5 @@ const TaiKhoan = (() => {
     return { so, hoSo };
   }
 
-  return { on, vaoHocSinh, giu, bo, cua, cacEm, gui, vaoGiaoVien, quenMatKhau, danhSach, taoTaiKhoan, datLaiMatKhau, xoaTaiKhoan, keo, quenMoc };
+  return { on, vaoHocSinh, dangKy, dangKyMo, batDangKy, giu, bo, cua, cacEm, gui, vaoGiaoVien, quenMatKhau, danhSach, taoTaiKhoan, datLaiMatKhau, xoaTaiKhoan, keo, quenMoc };
 })();

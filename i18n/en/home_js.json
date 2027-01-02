@@ -98,6 +98,7 @@
   "GeoGebra: vẽ hình động": "GeoGebra: dynamic drawing",
   "Học sinh đăng nhập bằng tài khoản và mật khẩu thầy cô phát.": "Students sign in with the account and password their teacher gave them.",
   "</span><p><b>Đăng nhập hệ thống</b><small>Lưu tiến độ và điểm kiểm tra</small></p></div>\n      <button type=\"button\" class=\"h-btn warm\" data-login=\"hs\">Học sinh đăng nhập</button><button type=\"button\" class=\"h-btn ghost\" data-login=\"gv\">Giáo viên đăng nhập</button>\n      <p class=\"h-note\">": "</span><p><b>Sign in</b><small>Save your progress and test scores</small></p></div>\n      <button type=\"button\" class=\"h-btn warm\" data-login=\"hs\">Student sign-in</button><button type=\"button\" class=\"h-btn ghost\" data-login=\"gv\">Teacher sign-in</button>\n      <p class=\"h-note\">",
-  "Lần đầu vào, học sinh nhập họ tên, lớp và tự đặt mã PIN 4 số.": "First time: students enter name and class, and choose a 4-digit PIN."
+  "Lần đầu vào, học sinh nhập họ tên, lớp và tự đặt mã PIN 4 số.": "First time: students enter name and class, and choose a 4-digit PIN.",
+  "Đăng nhập bằng tài khoản được phát, hoặc bấm “Đăng ký” để tạo tài khoản mới.": "Sign in with an issued account, or press “Register” to create a new one."
  }
 }

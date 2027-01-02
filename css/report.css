@@ -160,3 +160,6 @@ body.show .r-wrap{font-size:18px}
   #r-phieu dd{margin:0;font:700 16pt/1.1 ui-monospace,Consolas,monospace;letter-spacing:1.5px}
   #r-phieu .r-web{font-size:9pt;word-break:break-all}
 }
+
+/* công tắc cho người dùng tự đăng ký */
+.r-mo{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}.r-mo input{width:22px;height:22px;flex:none}

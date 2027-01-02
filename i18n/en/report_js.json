@@ -392,6 +392,18 @@
   "Đã đổi mật khẩu cho ": "New password set for ",
   "Đã xoá tài khoản ": "Deleted account ",
   ". Kết quả đã thu vẫn còn trong thống kê.": ". Results already collected stay in the statistics.",
-  "Chưa làm được (": "Could not do that ("
+  "Chưa làm được (": "Could not do that (",
+  "Tự đăng ký": "Self-registered",
+  "<section class=\"r-connect\"><p><b>✔ Học sinh đăng nhập bằng tài khoản được cấp hoặc tự đăng ký.</b> Số liệu từ mọi máy tự về mỗi phút. <span class=\"r-when\">": "<section class=\"r-connect\"><p><b>✔ Students sign in with issued or self-registered accounts.</b> Figures from every device arrive every minute. <span class=\"r-when\">",
+  "<p class=\"r-lead\"><b>⚠ Chưa mở được.</b> Thầy cô dán luật bảo mật mới vào Firebase một lần (bước 5 trong trang hướng dẫn) rồi tải lại trang này.</p><a class=\"go\" href=\"huong-dan-tai-khoan.html\">Mở trang hướng dẫn</a>": "<p class=\"r-lead\"><b>⚠ Not open yet.</b> Paste the new security rules into Firebase once (step 5 of the guide), then reload this page.</p><a class=\"go\" href=\"huong-dan-tai-khoan.html\">Open the guide</a>",
+  " <span class=\"r-ngoai\">Tự đăng ký</span>": " <span class=\"r-ngoai\">Self-registered</span>",
+  "Chưa có tài khoản được cấp để in.": "There is no issued account to print yet.",
+  "Đã mở đăng ký tài khoản.": "Registration is now open.",
+  "Đã tắt đăng ký tài khoản mới.": "Registration of new accounts is now closed.",
+  "Chưa đổi được (": "Could not change it (",
+  "\n      <section class=\"r-card-box\" data-t=\"dk\"><h2>Tự đăng ký tài khoản</h2>": "\n      <section class=\"r-card-box\" data-t=\"dk\"><h2>Self-registration</h2>",
+  "> Cho phép người dùng tự đăng ký tài khoản</label>\n      <p class=\"r-lead\">Khi bật, ai mở trang cũng đăng ký được và hiện ở danh sách dưới với nhãn “Tự đăng ký”. Đủ người rồi thì tắt đi; tài khoản đã đăng ký vẫn đăng nhập được.</p>": "> Let people register their own accounts</label>\n      <p class=\"r-lead\">While this is on, anyone who opens the site can register and appears in the list below, labelled “Self-registered”. Turn it off once everyone is in; existing accounts keep working.</p>",
+  "</section>\n      <section class=\"r-card-box\" data-t=\"tk\"><h2>Tài khoản học sinh": "</section>\n      <section class=\"r-card-box\" data-t=\"tk\"><h2>Student accounts",
+  "</h2>\n      <p class=\"r-lead\">Mỗi tài khoản đăng nhập được trên bất cứ máy nào. Chỉ tài khoản giáo viên xem được danh sách và mật khẩu.</p>\n      <div class=\"btns\"><button type=\"button\" class=\"main\" data-act=\"tk-in\">In phiếu phát cho học sinh</button><button type=\"button\" data-act=\"tk-csv\">Tải danh sách tài khoản (Excel)</button><button type=\"button\" data-act=\"tk-tai\">Tải lại danh sách</button></div>\n      <div class=\"r-filters\"><label>Lớp <select data-f=\"cls\"><option value=\"\">Tất cả</option>": "</h2>\n      <p class=\"r-lead\">Each account works on any device. Only the teacher account can see the list and the passwords.</p>\n      <div class=\"btns\"><button type=\"button\" class=\"main\" data-act=\"tk-in\">Print slips for students</button><button type=\"button\" data-act=\"tk-csv\">Download the account list (Excel)</button><button type=\"button\" data-act=\"tk-tai\">Reload the list</button></div>\n      <div class=\"r-filters\"><label>Class <select data-f=\"cls\"><option value=\"\">All</option>"
  }
 }
