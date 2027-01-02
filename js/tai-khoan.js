@@ -128,7 +128,7 @@ const TaiKhoan = (() => {
   async function danhSach() {
     const t = await theGV(), [hs, mk] = await Promise.all([liet('users', t), liet('matkhau', t)]);
     const pw = new Map(mk.map(x => [x.uid, x.pw]));
-    return datTen(hs).map(u => ({ uid: u.uid, name: u.name, cls: u.cls, code: u.code, tu: u.tu, pw: pw.get(u.uid) || '' }));
+    return datTen(hs.map(u => ({ ...u, cls: Auth.lop(u.cls) }))).map(u => ({ uid: u.uid, name: u.name, cls: u.cls, code: u.code, tu: u.tu, pw: pw.get(u.uid) || '' }));
   }
   /* ds: [[tên, lớp]]; khoa(tên, lớp) cho biết hai dòng có phải cùng một em. */
   async function taoTaiKhoan(ds, khoa, tienDo) {
@@ -215,7 +215,7 @@ const TaiKhoan = (() => {
   }
   const mot = async (ai, duong) => { try { return await xem(duong, await theAi(ai)); } catch (e) { if (e.message === 'NOT_FOUND') return null; throw e; } };
 
-  const dsDe = ai => tim(ai, 'de', ai === 'gv' ? null : ['cong', 'EQUAL', true]);
+  const dsDe = ai => tim(ai, 'de', ai === 'gv' ? null : ['cong', 'EQUAL', true]).then(ds => ds.map(d => d.lop ? { ...d, lop: Auth.lop(d.lop) } : d));
   const dapAn = id => mot('gv', `dapan/${id}`);
   const luuDe = (id, de, da) => ghiNhieu('gv', [datGhi(`de/${id}`, de), ...(da ? [datGhi(`dapan/${id}`, da)] : [])]);
   const datCong = (id, cong) => ghiNhieu('gv', [{ update: { name: `${GOC}/de/${id}`, fields: { cong: mh(cong) } }, updateMask: { fieldPaths: ['cong'] } }]);

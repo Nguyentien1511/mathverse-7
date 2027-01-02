@@ -30,7 +30,7 @@ const NopBai = (() => {
   const docSo = s => { const v = String(s ?? '').trim().replace(',', '.'); return v && isFinite(v) ? Math.round(v * 100) / 100 : null; };
   const gio = t => t ? new Date(t).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
   const kich = n => n >= 1048576 ? `${so(n / 1048576)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
-  const chuanLop = s => String(s || '').normalize('NFC').toLocaleUpperCase('vi').replace(/\s+/g, '');
+  const chuanLop = s => Auth.lop(s);
   const maKhoa = k => String(k).replace(/\//g, '-');
   const maMoi = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(6)), x => (x % 36).toString(36)).join('');
   const rong = d => !d?.length || d.every(x => typeof x === 'string' && !x.trim());
