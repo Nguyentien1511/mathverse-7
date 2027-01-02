@@ -1,0 +1,84 @@
+/* Nộp bài, chấm bài, tệp thầy cô gửi và Kiểm tra thường xuyên */
+.kt-nut{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px}
+.kt-nut>button,.nb button,.ch button,.kt-bang button{min-height:40px;padding:6px 14px;font-size:14px}
+.kt-trang button:disabled,.nb button:disabled,.ch button:disabled{opacity:.55;cursor:default}
+.kt-the{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--fill);color:var(--ink);font-size:12.5px;font-weight:700;white-space:nowrap}
+.kt-the.xong{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+.kt-the.cho{background:color-mix(in srgb,var(--yellow) 30%,transparent)}
+.kt-tt,.nb-tt,.ch-tt,.tl-tt{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
+.kt-tt:empty,.ch-tt:empty,.tl-tt:empty{margin:0}
+.kt-canh{padding:10px 14px;border-radius:12px;background:var(--fill)}
+.kt-lui{margin:0}
+.kt-trang h3{margin:18px 0 8px}
+.kt-de{margin:0 0 12px;padding:12px 14px;border:1px solid var(--rule);border-radius:16px}
+.kt-de header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.kt-de h3{margin:0;overflow-wrap:anywhere}.kt-de p{margin:6px 0 0;font-size:14px;color:var(--soft)}
+
+/* soạn đề */
+.kt-hang{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 14px;margin:0 0 10px}
+.kt-trang label{font-size:14px}
+.kt-trang input[type=text],.kt-trang input[type=number],.kt-trang input[type=datetime-local],.kt-trang select,.kt-trang textarea,.ch input[type=text],.ch textarea{display:block;box-sizing:border-box;width:100%;min-height:42px;margin-top:4px;padding:6px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.kt-trang .kt-diem input,.kt-trang .ch-diem input,.ch .ch-diem input{display:inline-block;width:5.5em;margin:0 0 0 6px}
+.kt-chon{display:flex;align-items:center;gap:8px;min-height:36px}
+.kt-ds{display:grid;gap:8px;margin:8px 0;padding:0;list-style:none}
+.kt-ds>li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px}
+.kt-ds>li>div{flex:1;min-width:0}
+.kt-x{flex:none;min-width:38px;min-height:38px}
+.kt-pa{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kt-pa button{min-height:36px;padding:4px 10px;font-size:14px;font-weight:500;text-align:left}
+.kt-pa button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
+.kt-trang .kt-pa button:disabled{opacity:1}
+.kt-them{display:grid;gap:8px;margin:8px 0}
+.kt-them details{padding:4px 12px;border:1px solid var(--rule);border-radius:12px}
+.kt-them details[open]{padding-bottom:10px}
+.kt-them summary{min-height:36px;line-height:36px;font-weight:700;cursor:pointer}
+.kt-mc{display:flex;align-items:center;gap:8px;margin:6px 0}.kt-trang .kt-mc input[type=text]{flex:1;min-width:0;margin:0}
+.kt-bank{max-height:320px;overflow:auto;margin:8px 0;padding:6px 10px;border:1px solid var(--rule);border-radius:10px}
+.kt-bank label{display:flex;align-items:flex-start;gap:10px;padding:5px 0}
+.kt-tong{margin:16px 0 6px;font-size:16px}
+.kt-nhac{margin:4px 0;font-size:13px;color:var(--soft)}
+
+/* làm bài, chấm bài */
+.kt-cau{margin:0 0 14px;padding:12px 14px;border:1px solid var(--rule);border-radius:16px}
+.kt-cau>p:first-child{margin-top:0}
+.kt-nhan{margin:10px 0 4px;font-size:13px;font-weight:700;color:var(--blue)}
+.kt-chu .e-opts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kt-bang{margin:10px 0;overflow-x:auto}
+.kt-bang table{width:100%;border-collapse:collapse;font-size:14px}
+.kt-bang th,.kt-bang td{padding:6px 10px;border:1px solid var(--rule);text-align:left;vertical-align:middle}
+.kt-bang thead th{background:var(--fill);white-space:nowrap}
+.kt-bang tr.mo{color:var(--soft)}
+.ch-muc{margin:0 0 8px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}
+.ch-muc>summary{padding:10px 0;line-height:1.7;cursor:pointer}
+.ch{padding:2px 0 10px}
+.ch-diem{display:block;margin:10px 0;font-weight:700}
+.ch-nx{display:block;margin:8px 0}
+.ch-sua{margin:8px 0}
+
+.bl-xem:empty::before{content:'—';color:var(--soft)}
+
+/* tệp */
+.tp-ds,.tp-cho{display:grid;gap:6px;margin:6px 0;padding:0;list-style:none}
+.tp-cho:empty{display:none}
+#page .tp,#page .tp-cho li{margin:0}
+.tp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}
+.tp-ten{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;font-size:14px}.tp small{color:var(--soft)}
+.tp button{min-height:36px;padding:4px 12px;font-size:13px}
+.tp-ra{flex-basis:100%}.tp-ra:empty{display:none}
+.tp-ra img{display:block;max-width:100%;height:auto;border-radius:8px}
+.tp-ra p{display:flex;gap:18px;margin:6px 0 2px}
+.tp-them{position:relative;display:inline-flex;align-items:center;min-height:40px;margin:4px 0;padding:4px 14px;border:1.5px dashed var(--blue);border-radius:12px;color:var(--blue);font-size:14px;font-weight:700;cursor:pointer}
+.tp-them input{position:absolute;inset:0;width:100%;opacity:0;font-size:0;cursor:pointer}
+.tp-them:focus-within{outline:2px solid var(--act)}
+
+/* trang Bài tập, Bài học */
+.tl-khung{margin:16px 0 4px;padding:12px 14px;border:1px solid var(--rule);border-radius:16px;background:var(--fill)}
+#page .tl-khung h3{margin:0 0 6px;font-size:16px}
+.tl-trong{margin:4px 0 8px;font-size:13.5px;color:var(--soft)}
+.tl-bai{margin:8px 0}.tl-bai p{margin:0 0 4px;font-size:14px}
+.nb{margin-top:12px}
+.nb.gv{padding:4px 12px 8px;border:1px dashed var(--rule);border-radius:12px}
+.nb-kq{margin:0 0 10px;padding:10px 12px;border:1.5px solid var(--teal);border-radius:12px}
+.nb-kq p{margin:4px 0}
+.nb-diem{font-size:17px;font-weight:800;color:var(--teal)}
+.nb-xem{margin-top:6px;font-size:14px}.nb-xem summary{min-height:32px;line-height:32px;cursor:pointer}
+.nb-ds{margin:8px 0}

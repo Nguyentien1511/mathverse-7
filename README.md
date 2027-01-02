@@ -13,6 +13,7 @@ Cả hai là kết quả dựng từ nhánh này; khoá trang (`web/khoa.js`) ph
 | `index.html`, `css/`, `js/`, `img/`, `vendor/` | Trang web. Mở `index.html` là chạy được |
 | `js/sgk/`, `js/tn/` | Bài học, bài tập, câu trắc nghiệm |
 | `js/sims*.js` | Mô phỏng theo bài |
+| `js/nop-bai.js`, `js/kiem-tra.js` | Nộp và chấm bài tập, Kiểm tra thường xuyên, tệp thầy cô gửi. Dữ liệu ở Firestore; luật bảo mật nằm trong `huong-dan-tai-khoan.html` (sửa luật thì phải dán lại vào Firebase). Tệp được cắt thành phần dưới 1 MB trong bộ sưu tập `tep`, mỗi tệp tối đa 5 MB |
 | `js/cau-hinh.js` | Tài khoản học sinh (Google Firebase) và các cách gom kết quả cũ. Mã `apiKey` ở đây là mã công khai của trang |
 | `i18n/` | Bảng dịch và trình dựng bản tiếng Anh (`js/en/` được sinh ra từ đây, không sửa tay) |
 | `web/` | Phần chỉ dùng cho bản web: khoá trang, quyền riêng tư, hàm AI cho Netlify |

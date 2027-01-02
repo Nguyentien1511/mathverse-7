@@ -252,7 +252,7 @@ const Report = (() => {
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Class ${esc(chosen.u.cls)}${tag(chosen)}</h2>${detail(chosen.s, chosen.p)}<div class="btns">${Sync.fb ? '' : '<button type="button" data-act="pin">Reset PIN</button>'}<button type="button" data-act="remove">Delete this student</button></div>${chonGop(chosen.id)}</div>` : ''}`;
   }
   /* ---- Học sinh xem mục nào trong app ---- */
-  const MUC = [['home', 'Home'], ['hoc', 'Lessons'], ['bt', 'Exercises'], ['lab', 'Lab 3D'], ['ve', 'Drawing'], ['ggb', 'GeoGebra'], ['stem', 'STEM'], ['game', 'Games'], ['docs', 'Resources'], ['exam', 'Tests'], ['ai', 'AI Tutor']];
+  const MUC = [['home', 'Home'], ['hoc', 'Lessons'], ['bt', 'Exercises'], ['lab', 'Lab 3D'], ['ve', 'Drawing'], ['ggb', 'GeoGebra'], ['stem', 'STEM'], ['game', 'Games'], ['docs', 'Resources'], ['exam', 'Tests'], ['kttx', 'Regular tests'], ['ai', 'AI Tutor']];
   const tenMuc = k => MUC.find(m => m[0] === k)?.[1] || k;
   const cuaMuc = (s, k) => [...s.views].filter(([a]) => a === k || a.startsWith(`${k}:`));
   const luot = (r, k) => cuaMuc(r.s, k).reduce((n, [, v]) => n + v[0], 0);

@@ -19,7 +19,7 @@
 <p><a href="./#tk"><span data-l="vi">← Về trang Thống kê</span><span data-l="en" lang="en" hidden>← Back to Statistics</span></a></p>
 <div data-l="vi">
 <h1>Cấp tài khoản cho học sinh</h1>
-<p class="dong" style="font:inherit"><b>Đã cài đặt trước đây?</b> Muốn người dùng tự đăng ký được, chỉ cần làm lại <a href="#buoc5">bước 5</a>: dán luật mới rồi bấm Publish.</p>
+<p class="dong" style="font:inherit"><b>Đã cài đặt trước đây?</b> Có thêm phần chấm bài, Kiểm tra thường xuyên và tải tệp: chỉ cần làm lại <a href="#buoc5">bước 5</a>: dán luật mới rồi bấm Publish.</p>
 <p>Dành cho thầy cô, làm một lần trên máy tính bằng Gmail cá nhân. Xong, mỗi em có một tài khoản và mật khẩu, đăng nhập ở máy nào số liệu cũng tự về trang <b>Thống kê</b>. Dịch vụ dùng là Google Firebase, gói miễn phí.</p>
 <h2>1. Tạo dự án</h2>
 <ol><li>Mở <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> và đăng nhập Gmail.</li>
@@ -34,11 +34,11 @@
 <ol><li>Menu bên trái → <b>Firestore</b> (mục Databases &amp; Storage) → <b>Create database</b>.</li>
 <li>Chọn <b>Standard edition</b>, giữ tên <code>(default)</code>, vị trí <b>asia-southeast1 (Singapore)</b>, chọn <b>Start in production mode</b>, bấm <b>Create</b>.</li></ol>
 <h2>5. Dán luật bảo mật</h2>
-<p>Luật này để mỗi người chỉ đọc được hồ sơ của mình và ghi thêm việc học của mình; chỉ Gmail giáo viên đọc được số liệu và mật khẩu. Người tự đăng ký chỉ tạo được hồ sơ của chính mình.</p>
+<p>Luật này để mỗi người chỉ đọc được hồ sơ của mình và ghi thêm việc học của mình; chỉ Gmail giáo viên đọc được số liệu và mật khẩu. Người tự đăng ký chỉ tạo được hồ sơ của chính mình. Mỗi em chỉ xem được bài nộp và điểm của mình; đáp án đề kiểm tra chỉ giáo viên đọc được.</p>
 </div>
 <div data-l="en" lang="en" hidden>
 <h1>Issue accounts to students</h1>
-<p class="dong" style="font:inherit"><b>Already set up?</b> To let people sign up themselves, just repeat <a href="#buoc5">step 5</a>: paste the new rules and press Publish.</p>
+<p class="dong" style="font:inherit"><b>Already set up?</b> For grading, regular tests and file uploads, just repeat <a href="#buoc5">step 5</a>: paste the new rules and press Publish.</p>
 <p>For teachers, done once on a computer with a personal Gmail. Afterwards every student has an account and password, and results from any device appear on the <b>Statistics</b> page. It uses Google Firebase on the free plan.</p>
 <h2>1. Create a project</h2>
 <ol><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> and sign in with Gmail.</li>
@@ -53,7 +53,7 @@
 <ol><li>Left menu → <b>Firestore</b> (under Databases &amp; Storage) → <b>Create database</b>.</li>
 <li>Choose <b>Standard edition</b>, keep the name <code>(default)</code>, location <b>asia-southeast1 (Singapore)</b>, choose <b>Start in production mode</b>, press <b>Create</b>.</li></ol>
 <h2>5. Paste the security rules</h2>
-<p>These rules let each person read only their own profile and add only their own work; only the teacher’s Gmail can read results and passwords. People who sign up can create only their own profile.</p>
+<p>These rules let each person read only their own profile and add only their own work; only the teacher’s Gmail can read results and passwords. People who sign up can create only their own profile. Each student sees only their own submissions and grades; test answer keys are visible to the teacher only.</p>
 </div>
 <p id="buoc5"><label for="mail"><b><span data-l="vi">Gmail giáo viên (đúng Gmail ở bước 3)</span><span data-l="en" lang="en" hidden>Teacher’s Gmail (the one from step 3)</span></b></label><br><input id="mail" type="email" autocomplete="off" spellcheck="false" placeholder="thayco@gmail.com"></p>
 <textarea id="luat" rows="16" readonly aria-label="Luật bảo mật"></textarea>
@@ -150,6 +150,46 @@ service cloud.firestore {
       allow create: if ghiCuaEm(ten);
       allow update: if ghiCuaEm(ten) && request.resource.data.e.hasAll(resource.data.e);
     }
+    // Đề kiểm tra: học sinh chỉ xem đề đã giao; đáp án chỉ giáo viên xem
+    match /de/{id} {
+      allow read: if giaoVien() || (request.auth != null && resource.data.cong == true);
+      allow write: if giaoVien();
+    }
+    match /dapan/{id} {
+      allow read, write: if giaoVien();
+    }
+    // Bài nộp: mỗi em một bản cho mỗi bài; bài kiểm tra chỉ nộp một lần, trong hạn
+    function nopDung(ten) {
+      let d = request.resource.data;
+      return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && d.uid == request.auth.uid && d.cham == false && ten == request.auth.uid + '_' + d.loai + '_' + d.id;
+    }
+    function conHan(id) {
+      let de = get(/databases/$(database)/documents/de/$(id)).data;
+      return de.cong == true && (de.han == 0 || request.time.toMillis() < de.han + 120000);
+    }
+    match /nop/{ten} {
+      allow read: if giaoVien() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if nopDung(ten) && (request.resource.data.loai == 'bt'
+        || (request.resource.data.loai == 'kt' && conHan(request.resource.data.id)));
+      allow update: if giaoVien() || (nopDung(ten) && request.resource.data.loai == 'bt' && resource.data.loai == 'bt');
+      allow delete: if giaoVien();
+    }
+    // Điểm và lời sửa: giáo viên ghi, mỗi em xem của mình
+    match /cham/{ten} {
+      allow read: if giaoVien() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow write: if giaoVien();
+    }
+    // Tệp thầy cô gửi: cho cả lớp ('*') hoặc riêng một em
+    match /dinhkem/{ten} {
+      allow read: if request.auth != null;
+      allow write: if giaoVien();
+    }
+    match /tep/{ten} {
+      // mở được khi biết đúng mã tệp; chỉ giáo viên liệt kê, nên đề chưa giao không bị lộ
+      allow get: if giaoVien() || (request.auth != null && (resource.data.ai == '*' || resource.data.ai == request.auth.uid));
+      allow list, write: if giaoVien();
+    }
   }
 }
 </script>
@@ -204,6 +244,9 @@ $('kt').onclick = async () => {
         const c = await goi(KHO, { headers: { Authorization: `Bearer ${g.j.idToken}` } });
         if (c.ok) bao(true, 'Tài khoản giáo viên đọc được số liệu.', 'The teacher account can read the results.');
         else bao(false, 'Gmail trong luật bảo mật chưa khớp với tài khoản giáo viên (bước 5).', 'The Gmail in the rules does not match the teacher account (step 5).');
+        const d = c.ok && await goi(KHO.replace('/users?', '/de?'), { headers: { Authorization: `Bearer ${g.j.idToken}` } });
+        if (d && d.ok) bao(true, 'Luật đã có phần chấm bài và Kiểm tra thường xuyên.', 'The rules cover grading and regular tests.');
+        else if (d) bao(false, 'Luật chưa có phần chấm bài và Kiểm tra thường xuyên: dán lại luật (bước 5).', 'The rules do not cover grading and regular tests yet: paste them again (step 5).');
       }
     }
     if (dung) { $('dong').textContent = `{ apiKey: '${apiKey}', projectId: '${projectId}' }`; $('gui').hidden = false; }

@@ -3,7 +3,7 @@
   const T = {
     'MATHVERSE 7 Nền tảng mô phỏng 3D Toán 7': 'MATHVERSE 7 – 3D Maths Lab for Grade 7',
     'Mở mục lục': 'Open the menu', 'Nền tảng mô phỏng 3D Toán 7': '3D maths lab for Grade 7',
-    'Chế độ': 'Sections', 'Trang chủ': 'Home', 'Bài học': 'Lessons', 'Bài tập': 'Exercises', 'Lab 3D': '3D Lab', 'Trò chơi': 'Games', 'Học liệu': 'Resources', 'Kiểm tra': 'Tests', 'Trợ lí AI': 'AI Tutor', 'Thống kê': 'Statistics',
+    'Chế độ': 'Sections', 'Trang chủ': 'Home', 'Bài học': 'Lessons', 'Bài tập': 'Exercises', 'Lab 3D': '3D Lab', 'Trò chơi': 'Games', 'Học liệu': 'Resources', 'Kiểm tra': 'Tests', 'KT thường xuyên': 'Regular tests', 'Trợ lí AI': 'AI Tutor', 'Thống kê': 'Statistics',
     'Số câu đúng trên tổng số câu đã làm': 'Correct answers out of questions attempted', 'Đăng nhập': 'Sign in', 'Vẽ hình': 'Drawing', 'Đăng ký': 'Register', 'Trình chiếu': 'Present', 'Mục lục': 'Menu',
     'Trợ lí AI của thầy Tiền': "Mr. Tiền's AI tutor", 'Hỏi bài gợi mở': 'Guided help', 'Mô phỏng theo từng bài': 'Simulations by lesson', 'Mô hình': 'Model',
     'Mô hình 3D. Kéo để xoay, cuộn để phóng to, phím mũi tên để xoay.': '3D model. Drag to rotate, scroll to zoom, arrow keys to rotate.', 'Đang dựng mô hình 3D…': 'Building the 3D model…',

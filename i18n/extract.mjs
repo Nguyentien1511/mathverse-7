@@ -3,7 +3,7 @@ import { parse } from 'acorn';
 
 export const VI = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
 /* Từ tiếng Việt không dấu hay gặp trong chuỗi ngắn. */
-const PLAIN = /(^|[^\p{L}])(Sai|sai|Sao|sao|Xem|xem|cho|Cho|Em|em|Nam|Tam|tam|Hai|hai|Ba|ba|trang|Trang|Xong|xong|Vui|Tim|tim|Lan|lan|Kho|kho|Sang|sang|Xanh|xanh|Vang|Chia|chia|Chung|chung|Trong|trong|Sau|sau|Thu|thu|Qua|qua|Ta|ta|Bao|bao|Khi|khi|Ra|Vi|vi|Theo|theo|Anh|anh|Chi|chi|Gian|Nay|nay|Hay|hay|Con|con|Dung|dung|Phim|phim|Cao|cao|Xoay|xoay|Tia|tia|Thanh|thanh)([^\p{L}]|$)/u;
+const PLAIN = /(^|[^\p{L}])(STT|Sai|sai|Sao|sao|Xem|xem|cho|Cho|Em|em|Nam|Tam|tam|Hai|hai|Ba|ba|trang|Trang|Xong|xong|Vui|Tim|tim|Lan|lan|Kho|kho|Sang|sang|Xanh|xanh|Vang|Chia|chia|Chung|chung|Trong|trong|Sau|sau|Thu|thu|Qua|qua|Ta|ta|Bao|bao|Khi|khi|Ra|Vi|vi|Theo|theo|Anh|anh|Chi|chi|Gian|Nay|nay|Hay|hay|Con|con|Dung|dung|Phim|phim|Cao|cao|Xoay|xoay|Tia|tia|Thanh|thanh)([^\p{L}]|$)/u;
 const wanted = s => VI.test(s) || PLAIN.test(s);
 
 /** Trả về các đoạn theo thứ tự xuất hiện: { kind: dấu nháy | '`' | '/', start, end, raw }. */

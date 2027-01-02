@@ -22,12 +22,17 @@
 @media(max-width:1700px){#score{display:none}#top #modes button{padding:4px 8px;font-size:13.500px;gap:5px}#top #modes .ic{width:16px;height:16px}}
 @media(max-width:1539px){#top #modes .ic{display:none}#top #modes button{padding:4px 7px;font-size:13.500px}}
 /* Mười mục trên một hàng: ở hai khoảng rộng chật nhất thì thu chữ thêm một chút. */
-@media(max-width:1600px) and (min-width:1540px){#top #modes button{padding:4px 6px}}
-@media(max-width:1400px) and (min-width:1340px){#top #modes button{padding:4px 5px;font-size:13px}}
+@media(max-width:1600px) and (min-width:1540px){#top #modes{gap:0}#top #modes button{padding:4px 4px;gap:3px;font-size:13px}}
+@media(max-width:1720px) and (min-width:1601px){#top #modes button{padding:4px 7px}}
+@media(max-width:1400px) and (min-width:1340px){#top #modes{gap:0}#top #modes button{padding:4px 5px;font-size:13px}}
 @media(max-width:1300px){
  #top{flex-wrap:wrap;row-gap:4px}.brand{margin-right:auto}
  #top #modes{order:5;width:100%;flex:none;justify-content:safe center;overflow-x:auto;scrollbar-width:none}#top #modes .ic{display:block}#top #modes button{flex:none}
 }
+/* Có thêm mục KT thường xuyên: thu khoảng cách ở những bề rộng chật để cả hàng vẫn vừa. */
+@media(min-width:1301px){#top{gap:6px;padding-left:10px;padding-right:10px}}
+@media(max-width:1339px) and (min-width:1301px){#top #modes{gap:0}#top #modes button{padding:4px 4px;font-size:13px}}
+@media(max-width:1100px) and (min-width:1001px){#top #modes button{padding:4px 4px;gap:3px;font-size:12.500px}}
 @media(max-width:1000px){#top #modes button{flex-direction:column;gap:2px;min-height:48px;padding:3px 8px;font-size:11.500px}}
 @media(max-width:620px){
  #top{padding:6px 8px;gap:6px}#top #menu{width:34px}.brand{gap:5px;flex:1 1 0;min-width:0}.brand svg{width:34px;height:34px}.brand b{font-size:13.500px}.brand small{font-size:9.500px}
@@ -264,3 +269,5 @@ html[lang=en] .d-card .d-en strong{font-size:1.5em}
 
 /* Ô “Ghi nhớ đăng nhập”. */
 #login label.lg-keep{display:flex;align-items:center;gap:8px;min-height:36px;margin:10px 0 0;font-weight:600}#login .lg-keep input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+/* Màn hình cỡ vừa: nút tài khoản gọn lại để thanh menu đủ chỗ. */
+@media(max-width:1720px) and (min-width:1301px){#top #account,#top #register{padding-left:10px;padding-right:10px}}
