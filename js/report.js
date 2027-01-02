@@ -96,11 +96,12 @@ const Report = (() => {
      tài khoản chưa có mã PIN và chưa có nhật kí chỉ có thể do tải danh sách tạo ra. */
   function offList() {
     const all = Object.entries(Auth.users());
-    const lots = all.filter(([id, u]) => !u.ds && !u.pin && !Auth.events(id).length).map(([, u]) => u.created);
-    const onList = ([, u]) => !!u.ds || lots.some(t => Math.abs(t - u.created) < 1000);
+    const lots = all.filter(([id, u]) => !u.tu && !u.ds && !u.pin && !Auth.events(id).length).map(([, u]) => u.created);
+    const onList = ([, u]) => !!u.ds || !u.tu && lots.some(t => Math.abs(t - u.created) < 1000);
     return new Set(all.some(onList) ? all.filter(x => !onList(x)).map(x => x[0]) : []); // chưa có danh sách: không đánh dấu ai
   }
-  const tag = r => r.off ? ' <span class="r-ngoai">Ngoài danh sách</span>' : '';
+  const ghiChu = r => r.u?.tu && !r.u.ds ? 'Tự đăng ký' : r.off ? 'Ngoài danh sách' : '';
+  const tag = r => ghiChu(r) ? ` <span class="r-ngoai">${ghiChu(r)}</span>` : '';
   const rows = () => {
     const off = offList();
     return Object.entries(Auth.users()).filter(([, u]) => !cls || u.cls === cls)
@@ -197,7 +198,7 @@ const Report = (() => {
     if (window.claude) return '';
     if (Sync.fb) {
       const last = Sync.lastPull();
-      return `<section class="r-connect"><p><b>✔ Học sinh đăng nhập bằng tài khoản được cấp.</b> Số liệu từ mọi máy tự về mỗi phút. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-tab="tai-khoan">Tạo, in tài khoản</button><button type="button" data-act="list">Tải danh sách về</button></div></section>`;
+      return `<section class="r-connect"><p><b>✔ Học sinh đăng nhập bằng tài khoản được cấp hoặc tự đăng ký.</b> Số liệu từ mọi máy tự về mỗi phút. <span class="r-when">${last ? `Lần cuối: ${date(last)}.` : 'Chưa tải lần nào.'}</span></p><div class="btns"><button type="button" class="main" data-act="sync">Cập nhật ngay</button><button type="button" data-act="resync">Tải lại toàn bộ</button><button type="button" data-tab="tai-khoan">Tạo, in tài khoản</button><button type="button" data-act="list">Tải danh sách về</button></div></section>`;
     }
     if (!Sync.on) return `<section class="r-connect"><p><b>⚠ Chưa nối Google Trang tính: hiện chỉ đếm học sinh đăng nhập trên chính máy này.</b></p><p>Em nào dùng điện thoại hoặc máy khác sẽ không hiện ở đây. Nối một lần thì số liệu từ mọi máy tự về.</p><a class="go" href="huong-dan-thong-ke.html">Nối ngay</a></section>`;
     if (!Sync.reads && Sync.coKhoa) return bieuMau();
@@ -223,7 +224,7 @@ const Report = (() => {
     if (!quiet) say('Đang tải số liệu…');
     try {
       const nhan = (n, c, e) => Auth.merge(n, c, valid(e));
-      if (Sync.fb) { const r = await Sync.keo(all, nhan); got = r.so; Auth.importRoster(r.hoSo.map(u => [u.name, u.cls])); }
+      if (Sync.fb) { const r = await Sync.keo(all, nhan); got = r.so; Auth.importRoster(r.hoSo.map(u => [u.name, u.cls, u.tu])); }
       else got = Sync.reads ? await Sync.pull(all, nhan) : await Sync.docBang(all, nhan);
       msg = got ? `Đã nhận ${got} mục mới.` : 'Chưa có số liệu mới.';
     } catch (e) { msg = WHY[e.message] || (Sync.fb ? `Chưa lấy được số liệu (${e.message}).` : 'Chưa kết nối được Google Trang tính. Kiểm tra mạng và cách triển khai (người có quyền truy cập: Bất kỳ ai).'); }
@@ -245,7 +246,7 @@ const Report = (() => {
     return `<section class="r-card-box" data-t="hs"><h2>Toàn bộ tài khoản học sinh (${list.length})</h2><p class="r-lead">${status}</p>
       <div class="btns">${Sync.fb || (Sync.reads && Sync.code()) || Sync.bang() ? '<button type="button" class="main" data-act="sync">Cập nhật dữ liệu</button>' : ''}<button type="button" data-tab="bieu-do">Biểu đồ chi tiết</button></div>
       ${list.length ? `<input type="search" data-search placeholder="Tìm họ tên…" aria-label="Tìm học sinh theo tên" autocomplete="off" value="${esc(find)}">` + table(['Mã HS / Ngày ĐK', 'Họ và tên', 'Lớp', 'Bài học', 'Bài tập', 'Truy cập', 'Điểm KT', 'Luyện tập', 'Sao', 'Hồ sơ'], list.map(({ id, u, s, p, first, lastIn, week, off }) =>
-        `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}${tag({ off })}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small>${p.inner ? `<small>+ ${p.inner} mục trong bài</small>` : ''}</td><td><b>${s.logins}</b> lượt<small>7 ngày: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} lượt</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="Xem đủ hồ sơ ${esc(u.name)}">Xem đủ</button></td></tr>`))
+        `<tr${id === picked ? ' class="on"' : ''}><td class="r-id"><b>${maHS(id)}</b><small>${joined(first || u.created)}</small></td><th scope="row">${esc(u.name)}${tag({ off, u })}</th><td>${esc(u.cls)}</td><td>${p.lessons}/${lessonTotal()}</td><td class="r-prog">${meter(p.ex, exTotal())}<small>${p.ex}/${exTotal()} · ${pct(p.ex, exTotal())}</small>${p.inner ? `<small>+ ${p.inner} mục trong bài</small>` : ''}</td><td><b>${s.logins}</b> lượt<small>7 ngày: ${week} · ${date(lastIn)}</small></td><td>${s.tests.length ? `<b class="r-score">${avg(s.tests)}</b>` : '—'} <small>${s.tests.length} lượt</small></td><td>${s.n ? `${s.ok}/${s.n}` : '—'}</td><td>${s.stars}★</td><td><button type="button" class="r-view" data-pick="${esc(id)}" aria-expanded="${id === picked}" aria-label="Xem đủ hồ sơ ${esc(u.name)}">Xem đủ</button></td></tr>`))
         : '<p class="r-empty">Chưa có học sinh nào. Học sinh bấm “Đăng nhập” trên máy này, hoặc thầy cô tải danh sách lớp lên ở đầu trang.</p>'}</section>
       ${chosen ? `<div class="r-detail"><h2>${esc(chosen.u.name)} · Lớp ${esc(chosen.u.cls)}${tag(chosen)}</h2>${detail(chosen.s, chosen.p)}<div class="btns">${Sync.fb ? '' : '<button type="button" data-act="pin">Đặt lại mã PIN</button>'}<button type="button" data-act="remove">Xoá học sinh này</button></div>${chonGop(chosen.id)}</div>` : ''}`;
   }
@@ -383,14 +384,15 @@ const Report = (() => {
   const rosterError = e => e?.message === 'xls' ? 'Đây là tệp Excel kiểu cũ (.xls). Hãy mở tệp, chọn Lưu thành .xlsx rồi tải lên.' : e?.message === 'to' ? 'Tệp quá lớn. Hãy chỉ để lại danh sách học sinh.' : 'Không đọc được tệp này. Hãy lưu thành CSV, hoặc chép các ô trong Excel rồi dán vào ô bên dưới.';
 
   /* ---- Tài khoản thầy cô cấp ---- */
-  let dsTK = null, dangTai = false, dangTao = false;
+  let dsTK = null, dangTai = false, dangTao = false, moDK = null; // moDK: công tắc cho tự đăng ký
+  const maTK = a => a.tu ? a.code : a.code.toUpperCase(); // tên tự đặt giữ chữ thường như lúc đăng ký
   const theoLop = (a, b) => a.cls.localeCompare(b.cls, 'vi') || a.code.localeCompare(b.code, 'vi', { numeric: true });
   const locTK = () => (dsTK || []).filter(a => !cls || a.cls === cls).sort(theoLop);
   async function taiDS() {
     if (dangTai) return;
     dangTai = true;
     let loi = '';
-    try { dsTK = await TaiKhoan.danhSach(); Auth.importRoster(dsTK.map(a => [a.name, a.cls])); }
+    try { [dsTK, moDK] = await Promise.all([TaiKhoan.danhSach(), TaiKhoan.dangKyMo()]); Auth.importRoster(dsTK.map(a => [a.name, a.cls, a.tu])); }
     catch (e) { dsTK = []; loi = WHY[e.message] || 'Không lấy được danh sách tài khoản. Kiểm tra mạng.'; }
     dangTai = false;
     if (!root().hidden && Auth.isTeacher()) redraw(loi || note); // giữ lời báo đang hiện (đã tạo bao nhiêu tài khoản…)
@@ -399,11 +401,15 @@ const Report = (() => {
     if (!dsTK) taiDS();
     const ds = locTK(), lop = [...new Set((dsTK || []).map(a => a.cls))].sort();
     return `${rosterBox([])}
-      <section class="r-card-box" data-t="tk"><h2>Tài khoản đã cấp${dsTK ? ` (${dsTK.length})` : ''}</h2>
-      <p class="r-lead">Mỗi em đăng nhập bằng tài khoản và mật khẩu này trên bất cứ máy nào. Chỉ tài khoản giáo viên xem được danh sách.</p>
+      <section class="r-card-box" data-t="dk"><h2>Tự đăng ký tài khoản</h2>${moDK === 'luat-cu'
+        ? '<p class="r-lead"><b>⚠ Chưa mở được.</b> Thầy cô dán luật bảo mật mới vào Firebase một lần (bước 5 trong trang hướng dẫn) rồi tải lại trang này.</p><a class="go" href="huong-dan-tai-khoan.html">Mở trang hướng dẫn</a>'
+        : `<label class="r-mo"><input type="checkbox" id="r-mo"${moDK === null ? ' disabled' : moDK ? ' checked' : ''}> Cho phép người dùng tự đăng ký tài khoản</label>
+      <p class="r-lead">Khi bật, ai mở trang cũng đăng ký được và hiện ở danh sách dưới với nhãn “Tự đăng ký”. Đủ người rồi thì tắt đi; tài khoản đã đăng ký vẫn đăng nhập được.</p>`}</section>
+      <section class="r-card-box" data-t="tk"><h2>Tài khoản học sinh${dsTK ? ` (${dsTK.length})` : ''}</h2>
+      <p class="r-lead">Mỗi tài khoản đăng nhập được trên bất cứ máy nào. Chỉ tài khoản giáo viên xem được danh sách và mật khẩu.</p>
       <div class="btns"><button type="button" class="main" data-act="tk-in">In phiếu phát cho học sinh</button><button type="button" data-act="tk-csv">Tải danh sách tài khoản (Excel)</button><button type="button" data-act="tk-tai">Tải lại danh sách</button></div>
       <div class="r-filters"><label>Lớp <select data-f="cls"><option value="">Tất cả</option>${lop.map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
-      ${!dsTK ? '<p class="r-empty">Đang tải danh sách…</p>' : ds.length ? table(['Tài khoản', 'Mật khẩu', 'Họ và tên', 'Lớp', 'Quản lí'], ds.map(a => `<tr><td><b>${esc(a.code.toUpperCase())}</b></td><td><code>${esc(a.pw)}</code></td><th scope="row">${esc(a.name)}</th><td>${esc(a.cls)}</td><td class="r-nut"><button type="button" data-act="tk-mk" data-uid="${esc(a.uid)}">Đổi mật khẩu</button><button type="button" data-act="tk-xoa" data-uid="${esc(a.uid)}">Xoá</button></td></tr>`)) : '<p class="r-empty">Chưa có tài khoản nào. Tải danh sách lớp ở trên để tạo.</p>'}</section>`;
+      ${!dsTK ? '<p class="r-empty">Đang tải danh sách…</p>' : ds.length ? table(['Tài khoản', 'Mật khẩu', 'Họ và tên', 'Lớp', 'Quản lí'], ds.map(a => `<tr><td><b>${esc(maTK(a))}</b></td><td><code>${esc(a.pw)}</code></td><th scope="row">${esc(a.name)}${a.tu ? ' <span class="r-ngoai">Tự đăng ký</span>' : ''}</th><td>${esc(a.cls)}</td><td class="r-nut"><button type="button" data-act="tk-mk" data-uid="${esc(a.uid)}">Đổi mật khẩu</button><button type="button" data-act="tk-xoa" data-uid="${esc(a.uid)}">Xoá</button></td></tr>`)) : '<p class="r-empty">Chưa có tài khoản nào. Tải danh sách lớp ở trên để tạo.</p>'}</section>`;
   }
   async function taoTK() {
     if (!pending || dangTao) return;
@@ -424,8 +430,8 @@ const Report = (() => {
   }
   /* Phiếu phát cho học sinh: in hai cột, cắt theo đường đứt. */
   function inPhieu() {
-    const ds = locTK();
-    if (!ds.length) return say('Chưa có tài khoản để in.');
+    const ds = locTK().filter(a => !a.tu); // phiếu phát chỉ cho tài khoản thầy cô cấp
+    if (!ds.length) return say('Chưa có tài khoản được cấp để in.');
     let p = document.getElementById('r-phieu');
     if (!p) { p = document.createElement('div'); p.id = 'r-phieu'; document.body.append(p); }
     const trang = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -501,7 +507,7 @@ const Report = (() => {
   const safe = v => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // không cho Excel chạy như công thức
   /* Danh sách học sinh đúng như bảng đang xem (theo lớp đã chọn và thứ tự sắp xếp). */
   const roster = () => [['STT', 'Mã HS', 'Ngày đăng kí', 'Họ tên', 'Lớp', 'Bài học đã mở', 'Bài tập đã làm', 'Tiến độ bài tập (%)', 'Lượt truy cập', 'Truy cập 7 ngày qua', 'Truy cập gần nhất', 'Số bài kiểm tra', 'Điểm kiểm tra TB (thang 10)', 'Mục trong bài đã làm', 'Mục đã xem trong app', 'Ghi chú'],
-    ...rows().map(({ id, u, s, p, first, lastIn, week, off }, i) => [i + 1, maHS(id), new Date(first || u.created || Date.now()).toLocaleDateString('vi-VN'), u.name, u.cls, p.lessons, p.ex, String(share(p.ex, exTotal())).replace('.', ','), s.logins, week, date(lastIn), s.tests.length, s.tests.length ? avg(s.tests) : '', p.inner, MUC.filter(([k]) => cuaMuc(s, k).length).map(m => m[1]).join(', '), off ? 'Ngoài danh sách' : ''])];
+    ...rows().map(({ id, u, s, p, first, lastIn, week, off }, i) => [i + 1, maHS(id), new Date(first || u.created || Date.now()).toLocaleDateString('vi-VN'), u.name, u.cls, p.lessons, p.ex, String(share(p.ex, exTotal())).replace('.', ','), s.logins, week, date(lastIn), s.tests.length, s.tests.length ? avg(s.tests) : '', p.inner, MUC.filter(([k]) => cuaMuc(s, k).length).map(m => m[1]).join(', '), ghiChu({ off, u })])];
   const toCsv = data => '\uFEFF' + data.map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const csv = () => '\uFEFF' + sheet().map(r => r.map(v => { const s = safe(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'hs';
@@ -540,6 +546,11 @@ const Report = (() => {
     el.addEventListener('change', async e => {
       const f = e.target.dataset.f;
       if (f) { if (f === 'cls') cls = e.target.value; else if (f === 'order') order = e.target.value; else range = e.target.value; redraw(); el.querySelector(`[data-f=${f}]`)?.focus(); }
+      else if (e.target.id === 'r-mo') {
+        const mo = e.target.checked; e.target.disabled = true;
+        try { await TaiKhoan.batDangKy(mo); moDK = mo; redraw(mo ? 'Đã mở đăng ký tài khoản.' : 'Đã tắt đăng ký tài khoản mới.'); }
+        catch (err) { redraw(WHY[err.message] || `Chưa đổi được (${err.message}).`); }
+      }
       else if (e.target.id === 'r-roster') { const file = e.target.files[0]; if (file) Roster.fromFile(file, typed).then(takeRoster, err => { pending = null; redraw(rosterError(err)); }); }
       else if (e.target.id === 'r-files') { const text = (await Promise.all([...e.target.files].slice(0, 100).map(x => x.size < 2e6 ? x.text() : ''))).join('\n'); redraw(await receive(text)); }
     });
@@ -564,14 +575,14 @@ const Report = (() => {
       else if (act === 'roster-no') { pending = null; redraw(); }
       else if (act === 'tk-tai') { dsTK = null; redraw(); }
       else if (act === 'tk-in') inPhieu();
-      else if (act === 'tk-csv') say(await save('tai-khoan-mathverse7.csv', toCsv([['Họ và tên', 'Lớp', 'Tài khoản', 'Mật khẩu'], ...locTK().map(a => [a.name, a.cls, a.code.toUpperCase(), a.pw])])));
+      else if (act === 'tk-csv') say(await save('tai-khoan-mathverse7.csv', toCsv([['Họ và tên', 'Lớp', 'Tài khoản', 'Mật khẩu', 'Ghi chú'], ...locTK().map(a => [a.name, a.cls, maTK(a), a.pw, a.tu ? 'Tự đăng ký' : ''])])));
       else if (act === 'tk-mk' || act === 'tk-xoa') {
         const a = (dsTK || []).find(x => x.uid === t.dataset.uid);
         if (!a || !sure(t)) return;
         t.disabled = true;
         try {
           if (act === 'tk-mk') { a.pw = await TaiKhoan.datLaiMatKhau(a); redraw(`Đã đổi mật khẩu cho ${a.name}: ${a.pw}`); }
-          else { await TaiKhoan.xoaTaiKhoan(a.uid); dsTK = dsTK.filter(x => x !== a); redraw(`Đã xoá tài khoản ${a.code.toUpperCase()}. Kết quả đã thu vẫn còn trong thống kê.`); }
+          else { await TaiKhoan.xoaTaiKhoan(a.uid); dsTK = dsTK.filter(x => x !== a); redraw(`Đã xoá tài khoản ${maTK(a)}. Kết quả đã thu vẫn còn trong thống kê.`); }
         } catch (e) { t.disabled = false; say(WHY[e.message] || `Chưa làm được (${e.message}).`); }
       }
       else if (act === 'roster-ok') {

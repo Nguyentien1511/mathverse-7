@@ -22,7 +22,7 @@ const Home = (() => {
     const me = Auth.user();
     if (!me) return `<section class="h-login" aria-label="Đăng nhập"><div class="h-who"><span class="h-badge">${Art.icon('bot')}</span><p><b>Đăng nhập hệ thống</b><small>Lưu tiến độ và điểm kiểm tra</small></p></div>
       <button type="button" class="h-btn warm" data-login="hs">Học sinh đăng nhập</button><button type="button" class="h-btn ghost" data-login="gv">Giáo viên đăng nhập</button>
-      <p class="h-note">${typeof TaiKhoan !== 'undefined' && TaiKhoan.on ? 'Học sinh đăng nhập bằng tài khoản và mật khẩu thầy cô phát.' : 'Lần đầu vào, học sinh nhập họ tên, lớp và tự đặt mã PIN 4 số.'}</p></section>`;
+      <p class="h-note">${typeof TaiKhoan !== 'undefined' && TaiKhoan.on ? 'Đăng nhập bằng tài khoản được phát, hoặc bấm “Đăng ký” để tạo tài khoản mới.' : 'Lần đầu vào, học sinh nhập họ tên, lớp và tự đặt mã PIN 4 số.'}</p></section>`;
     let name, role, stats, action;
     if (Auth.isTeacher()) {
       const ids = Object.keys(Auth.users()), today = new Date().setHours(0, 0, 0, 0);

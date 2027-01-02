@@ -23,7 +23,7 @@ const Home = (() => {
     const me = Auth.user();
     if (!me) return `<section class="h-login" aria-label="Sign in"><div class="h-who"><span class="h-badge">${Art.icon('bot')}</span><p><b>Sign in</b><small>Save your progress and test scores</small></p></div>
       <button type="button" class="h-btn warm" data-login="hs">Student sign-in</button><button type="button" class="h-btn ghost" data-login="gv">Teacher sign-in</button>
-      <p class="h-note">${typeof TaiKhoan !== 'undefined' && TaiKhoan.on ? 'Students sign in with the account and password their teacher gave them.' : 'First time: students enter name and class, and choose a 4-digit PIN.'}</p></section>`;
+      <p class="h-note">${typeof TaiKhoan !== 'undefined' && TaiKhoan.on ? 'Sign in with an issued account, or press “Register” to create a new one.' : 'First time: students enter name and class, and choose a 4-digit PIN.'}</p></section>`;
     let name, role, stats, action;
     if (Auth.isTeacher()) {
       const ids = Object.keys(Auth.users()), today = new Date().setHours(0, 0, 0, 0);
