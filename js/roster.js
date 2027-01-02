@@ -78,6 +78,8 @@ const Roster = (() => {
 
   /* ---- Tìm cột họ tên và cột lớp ---- */
   const CLASS = /^\d{1,2} ?\p{L}\d{0,2}$/u;
+  /* “Lớp 7A” cũng là 7A. */
+  const boChuLop = s => s.replace(/(^|[^\p{L}])(?:lớp|lop|class)[\s:.]*(?=\d)/giu, '$1');
   const FULL = /^(ho (va )?ten( hoc sinh)?|ho, ?ten|ten hoc sinh|hoc sinh|full ?name|student( name)?|name)$/;
   const NOT_A_PERSON = /^(giao vien|gvcn|tong |nguoi lap|hieu truong|danh sach|truong |so giao duc|phong giao duc|cong hoa|doc lap)/;
   const isName = s => s.length >= 2 && s.length <= 50 && /\p{L}/u.test(s) && !/[\d:|<>@]/.test(s) && !CLASS.test(s);
@@ -97,7 +99,7 @@ const Roster = (() => {
     const count = test => Array.from({ length: width }, (_, c) => rows.filter(r => test(tidy(r[c]))).length);
     const top = list => list.length && Math.max(...list) ? list.indexOf(Math.max(...list)) : -1;
     const long = top(count(s => isName(s) && s.includes(' ')));
-    return { row: -1, name: [long >= 0 ? long : top(count(isName))], cls: top(count(s => CLASS.test(s))) };
+    return { row: -1, name: [long >= 0 ? long : top(count(isName))], cls: top(count(s => CLASS.test(boChuLop(s)))) };
   }
   function students(sheets, typed) {
     const list = [], seen = new Set();
@@ -113,7 +115,7 @@ const Roster = (() => {
         const name = tidy(col.name.map(c => r[c] ?? '').join(' ')).replace(/^\d+\s*[.)-]\s*/, '');
         if (!name) continue;
         if (!isName(name) || FULL.test(fold(name)) || NOT_A_PERSON.test(fold(name))) { skipped++; continue; }
-        const cls = tidy(col.cls >= 0 ? r[col.cls] : '') || title || tab || tidy(typed);
+        const cls = boChuLop(tidy(col.cls >= 0 ? r[col.cls] : '') || title || tab || tidy(typed));
         if (!cls) { noClass++; continue; }
         const key = `${name}|${cls.replace(/\s/g, '')}`.toLocaleLowerCase('vi');
         if (!seen.has(key) && list.length < MAX) { seen.add(key); list.push([name, cls.replace(/\s/g, '').toLocaleUpperCase('vi')]); }

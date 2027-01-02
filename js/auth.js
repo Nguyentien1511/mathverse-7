@@ -9,7 +9,9 @@ const Auth = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   const clean = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ');
-  const cleanClass = s => clean(s).replace(/\s/g, '').toLocaleUpperCase('vi');
+  /* “Lớp 7A”, “lop 7a”, “Class 7A” đều là 7A: bỏ chữ “lớp” đứng ngay trước số. */
+  const boChuLop = s => s.replace(/(^|[^\p{L}])(?:lớp|lop|class)[\s:.]*(?=\d)/giu, '$1');
+  const cleanClass = s => boChuLop(clean(s)).replace(/\s/g, '').toLocaleUpperCase('vi');
   const idOf = (name, cls) => `${clean(name).toLocaleLowerCase('vi')}|${cleanClass(cls).toLocaleLowerCase('vi')}`;
   /* Đưa dấu thanh về cuối mỗi tiếng, để “Hoà” và “Hòa”, “Thuý” và “Thúy” được coi là một. */
   const chuan = id => id.normalize('NFD').split(/([ |])/).map(t => { const thanh = t.match(/[\u0300\u0301\u0303\u0309\u0323]/g); return thanh ? t.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '') + thanh.join('') : t; }).join('').normalize('NFC');
@@ -18,12 +20,17 @@ const Auth = (() => {
     const goc = idOf(name, cls), id = a.alias[goc] || goc;
     if (a.users[id]) return id;
     const c = chuan(id);
-    return Object.keys(a.users).find(k => chuan(k) === c) || id;
+    return Object.keys(a.users).find(k => chuan(boChuLop(k)) === c) || id;
   }
   const validName = n => n.length >= 2 && n.length <= 50 && !/[|<>]/.test(n);
   const validClass = c => c.length >= 1 && c.length <= 10 && !/[|<>]/.test(c);
 
-  const accounts = () => { const a = get('acc', {}); return { teacher: a.teacher || null, users: a.users || {}, alias: a.alias || {} }; };
+  /* Bản ghi cũ còn ghi “LỚP7A” thì đọc ra là 7A. */
+  const accounts = () => {
+    const a = get('acc', {}), users = a.users || {}, alias = Object.fromEntries(Object.entries(a.alias || {}).map(([k, v]) => [boChuLop(k), v]));
+    for (const u of Object.values(users)) if (u.cls) u.cls = cleanClass(u.cls);
+    return { teacher: a.teacher || null, users, alias };
+  };
   const saveAccounts = a => set('acc', a);
 
   /* ---- Mật khẩu và mã PIN: chỉ lưu dạng băm ---- */
@@ -48,6 +55,7 @@ const Auth = (() => {
   try { me = JSON.parse(sessionStorage.getItem(SES)); } catch { /* trình duyệt chặn */ }
   if (me && (Date.now() - me.input > IDLE || (me.role === 'hs' && !accounts().users[me.id]))) me = null;
   if (me) me.tick = Date.now();
+  if (me?.cls) me.cls = cleanClass(me.cls);
   const keepSession = () => { try { if (me) sessionStorage.setItem(SES, JSON.stringify(me)); else sessionStorage.removeItem(SES); } catch { /* trình duyệt chặn */ } };
   const emit = msg => dispatchEvent(new CustomEvent('hh7:user', { detail: { msg } }));
 
@@ -420,6 +428,7 @@ const Auth = (() => {
     user: () => me, isTeacher: () => me?.role === 'gv',
     /* Tiến độ, điểm và kỉ lục tách riêng theo từng người; khách dùng khoá cũ. */
     key: k => me?.role === 'hs' ? `u.${me.id}.${k}` : me?.role === 'gv' ? `gv.${k}` : k,
-    users: () => accounts().users, events, log, open, logout, setTeacher, removeStudent, resetPin, wipe, merge, importRoster, gop, chuan, xem, fnv, esc
+    users: () => accounts().users, events, log, open, logout, setTeacher, removeStudent, resetPin, wipe, merge, importRoster, gop, chuan, xem, fnv, esc,
+    lop: cleanClass
   };
 })();
